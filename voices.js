@@ -12,6 +12,7 @@ window.MYFIT_VOICES = {
 
   // Live voices (optional, needs your voice server): see voice-server/SETUP-VOICES.md
   server: '',
+  push: {server: 'https://myfit-reminders.abasi-quashie.workers.dev', key: 'BP2zFR4jwwOe_xB43JM5fiisOWHn8DBGmcJ-dZ04IX8mAHLjMpc-XgmKICovH7qDvulMRhxn2j8ZC7z8XwWSHbo'},
 
   // Maya, the front-desk secretary (Canadian woman)
   maya: '',
