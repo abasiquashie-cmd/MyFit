@@ -2,10 +2,10 @@
 // - app code, styles and images have unique names, so each is downloaded once and reused
 //   until it actually changes (even across app updates);
 // - the small index.html is checked on each open, and only re-downloaded if it changed.
-const CACHE = 'myfit-fresh-v4-7846c9dd';
+const CACHE = 'myfit-fresh-v4-75437e03';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["app.3ea63bb238.css", "app.ca13977158.js", "patch.0b6d384e98.js", "img/028e9fd820.webp", "img/08b3d7e584.webp", "img/1566c5f27b.webp", "img/1c21d4b44c.webp", "img/216594dfbe.webp", "img/2c6a698bcc.webp", "img/33c8b3a028.webp", "img/3d77df409c.webp", "img/3f763e2d4b.webp", "img/4510dd0d98.webp", "img/4c13543601.webp", "img/55302fc3fc.webp", "img/6030f418e9.webp", "img/680efd410a.webp", "img/6be7325e7b.webp", "img/741c7a419d.webp", "img/7ebae85f22.webp", "img/84f77d60a4.webp", "img/888ed54f93.webp", "img/942468f569.webp", "img/a0ce736c06.webp", "img/a7733cde00.webp", "img/d65447c34c.webp", "img/d77116aa2b.webp", "img/e647085f53.webp", "img/e81a0d8c0e.webp", "img/f204f0b45e.webp", "img/f4119cdf06.webp", "img/f96acbaac2.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["app.3ea63bb238.css", "app.ca13977158.js", "patch.2b7bde45f5.js", "img/028e9fd820.webp", "img/08b3d7e584.webp", "img/1566c5f27b.webp", "img/1c21d4b44c.webp", "img/216594dfbe.webp", "img/2c6a698bcc.webp", "img/33c8b3a028.webp", "img/3d77df409c.webp", "img/3f763e2d4b.webp", "img/4510dd0d98.webp", "img/4c13543601.webp", "img/55302fc3fc.webp", "img/6030f418e9.webp", "img/680efd410a.webp", "img/6be7325e7b.webp", "img/741c7a419d.webp", "img/7ebae85f22.webp", "img/84f77d60a4.webp", "img/888ed54f93.webp", "img/942468f569.webp", "img/a0ce736c06.webp", "img/a7733cde00.webp", "img/d65447c34c.webp", "img/d77116aa2b.webp", "img/e647085f53.webp", "img/e81a0d8c0e.webp", "img/f204f0b45e.webp", "img/f4119cdf06.webp", "img/f96acbaac2.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(p => new URL(p, SCOPE).href);
 // The photo/label text scanner library: kept after first use.
@@ -94,4 +94,63 @@ self.addEventListener('fetch', event => {
       return response;
     })());
   }
+});
+
+// ---- Coach reminders (push). The server only wakes the phone; the message is written here from what the app saved. ----
+const REM = {
+  meal: [
+    'No meal logged yet. If you ate, log it. If not, why not?', 'No meal logged. Report. Did you eat?', 'Haven’t seen a meal today. What’s the plan?',
+    'No meals logged so far. Let’s fix that.', 'I don’t see a meal yet. How’s your day?', 'Hey! I don’t see a meal yet. Fuel up!', 'No meal yet today. Take a moment and eat well.'],
+  workout: [
+    'Training window is closing. What’s the holdup?', 'Session not recorded. State the barrier.', 'Haven’t seen your session. What’s the plan?',
+    'No training recorded yet. Even the short version counts.', 'Today’s workout hasn’t happened yet. Ready?', 'I missed you at the workout! You can still do it!', 'Today’s practice is still waiting. Start gently.'],
+  checkin: [
+    'Evening check-in. Tell me how today went.', 'Evening report. How did today go?', 'Quick check-in: how did today go?',
+    'Time for your daily check-in. It helps the numbers.', 'How was today? Two taps to check in.', 'How was your day? I’d love to hear!', 'Evening check-in. Breathe, then tell me how today felt.']
+};
+const DONE = {meal: 'Meal logged. Good.', workout: 'Workout done. Well earned.', checkin: 'Check-in done. Rest well.'};
+function readState() {
+  return new Promise(ok => {
+    try {
+      const r = indexedDB.open('myfit-push-v1', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('s');
+      r.onsuccess = () => { const g = r.result.transaction('s').objectStore('s').get('state'); g.onsuccess = () => ok(g.result || null); g.onerror = () => ok(null); };
+      r.onerror = () => ok(null);
+    } catch (_) { ok(null); }
+  });
+}
+function pickKind(st, now) {
+  if (!st || !Array.isArray(st.sched)) return null;
+  const local = new Date(now.getTime() + (st.tz || 0) * 60000 + now.getTimezoneOffset() * 60000 * 0);
+  const m = local.getUTCHours() * 60 + local.getUTCMinutes();
+  let best = null;
+  for (const it of st.sched) {
+    const [h, mm] = String(it.t).split(':').map(Number), d = Math.abs(m - (h * 60 + mm));
+    if (d <= 45 && (!best || d < best.d)) best = {kind: it.kind, d};
+  }
+  return best && best.kind;
+}
+async function showReminder() {
+  const st = await readState(), now = new Date();
+  const kind = pickKind(st, now) || 'meal', style = Math.max(0, Math.min(6, st ? +st.style || 0 : 0));
+  const fresh = st && st.date === new Date(now.getTime() + (st.tz || 0) * 60000).toISOString().slice(0, 10);
+  let text = REM[kind][style];
+  if (fresh) {
+    if (kind === 'meal' && st.meals > 0) text = DONE.meal;
+    else if (kind === 'workout' && st.worked) text = DONE.workout;
+    else if (kind === 'workout' && st.rest) text = 'Recovery day. Walk, stretch and hydrate.';
+    else if (kind === 'checkin' && st.checkin) text = DONE.checkin;
+  }
+  const name = st && st.name ? st.name : 'Your coach';
+  await self.registration.showNotification(name, {body: text, icon: './icon-192.png', badge: './icon-192.png', tag: 'myfit-' + kind, data: {url: './?chat=' + kind}});
+}
+self.addEventListener('push', event => event.waitUntil(showReminder()));
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './', SCOPE).href;
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    for (const c of all) { if (c.url.startsWith(SCOPE) && 'focus' in c) { await c.focus(); try { c.navigate && await c.navigate(url); } catch (_) {} return; } }
+    await self.clients.openWindow(url);
+  })());
 });
