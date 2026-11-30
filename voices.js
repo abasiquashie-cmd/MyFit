@@ -28,7 +28,7 @@ window.MYFIT_VOICES = {
     "Rosa Vega": '',   // woman, Miami
     // The Drill Sergeant
     "Jack Mercer": '',   // man, Halifax
-    "Andre Lewis": '',   // man, Kingston, Jamaica
+    "Andre Lewis": '',   // man, Halifax, Nova Scotia
     "Sasha Grant": '',   // woman, London
     "Nina Kovac": '',   // woman, Warsaw
     // The Athlete
