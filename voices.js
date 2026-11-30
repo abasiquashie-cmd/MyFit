@@ -6,7 +6,7 @@ window.MYFIT_VOICES = {
   // Folder names use dashes for spaces, e.g. voice/Marcus-Steele/introduction.mp3
   recorded: {
     host: 'Maya-Secretary',          // Maya's folder (front desk)
-    coaches: ['Marcus Steele', 'Maya Rivers', 'Adrian Ace Cole'],
+    coaches: ['Marcus Steele', 'Leah Rivers', 'Adrian Ace Cole'],
     version: 1                       // add 1 after re-recording files, so phones fetch the new ones
   },
 
@@ -55,6 +55,6 @@ window.MYFIT_VOICES = {
     "Noah Bennett": '',   // man, Wellington
     "Kenji Tanaka": '',   // man, Kyoto
     "Anika Rao": '',   // woman, Pune
-    "Maya Rivers": '',   // woman, Victoria
+    "Leah Rivers": '',   // woman, Victoria
   }
 };
