@@ -1,0 +1,156 @@
+// MyFit service worker. Built for low data use:
+// - app code, styles and images have unique names, so each is downloaded once and reused
+//   until it actually changes (even across app updates);
+// - the small index.html is checked on each open, and only re-downloaded if it changed.
+const CACHE = 'myfit-fresh-v4-33d8053d67-d56ca4410a-2d845edbda';
+const SCOPE = self.registration.scope;
+const INDEX = new URL('./index.html', SCOPE).href;
+const ASSETS = ["app.33d8053d67.css", "app.d56ca4410a.js", "patch.2d845edbda.js", "img/dc2aa03353.webp", "img/08b3d7e584.webp", "img/1566c5f27b.webp", "img/1c21d4b44c.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/3f763e2d4b.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/55302fc3fc.webp", "img/6030f418e9.webp", "img/680efd410a.webp", "img/6be7325e7b.webp", "img/741c7a419d.webp", "img/7ebae85f22.webp", "img/4b4ea167cd.webp", "img/888ed54f93.webp", "img/942468f569.webp", "img/a0ce736c06.webp", "img/c51f125da2.webp", "img/d65447c34c.webp", "img/d77116aa2b.webp", "img/e647085f53.webp", "img/e81a0d8c0e.webp", "img/f204f0b45e.webp", "img/cbef66312b.webp", "img/f96acbaac2.webp"].map(p => new URL(p, SCOPE).href);
+const VOICES = new URL('./voices.js', SCOPE).href;
+const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./foods-world.1.json'].map(p => new URL(p, SCOPE).href);
+// The photo/label text scanner library: kept after first use.
+const RUNTIME_HOSTS = ['cdn.jsdelivr.net','tessdata.projectnaptha.com'];
+
+async function reuseOrFetch(cache, url, required) {
+  const old = await caches.match(url);            // already downloaded by an earlier version?
+  if (old) return cache.put(url, old);
+  const r = await fetch(url, {cache: 'no-cache'});
+  if (r.ok) return cache.put(url, r);
+  if (required) throw new Error('MyFit update unavailable: ' + url);
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const index = await fetch(INDEX, {cache: 'no-cache'});
+    if (!index.ok) throw new Error('MyFit update unavailable');
+    await cache.put(INDEX, index);
+    await Promise.all(ASSETS.map(url => reuseOrFetch(cache, url, true)));
+    await Promise.allSettled(EXTRAS.map(url => reuseOrFetch(cache, url, false)));
+    try { const v = await fetch(VOICES, {cache: 'no-cache'}); if (v.ok) await cache.put(VOICES, v); } catch (_) {}
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    await Promise.all((await caches.keys()).filter(k => k.startsWith('myfit-') && k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (RUNTIME_HOSTS.includes(url.hostname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const response = await fetch(req);
+      if (response.ok || response.type === 'opaque') { try { await cache.put(req, response.clone()); } catch (_) {} }
+      return response;
+    })());
+    return;
+  }
+  if (!req.url.startsWith(SCOPE)) return;
+  const clean = url.origin + url.pathname;
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(INDEX, {cache: 'no-cache'});
+        if (response.ok) { try { await cache.put(INDEX, response.clone()); } catch (_) {} }
+        return response;
+      } catch (_) {
+        return (await cache.match(INDEX)) || new Response('MyFit is offline. Reconnect and try again.', {status: 503, headers: {'Content-Type': 'text/plain'}});
+      }
+    })());
+    return;
+  }
+  // voices.js is edited by hand on GitHub: check for changes, keep a copy for offline.
+  if (clean === VOICES) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(VOICES, {cache: 'no-cache'});
+        if (response.ok) { try { await cache.put(VOICES, response.clone()); } catch (_) {} }
+        return response;
+      } catch (_) {
+        return (await caches.match(VOICES)) || new Response('window.MYFIT_VOICES=window.MYFIT_VOICES||{};', {headers: {'Content-Type': 'text/javascript'}});
+      }
+    })());
+    return;
+  }
+  // Files with a content code in their name never change, so any version can keep them.
+  const hashed = /\.[0-9a-f]{10}\.(js|css)$|\/img\/[0-9a-f]{10}\.(webp|png|jpeg)$/.test(url.pathname);
+  if (ASSETS.includes(clean) || EXTRAS.includes(clean) || hashed) {
+    event.respondWith((async () => {
+      const hit = await caches.match(clean);
+      if (hit) return hit;
+      const response = await fetch(req);
+      if (response.ok) { try { await (await caches.open(CACHE)).put(clean, response.clone()); } catch (_) {} }
+      return response;
+    })());
+  }
+});
+
+// ---- Coach reminders (push). The server only wakes the phone; the message is written here from what the app saved. ----
+const REM = {
+  meal: [
+    'No meal logged yet. If you ate, log it. If not, why not?', 'No meal logged. Report. Did you eat?', 'Haven’t seen a meal today. What’s the plan?',
+    'No meals logged so far. Let’s fix that.', 'I don’t see a meal yet. How’s your day?', 'Hey! I don’t see a meal yet. Fuel up!', 'No meal yet today. Take a moment and eat well.'],
+  workout: [
+    'Training window is closing. What’s the holdup?', 'Session not recorded. State the barrier.', 'Haven’t seen your session. What’s the plan?',
+    'No training recorded yet. Even the short version counts.', 'Today’s workout hasn’t happened yet. Ready?', 'I missed you at the workout! You can still do it!', 'Today’s practice is still waiting. Start gently.'],
+  checkin: [
+    'Evening check-in. Tell me how today went.', 'Evening report. How did today go?', 'Quick check-in: how did today go?',
+    'Time for your daily check-in. It helps the numbers.', 'How was today? Two taps to check in.', 'How was your day? I’d love to hear!', 'Evening check-in. Breathe, then tell me how today felt.']
+};
+const DONE = {meal: 'Meal logged. Good.', workout: 'Workout done. Well earned.', checkin: 'Check-in done. Rest well.'};
+function readState() {
+  return new Promise(ok => {
+    try {
+      const r = indexedDB.open('myfit-push-v1', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('s');
+      r.onsuccess = () => { const g = r.result.transaction('s').objectStore('s').get('state'); g.onsuccess = () => ok(g.result || null); g.onerror = () => ok(null); };
+      r.onerror = () => ok(null);
+    } catch (_) { ok(null); }
+  });
+}
+function pickKind(st, now) {
+  if (!st || !Array.isArray(st.sched)) return null;
+  const local = new Date(now.getTime() + (st.tz || 0) * 60000 + now.getTimezoneOffset() * 60000 * 0);
+  const m = local.getUTCHours() * 60 + local.getUTCMinutes();
+  let best = null;
+  for (const it of st.sched) {
+    const [h, mm] = String(it.t).split(':').map(Number), d = Math.abs(m - (h * 60 + mm));
+    if (d <= 45 && (!best || d < best.d)) best = {kind: it.kind, d};
+  }
+  return best && best.kind;
+}
+async function showReminder() {
+  const st = await readState(), now = new Date();
+  const kind = pickKind(st, now) || 'meal', style = Math.max(0, Math.min(6, st ? +st.style || 0 : 0));
+  const fresh = st && st.date === new Date(now.getTime() + (st.tz || 0) * 60000).toISOString().slice(0, 10);
+  let text = REM[kind][style];
+  if (fresh) {
+    if (kind === 'meal' && st.meals > 0) text = DONE.meal;
+    else if (kind === 'workout' && st.worked) text = DONE.workout;
+    else if (kind === 'workout' && st.rest) text = 'Recovery day. Walk, stretch and hydrate.';
+    else if (kind === 'checkin' && st.checkin) text = DONE.checkin;
+  }
+  const name = st && st.name ? st.name : 'Your coach';
+  await self.registration.showNotification(name, {body: text, icon: './icon-192.png', badge: './icon-192.png', tag: 'myfit-' + kind, data: {url: './?chat=' + kind}});
+}
+self.addEventListener('push', event => event.waitUntil(showReminder()));
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './', SCOPE).href;
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    for (const c of all) { if (c.url.startsWith(SCOPE) && 'focus' in c) { await c.focus(); try { c.navigate && await c.navigate(url); } catch (_) {} return; } }
+    await self.clients.openWindow(url);
+  })());
+});
