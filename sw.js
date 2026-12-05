@@ -2,10 +2,10 @@
 // - app code, styles and images have unique names, so each is downloaded once and reused
 //   until it actually changes (even across app updates);
 // - the small index.html is checked on each open, and only re-downloaded if it changed.
-const CACHE = 'myfit-fresh-v4-33d8053d67-a9ae328e5b-7870a4bc7d-d6e6d32ad5-d14e4de194-e28fbe58ed-1c6bfb8c1f';
+const CACHE = 'myfit-fresh-v4-33d8053d67-a9ae328e5b-7870a4bc7d-d6e6d32ad5-d14e4de194-e28fbe58ed-8544077792-f0e1a4e2a9';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["app.33d8053d67.css", "app.a9ae328e5b.js", "safety.7870a4bc7d.js", "legal.d14e4de194.js", "pro.e28fbe58ed.js", "cardio.1c6bfb8c1f.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["app.33d8053d67.css", "app.a9ae328e5b.js", "safety.7870a4bc7d.js", "legal.d14e4de194.js", "pro.e28fbe58ed.js", "cardio.8544077792.js", "tidy.f0e1a4e2a9.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./foods-world.1.json'].map(p => new URL(p, SCOPE).href);
 // The photo/label text scanner library: kept after first use.
