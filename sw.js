@@ -2,10 +2,10 @@
 // - app code, styles and images have unique names, so each is downloaded once and reused
 //   until it actually changes (even across app updates);
 // - the small index.html is checked on each open, and only re-downloaded if it changed.
-const CACHE = 'myfit-fresh-v4p-33d8053d67-a9ae328e5b-7870a4bc7d-d6e6d32ad5-d14e4de194-499b781d54';
+const CACHE = 'myfit-fresh-v4-33d8053d67-a9ae328e5b-7870a4bc7d-d6e6d32ad5-d14e4de194-e28fbe58ed-1c6bfb8c1f';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["app.33d8053d67.css", "app.a9ae328e5b.js", "safety.7870a4bc7d.js", "legal.d14e4de194.js", "pro.499b781d54.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["app.33d8053d67.css", "app.a9ae328e5b.js", "safety.7870a4bc7d.js", "legal.d14e4de194.js", "pro.e28fbe58ed.js", "cardio.1c6bfb8c1f.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./foods-world.1.json'].map(p => new URL(p, SCOPE).href);
 // The photo/label text scanner library: kept after first use.
@@ -145,7 +145,38 @@ async function showReminder() {
   const name = st && st.name ? st.name : 'Your coach';
   await self.registration.showNotification(name, {body: text, icon: './icon-192.png', badge: './icon-192.png', tag: 'myfit-' + kind, data: {url: './?chat=' + kind}});
 }
-self.addEventListener('push', event => event.waitUntil(showReminder()));
+// ---- Trainer messages (MyFit Pro). The push is empty; we ask the Pro server how many unread messages there are. ----
+function idbKV(k, v) {
+  return new Promise(ok => {
+    try {
+      const r = indexedDB.open('myfit-push-v1', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('s');
+      r.onsuccess = () => {
+        const t = r.result.transaction('s', v === undefined ? 'readonly' : 'readwrite'), o = t.objectStore('s');
+        if (v === undefined) { const g = o.get(k); g.onsuccess = () => ok(g.result || null); g.onerror = () => ok(null); }
+        else { o.put(v, k); t.oncomplete = () => ok(true); t.onerror = () => ok(false); }
+      };
+      r.onerror = () => ok(null);
+    } catch (_) { ok(null); }
+  });
+}
+async function showTrainer() {
+  const pro = await idbKV('pro');
+  if (!pro || !pro.server || !pro.token) return false;
+  let n = -1;
+  try {
+    const r = await fetch(pro.server + '/api/c/status', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({t: pro.token})});
+    if (r.ok) n = (await r.json()).unread || 0;
+    else if (r.status === 401) { await idbKV('pro', null); return false; }
+  } catch (_) {}
+  if (n === 0) { if (pro.seen) { pro.seen = 0; await idbKV('pro', pro); } return false; }
+  if (n > 0 && pro.seen === n) return false;
+  if (n < 0) { const st = await readState(); if (st && Array.isArray(st.sched) && st.sched.length) return false; }
+  if (n > 0) { pro.seen = n; await idbKV('pro', pro); }
+  await self.registration.showNotification(pro.trainer || 'Your trainer', {body: n > 1 ? n + ' new messages. Tap to read.' : 'New message. Tap to read.', icon: './icon-192.png', badge: './icon-192.png', tag: 'myfit-trainer', renotify: true, data: {url: './?trainer=1'}});
+  return true;
+}
+self.addEventListener('push', event => event.waitUntil((async () => { if (!(await showTrainer())) await showReminder(); })()));
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const url = new URL((event.notification.data && event.notification.data.url) || './', SCOPE).href;
