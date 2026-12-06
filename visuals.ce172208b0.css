@@ -1,0 +1,102 @@
+:root {
+  --visual-surface: #18241e;
+  --visual-border: #304239;
+  --visual-accent: #a7ef93;
+}
+#nav {
+  border-top-color: var(--visual-border);
+  background: #142019;
+}
+#nav button { min-width: 0; }
+#nav button span { font-size: 23px; line-height: 1; }
+#nav button.active { color: var(--visual-accent); }
+
+#app .dash > .next591 {
+  background: linear-gradient(90deg, #111815 0%, #111815d9 42%, #11181530 100%),
+    url("img/workout-banner.bae51ff36e.webp") center right / cover;
+  border-color: var(--visual-border);
+  min-height: 165px;
+  padding: 20px;
+}
+#app .dash > .next591 h3 { font-size: clamp(23px, 6vw, 32px); margin: 8px 0; }
+#app .dash > .next591 button { margin-top: 10px; }
+#app .dash-rings { margin-top: 12px; }
+
+#app .visual-food-methods {
+  background: var(--visual-surface);
+  border: 1px solid var(--visual-border);
+  border-radius: 14px;
+  margin: 8px 0 14px;
+  padding: 0 12px;
+}
+#app .visual-food-methods > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+#app .visual-food-methods .meth538 { margin-bottom: 12px; }
+#app .prim538 > button:nth-child(2) {
+  background: var(--visual-surface);
+  color: #f3f7f4;
+  border: 1px solid var(--visual-border);
+}
+#app [data-visual-icon]::before {
+  content: attr(data-visual-icon) / "";
+  color: var(--visual-accent);
+  font-size: 19px;
+  margin-inline-end: 8px;
+}
+#app .list524 > [data-visual-icon] { text-align: start; }
+#app .d538 > summary:focus-visible,
+#app .visual-food-methods > summary:focus-visible,
+#nav button:focus-visible {
+  outline: 2px solid var(--visual-accent);
+  outline-offset: -2px;
+}
+#app .who524, #app .week-day.now {
+  border-color: var(--visual-border);
+}
+
+/* Keep the same visual hierarchy in the existing detail views and sheets. */
+#app .head538 .hrow538 img {
+  width: clamp(72px, 20vw, 112px) !important;
+  height: clamp(72px, 20vw, 112px) !important;
+  object-fit: cover;
+}
+#app .head538 .hrow538 h2 { margin-bottom: 4px; }
+#app #entryPanel, #app #fullRecipe, #app .orientation-shell,
+#app .ph524 > .who524, #app .week-overview {
+  border-color: var(--visual-border);
+  border-radius: 17px;
+}
+#app #entryPanel input[type="number"] {
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+#app #entryRest { font-variant-numeric: tabular-nums; }
+#app .live-exercise-heading h3, #app .recipe-title {
+  font-size: clamp(21px, 5vw, 29px);
+  line-height: 1.2;
+}
+#app #fullRecipe .dish-photo {
+  border-radius: 14px;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+#app .recipe-ingredients, #app .recipe-method {
+  line-height: 1.55;
+}
+#app .orientation-progress { accent-color: var(--visual-accent); }
+#app .planner-meal, #app .planner-workout-day {
+  border-color: var(--visual-border);
+  border-radius: 12px;
+}
+#app .scan-actions button, #app .recipe-detail-actions button,
+#app .food-method-menu button { min-height: 44px; }
+#app .visual-profile-progress > button {
+  background: linear-gradient(110deg, #243a2c, var(--visual-surface));
+}
+#app .budget516 > .line { font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+#app .week-overview > .week-day { margin-block: 6px; }
+#app .head538 .acts538 button { min-height: 44px; }
