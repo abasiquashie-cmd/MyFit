@@ -1,4 +1,4 @@
-/* MyFit 5.42.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.44.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -1489,6 +1489,881 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   }
   ['render','prepSet','regenerateWeek','generateThemedWeek','fitWeekToBudget516'].forEach(scoped);
   var baseSave=save; save=function(){cache.clear();return baseSave.apply(this,arguments)};
+})();
+;window.__myfitFeatures++;
+
+/* ===== selfserve.8e15ab2d69.js ===== */
+/* MyFit 5.43.0: self-serve mode, part 1 (workouts).
+   "How I use MyFit": Coached, Mix or Self-serve. In self-serve the user builds each weekday from MyFit's
+   exercise list and templates (sets and reps), filtered by their gym equipment and movement limits.
+   The live workout, history, Dashboard "Next up", reminders and Log past workout all read the user's days,
+   because schedule(), exerciseList() and names[] are wrapped. Nothing is deleted when switching back.
+   Data: S.self543 (per profile). Offline, no network. Large text, high contrast. */
+(function () {
+  "use strict";
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var J = function (v) { return E(JSON.stringify(v)); };
+
+  /* ---------- exercise library: [name, group, gear needed ("" = none, "a+b" = both), default reps] ---------- */
+  var GROUPS = ['Legs', 'Glutes & hamstrings', 'Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Full body'];
+  var LIB = [
+    ['Barbell back squat', 0, 'barbell', '8'], ['Front squat', 0, 'barbell', '8'], ['Leg press', 0, 'legPress', '12'],
+    ['Leg extension', 0, 'legExtension', '12'], ['Dumbbell goblet squat', 0, 'dumbbells', '10'], ['Kettlebell goblet squat', 0, 'kettlebell', '10'],
+    ['Bodyweight squat', 0, '', '15'], ['Walking lunge', 0, 'dumbbells', '10/side'], ['Reverse lunge', 0, '', '10/side'],
+    ['Bulgarian split squat', 0, 'dumbbells+bench', '8/side'], ['Dumbbell step-up', 0, 'dumbbells+bench', '10/side'],
+    ['Band knee extension', 0, 'bands', '15'], ['Wall sit', 0, '', '30 sec'], ['Calf raise', 0, '', '15'], ['Seated calf raise', 0, 'dumbbells+bench', '15'],
+    ['Hip thrust', 1, 'bench', '10'], ['Barbell hip thrust', 1, 'barbell+bench', '10'], ['Glute bridge', 1, '', '12'],
+    ['Single-leg glute bridge', 1, '', '10/side'], ['Dumbbell Romanian deadlift', 1, 'dumbbells', '10'], ['Barbell Romanian deadlift', 1, 'barbell', '8'],
+    ['Deadlift', 1, 'barbell', '5'], ['Kettlebell deadlift', 1, 'kettlebell', '10'], ['Kettlebell swing', 1, 'kettlebell', '15'],
+    ['Seated hamstring curl', 1, 'legCurl', '12'], ['Standing band leg curl', 1, 'bands', '12/side'], ['Hamstring walkout', 1, '', '8'],
+    ['Cable pull-through', 1, 'cable', '12'], ['Good morning', 1, 'barbell', '10'], ['Band lateral walk', 1, 'bands', '12/side'], ['Side-lying hip abduction', 1, '', '12/side'],
+    ['Barbell bench press', 2, 'barbell+bench', '8'], ['Dumbbell bench press', 2, 'dumbbells+bench', '10'], ['Incline dumbbell press', 2, 'dumbbells+bench', '10'],
+    ['Incline barbell press', 2, 'barbell+bench', '8'], ['Dumbbell floor press', 2, 'dumbbells', '10'], ['Push-up', 2, '', '10'], ['Incline push-up', 2, '', '12'],
+    ['Decline push-up', 2, 'bench', '10'], ['Machine chest fly', 2, 'chestFly', '12'], ['Dumbbell fly', 2, 'dumbbells+bench', '12'], ['Cable crossover', 2, 'cable', '12'],
+    ['Standing band chest press', 2, 'bands', '12'],
+    ['Lat pulldown', 3, 'pulldown', '10'], ['Pull-up', 3, 'pullup', '6'], ['Chin-up', 3, 'pullup', '6'], ['Band pulldown', 3, 'bands', '12'],
+    ['Chest-supported row', 3, 'dumbbells+bench', '10'], ['Dumbbell row', 3, 'dumbbells', '10/side'], ['Barbell row', 3, 'barbell', '8'],
+    ['Kettlebell row', 3, 'kettlebell', '10/side'], ['Cable row', 3, 'cable', '12'], ['Resistance band row', 3, 'bands', '12'],
+    ['Straight-arm pulldown', 3, 'cable', '12'], ['Face pull', 3, 'cable', '15'], ['Prone W raise', 3, '', '12'], ['Superman hold', 3, '', '20 sec'],
+    ['Dumbbell shoulder press', 4, 'dumbbells', '10'], ['Barbell overhead press', 4, 'barbell', '8'], ['Kettlebell shoulder press', 4, 'kettlebell', '10/side'],
+    ['Arnold press', 4, 'dumbbells', '10'], ['Band shoulder press', 4, 'bands', '12'], ['Pike push-up', 4, '', '8'], ['Lateral raise', 4, 'dumbbells', '15'],
+    ['Band lateral raise', 4, 'bands', '15'], ['Cable lateral raise', 4, 'cable', '12/side'], ['Rear delt fly', 4, 'dumbbells', '15'],
+    ['Band pull-apart', 4, 'bands', '15'], ['Prone T raise', 4, '', '12'],
+    ['Biceps curl', 5, 'dumbbells', '12'], ['Hammer curl', 5, 'dumbbells', '12'], ['Concentration curl', 5, 'dumbbells', '10/side'], ['Barbell curl', 5, 'barbell', '10'],
+    ['Cable curl', 5, 'cable', '12'], ['Band curl', 5, 'bands', '15'], ['Triceps pushdown', 5, 'cable', '12'], ['Overhead triceps extension', 5, 'dumbbells', '12'],
+    ['Dumbbell skull crusher', 5, 'dumbbells+bench', '10'], ['Band triceps extension', 5, 'bands', '15'], ['Bench dip', 5, 'bench', '10'], ['Close-grip push-up', 5, '', '8'],
+    ['Plank', 6, '', '30 sec'], ['Side plank', 6, '', '20 sec/side'], ['Dead bug', 6, '', '10/side'], ['Bird dog', 6, '', '8/side'], ['Crunch', 6, '', '15'],
+    ['Bicycle crunch', 6, '', '12/side'], ['Reverse crunch', 6, '', '12'], ['Hollow hold', 6, '', '20 sec'], ['Russian twist', 6, '', '12/side'],
+    ['Mountain climber', 6, '', '20 sec'], ['Hanging knee raise', 6, 'pullup', '10'], ['Cable crunch', 6, 'cable', '12'], ['Pallof press', 6, 'bands', '10/side'],
+    ['Farmer carry', 6, 'dumbbells', '30 sec'],
+    ['Burpee', 7, '', '8'], ['Jump squat', 7, '', '10'], ['Dumbbell thruster', 7, 'dumbbells', '10'], ['Dumbbell clean and press', 7, 'dumbbells', '8'],
+    ['Kettlebell clean and press', 7, 'kettlebell', '8/side'], ['Jumping jacks', 7, '', '30 sec']
+  ];
+  var BY = {}; LIB.forEach(function (x) { BY[x[0].toLowerCase()] = x; });
+
+  /* ---------- day templates (sets|reps) ---------- */
+  var DT = {
+    'Leg day': ['Barbell back squat|4|8', 'Dumbbell Romanian deadlift|3|10', 'Leg press|3|12', 'Walking lunge|3|10/side', 'Leg extension|3|12', 'Calf raise|3|15'],
+    'Push day': ['Barbell bench press|4|8', 'Incline dumbbell press|3|10', 'Dumbbell shoulder press|3|10', 'Lateral raise|3|15', 'Triceps pushdown|3|12'],
+    'Pull day': ['Lat pulldown|4|10', 'Chest-supported row|3|10', 'Cable row|3|12', 'Face pull|3|15', 'Biceps curl|3|12', 'Hammer curl|2|12'],
+    'Upper body': ['Dumbbell bench press|3|10', 'Lat pulldown|3|10', 'Dumbbell shoulder press|3|10', 'Dumbbell row|3|10/side', 'Biceps curl|2|12', 'Triceps pushdown|2|12'],
+    'Lower body': ['Dumbbell goblet squat|3|10', 'Dumbbell Romanian deadlift|3|10', 'Reverse lunge|3|10/side', 'Hip thrust|3|12', 'Calf raise|3|15', 'Plank|2|30 sec'],
+    'Full body': ['Dumbbell goblet squat|3|10', 'Push-up|3|10', 'Dumbbell row|3|10/side', 'Glute bridge|3|12', 'Dumbbell shoulder press|2|10', 'Plank|2|30 sec'],
+    'Glutes & hamstrings': ['Hip thrust|4|10', 'Dumbbell Romanian deadlift|3|10', 'Bulgarian split squat|3|8/side', 'Seated hamstring curl|3|12', 'Band lateral walk|2|12/side'],
+    'Chest & back': ['Dumbbell bench press|4|10', 'Lat pulldown|4|10', 'Incline dumbbell press|3|10', 'Cable row|3|12', 'Dumbbell fly|2|12'],
+    'Shoulders & arms': ['Dumbbell shoulder press|4|10', 'Lateral raise|3|15', 'Rear delt fly|3|15', 'Biceps curl|3|12', 'Overhead triceps extension|3|12', 'Hammer curl|2|12'],
+    'Arms & abs': ['Biceps curl|3|12', 'Triceps pushdown|3|12', 'Hammer curl|3|12', 'Overhead triceps extension|3|12', 'Crunch|3|15', 'Plank|3|30 sec'],
+    'Core': ['Dead bug|3|10/side', 'Plank|3|30 sec', 'Side plank|2|20 sec/side', 'Bird dog|3|8/side', 'Bicycle crunch|3|12/side'],
+    'Home, no equipment': ['Bodyweight squat|3|15', 'Push-up|3|10', 'Reverse lunge|3|10/side', 'Glute bridge|3|12', 'Prone W raise|3|12', 'Plank|3|30 sec', 'Mountain climber|2|20 sec']
+  };
+  /* week templates: S = strength day (template name), C = cardio and stretch, R = rest */
+  var WT = {
+    'Push / Pull / Legs': ['S:Push day', 'S:Pull day', 'S:Leg day', 'C', 'S:Upper body', 'S:Lower body', 'R'],
+    'Upper / Lower (4 days)': ['S:Upper body', 'S:Lower body', 'C', 'S:Upper body', 'S:Lower body', 'C', 'R'],
+    'Full body (3 days)': ['S:Full body', 'C', 'S:Full body', 'R', 'S:Full body', 'C', 'R'],
+    'Body-part split (5 days)': ['S:Chest & back', 'S:Leg day', 'C', 'S:Shoulders & arms', 'S:Glutes & hamstrings', 'S:Core', 'R'],
+    'Home, no equipment (3 days)': ['S:Home, no equipment', 'C', 'S:Home, no equipment', 'R', 'S:Home, no equipment', 'C', 'R']
+  };
+
+  /* ---------- state ---------- */
+  function st() { if (typeof S === 'undefined' || !S) return {}; S.self543 = S.self543 || {}; return S.self543; }
+  function has() { return typeof S !== 'undefined' && !!S && !!S.self543; }
+  function wkOn() { return has() && S.self543.wk === 1 && Array.isArray(S.self543.days); }
+  function mode() { var s = has() ? S.self543 : {}; return s.wk && s.food ? 'self' : s.wk || s.food ? 'mix' : 'coach'; }
+  function sv() { try { save(); } catch (e) { } }
+  function key(i) { return 'ss' + i; }
+  function dayOf(i) { var d = st().days && st().days[i]; return d || { t: 'R', n: 'Rest', m: [] }; }
+
+  /* ---------- gym filter ---------- */
+  function gear() { try { return new Set(trainingEquipment().gear || []); } catch (e) { return new Set(); } }
+  function limits() { try { return effectiveGymRestrictions(trainingEquipment()); } catch (e) { return []; } }
+  function gearOk(req, g) { return !req || req.split('+').every(function (x) { return g.has(x); }); }
+  function moveOk(name, g, rs) {
+    var x = BY[String(name).toLowerCase()];
+    if (x && !gearOk(x[2], g)) return false;
+    try { return gymAllows(name, rs); } catch (e) { return true; }
+  }
+  function gearLabel(req) {
+    if (!req) return 'No equipment';
+    return req.split('+').map(function (k) { try { return equipmentNames[k] || k; } catch (e) { return k; } }).join(' + ');
+  }
+  /* swap a template move the gym cannot do for one it can, same muscle group */
+  function fit(row, g, rs, used) {
+    var p = row.split('|'), n = p[0];
+    if (moveOk(n, g, rs)) return row;
+    try {
+      var alts = exerciseAlternatives[n] || [];
+      for (var i = 1; i < alts.length; i++) { var a = alts[i]; if (gearOk(a[0], g) && a[1] && moveOk(a[1], g, rs) && used.indexOf(a[1]) < 0) return [a[1], p[1], p[2]].join('|'); }
+    } catch (e) { }
+    var x = BY[n.toLowerCase()];
+    if (x) {
+      var c = LIB.filter(function (y) { return y[1] === x[1] && y[0] !== n && used.indexOf(y[0]) < 0 && moveOk(y[0], g, rs); });
+      if (c.length) return [c[0][0], p[1], /sec/.test(p[2]) === /sec/.test(c[0][3]) ? p[2] : c[0][3]].join('|');
+    }
+    return null;
+  }
+  function fitList(rows) {
+    var g = gear(), rs = limits(), out = [], sw = 0;
+    rows.forEach(function (r) { var f = fit(r, g, rs, out.map(function (z) { return z.split('|')[0]; })); if (f) { if (f !== r) sw++; out.push(f); } else sw++; });
+    return { m: out, swapped: sw };
+  }
+
+  /* ---------- wrap the app's plan so everything follows the user's days ---------- */
+  function selfSchedule() { var out = []; for (var i = 0; i < 7; i++) { var d = dayOf(i); out.push(d.t === 'S' && d.m.length ? key(i) : d.t === 'C' ? 'mobility' : 'rest'); } return out; }
+  var _sched = schedule;
+  schedule = function () { return wkOn() ? selfSchedule() : _sched.apply(this, arguments); };
+  if (typeof window.__schedule537 === 'function') {
+    var _s537 = window.__schedule537;
+    window.__schedule537 = function () { return wkOn() ? selfSchedule() : _s537.apply(this, arguments); };
+  }
+  var _exl = exerciseList;
+  exerciseList = function (k) {
+    var m = /^ss([0-6])$/.exec(k);
+    if (m) { var d = has() && S.self543.days ? S.self543.days[+m[1]] : null; return d && d.m ? d.m.slice() : []; }
+    return _exl.apply(this, arguments);
+  };
+  function syncNames() {
+    try {
+      for (var i = 0; i < 7; i++) {
+        var d = wkOn() && S.self543.days[i];
+        if (d && d.t === 'S') { names[key(i)] = d.n || FULL[i] + ' workout'; ex[key(i)] = d.m.slice(); }
+        else { delete names[key(i)]; delete ex[key(i)]; }
+      }
+    } catch (e) { }
+  }
+
+  /* ---------- copy the coach's current week (so self-serve never starts blank) ---------- */
+  function coachWeek() {
+    var s = st(), was = s.wk, out = [];
+    s.wk = 0;
+    try {
+      var sc = schedule();
+      for (var i = 0; i < 7; i++) {
+        var k = sc[i];
+        if (k === 'rest') out.push({ t: 'R', n: 'Rest', m: [] });
+        else if (k === 'mobility') out.push({ t: 'C', n: 'Cardio and stretch', m: [] });
+        else {
+          var l = []; try { l = exerciseList(k); } catch (e) { }
+          l = (Array.isArray(l) ? l : []).filter(function (r) { return typeof r === 'string' && r.split('|').length >= 3; });
+          out.push({ t: 'S', n: (names[k] || 'Workout'), m: l.slice(0, 12) });
+        }
+      }
+    } catch (e) { out = WT['Full body (3 days)'].map(slot); }
+    s.wk = was;
+    return out;
+  }
+  function slot(c) {
+    if (c === 'R') return { t: 'R', n: 'Rest', m: [] };
+    if (c === 'C') return { t: 'C', n: 'Cardio and stretch', m: [] };
+    var nm = c.slice(2); return { t: 'S', n: nm, m: fitList(DT[nm] || []).m };
+  }
+
+  /* ---------- switching modes ---------- */
+  function setMode(wk, food) {
+    var s = st();
+    if (wk && !s.days) s.days = coachWeek();
+    s.wk = wk ? 1 : 0; s.food = food ? 1 : 0; s.asked = 1;
+    syncNames(); sv();
+  }
+
+  /* ---------- styles ---------- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.ss543 h3{font-size:22px;margin:0 0 6px}.ss543 small,.sh543 small{color:#c5d6c9;font-size:15px}' +
+    '.ss543 .dy{display:flex;align-items:center;gap:12px;width:100%;background:transparent;color:#eef5ef;border:0;border-bottom:1px solid #35463b;border-radius:0;padding:14px 2px;text-align:left;font-size:18px;font-weight:600;min-height:56px}' +
+    '.ss543 .dy:last-of-type{border-bottom:0}.ss543 .dy .d{width:44px;font-weight:800;color:#a5ef91}.ss543 .dy .t{flex:1}.ss543 .dy .t small{display:block;font-weight:500}.ss543 .dy.now{background:#223329;border-radius:12px;padding-left:8px}' +
+    '.ss543 .dy .ar{font-size:24px;color:#c5d6c9}.b543{display:block;width:100%;min-height:52px;font-size:18px;margin:8px 0}' +
+    '.seg543{display:flex;gap:8px;margin:10px 0}.seg543 button{flex:1;min-height:52px;font-size:17px;background:#304238;color:#eef5ef}.seg543 button.on{background:#a5ef91;color:#142019}' +
+    '.ch543{display:inline-block;min-height:46px;border-radius:24px;padding:10px 16px;margin:4px 6px 4px 0;font-size:16px;font-weight:700;background:#304238;color:#eef5ef;border:1px solid #42564a}.ch543.on{background:#a5ef91;color:#142019;border-color:#a5ef91}' +
+    '.sh543{font-size:17px}.sh543 h2{font-size:24px;margin:4px 0 8px}.sh543 h3{font-size:19px;margin:16px 0 6px}' +
+    '.mv543{background:#1b2721;border:1px solid #42564a;border-radius:16px;padding:12px;margin:10px 0}.mv543 .nm{font-size:19px;font-weight:800}' +
+    '.mv543 .rw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.mv543 .rw>span{font-size:17px}' +
+    '.st543{display:flex;align-items:center;gap:6px}.st543 button{width:48px;min-height:48px;padding:0;font-size:24px;background:#304238;color:#eef5ef}.st543 b{min-width:36px;text-align:center;font-size:22px}' +
+    '.st543 input{width:110px;margin:0;font-size:19px;text-align:center;font-weight:700}.mv543 .ac{display:flex;gap:8px;margin-top:10px}.mv543 .ac button{flex:1;min-height:46px;background:#304238;color:#eef5ef;font-size:16px}' +
+    '.pk543{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:transparent;color:#eef5ef;border:0;border-bottom:1px solid #35463b;border-radius:0;padding:12px 2px;text-align:left;font-size:18px;min-height:58px}' +
+    '.pk543 small{display:block;font-weight:400}.pk543 .tg{background:#a5ef91;color:#142019;border-radius:10px;padding:6px 12px;font-weight:800;font-size:16px;white-space:nowrap}.pk543 .tg.done{background:transparent;color:#a5ef91}.pk543.no{opacity:.6}' +
+    '.say543{background:#223329;border:1px solid #42564a;border-radius:14px;padding:12px;margin:10px 0;font-size:17px}.ask543 h3{font-size:21px}.ask543 p{font-size:17px}' +
+    '.sh543 input[type=text]{font-size:18px}.sh543 select{font-size:18px;min-height:50px}';
+  document.head.appendChild(css);
+
+  /* ---------- Workout tab: My week card ---------- */
+  function todayIdx() { var d; try { d = new Date(day() + 'T12:00:00'); } catch (e) { d = new Date(); } return (d.getDay() + 6) % 7; }
+  function weekCard() {
+    var ti = todayIdx(), h = '<div style="display:flex;justify-content:space-between;align-items:center"><h3>My week</h3><small>Self-serve</small></div>';
+    for (var i = 0; i < 7; i++) {
+      var d = dayOf(i), sub = d.t === 'S' ? (d.m.length ? d.m.length + ' move' + (d.m.length > 1 ? 's' : '') : 'No moves yet, tap to add') : d.t === 'C' ? 'Any cardio, stretch or yoga' : 'Recovery';
+      var title = d.t === 'S' ? d.n || 'Workout' : d.t === 'C' ? 'Cardio and stretch' : 'Rest';
+      h += '<button class="dy' + (i === ti ? ' now' : '') + '" onclick="self543.edit(' + i + ')"><span class="d">' + DAYS[i] + '</span><span class="t">' + E(title) + '<small>' + E(sub) + '</small></span><span class="ar">›</span></button>';
+    }
+    var td = dayOf(ti);
+    if (td.t === 'S' && td.m.length) h += '<button class="b543" onclick="dashboardStart()">▶ Start today: ' + E(td.n || 'Workout') + '</button>';
+    else if (td.t === 'C') h += '<button class="b543" onclick="c537.cardio()">▶ Today: cardio and stretch</button>';
+    h += '<button class="b543 alt" onclick="self543.weekTpl()">Start my week from a template</button>';
+    h += '<small>Gym: ' + E(gymText()) + '. Moves are filtered to fit it.</small> <button class="alt" style="margin-top:8px;width:100%;min-height:48px" onclick="profileSection598(\'Gym\')">Change my gym and equipment</button>';
+    return h;
+  }
+  function gymText() { try { var t = trainingEquipment(), g = t.gear || []; return (trainingLocations[t.location] ? trainingLocations[t.location][0] : 'My gym') + ' · ' + (g.length ? g.length + ' kinds of equipment' : 'bodyweight only'); } catch (e) { return 'My gym'; } }
+  function decorateWorkout(app) {
+    if (!wkOn()) return;
+    var wk = app.querySelector('.wk538') || app.querySelector('.c537');
+    var card = app.querySelector('.ss543');
+    if (!card) { card = document.createElement('section'); card.className = 'ss543'; if (wk) wk.before(card); else { var tip = app.querySelector('.tip538'); if (tip) tip.after(card); else app.prepend(card); } }
+    var html = weekCard(); if (card.__h !== html) { card.innerHTML = html; card.__h = html; }
+    if (wk && !wk.__ss543) {
+      wk.__ss543 = 1;
+      wk.querySelectorAll('.d537,.more538').forEach(function (x) { x.remove(); });
+      var h3 = wk.querySelector('h3'); if (h3) h3.textContent = 'Cardio and stretch';
+    }
+  }
+
+  /* ---------- day editor ---------- */
+  var cur = null; /* {i, d (working copy)} */
+  function edit(i) { var d = dayOf(i); cur = { i: i, d: { t: d.t, n: d.n, m: d.m.slice() } }; drawEdit(); }
+  function drawEdit() {
+    var d = cur.d, i = cur.i, h = '<div class="sh543"><h2>' + FULL[i] + '</h2>';
+    h += '<div class="seg543">' + [['S', 'Workout'], ['C', 'Cardio & stretch'], ['R', 'Rest']].map(function (x) { return '<button class="' + (d.t === x[0] ? 'on' : '') + '" onclick="self543.type(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>';
+    if (d.t === 'S') {
+      h += '<label>Name this day<input type="text" id="nm543" maxlength="40" value="' + E(d.n) + '" oninput="self543.name(this.value)"></label>';
+      h += '<h3>Start from a template</h3>' + Object.keys(DT).map(function (n) { return '<button class="ch543" onclick="self543.dayTpl(' + J(n) + ')">' + E(n) + '</button>'; }).join('');
+      h += '<h3>Moves (' + d.m.length + ')</h3>';
+      if (!d.m.length) h += '<p>No moves yet. Pick a template above or add moves below.</p>';
+      d.m.forEach(function (r, k) {
+        var p = r.split('|'), x = BY[p[0].toLowerCase()];
+        h += '<div class="mv543"><div class="nm">' + E(p[0]) + '</div>' + (x ? '<small>' + E(GROUPS[x[1]]) + ' · ' + E(gearLabel(x[2])) + '</small>' : '<small>My own move</small>') +
+          '<div class="rw"><span>Sets</span><span class="st543"><button aria-label="Fewer sets" onclick="self543.sets(' + k + ',-1)">−</button><b>' + E(p[1]) + '</b><button aria-label="More sets" onclick="self543.sets(' + k + ',1)">+</button></span></div>' +
+          '<div class="rw"><span>Reps or time</span><span class="st543"><input type="text" maxlength="16" value="' + E(p[2]) + '" onchange="self543.reps(' + k + ',this.value)" aria-label="Reps"></span></div>' +
+          '<div class="ac">' + (k > 0 ? '<button onclick="self543.move(' + k + ',-1)">▲ Up</button>' : '') + (k < d.m.length - 1 ? '<button onclick="self543.move(' + k + ',1)">▼ Down</button>' : '') + '<button onclick="self543.del(' + k + ')">Remove</button></div></div>';
+      });
+      h += '<button class="b543 alt" onclick="self543.pick()">+ Add a move</button>';
+    } else if (d.t === 'C') {
+      h += '<p>A cardio and stretch day. On the day, use Cardio ideas or the Stretch library on the Workout tab, or log any activity.</p>';
+    } else h += '<p>A rest day. Recovery is part of the plan.</p>';
+    var others = DAYS.map(function (n, j) { return j === i ? '' : '<option value="' + j + '">' + FULL[j] + '</option>'; }).join('');
+    h += '<button class="b543" onclick="self543.saveDay()">Save ' + FULL[i] + '</button>';
+    if (d.t === 'S' && d.m.length) h += '<h3>Copy this day</h3><div style="display:flex;gap:8px"><select id="cp543" style="flex:1;margin:0">' + others + '</select><button class="alt" style="min-height:50px" onclick="self543.copy()">Copy</button></div>';
+    h += '<button class="b543 alt" onclick="closeSheet517()">Cancel</button></div>';
+    sheet517(h);
+  }
+  function chg(fn) { fn(cur.d); drawEdit(); }
+  function pickDraw() {
+    var g = gear(), rs = limits(), f = cur.f = cur.f || { g: guessGroup(), all: 0 }, used = cur.d.m.map(function (r) { return r.split('|')[0]; });
+    var h = '<div class="sh543"><h2>Add a move</h2>' + GROUPS.map(function (n, k) { return '<button class="ch543' + (f.g === k ? ' on' : '') + '" onclick="self543.grp(' + k + ')">' + E(n) + '</button>'; }).join('');
+    h += '<div style="margin-top:6px"><button class="ch543' + (!f.all ? ' on' : '') + '" onclick="self543.all(0)">What my gym has</button><button class="ch543' + (f.all ? ' on' : '') + '" onclick="self543.all(1)">All moves</button></div>';
+    var list = LIB.filter(function (x) { return x[1] === f.g; }), shown = 0;
+    list.forEach(function (x) {
+      var ok = moveOk(x[0], g, rs); if (!ok && !f.all) return; shown++;
+      var on = used.indexOf(x[0]) >= 0;
+      h += '<button class="pk543' + (ok ? '' : ' no') + '" onclick="self543.add(' + J(x[0]) + ')"><span>' + E(x[0]) + '<small>' + E(gearLabel(x[2])) + (ok ? '' : ' · not in your gym or limits') + '</small></span><span class="tg' + (on ? ' done' : '') + '">' + (on ? '✓ Added' : 'Add') + '</span></button>';
+    });
+    if (!shown) h += '<p>Nothing in this group fits your gym. Tap "All moves" or change your gym.</p>';
+    h += '<h3>My own move</h3><div style="display:flex;gap:8px"><input type="text" id="own543" maxlength="60" placeholder="Type a name" style="flex:1;margin:0"><button style="min-height:50px" onclick="self543.own()">Add</button></div>';
+    h += '<small>Moves that need equipment you do not have, or that clash with your movement limits, are hidden. Change them in Profile › My Gym.</small>';
+    h += '<button class="b543" onclick="self543.back()">Done, back to ' + FULL[cur.i] + '</button></div>';
+    sheet517(h);
+  }
+  function guessGroup() {
+    var n = (cur.d.n || '').toLowerCase();
+    var map = [[/leg|quad|lower/, 0], [/glute|ham|posterior/, 1], [/chest|push/, 2], [/back|pull/, 3], [/shoulder/, 4], [/arm|bicep|tricep/, 5], [/core|abs/, 6], [/full/, 7]];
+    for (var i = 0; i < map.length; i++) if (map[i][0].test(n)) return map[i][1];
+    return 0;
+  }
+  function addMove(n) {
+    var x = BY[n.toLowerCase()], used = cur.d.m.map(function (r) { return r.split('|')[0].toLowerCase(); });
+    var p = used.indexOf(n.toLowerCase());
+    if (p >= 0) cur.d.m.splice(p, 1); else cur.d.m.push([n, 3, x ? x[3] : '10'].join('|'));
+    if (cur.d.t !== 'S') cur.d.t = 'S';
+    pickDraw();
+  }
+  function saveDay() {
+    var s = st(), d = cur.d;
+    if (!s.days) s.days = coachWeek();
+    if (d.t === 'S' && !d.m.length) { if (!confirmLite()) return; d.t = 'R'; }
+    d.n = d.t === 'S' ? (String(d.n || '').trim().slice(0, 40) || FULL[cur.i] + ' workout') : d.t === 'C' ? 'Cardio and stretch' : 'Rest';
+    s.days[cur.i] = { t: d.t, n: d.n, m: d.m.slice(0, 20) };
+    syncNames(); sv(); closeSheet517(); render();
+  }
+  function confirmLite() { return true; }
+
+  /* ---------- week templates ---------- */
+  function weekTpl() {
+    var h = '<div class="sh543"><h2>Start my week from a template</h2><p>This fills all seven days. You can change any day after. Moves are swapped to fit your gym.</p>';
+    Object.keys(WT).forEach(function (n) {
+      var w = WT[n], days = w.filter(function (c) { return c[0] === 'S'; }).length;
+      h += '<button class="pk543" onclick="self543.useWeek(' + J(n) + ')"><span>' + E(n) + '<small>' + days + ' workout days · ' + w.map(function (c, i) { return DAYS[i] + ' ' + (c === 'R' ? 'rest' : c === 'C' ? 'cardio' : c.slice(2)); }).join(', ') + '</small></span><span class="tg">Use</span></button>';
+    });
+    h += '<button class="pk543" onclick="self543.useWeek(\'coach\')"><span>Copy my coach\'s current week<small>Your coach\'s days and moves, ready to change</small></span><span class="tg">Use</span></button>';
+    h += '<button class="b543 alt" onclick="closeSheet517()">Cancel</button></div>';
+    sheet517(h);
+  }
+  function useWeek(n) {
+    var s = st();
+    s.days = n === 'coach' ? coachWeek() : (WT[n] || []).map(slot);
+    syncNames(); sv(); closeSheet517(); render();
+  }
+
+  /* ---------- "How I use MyFit" sheet ---------- */
+  function modeSheet() {
+    var m = mode(), s = has() ? S.self543 : {};
+    var h = '<div class="sh543"><h2>How I use MyFit</h2><p>Who plans your workouts and meals?</p>' +
+      '<div class="seg543"><button class="' + (m === 'coach' ? 'on' : '') + '" onclick="self543.set(0,0)">Coached</button><button class="' + (m === 'mix' ? 'on' : '') + '" onclick="self543.set(1,0)">Mix</button><button class="' + (m === 'self' ? 'on' : '') + '" onclick="self543.set(1,1)">Self-serve</button></div>';
+    h += m === 'coach' ? '<p><b>Coached:</b> your coach plans your workouts and meals, as MyFit works today.</p>' :
+      m === 'self' ? '<p><b>Self-serve:</b> you build your own workout days and meal plans from MyFit\'s exercises, recipes and templates. MyFit tracks and organizes. Your coach stays in the corner for questions.</p>' :
+        '<p><b>Mix:</b> choose who plans each part.</p>';
+    h += '<h3>Workouts</h3><div class="seg543"><button class="' + (!s.wk ? 'on' : '') + '" onclick="self543.set(0,' + (s.food ? 1 : 0) + ')">Coach plans</button><button class="' + (s.wk ? 'on' : '') + '" onclick="self543.set(1,' + (s.food ? 1 : 0) + ')">I plan</button></div>';
+    h += '<h3>Meals</h3><div class="seg543"><button class="' + (!s.food ? 'on' : '') + '" onclick="self543.set(' + (s.wk ? 1 : 0) + ',0)">Coach plans</button><button class="' + (s.food ? 'on' : '') + '" onclick="self543.set(' + (s.wk ? 1 : 0) + ',1)">I plan</button></div>';
+    if (s.food) h += '<button class="b543" onclick="closeSheet517();openMainTab(\'Food\')">Go to My meals</button>';
+    h += '<p class="say543">Switching never deletes anything. Your gym, allergies, goals, photos, grocery list and history stay the same. Your coach\'s plan comes back as it was if you switch back.</p>';
+    if (s.wk) h += '<button class="b543" onclick="closeSheet517();openMainTab(\'Workout\')">Go to My week</button>';
+    h += '<button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
+    sheet517(h);
+  }
+  function setFromSheet(wk, food) { setMode(wk, food); modeSheet(); render(); }
+
+  /* ---------- Profile row, Settings row, one-time question on the Dashboard ---------- */
+  function label() { var m = mode(); return m === 'coach' ? 'Coached' : m === 'self' ? 'Self-serve' : 'Mix'; }
+  function decorateProfile(app) {
+    var ph = app.querySelector('.ph524'); if (!ph) return;
+    var b = ph.querySelector('.mode543');
+    if (!b) {
+      b = document.createElement('div'); b.className = 'list524 g538 mode543';
+      var anchor = ph.querySelector('.setrow541') || ph.querySelector('.who524');
+      if (anchor) anchor.after(b); else ph.prepend(b);
+    }
+    var html = '<button onclick="self543.sheet()"><div>🧭 How I use MyFit: ' + label() + '<span>Coached, Mix or Self-serve. Who plans your workouts and meals</span></div></button>';
+    if (b.__h !== html) { b.innerHTML = html; b.__h = html; }
+  }
+  function decorateHome(app) {
+    if (has() && S.self543.asked) return;
+    if (app.querySelector('.ask543')) return;
+    try { if (!S.profile || !S.profile.name && !S.profile.goal) return; } catch (e) { return; }
+    var c = document.createElement('section'); c.className = 'ask543';
+    c.innerHTML = '<h3>How do you want to use MyFit?</h3><p>Your coach can plan for you, or you can build your own workouts and meals from MyFit\'s templates. You can change this any time in Profile.</p>' +
+      '<button class="b543" onclick="self543.answer(0)">My coach plans for me</button>' +
+      '<button class="b543 alt" onclick="self543.answer(1)">I will plan my own workouts and meals</button>' +
+      '<button class="b543 alt" onclick="self543.sheet()">Show me the options</button>';
+    var tip = app.querySelector('.tip538'); if (tip) tip.after(c); else app.prepend(c);
+  }
+  if (window.tidy538 && typeof tidy538.settings === 'function') {
+    var _set = tidy538.settings;
+    tidy538.settings = function () {
+      var r = _set.apply(this, arguments);
+      try {
+        var box = document.querySelector('#sheet517 .set541');
+        if (box && !box.querySelector('.mode543b')) {
+          var b = document.createElement('button'); b.className = 'row541 mode543b';
+          b.innerHTML = '<span>How I use MyFit: ' + E(label()) + '<small>Coached, Mix or Self-serve</small></span>';
+          b.onclick = function () { modeSheet(); };
+          var g = box.querySelector('.gh538'); if (g) g.after(b); else box.appendChild(b);
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ---------- run after each redraw (after tidy) ---------- */
+  var busy = false;
+  function decorate() {
+    if (busy) return; busy = true;
+    try {
+      var app = document.getElementById('app'); if (!app) return;
+      syncNames();
+      var t = typeof tab === 'string' ? tab : '';
+      if (wkOn()) app.querySelectorAll('b,strong').forEach(function (x) { if (/^Coach.s target:/.test(x.textContent)) x.textContent = 'Your target:'; });
+      if (t === 'Workout') decorateWorkout(app);
+      else if (t === 'Profile') decorateProfile(app);
+      else if (t === 'Home') decorateHome(app);
+    } catch (e) { if (window.console) console.warn('self543', e); }
+    finally { if (obs) obs.takeRecords(); busy = false; }
+  }
+  var appEl = document.getElementById('app'), obs = null;
+  if (appEl) { obs = new MutationObserver(decorate); obs.observe(appEl, { childList: true }); }
+
+  window.self543 = {
+    sheet: modeSheet, set: setFromSheet, edit: edit, weekTpl: weekTpl, useWeek: useWeek,
+    answer: function (w) { if (w) { setMode(1, 1); openMainTab('Workout'); } else { setMode(0, 0); render(); } },
+    type: function (t) { chg(function (d) { d.t = t; if (t === 'S' && (!d.n || d.n === 'Rest' || d.n === 'Cardio and stretch')) d.n = ''; }); },
+    name: function (v) { cur.d.n = v; },
+    dayTpl: function (n) { var f = fitList(DT[n] || []); cur.d.m = f.m; cur.d.n = n; cur.d.t = 'S'; drawEdit(); },
+    sets: function (k, d) { chg(function (x) { var p = x.m[k].split('|'); p[1] = Math.max(1, Math.min(10, (+p[1] || 3) + d)); x.m[k] = p.join('|'); }); },
+    reps: function (k, v) { v = String(v).replace(/[|\r\n]/g, '').trim().slice(0, 16) || '10'; var p = cur.d.m[k].split('|'); p[2] = v; cur.d.m[k] = p.join('|'); },
+    move: function (k, d) { chg(function (x) { var j = k + d; if (j < 0 || j >= x.m.length) return; var t = x.m[k]; x.m[k] = x.m[j]; x.m[j] = t; }); },
+    del: function (k) { chg(function (x) { x.m.splice(k, 1); }); },
+    pick: function () { var n = document.getElementById('nm543'); if (n) cur.d.n = n.value; cur.f = null; pickDraw(); },
+    grp: function (k) { cur.f.g = k; pickDraw(); }, all: function (v) { cur.f.all = v; pickDraw(); },
+    add: addMove,
+    own: function () { var i = document.getElementById('own543'), v = i ? String(i.value).replace(/[|\r\n]/g, '').trim().slice(0, 60) : ''; if (!v) return; if (cur.d.m.some(function (r) { return r.split('|')[0].toLowerCase() === v.toLowerCase(); })) return pickDraw(); cur.d.m.push(v + '|3|10'); cur.d.t = 'S'; pickDraw(); },
+    back: drawEdit, saveDay: saveDay,
+    copy: function () { var j = +document.getElementById('cp543').value, s = st(); var n = document.getElementById('nm543'); if (n) cur.d.n = n.value; saveDay(); s.days[j] = { t: 'S', n: s.days[cur.i].n, m: s.days[cur.i].m.slice() }; syncNames(); sv(); render(); },
+    _t: { LIB: LIB, DT: DT, WT: WT, fitList: fitList, schedule: selfSchedule, mode: mode }
+  };
+  syncNames();
+  decorate();
+})();
+;window.__myfitFeatures++;
+
+/* ===== selfmeals.0f6d4df348.js ===== */
+/* MyFit 5.44.0: self-serve mode, part 2 (meals).
+   When "Meals: I plan" is on (Self-serve or Mix), Food shows a "My meals" card: Today, Week and Templates.
+   The user picks MyFit recipes or their own meals for each slot. 19 day templates and 5 week templates fill days
+   from recipes that pass their diet and allergy settings. planned() is wrapped, so Food, the Planner calendar and the
+   grocery list follow the user's choices. Own meals are kept per profile in S.self543.own and keep their own grams.
+   Data: S.self543.mp {"YYYY-MM-DD|Meal": "recipe name"}. Offline, no network. */
+(function () {
+  "use strict";
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var J = function (v) { return E(JSON.stringify(v)); };
+  var MEALS = (typeof mealTypes !== 'undefined' && mealTypes) || ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+  var ORDER = ['Breakfast', 'Lunch', 'Snack', 'Dinner'].filter(function (m) { return MEALS.indexOf(m) >= 0; });
+  var DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], DF = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var OWN = 'My meals';
+
+  function has() { return typeof S !== 'undefined' && !!S && !!S.self543; }
+  function on() { return has() && S.self543.food === 1; }
+  function st() { S.self543 = S.self543 || {}; return S.self543; }
+  function mp() { var s = st(); s.mp = s.mp || {}; return s.mp; }
+  function sv() { try { save(); } catch (e) { } }
+
+  /* ---------- own meals live in recipes[] (cuisine "My meals"), visible only to their profile ---------- */
+  var ownIdx = {};
+  function syncOwn() {
+    if (!has() || !Array.isArray(S.self543.own)) return;
+    S.self543.own.forEach(function (o) {
+      var r = ownIdx[o.n];
+      if (r == null) { r = recipes.length; recipes.push([OWN, o.n, o.it.slice(), 'Your own meal.', o.m.slice()]); ownIdx[o.n] = r; }
+      else { recipes[r][2] = o.it.slice(); recipes[r][4] = o.m.slice(); }
+    });
+  }
+  function mine(r) { return has() && Array.isArray(S.self543.own) && S.self543.own.some(function (o) { return o.n === r[1]; }); }
+  var _picks = picks;
+  picks = function () { var a = _picks.apply(this, arguments); return a.filter(function (x) { return x.r[0] !== OWN || (on() && mine(x.r)); }); };
+  var _ri = recipeItems;
+  recipeItems = function (r) {
+    if (r && r[0] === OWN) {
+      return r[2].map(function (z) { var f = foods.find(function (q) { return q[0] === z[0]; }); if (!f) throw Error('Missing ingredient: ' + z[0]); return { name: z[0], g: z[1], k: f[1], p: f[2], c: f[3], f: f[4], source: 'My own meal' }; });
+    }
+    return _ri.apply(this, arguments);
+  };
+
+  /* ---------- planned() follows the user's plan ---------- */
+  var byName = null;
+  function idxOf(name) {
+    if (!byName || byName.n !== recipes.length) { byName = { n: recipes.length, m: {} }; recipes.forEach(function (r, i) { if (!(r[1] in byName.m)) byName.m[r[1]] = i; }); }
+    return byName.m[name];
+  }
+  function usable(r, meal) { try { return r && r[4].indexOf(meal) >= 0 && (r[0] === OWN ? mine(r) : recipeAllowed(r)) && r[2].every(function (z) { return foods.some(function (f) { return f[0] === z[0]; }); }); } catch (e) { return false; } }
+  function chosen(d, meal) {
+    if (!on()) return null;
+    var n = mp()[d + '|' + meal]; if (!n) return null;
+    var i = idxOf(n), r = recipes[i];
+    return usable(r, meal) ? { r: r, i: i } : null;
+  }
+  var _planned = planned;
+  planned = function (d, meal) { var c = chosen(d, meal); return c || _planned.apply(this, arguments); };
+  /* Swap on the Food tab writes to the user's plan in self-serve */
+  if (typeof swapRecipe === 'function') {
+    var _swap = swapRecipe;
+    swapRecipe = function (i) {
+      if (!on()) return _swap.apply(this, arguments);
+      var meal = activeMeal(), r = recipes[i]; if (!usable(r, meal)) return;
+      mp()[day() + '|' + meal] = r[1]; sv(); render();
+    };
+  }
+
+  /* ---------- recipe facts for templates ---------- */
+  var MEAT = /chicken|beef|pork|turkey|lamb|goat|ham\b|bacon|sausage|veal|oxtail|salami|pepperoni|prosciutto|chorizo/;
+  var FISH = /salmon|tuna|cod|shrimp|fish|tilapia|sardine|mackerel|prawn|saltfish|crab|mussel|scallop|trout|halibut|haddock/;
+  var info = {};
+  function I(i) {
+    if (info[i]) return info[i];
+    var r = recipes[i], k = 0, p = 0, c = 0, names = r[2].map(function (z) { return z[0]; }).join(' ');
+    r[2].forEach(function (z) { var f = foods.find(function (q) { return q[0] === z[0]; }); if (f) { k += z[1] * f[1] / 100; p += z[1] * f[2] / 100; c += z[1] * f[3] / 100; } });
+    var t = {}; try { t = tagsOf521(r) || {}; } catch (e) { }
+    var plant = false; try { plant = plantRecipes.has(r) || (typeof reviewedPlantMeals !== 'undefined' && reviewedPlantMeals.has(r[1])); } catch (e) { }
+    return info[i] = { k: k, pr: k ? p * 4 / k : 0, cr: k ? c * 4 / k : 0, p: p, time: t.time || 30, batch: !!t.batch, kid: !!t.kid, cost: t.cost || 'Medium', lean: !!t.lean, plant: plant || (!MEAT.test(names) && !FISH.test(names) && !/egg|milk|cheese|yogurt|butter|cream|honey/.test(names)), meat: MEAT.test(names), fish: FISH.test(names), cu: r[0] };
+  }
+  var ASIA = /Japanese|Chinese|Korean|Thai|Vietnamese|Asian/;
+  var COST = { Low: 0, Medium: 1, High: 2 };
+  /* day templates: [name, one-line description, filter(info, meal), score(info) higher is better] */
+  var DT = [
+    ['High protein', 'The most protein per calorie', null, function (x) { return x.pr; }],
+    ['Muscle gain', 'Hearty, protein-rich meals', null, function (x) { return x.p + x.k / 40; }],
+    ['Lighter day', 'Lean meals, lower calorie density', function (x) { return x.lean; }, function (x) { return x.pr - x.k / 2000; }],
+    ['Low carb', 'Fewer carbs, more protein and fat', function (x) { return x.cr < .3; }, function (x) { return -x.cr; }],
+    ['Budget', 'Lowest-cost recipes', function (x) { return x.cost === 'Low'; }, function (x) { return -COST[x.cost] + x.pr; }],
+    ['Quick, 20 minutes or less', 'Fast to make', function (x) { return x.time <= 20; }, function (x) { return -x.time; }],
+    ['Meal prep friendly', 'Cook once, eat twice', function (x) { return x.batch; }, function (x) { return x.pr; }],
+    ['Plant-based', 'No meat, fish, eggs or dairy', function (x) { return x.plant; }, function (x) { return x.pr; }],
+    ['Vegetarian', 'No meat or fish', function (x) { return !x.meat && !x.fish; }, function (x) { return x.pr; }],
+    ['Pescatarian', 'Fish and seafood, no meat', function (x, m) { return !x.meat && (x.fish || m === 'Breakfast' || m === 'Snack'); }, function (x) { return (x.fish ? 1 : 0) + x.pr; }],
+    ['Kid and family friendly', 'Familiar meals the whole family eats', function (x) { return x.kid; }, function (x) { return x.pr; }],
+    ['Everyday staples', 'Simple everyday meals', function (x) { return x.cu === 'Everyday'; }, function (x) { return -x.time; }],
+    ['Caribbean', 'Island flavours', function (x) { return x.cu === 'Caribbean'; }, null],
+    ['Indian-inspired', 'Curries, dals and more', function (x) { return x.cu === 'Indian-inspired'; }, null],
+    ['Mexican', 'Bowls, tacos and beans', function (x) { return x.cu === 'Mexican'; }, null],
+    ['Italian', 'Pasta, risotto and more', function (x) { return x.cu === 'Italian'; }, null],
+    ['Mediterranean', 'Olive oil, grains and greens', function (x) { return x.cu === 'Mediterranean'; }, null],
+    ['East Asian', 'Japanese, Chinese, Korean, Thai, Vietnamese', function (x) { return ASIA.test(x.cu); }, null],
+    ['African', 'Stews, jollof and more', function (x) { return x.cu === 'African'; }, null],
+    ['Canadian comfort', 'Hearty Canadian favourites', function (x) { return x.cu === 'Canadian-inspired'; }, null]
+  ];
+  var DTM = {}; DT.forEach(function (t) { DTM[t[0]] = t; });
+  /* candidates for a meal under a template, best first (seeded shuffle when the template has no score) */
+  function cands(tn, meal, seed) {
+    var t = DTM[tn], all = picks(meal).filter(function (x) { return x.r[0] !== OWN; });
+    var ok = t && t[2] ? all.filter(function (x) { return t[2](I(x.i), meal); }) : all;
+    var fell = false;
+    if (ok.length < 2) { ok = all; fell = true; }
+    var sc = t && t[3];
+    ok = ok.map(function (x) { return { x: x, s: sc && !fell ? t[3](I(x.i)) : ((x.i * 2654435761 + seed * 97) >>> 0) % 1000 }; });
+    ok.sort(function (a, b) { return b.s - a.s; });
+    return ok.map(function (o) { return o.x; });
+  }
+  /* fill days (array of date strings) with a template, varied across days */
+  function fillDays(tn, dates) {
+    var m = mp(), used = {};
+    dates.forEach(function (d, k) {
+      var today = {};
+      ORDER.forEach(function (meal) {
+        var c = cands(tn, meal, k + 1), top = c.slice(0, Math.max(1, Math.min(c.length, 12)));
+        var pick = null, j, cand;
+        for (j = 0; j < top.length && !pick; j++) { cand = top[(j + k) % top.length]; if (!used[cand.r[1]] && !today[cand.r[1]]) pick = cand; }
+        for (j = 0; j < c.length && !pick; j++) { cand = c[j]; if (!used[cand.r[1]] && !today[cand.r[1]]) pick = cand; }
+        for (j = 0; j < top.length && !pick; j++) { cand = top[(j + k) % top.length]; if (!today[cand.r[1]]) pick = cand; }
+        pick = pick || top[k % top.length];
+        if (pick) { m[d + '|' + meal] = pick.r[1]; used[pick.r[1]] = 1; today[pick.r[1]] = 1; }
+      });
+    });
+  }
+  var WT = [
+    ['Something different every day', 'A new recipe for every meal, all week', function (w) { fillDays('', w); }],
+    ['World tour', 'A different cuisine each day', function (w) { ['Caribbean', 'Indian-inspired', 'Mexican', 'Italian', 'East Asian', 'Mediterranean', 'African'].forEach(function (t, k) { fillDays(t, [w[k]]); }); }],
+    ['Meal prep week, cook twice', 'Same lunch and dinner Mon to Wed, then Thu to Sun', function (w) {
+      fillDays('Meal prep friendly', [w[0], w[3]]); var m = mp();
+      ['Lunch', 'Dinner'].forEach(function (meal) { [1, 2].forEach(function (k) { m[w[k] + '|' + meal] = m[w[0] + '|' + meal]; }); [4, 5, 6].forEach(function (k) { m[w[k] + '|' + meal] = m[w[3] + '|' + meal]; }); });
+      ['Breakfast', 'Snack'].forEach(function (meal) { var c = cands('High protein', meal, 3); w.forEach(function (d, k) { if (c.length) m[d + '|' + meal] = c[k % Math.min(2, c.length)].r[1]; }); });
+    }],
+    ['Budget week', 'Low-cost recipes all week', function (w) { fillDays('Budget', w); }],
+    ['High-protein week', 'Protein-first meals all week', function (w) { fillDays('High protein', w); }],
+    ['Weekday quick, weekend cooking', 'Fast meals Mon to Fri, something special at the weekend', function (w) { fillDays('Quick, 20 minutes or less', w.slice(0, 5)); fillDays('', w.slice(5)); }]
+  ];
+
+  /* ---------- helpers ---------- */
+  function addD(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+  var off = 0;
+  function week() { var d = day(), x = new Date(d + 'T12:00:00'), k = (x.getDay() + 6) % 7, s = addD(d, off * 7 - k), o = []; for (var i = 0; i < 7; i++) o.push(addD(s, i)); return o; }
+  function nut(r, meal) { try { var it = recipeItems(r, meal, true), t = totals(it); return Math.round(t[0]) + ' kcal · ' + Math.round(t[1]) + ' g protein'; } catch (e) { return ''; } }
+  function prune() { var m = mp(), cut = addD(day(), -60); Object.keys(m).forEach(function (k) { if (k.slice(0, 10) < cut) delete m[k]; }); }
+  function pretty(d) { var x = new Date(d + 'T12:00:00'); return DF[(x.getDay() + 6) % 7] + ' ' + x.getDate(); }
+
+  /* ---------- styles ---------- */
+  var css = document.createElement('style');
+  css.textContent = '.sm544 h3{font-size:22px;margin:0 0 6px}.sm544 small,.sh544 small{color:#c5d6c9;font-size:15px}' +
+    '.sl544{display:flex;align-items:center;gap:12px;width:100%;background:transparent;color:#eef5ef;border:0;border-bottom:1px solid #35463b;border-radius:0;padding:12px 2px;text-align:left;font-size:18px;min-height:60px}' +
+    '.sl544 .m{width:92px;font-weight:800;color:#a5ef91;font-size:16px}.sl544 .t{flex:1;font-weight:600}.sl544 .t small{display:block;font-weight:400}.sl544 .ar{font-size:24px;color:#c5d6c9}.sl544 .sg{color:#f2c58b;font-weight:600}' +
+    '.sh544{font-size:17px}.sh544 h2{font-size:24px;margin:4px 0 8px}.sh544 h3{font-size:19px;margin:16px 0 6px}.sh544 input[type=text],.sh544 input[type=search],.sh544 select{font-size:18px;min-height:50px}' +
+    '.ing544{display:flex;gap:8px;align-items:center}.ing544 input{margin:4px 0}.ing544 .g{width:96px;flex:none}.ing544 button{min-height:48px;width:48px;padding:0;background:#304238;color:#eef5ef;font-size:20px}';
+  document.head.appendChild(css);
+
+  /* ---------- Food tab card ---------- */
+  var view = 'Today';
+  function card() {
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center"><h3>My meals</h3><small>You plan</small></div>';
+    h += '<div class="seg543">' + ['Today', 'Week', 'Templates'].map(function (v) { return '<button class="' + (view === v ? 'on' : '') + '" onclick="selfMeals544.view(\'' + v + '\')">' + v + '</button>'; }).join('') + '</div>';
+    if (view === 'Today') {
+      var d = day();
+      h += '<small>' + E(pretty(d)) + '</small>';
+      ORDER.forEach(function (meal) { h += slotRow(d, meal); });
+      h += '<button class="b543 alt" onclick="selfMeals544.dayTpls(' + J(d) + ')">Fill today from a template</button>';
+    } else if (view === 'Week') {
+      h += '<div class="seg543"><button class="' + (!off ? 'on' : '') + '" onclick="selfMeals544.off(0)">This week</button><button class="' + (off ? 'on' : '') + '" onclick="selfMeals544.off(1)">Next week</button></div>';
+      week().forEach(function (d, k) {
+        var mine = ORDER.filter(function (meal) { return !!chosen(d, meal); }).length;
+        h += '<button class="sl544" onclick="selfMeals544.day(' + J(d) + ')"><span class="m">' + DN[k] + ' ' + new Date(d + 'T12:00:00').getDate() + '</span><span class="t">' + (mine ? mine + ' of ' + ORDER.length + ' meals chosen' : '<span class="sg">Not planned yet</span>') + '<small>' + E(ORDER.map(function (meal) { var p = planned(d, meal); return p ? p.r[1] : ''; }).filter(Boolean).slice(0, 2).join(', ')) + '</small></span><span class="ar">›</span></button>';
+      });
+      h += '<button class="b543" onclick="selfMeals544.groceries()">Open my grocery list for this week</button>';
+    } else {
+      h += '<div class="seg543"><button class="' + (!off ? 'on' : '') + '" onclick="selfMeals544.off(0)">This week</button><button class="' + (off ? 'on' : '') + '" onclick="selfMeals544.off(1)">Next week</button></div>';
+      h += '<h3 style="font-size:19px;margin-top:6px">Plan the whole week</h3>';
+      WT.forEach(function (t, k) { h += '<button class="pk543" onclick="selfMeals544.useWeek(' + k + ')"><span>' + E(t[0]) + '<small>' + E(t[1]) + '</small></span><span class="tg">Use</span></button>'; });
+      h += '<h3 style="font-size:19px">Day templates (' + DT.length + ')</h3><small>Use one for today or for the whole week. Recipes follow your diet and allergy settings.</small>';
+      DT.forEach(function (t) { h += '<button class="pk543" onclick="selfMeals544.tplWhere(' + J(t[0]) + ')"><span>' + E(t[0]) + '<small>' + E(t[1]) + '</small></span><span class="tg">Use</span></button>'; });
+    }
+    h += '<button class="b543 alt" onclick="selfMeals544.ownList()">My own meals (' + ((st().own || []).length) + ')</button>';
+    return h;
+  }
+  function slotRow(d, meal) {
+    var c = chosen(d, meal), p = c || planned(d, meal);
+    var t = p ? E(p.r[1]) : 'Nothing planned';
+    var sub = c ? nut(c.r, meal) : p ? '<span class="sg">MyFit suggestion, tap to choose</span>' : 'Tap to choose';
+    return '<button class="sl544" onclick="selfMeals544.slot(' + J(d) + ',' + J(meal) + ')"><span class="m">' + meal + '</span><span class="t">' + t + '<small>' + sub + '</small></span><span class="ar">›</span></button>';
+  }
+  function decorateFood(app) {
+    if (!on()) return;
+    if (typeof foodPage !== 'undefined' && foodPage !== 'Today') return;
+    var c = app.querySelector('.sm544');
+    if (!c) { c = document.createElement('section'); c.className = 'sm544'; var tip = app.querySelector('.tip538'); if (tip) tip.after(c); else app.prepend(c); }
+    var h = card(); if (c.__h !== h) { c.innerHTML = h; c.__h = h; }
+  }
+
+  /* ---------- sheets ---------- */
+  var cur = null; /* {d, meal, f, q} */
+  var FIL = ['All', 'High protein', 'Quick, 20 minutes or less', 'Budget', 'Plant-based', 'My own meals'];
+  function slotSheet(d, meal) {
+    cur = cur && cur.d === d && cur.meal === meal ? cur : { d: d, meal: meal, f: 'All', q: '' };
+    var c = chosen(d, meal);
+    var h = '<div class="sh544 sh543"><h2>' + E(pretty(d)) + ' · ' + E(meal) + '</h2>';
+    h += c ? '<p>Chosen: <b>' + E(c.r[1]) + '</b><br><small>' + E(nut(c.r, meal)) + '</small></p>' : '<p><small>Not chosen yet. MyFit shows a suggestion until you pick.</small></p>';
+    h += '<input type="search" id="q544" placeholder="Search recipes" value="' + E(cur.q) + '" oninput="selfMeals544.q(this.value)">';
+    h += '<div>' + FIL.map(function (f) { return '<button class="ch543' + (cur.f === f ? ' on' : '') + '" onclick="selfMeals544.f(' + J(f) + ')">' + E(f === 'Quick, 20 minutes or less' ? 'Quick' : f) + '</button>'; }).join('') + '</div>';
+    h += '<div id="list544">' + list() + '</div>';
+    h += '<button class="b543 alt" onclick="selfMeals544.build(' + J(meal) + ')">+ Build my own meal</button>';
+    if (c) h += '<button class="b543 alt" onclick="selfMeals544.clear()">Clear, use MyFit\'s suggestion</button>';
+    h += '<button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
+    sheet517(h);
+  }
+  function list() {
+    var meal = cur.meal, q = cur.q.trim().toLowerCase(), all;
+    if (cur.f === 'My own meals') all = picks(meal).filter(function (x) { return x.r[0] === OWN; });
+    else if (cur.f === 'All') all = picks(meal).slice().sort(function (a, b) { return a.r[1].localeCompare(b.r[1]); });
+    else all = cands(cur.f, meal, 1);
+    if (q) all = all.filter(function (x) { return x.r[1].toLowerCase().indexOf(q) >= 0 || x.r[0].toLowerCase().indexOf(q) >= 0 || x.r[2].some(function (z) { return z[0].indexOf(q) >= 0; }); });
+    var total = all.length, ch = chosen(cur.d, meal), h = '';
+    all.slice(0, 40).forEach(function (x) {
+      var on1 = ch && ch.i === x.i;
+      h += '<button class="pk543" onclick="selfMeals544.set(' + x.i + ')"><span>' + E(x.r[1]) + '<small>' + E(x.r[0]) + ' · ' + E(nut(x.r, meal)) + '</small></span><span class="tg' + (on1 ? ' done' : '') + '">' + (on1 ? '✓ Chosen' : 'Choose') + '</span></button>';
+    });
+    if (!total) h += '<p>No recipes match. Try another filter, or build your own meal.</p>';
+    else if (total > 40) h += '<p><small>Showing 40 of ' + total + '. Search to narrow it down.</small></p>';
+    return h;
+  }
+  var qt = 0;
+  function daySheet(d) {
+    var h = '<div class="sh544 sh543"><h2>' + E(pretty(d)) + '</h2>';
+    ORDER.forEach(function (meal) { h += slotRow(d, meal); });
+    h += '<button class="b543 alt" onclick="selfMeals544.dayTpls(' + J(d) + ')">Fill this day from a template</button>';
+    h += '<h3>Copy this day</h3><div style="display:flex;gap:8px"><select id="cp544" style="flex:1;margin:0"><option value="week">To every day this week</option>' + week().map(function (x, k) { return x === d ? '' : '<option value="' + x + '">To ' + DF[k] + '</option>'; }).join('') + '</select><button style="min-height:50px" onclick="selfMeals544.copy(' + J(d) + ')">Copy</button></div>';
+    h += '<button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
+    sheet517(h);
+  }
+  function dayTpls(d) {
+    var h = '<div class="sh544 sh543"><h2>Fill ' + E(pretty(d)) + '</h2><small>Replaces this day\'s meals. You can change any meal after.</small>';
+    DT.forEach(function (t) { h += '<button class="pk543" onclick="selfMeals544.fill(' + J(t[0]) + ',' + J(d) + ')"><span>' + E(t[0]) + '<small>' + E(t[1]) + '</small></span><span class="tg">Use</span></button>'; });
+    h += '<button class="b543 alt" onclick="closeSheet517()">Cancel</button></div>';
+    sheet517(h);
+  }
+  function tplWhere(tn) {
+    var h = '<div class="sh544 sh543"><h2>' + E(tn) + '</h2><p>' + E(DTM[tn][1]) + '. Where should it go?</p>' +
+      '<button class="b543" onclick="selfMeals544.fill(' + J(tn) + ',\'week\')">' + (off ? 'Next' : 'This') + ' week, a different recipe each day</button>' +
+      '<button class="b543 alt" onclick="selfMeals544.fill(' + J(tn) + ',' + J(day()) + ')">Today only</button>' +
+      '<button class="b543 alt" onclick="closeSheet517()">Cancel</button></div>';
+    sheet517(h);
+  }
+  /* own meal builder */
+  var ob = null;
+  function build(meal, n) {
+    var o = n != null ? (st().own || [])[n] : null;
+    ob = o ? { k: n, n: o.n, m: o.m.slice(), it: o.it.map(function (z) { return z.slice(); }) } : { k: null, n: '', m: [meal || 'Lunch'], it: [['', 100]] };
+    drawBuild();
+  }
+  function drawBuild() {
+    var h = '<div class="sh544 sh543"><h2>' + (ob.k == null ? 'Build my own meal' : 'Edit my meal') + '</h2>';
+    h += '<label>Meal name<input type="text" id="on544" maxlength="50" value="' + E(ob.n) + '" oninput="selfMeals544.ob(\'n\',this.value)"></label>';
+    h += '<h3>Good for</h3>' + ORDER.map(function (m) { return '<button class="ch543' + (ob.m.indexOf(m) >= 0 ? ' on' : '') + '" onclick="selfMeals544.obm(' + J(m) + ')">' + m + '</button>'; }).join('');
+    h += '<h3>Ingredients</h3><small>Type a food from MyFit\'s list, then the grams.</small><datalist id="fd544">' + foods.map(function (f) { return '<option value="' + E(f[0]) + '">'; }).join('') + '</datalist>';
+    ob.it.forEach(function (z, k) {
+      h += '<div class="ing544"><input type="text" list="fd544" placeholder="Food" value="' + E(z[0]) + '" onchange="selfMeals544.obi(' + k + ',0,this.value)"><input class="g" type="text" inputmode="numeric" value="' + E(z[1]) + '" onchange="selfMeals544.obi(' + k + ',1,this.value)" aria-label="Grams"><button aria-label="Remove" onclick="selfMeals544.obx(' + k + ')">×</button></div>';
+    });
+    h += '<button class="b543 alt" onclick="selfMeals544.oba()">+ Add an ingredient</button>';
+    var good = ob.it.filter(function (z) { return z[0] && foods.some(function (f) { return f[0] === z[0]; }) && +z[1] > 0; });
+    if (good.length) { var k = 0, p = 0; good.forEach(function (z) { var f = foods.find(function (q) { return q[0] === z[0]; }); k += z[1] * f[1] / 100; p += z[1] * f[2] / 100; }); h += '<p class="say543">Total: <b>' + Math.round(k) + ' kcal · ' + Math.round(p) + ' g protein</b></p>'; }
+    var bad = ob.it.filter(function (z) { return z[0] && !foods.some(function (f) { return f[0] === z[0]; }); });
+    if (bad.length) h += '<p class="say543">Not in MyFit\'s food list: ' + E(bad.map(function (z) { return z[0]; }).join(', ')) + '. Pick a food from the suggestions.</p>';
+    if (ob.err) h += '<p class="say543" style="border-color:#f2c58b;color:#f7d9b0">' + E(ob.err) + '</p>';
+    h += '<button class="b543" onclick="selfMeals544.obs()">Save my meal</button><button class="b543 alt" onclick="' + (cur ? 'selfMeals544.slot(' + J(cur.d) + ',' + J(cur.meal) + ')' : 'closeSheet517()') + '">Cancel</button></div>';
+    sheet517(h);
+  }
+  function saveOwn() {
+    var n = String(ob.n || '').replace(/[|\r\n<>]/g, '').trim().slice(0, 50);
+    var it = ob.it.filter(function (z) { return z[0] && foods.some(function (f) { return f[0] === z[0]; }) && +z[1] > 0; }).map(function (z) { return [z[0], Math.min(2000, Math.round(+z[1]))]; });
+    ob.err = !n ? 'Give your meal a name.' : !it.length ? 'Add at least one food from MyFit\'s list, with grams.' : !ob.m.length ? 'Pick at least one meal it is good for.' : '';
+    if (ob.err) return drawBuild();
+    var s = st(); s.own = s.own || [];
+    var clash = recipes.some(function (r) { return r[1] === n && r[0] !== OWN; }) || s.own.some(function (o, k) { return o.n === n && k !== ob.k; });
+    if (clash) { ob.n = n + ' (mine)'; n = ob.n; }
+    var o = { n: n, m: ob.m.slice(), it: it };
+    if (ob.k == null) s.own.push(o); else { var old = s.own[ob.k].n; s.own[ob.k] = o; if (old !== n) { var m = mp(); Object.keys(m).forEach(function (k) { if (m[k] === old) m[k] = n; }); delete ownIdx[old]; } }
+    syncOwn(); byName = null;
+    if (cur && ob.k == null && o.m.indexOf(cur.meal) >= 0) mp()[cur.d + '|' + cur.meal] = n;
+    sv(); render();
+    if (cur) slotSheet(cur.d, cur.meal); else ownList();
+  }
+  function ownList() {
+    cur = null;
+    var own = st().own || [], h = '<div class="sh544 sh543"><h2>My own meals</h2>';
+    if (!own.length) h += '<p>None yet. Build a meal from MyFit\'s food list and it shows up when you choose meals.</p>';
+    own.forEach(function (o, k) { h += '<button class="pk543" onclick="selfMeals544.build(null,' + k + ')"><span>' + E(o.n) + '<small>' + E(o.m.join(', ')) + ' · ' + o.it.length + ' ingredients</small></span><span class="tg">Edit</span></button>'; });
+    h += '<button class="b543" onclick="selfMeals544.build(\'Lunch\')">+ Build my own meal</button><button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
+    sheet517(h);
+  }
+
+  /* ---------- after each redraw (after tidy and the workout layer) ---------- */
+  var busy = false, obs = null;
+  function decorate() {
+    if (busy) return; busy = true;
+    try { var app = document.getElementById('app'); if (app && typeof tab === 'string' && tab === 'Food') decorateFood(app); }
+    catch (e) { if (window.console) console.warn('selfmeals544', e); }
+    finally { if (obs) obs.takeRecords(); busy = false; }
+  }
+  var appEl = document.getElementById('app');
+  if (appEl) { obs = new MutationObserver(decorate); obs.observe(appEl, { childList: true }); }
+  /* own meals for the active profile (also after a profile switch, which redraws) */
+  var _render = render;
+  render = function () { try { syncOwn(); } catch (e) { } return _render.apply(this, arguments); };
+
+  window.selfMeals544 = {
+    view: function (v) { view = v; render(); },
+    slot: function (d, meal) { cur = null; slotSheet(d, meal); },
+    day: daySheet, dayTpls: dayTpls, tplWhere: tplWhere,
+    q: function (v) { cur.q = v; clearTimeout(qt); qt = setTimeout(function () { var l = document.getElementById('list544'); if (l) l.innerHTML = list(); }, 200); },
+    f: function (v) { cur.f = v; var q = document.getElementById('q544'); if (q) cur.q = q.value; slotSheet(cur.d, cur.meal); },
+    set: function (i) { var r = recipes[i]; if (!usable(r, cur.meal)) return; mp()[cur.d + '|' + cur.meal] = r[1]; prune(); sv(); var d = cur.d; render(); closeSheet517(); if (view === 'Week') daySheet(d); },
+    clear: function () { delete mp()[cur.d + '|' + cur.meal]; sv(); render(); slotSheet(cur.d, cur.meal); },
+    fill: function (tn, where) { fillDays(DTM[tn] ? tn : '', where === 'week' ? week() : [where]); prune(); sv(); closeSheet517(); render(); },
+    useWeek: function (k) { WT[k][2](week()); prune(); sv(); view = 'Week'; render(); },
+    copy: function (d) {
+      var to = document.getElementById('cp544').value, m = mp(), ds = to === 'week' ? week().filter(function (x) { return x !== d; }) : [to];
+      ds.forEach(function (x) { ORDER.forEach(function (meal) { var v = m[d + '|' + meal]; if (v) m[x + '|' + meal] = v; else delete m[x + '|' + meal]; }); });
+      sv(); closeSheet517(); render();
+    },
+    off: function (v) { off = v ? 1 : 0; render(); },
+    groceries: function () { var w = week()[0]; openMainTab('Planner'); try { switchPlanner('Groceries'); if (off) selectPlanDate(w); } catch (e) { } },
+    build: build, ownList: ownList,
+    ob: function (k, v) { ob[k] = v; },
+    obm: function (m) { var p = ob.m.indexOf(m); if (p >= 0) ob.m.splice(p, 1); else ob.m.push(m); syncName(); drawBuild(); },
+    obi: function (k, j, v) { ob.it[k][j] = j ? Math.max(0, Math.round(+String(v).replace(/[^\d.]/g, '') || 0)) : String(v).trim().toLowerCase(); syncName(); drawBuild(); },
+    obx: function (k) { ob.it.splice(k, 1); if (!ob.it.length) ob.it.push(['', 100]); syncName(); drawBuild(); },
+    oba: function () { syncName(); ob.it.push(['', 100]); drawBuild(); },
+    obs: function () { syncName(); saveOwn(); },
+    _t: { DT: DT, WT: WT, cands: cands, fillDays: fillDays, week: week, chosen: chosen }
+  };
+  function syncName() { var i = document.getElementById('on544'); if (i) ob.n = i.value; }
+  syncOwn();
+  decorate();
+})();
+;window.__myfitFeatures++;
+
+/* ===== selfprogress.e5d8fdd550.js ===== */
+/* MyFit 5.44.0: self-serve mode, part 3 (progress and a quiet coach).
+   For self-serve or Mix users, the Dashboard gets a "My week so far" card: planned versus done workouts, protein days
+   and planned meals eaten, plus one short coach line. "Ask <coach> to look over my plan" opens a rule-based review of
+   the user's own week (muscle groups, rest days, protein in planned meals). The coach only advises; nothing changes
+   unless the user edits their plan. Offline, no AI, no network. */
+(function () {
+  "use strict";
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var DF = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  function has() { return typeof S !== 'undefined' && !!S && !!S.self543; }
+  function wk() { return has() && S.self543.wk === 1 && Array.isArray(S.self543.days); }
+  function fd() { return has() && S.self543.food === 1; }
+  function addD(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+  function week() { var d = today(), x = new Date(d + 'T12:00:00'), k = (x.getDay() + 6) % 7, s = addD(d, -k), o = []; for (var i = 0; i < 7; i++) o.push(addD(s, i)); return o; }
+  function coach() { try { var e = activeCoach(), t = avatarChoice(coachPrefs(), e); return String(character58(e, t)[0] || 'Coach').split(' ')[0]; } catch (x) { return 'Coach'; } }
+  function trainedDates() { var o = {}; Object.keys(S.setDetails || {}).forEach(function (k) { var p = k.split('|'), d = /^\d{4}-\d{2}-\d{2}$/.test(p[0]) ? p[0] : p[1]; if ((S.setDetails[k] || []).length) o[d] = 1; }); return o; }
+  function cardioDates() { var o = {}; try { ((S.activity5324 && S.activity5324.log) || []).forEach(function (x) { if (x && x.date) o[x.date] = 1; else if (x && x.d) o[x.d] = 1; }); } catch (e) { } return o; }
+  function protein(d) { try { var it = []; (S.meals[d] || []).forEach(function (m) { if (!m.drink5326) it = it.concat(m.items || []); }); return totals(it)[1]; } catch (e) { return 0; } }
+
+  function stats() {
+    var w = week(), td = today(), ti = w.indexOf(td), tr = trainedDates(), ca = cardioDates(), s = { plan: 0, done: 0, prot: 0, days: 0, mealsPlan: 0, mealsAte: 0 };
+    var pt = 0; try { pt = targets()[1]; } catch (e) { }
+    w.forEach(function (d, i) {
+      if (i > ti) return;
+      s.days++;
+      if (wk()) { var x = S.self543.days[i]; if (x && x.t === 'S' && x.m.length) { s.plan++; if (tr[d]) s.done++; } else if (x && x.t === 'C') { s.plan++; if (ca[d] || tr[d]) s.done++; } }
+      if (pt && protein(d) >= pt * .9) s.prot++;
+      if (fd()) { var mp = S.self543.mp || {}; ['Breakfast', 'Lunch', 'Snack', 'Dinner'].forEach(function (m) { if (mp[d + '|' + m]) { s.mealsPlan++; if ((S.meals[d] || []).some(function (e) { return e.planSlot === d + '|' + m; })) s.mealsAte++; } }); }
+    });
+    return s;
+  }
+  function line(s) {
+    var n = coach();
+    if (wk() && s.plan && s.done >= s.plan) return n + ': Every planned session done so far. That is how it is built.';
+    if (wk() && s.plan && s.done < s.plan) return n + ': ' + (s.plan - s.done) + ' planned session' + (s.plan - s.done > 1 ? 's' : '') + ' still open this week. Your plan, your call.';
+    if (s.days && s.prot < Math.ceil(s.days / 2)) return n + ': Protein is the easy win this week. Aim for some at every meal.';
+    return n + ': I am here if you want a second opinion. Tap below.';
+  }
+  function card() {
+    var s = stats(), h = '<h3>My week so far</h3>';
+    if (wk()) h += '<div class="line"><span>Planned sessions done</span><b>' + s.done + ' of ' + s.plan + '</b></div><div class="bar"><i style="width:' + (s.plan ? Math.round(100 * s.done / s.plan) : 0) + '%"></i></div>';
+    h += '<div class="line"><span>Protein goal hit</span><b>' + s.prot + ' of ' + s.days + ' days</b></div>';
+    if (fd()) h += '<div class="line"><span>Planned meals eaten</span><b>' + s.mealsAte + ' of ' + s.mealsPlan + '</b></div>';
+    h += '<p class="say543">' + E(line(s)) + '</p>';
+    h += '<button class="b543 alt" onclick="selfProgress544.review()">Ask ' + E(coach()) + ' to look over my plan</button>';
+    return h;
+  }
+
+  /* ---------- rule-based plan review ---------- */
+  function review() {
+    var n = coach(), notes = [], good = [];
+    if (wk()) {
+      var LIB = (window.self543 && self543._t.LIB) || [], G = ['Legs', 'Glutes & hamstrings', 'Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Full body'], by = {};
+      LIB.forEach(function (x) { by[x[0].toLowerCase()] = x[1]; });
+      var sets = [0, 0, 0, 0, 0, 0, 0, 0], days = S.self543.days, rest = 0, lift = 0, groupsByDay = [];
+      days.forEach(function (d, i) {
+        var g = {};
+        if (d.t === 'S' && d.m.length) { lift++; d.m.forEach(function (r) { var p = r.split('|'), k = by[p[0].toLowerCase()]; if (k != null) { sets[k] += +p[1] || 0; g[k] = 1; } }); }
+        else rest++;
+        groupsByDay.push(g);
+      });
+      if (!lift) notes.push('There are no workout days in your week yet. Tap a day on the Workout tab, or start from a template.');
+      if (lift && !rest) notes.push('You have no rest or cardio day. Muscles grow while you recover, so keep at least one easy day.');
+      if (lift >= 6) notes.push(lift + ' workout days is a lot. Make sure some are light.');
+      [0, 1, 2, 3, 4].forEach(function (k) { if (lift && sets[k] + sets[7] === 0) notes.push('No ' + ['leg', 'glute and hamstring', 'chest', 'back', 'shoulder'][k] + ' work this week. Add a couple of moves for balance.'); });
+      [0, 1, 2, 3, 4, 5].forEach(function (k) { if (sets[k] > 22) notes.push(sets[k] + ' sets of ' + G[k].toLowerCase() + ' in one week is high. 10 to 20 is plenty for most people.'); });
+      for (var i = 0; i < 7; i++) { var a = groupsByDay[i], b = groupsByDay[(i + 1) % 7]; if (i < 6 && (a[0] || a[1]) && (b[0] || b[1]) && (sets[0] + sets[1]) >= 12) { notes.push('Heavy leg work on ' + DF[i] + ' and ' + DF[i + 1] + '. Back-to-back leg days can leave you sore. Space them out if you can.'); break; } }
+      if (lift && notes.length === 0) good.push('Your training week looks balanced: every major muscle group, and time to recover.');
+    }
+    if (fd()) {
+      try {
+        var pt = targets()[1], w = (window.selfMeals544 && selfMeals544._t.week()) || [], short = [];
+        w.forEach(function (d, i) {
+          var p = 0, any = false;
+          ['Breakfast', 'Lunch', 'Snack', 'Dinner'].forEach(function (m) { var c = selfMeals544._t.chosen(d, m); if (c) { any = true; p += totals(recipeItems(c.r, m, true))[1]; } });
+          if (any && p < pt * .8) short.push(DF[i] + ' (about ' + Math.round(pt - p) + ' g short)');
+        });
+        if (short.length) notes.push('Planned protein is low on ' + short.slice(0, 3).join(', ') + (short.length > 3 ? ' and more' : '') + '. Try the High protein template or a protein snack.');
+        else if (w.some(function (d) { return ['Lunch', 'Dinner'].some(function (m) { return selfMeals544._t.chosen(d, m); }); })) good.push('Your planned meals reach your protein target.');
+      } catch (e) { }
+    }
+    var h = '<div class="sh543"><h2>' + E(n) + ' looked over your plan</h2>';
+    if (!notes.length && !good.length) h += '<p>Plan a few days first, then ask me again.</p>';
+    good.forEach(function (t) { h += '<p class="say543">✓ ' + E(t) + '</p>'; });
+    notes.forEach(function (t) { h += '<p class="say543" style="border-color:#f2c58b">• ' + E(t) + '</p>'; });
+    h += '<p><small>These are suggestions only. Nothing changes unless you edit your plan.</small></p>';
+    if (wk()) h += '<button class="b543" onclick="closeSheet517();openMainTab(\'Workout\')">Open My week</button>';
+    if (fd()) h += '<button class="b543 alt" onclick="closeSheet517();openMainTab(\'Food\')">Open My meals</button>';
+    h += '<button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
+    sheet517(h);
+  }
+
+  var busy = false, obs = null;
+  function decorate() {
+    if (busy) return; busy = true;
+    try {
+      var app = document.getElementById('app');
+      if (app && typeof tab === 'string' && tab === 'Home' && (wk() || fd()) && !app.querySelector('.ask543')) {
+        var c = app.querySelector('.sp544');
+        if (!c) { c = document.createElement('section'); c.className = 'sp544'; var tip = app.querySelector('.tip538'); if (tip) tip.after(c); else app.prepend(c); }
+        var h = card(); if (c.__h !== h) { c.innerHTML = h; c.__h = h; }
+      }
+    } catch (e) { if (window.console) console.warn('selfprogress544', e); }
+    finally { if (obs) obs.takeRecords(); busy = false; }
+  }
+  var appEl = document.getElementById('app');
+  if (appEl) { obs = new MutationObserver(decorate); obs.observe(appEl, { childList: true }); }
+  window.selfProgress544 = { review: review, _t: { stats: stats } };
+  decorate();
 })();
 ;window.__myfitFeatures++;
 window.__myfitFeaturesDone=1;
