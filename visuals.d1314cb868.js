@@ -47,8 +47,29 @@
       details.addEventListener('toggle', () => { foodMethodsOpen = details.open; });
     }
 
+    const hunger = app.querySelector('.nutrition-hub button[onclick="nutritionAsk()"]');
+    hunger?.closest('section')?.classList.add('visual-meal-ideas');
+
+    for (const card of app.querySelectorAll('.planner-meal, #fullRecipe')) {
+      const title = card.querySelector('h3');
+      const photo = title && recipePhotos.get(title.textContent.trim().toLowerCase());
+      if (!photo || card.querySelector('.visual-recipe-photo, .dish-photo')) continue;
+      const image = document.createElement('img');
+      image.className = 'visual-recipe-photo';
+      image.src = photo;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      title.before(image);
+    }
+
     const week = app.querySelector('section.wk538');
     if (week) week.classList.add('visual-training-card');
+
+    const exerciseCard = app.querySelector('.workout-example')?.closest('section');
+    if (week && exerciseCard?.parentElement === week.parentElement) {
+      exerciseCard.classList.add('visual-exercise-photo');
+    }
 
     const profile = app.querySelector('.ph524');
     const profileCard = profile?.querySelector('.who524');
@@ -68,6 +89,13 @@
       if (icon) button.dataset.visualIcon = actionIcons[icon];
     }
   }
+
+  const recipePhotos = new Map([
+    ['huevos a la mexicana', 'img/recipe-huevos.7fa723a677.webp'],
+    ['beef and black bean tacos', 'img/recipe-tacos.1bf4fc3aa4.webp'],
+    ['peach and peanut quinoa cup', 'img/recipe-quinoa.a0af590621.webp'],
+    ['lentil and carrot potato plate', 'img/recipe-lentils.f4c52599f6.webp']
+  ]);
 
   const actionIcons = {
     'Search food': '⌕', 'Goals & targets': '◎', 'My Gym': '↔', Progress: '↗',

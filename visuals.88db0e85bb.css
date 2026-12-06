@@ -165,3 +165,49 @@ main { padding-inline: clamp(12px, 4vw, 24px); }
 #app .list524 > button, #app .set541 > .row541 {
   min-height: 44px;
 }
+
+/* Photographs are decorative and leave the live control labels readable. */
+#app .visual-meal-ideas,
+#app .visual-exercise-photo,
+#app .visual-profile-progress,
+#app .groc517 {
+  background-color: var(--visual-surface);
+  background-repeat: no-repeat;
+  background-position: center right;
+  background-size: cover;
+}
+#app .visual-meal-ideas {
+  background-image: linear-gradient(90deg, #142019 12%, #142019d9 56%, #14201940),
+    url("img/meal-ideas.4a4a4df8b8.webp");
+}
+#app .visual-exercise-photo {
+  background-image: linear-gradient(90deg, #18241e 34%, #18241ec9 70%, #18241e75),
+    url("img/training-banner.76398bfc7b.webp");
+}
+#app .visual-profile-progress {
+  background-image: linear-gradient(90deg, #243a2c 30%, #142019cf 73%, #1420196e),
+    url("img/progress-banner.d1d31b2087.webp");
+}
+#app .groc517 {
+  background-image: linear-gradient(180deg, #18241e40, #18241e 245px),
+    url("img/grocery-banner.6e4bb67c77.webp");
+  background-size: 100% 245px, 100% auto;
+  background-position: center top;
+}
+#app .planner-meal .visual-recipe-photo {
+  float: inline-end;
+  inline-size: clamp(66px, 23%, 110px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-inline-start: 12px;
+}
+#app .planner-meal-actions { clear: both; }
+#app #fullRecipe .visual-recipe-photo {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-block: 8px;
+}
