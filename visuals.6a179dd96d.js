@@ -180,6 +180,18 @@
   }
 
   const recipePhotos = new Map([
+    ["enfrijoladas with scrambled eggs", "img/recipe-enfrijoladas.ff1071e5c5.webp"],
+    ["jamaican peanut porridge", "img/recipe-jamaican-peanut-porridge.184780dfce.webp"],
+    ["ciambellone all’acqua · breakfast ring cake", "img/recipe-ciambellone.8c235c5c62.webp"],
+    ["çılbır · turkish eggs and yogurt", "img/recipe-cilbir.a4d2197f44.webp"],
+    ["dan bing · taiwanese egg crepes", "img/recipe-dan-bing.e97d022b57.webp"],
+    ["rava upma · savoury semolina", "img/recipe-rava-upma.ab182781d8.webp"],
+    ["pain doré with maple syrup", "img/recipe-pain-dore.793f762567.webp"],
+    ["salmon ochazuke · rice with green tea", "img/recipe-salmon-ochazuke.1023435b44.webp"],
+    ["ji dan bing · chinese breakfast egg pancakes", "img/recipe-ji-dan-bing.2b12c98bc8.webp"],
+    ["ganjang gyeranbap · egg and soy sauce rice", "img/recipe-ganjang-gyeranbap.fd01c32e84.webp"],
+    ["dakjuk · chicken and vegetable porridge", "img/recipe-dakjuk.33baa1e6d6.webp"],
+    ["khao tom goong · shrimp breakfast rice soup", "img/recipe-khao-tom-goong.fab80766b2.webp"],
     ['banana and peanut butter rice bowl', 'img/meal-banana-rice-bowl.55d6db23cf.webp'],
     ['pita pizza', 'img/meal-pita-pizza.cf1ef6a780.webp'],
     ['peanut butter and banana toast', 'img/meal-banana-toast.060b7a915f.webp'],
