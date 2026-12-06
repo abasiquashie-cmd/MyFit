@@ -227,3 +227,21 @@ main { padding-inline: clamp(12px, 4vw, 24px); }
 #app #fullRecipe:has(.visual-recipe-photo) .dish-photo {
   display: none;
 }
+
+#app .visual-disclosure {
+  background: var(--visual-surface);
+  border: 1px solid var(--visual-border);
+  border-radius: 12px;
+  margin-block: 8px;
+  padding-inline: 12px;
+}
+#app .visual-disclosure > summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 650;
+}
+#app .visual-disclosure > section { margin-block: 0 10px; }
+#app .visual-disclosure > .ask543 { margin-block: 0 10px; }
+#app .dash > .next522 { margin-block: 10px; }
+#app .nutrition-hub .visual-meal-ideas { min-height: 150px; }

@@ -21,6 +21,69 @@
   }
   let foodMethodsOpen = false;
 
+  const expandedPanels = new Map();
+
+  function foldContent(key, label, ...nodes) {
+    const content = nodes.filter(Boolean);
+    const first = content[0];
+    if (!first || first.closest('.visual-disclosure')) return;
+    const panel = document.createElement('details');
+    panel.className = 'visual-disclosure';
+    panel.open = expandedPanels.get(key) || false;
+    const summary = document.createElement('summary');
+    summary.textContent = label;
+    panel.append(summary);
+    first.before(panel);
+    panel.append(...content);
+    panel.addEventListener('toggle', () => expandedPanels.set(key, panel.open));
+    return panel;
+  }
+
+  function compactMainViews() {
+    if (typeof cuePlan519 !== 'undefined' && cuePlan519 != null) return;
+
+    const dashboard = app.querySelector(':scope > .dash');
+    const setup = app.querySelector(':scope > .ask543');
+    if (dashboard && setup) foldContent('setup', 'Set up MyFit', setup);
+    const next = dashboard?.querySelector(':scope > .next522');
+    const rings = dashboard?.querySelector(':scope > .dash-rings');
+    if (next && rings && (rings.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      rings.before(next);
+    }
+
+    const food = app.querySelector(':scope > .nutrition-hub');
+    const primary = food?.querySelector(':scope > .prim538');
+    const methods = food?.querySelector(':scope > .visual-food-methods');
+    const totals = food && [...food.querySelectorAll(':scope > section')].find(section =>
+      section.querySelector(':scope > .metric'));
+    if (totals && primary && methods) {
+      const addLabel = primary.previousElementSibling;
+      const title = food.querySelector(':scope > h2');
+      if (title && addLabel?.matches('.gh538') && title.nextElementSibling !== addLabel) {
+        title.after(addLabel, primary, methods);
+      }
+      const metric = totals.querySelector(':scope > .metric')?.textContent.trim();
+      foldContent('nutrition', metric ? metric + ' · Nutrition details' : 'Nutrition details', totals);
+    }
+
+    const meals = app.querySelector(':scope > .seg517 [aria-selected="true"]');
+    if (meals?.textContent.trim() === 'Meals' && !app.querySelector('#fullRecipe')) {
+      const prefs = app.querySelector(':scope > .pair538');
+      const note = app.querySelector(':scope > .one538');
+      const prefsPanel = foldContent('planner-preferences', 'Diet & meal preferences', prefs);
+      const notePanel = foldContent('planner-note', 'Coach tip', note);
+      const tools = app.querySelector(':scope > .tools517');
+      if (tools) {
+        if (prefsPanel) tools.after(prefsPanel);
+        if (notePanel) (prefsPanel || tools).after(notePanel);
+      }
+    }
+
+    const coach = app.querySelector(':scope > .head538 .hrow538');
+    const descriptions = coach ? [...coach.querySelectorAll('.tag538')] : [];
+    if (descriptions.length) foldContent('coach-bio', 'About this coach', ...descriptions);
+  }
+
   function refresh() {
     for (const button of nav.querySelectorAll('button')) {
       const icon = button.firstElementChild;
@@ -46,6 +109,8 @@
       details.append(methods);
       details.addEventListener('toggle', () => { foodMethodsOpen = details.open; });
     }
+
+    compactMainViews();
 
     const hunger = app.querySelector('.nutrition-hub button[onclick="nutritionAsk()"]');
     hunger?.closest('section')?.classList.add('visual-meal-ideas');
@@ -126,5 +191,6 @@
   });
   observer.observe(app, { childList: true, subtree: true });
   observer.observe(nav, { childList: true });
+  if (typeof plannerRange === 'string' && plannerRange === 'Week') plannerRange = 'Day';
   refresh();
 })();
