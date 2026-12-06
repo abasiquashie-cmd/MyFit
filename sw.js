@@ -2,10 +2,10 @@
 // - app code, styles and images have unique names, so each is downloaded once and reused
 //   until it actually changes (even across app updates);
 // - the small index.html is checked on each open, and only re-downloaded if it changed.
-const CACHE = 'myfit-fresh-v5-visual-04';
+const CACHE = 'myfit-fresh-v5-visual-05';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["img/grocery-banner.6e4bb67c77.webp", "img/meal-ideas.4a4a4df8b8.webp", "img/progress-banner.d1d31b2087.webp", "img/recipe-huevos.7fa723a677.webp", "img/recipe-lentils.f4c52599f6.webp", "img/recipe-quinoa.a0af590621.webp", "img/recipe-tacos.1bf4fc3aa4.webp", "img/training-banner.76398bfc7b.webp", "visuals.88db0e85bb.css", "visuals.d1314cb868.js", "img/workout-banner.bae51ff36e.webp", "features.ae6f222f8a.js", "app.33d8053d67.css", "app.a9ae328e5b.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["img/grocery-banner.6e4bb67c77.webp", "img/meal-ideas.4a4a4df8b8.webp", "img/progress-banner.d1d31b2087.webp", "img/recipe-huevos.7fa723a677.webp", "img/recipe-lentils.f4c52599f6.webp", "img/recipe-quinoa.a0af590621.webp", "img/recipe-tacos.1bf4fc3aa4.webp", "img/training-banner.76398bfc7b.webp", "visuals.8fba8ec9f5.css", "visuals.d38073470e.js", "img/workout-banner.bae51ff36e.webp", "features.ae6f222f8a.js", "app.33d8053d67.css", "app.a9ae328e5b.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./foods-world.1.json'].map(p => new URL(p, SCOPE).href);
 // The photo/label text scanner library: kept after first use.

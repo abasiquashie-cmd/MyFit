@@ -211,3 +211,19 @@ main { padding-inline: clamp(12px, 4vw, 24px); }
   border-radius: 12px;
   margin-block: 8px;
 }
+
+#app .meal517 > summary:has(.visual-recipe-photo) {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+#app .meal517 > summary .visual-recipe-photo {
+  inline-size: 62px;
+  block-size: 53px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+#app #fullRecipe:has(.visual-recipe-photo) .dish-photo {
+  display: none;
+}

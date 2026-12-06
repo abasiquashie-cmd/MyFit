@@ -50,17 +50,30 @@
     const hunger = app.querySelector('.nutrition-hub button[onclick="nutritionAsk()"]');
     hunger?.closest('section')?.classList.add('visual-meal-ideas');
 
-    for (const card of app.querySelectorAll('.planner-meal, #fullRecipe')) {
-      const title = card.querySelector('h3');
+    for (const card of app.querySelectorAll('.meal517, .planner-meal, #fullRecipe')) {
+      const title = card.querySelector('.recipe-title, summary b, h3');
       const photo = title && recipePhotos.get(title.textContent.trim().toLowerCase());
-      if (!photo || card.querySelector('.visual-recipe-photo, .dish-photo')) continue;
+      if (!photo || card.querySelector('.visual-recipe-photo')) continue;
       const image = document.createElement('img');
       image.className = 'visual-recipe-photo';
       image.src = photo;
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
-      title.before(image);
+      const summary = card.querySelector(':scope > summary');
+      if (summary) summary.prepend(image);
+      else title.before(image);
+    }
+
+    const budget = app.querySelector(':scope > section > .budget516');
+    const schedule = app.querySelector(':scope > .week-overview');
+    if (budget && schedule) {
+      const note = budget.querySelector(':scope > .coachline516');
+      const details = budget.querySelector('.in538');
+      if (note && details) details.prepend(note);
+      if (budget.parentElement.nextElementSibling === schedule) {
+        schedule.after(budget.parentElement);
+      }
     }
 
     const week = app.querySelector('section.wk538');
