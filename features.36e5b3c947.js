@@ -1,4 +1,4 @@
-/* MyFit 5.44.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.44.1 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -1903,7 +1903,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 })();
 ;window.__myfitFeatures++;
 
-/* ===== selfmeals.0f6d4df348.js ===== */
+/* ===== selfmeals.2665b4376d.js ===== */
 /* MyFit 5.44.0: self-serve mode, part 2 (meals).
    When "Meals: I plan" is on (Self-serve or Mix), Food shows a "My meals" card: Today, Week and Templates.
    The user picks MyFit recipes or their own meals for each slot. 19 day templates and 5 week templates fill days
@@ -2114,7 +2114,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     cur = cur && cur.d === d && cur.meal === meal ? cur : { d: d, meal: meal, f: 'All', q: '' };
     var c = chosen(d, meal);
     var h = '<div class="sh544 sh543"><h2>' + E(pretty(d)) + ' · ' + E(meal) + '</h2>';
-    h += c ? '<p>Chosen: <b>' + E(c.r[1]) + '</b><br><small>' + E(nut(c.r, meal)) + '</small></p>' : '<p><small>Not chosen yet. MyFit shows a suggestion until you pick.</small></p>';
+    h += c ? '<p>Chosen: <b>' + E(c.r[1]) + '</b><br><small>' + E(nut(c.r, meal)) + '</small></p><button class="b543 alt" onclick="selfMeals544.peek(' + c.i + ')">View this recipe</button>' : '<p><small>Not chosen yet. MyFit shows a suggestion until you pick.</small></p>';
     h += '<input type="search" id="q544" placeholder="Search recipes" value="' + E(cur.q) + '" oninput="selfMeals544.q(this.value)">';
     h += '<div>' + FIL.map(function (f) { return '<button class="ch543' + (cur.f === f ? ' on' : '') + '" onclick="selfMeals544.f(' + J(f) + ')">' + E(f === 'Quick, 20 minutes or less' ? 'Quick' : f) + '</button>'; }).join('') + '</div>';
     h += '<div id="list544">' + list() + '</div>';
@@ -2132,13 +2132,45 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     var total = all.length, ch = chosen(cur.d, meal), h = '';
     all.slice(0, 40).forEach(function (x) {
       var on1 = ch && ch.i === x.i;
-      h += '<button class="pk543" onclick="selfMeals544.set(' + x.i + ')"><span>' + E(x.r[1]) + '<small>' + E(x.r[0]) + ' · ' + E(nut(x.r, meal)) + '</small></span><span class="tg' + (on1 ? ' done' : '') + '">' + (on1 ? '✓ Chosen' : 'Choose') + '</span></button>';
+      h += '<button class="pk543" onclick="selfMeals544.peek(' + x.i + ')"><span>' + E(x.r[1]) + '<small>' + E(x.r[0]) + ' · ' + E(nut(x.r, meal)) + '</small><small>' + E(blurb(x.r)) + '</small></span><span class="tg' + (on1 ? ' done' : '') + '">' + (on1 ? '✓ Chosen' : 'View') + '</span></button>';
     });
     if (!total) h += '<p>No recipes match. Try another filter, or build your own meal.</p>';
     else if (total > 40) h += '<p><small>Showing 40 of ' + total + '. Search to narrow it down.</small></p>';
     return h;
   }
   var qt = 0;
+  /* a short description: the first sentence of the method, or the main ingredients */
+  function blurb(r) {
+    var minor = /oil|salt|pepper$|black pepper|cumin|turmeric|paprika|curry powder|garlic|ginger|spice|seasoning|vinegar|lime juice|lemon juice|soy sauce|herbs|cinnamon|chili flakes|stock cube|baking/;
+    var main = r[2].slice().sort(function (a, b) { return b[1] - a[1]; }).map(function (z) { return z[0]; }).filter(function (n) { return !minor.test(n); }).slice(0, 3);
+    if (!main.length) main = r[2].slice(0, 3).map(function (z) { return z[0]; });
+    var list = main.length > 1 ? main.slice(0, -1).join(', ') + ' and ' + main[main.length - 1] : main[0];
+    if (r[0] === OWN) return 'Your own meal with ' + list + '.';
+    var cu = r[0] === 'Everyday' ? 'An everyday' : /^[AEIOU]/.test(r[0]) ? 'An ' + r[0] : 'A ' + r[0];
+    var t = '', x = null; try { x = tagsOf521(r); } catch (e) { }
+    if (x && x.time) t = ' Ready in about ' + x.time + ' minutes.';
+    return cu + ' dish with ' + list + '.' + t;
+  }
+  function amount(z) {
+    try { return String(recipeMeasure(z.name, z.g, 'grams')).replace(/\n/g, ' · '); } catch (e) { return z.g + ' g'; }
+  }
+  /* recipe preview before choosing: description, photo on tap, ingredients, method, full recipe */
+  function peek(i) {
+    var r = recipes[i], meal = cur.meal; if (!r) return;
+    var x = I(i), it = [], t = [0, 0, 0, 0];
+    try { it = recipeItems(r, meal, true); t = totals(it); } catch (e) { }
+    var ch = chosen(cur.d, meal), on1 = ch && ch.i === i;
+    var h = '<div class="sh544 sh543"><small>' + E(r[0]) + ' · ' + E(meal) + (x.time && r[0] !== OWN ? ' · about ' + x.time + ' min' : '') + '</small><h2>' + E(r[1]) + '</h2>';
+    h += '<p>' + E(blurb(r)) + '</p>';
+    h += '<p class="say543"><b>' + Math.round(t[0]) + ' kcal</b> · ' + Math.round(t[1]) + ' g protein · ' + Math.round(t[2]) + ' g carbs · ' + Math.round(t[3]) + ' g fat<br><small>' + (r[0] === OWN ? 'Your own amounts' : 'For one serving, sized to your targets') + '</small></p>';
+    if (r[0] !== OWN) h += '<div id="ph544"><button class="b543 alt" onclick="selfMeals544.photo(' + i + ')">📷 Show a photo of this dish<small style="display:block;font-weight:500">Uses a little mobile data</small></button></div>';
+    h += '<button class="b543" onclick="selfMeals544.set(' + i + ')">' + (on1 ? '✓ Chosen for ' : 'Choose for ') + E(meal) + '</button>';
+    h += '<h3>Ingredients</h3>' + it.map(function (z) { return '<div class="line"><span>' + E(z.name) + '</span><b style="text-align:right">' + E(amount(z)) + '</b></div>'; }).join('');
+    if (r[0] !== OWN && r[3]) h += '<h3>How to make it</h3><p>' + E(r[3]) + '</p>';
+    if (r[0] !== OWN) h += '<button class="b543 alt" onclick="selfMeals544.full(' + i + ')">Open full recipe (servings, kitchen measures, timer)</button>';
+    h += '<button class="b543 alt" onclick="selfMeals544.back()">‹ Back to the list</button></div>';
+    sheet517(h);
+  }
   function daySheet(d) {
     var h = '<div class="sh544 sh543"><h2>' + E(pretty(d)) + '</h2>';
     ORDER.forEach(function (meal) { h += slotRow(d, meal); });
@@ -2228,6 +2260,10 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     day: daySheet, dayTpls: dayTpls, tplWhere: tplWhere,
     q: function (v) { cur.q = v; clearTimeout(qt); qt = setTimeout(function () { var l = document.getElementById('list544'); if (l) l.innerHTML = list(); }, 200); },
     f: function (v) { cur.f = v; var q = document.getElementById('q544'); if (q) cur.q = q.value; slotSheet(cur.d, cur.meal); },
+    peek: function (i) { var q = document.getElementById('q544'); if (q) cur.q = q.value; peek(i); },
+    back: function () { slotSheet(cur.d, cur.meal); },
+    photo: function (i) { var b = document.getElementById('ph544'); if (!b) return; b.innerHTML = dishPhoto(i); try { loadDishPhotos(); } catch (e) { } },
+    full: function (i) { closeSheet517(); openMainTab('Planner'); try { openRecipeDetail(i); } catch (e) { } },
     set: function (i) { var r = recipes[i]; if (!usable(r, cur.meal)) return; mp()[cur.d + '|' + cur.meal] = r[1]; prune(); sv(); var d = cur.d; render(); closeSheet517(); if (view === 'Week') daySheet(d); },
     clear: function () { delete mp()[cur.d + '|' + cur.meal]; sv(); render(); slotSheet(cur.d, cur.meal); },
     fill: function (tn, where) { fillDays(DTM[tn] ? tn : '', where === 'week' ? week() : [where]); prune(); sv(); closeSheet517(); render(); },
