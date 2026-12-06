@@ -1,4 +1,4 @@
-/* MyFit 5.44.1 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.44.2 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -1903,7 +1903,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 })();
 ;window.__myfitFeatures++;
 
-/* ===== selfmeals.2665b4376d.js ===== */
+/* ===== selfmeals.c0d3faa932.js ===== */
 /* MyFit 5.44.0: self-serve mode, part 2 (meals).
    When "Meals: I plan" is on (Self-serve or Mix), Food shows a "My meals" card: Today, Week and Templates.
    The user picks MyFit recipes or their own meals for each slot. 19 day templates and 5 week templates fill days
@@ -2164,6 +2164,10 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     h += '<p>' + E(blurb(r)) + '</p>';
     h += '<p class="say543"><b>' + Math.round(t[0]) + ' kcal</b> · ' + Math.round(t[1]) + ' g protein · ' + Math.round(t[2]) + ' g carbs · ' + Math.round(t[3]) + ' g fat<br><small>' + (r[0] === OWN ? 'Your own amounts' : 'For one serving, sized to your targets') + '</small></p>';
     if (r[0] !== OWN) h += '<div id="ph544"><button class="b543 alt" onclick="selfMeals544.photo(' + i + ')">📷 Show a photo of this dish<small style="display:block;font-weight:500">Uses a little mobile data</small></button></div>';
+    if (r[0] !== OWN) {
+      var vq = String(r[1]).replace(/ · .*$/, '').replace(/ adaptation| inspired/gi, '') + ' recipe';
+      h += '<a class="b543 alt" style="display:block;text-align:center;text-decoration:none;color:#eef5ef;border-radius:10px;padding:12px;font-weight:700;background:#304238" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(vq) + '" target="_blank" rel="noopener">▶ Watch a video of this recipe<small style="display:block;font-weight:500;color:#c5d6c9">Opens YouTube. Videos use a lot of mobile data, so Wi-Fi is best</small></a>';
+    }
     h += '<button class="b543" onclick="selfMeals544.set(' + i + ')">' + (on1 ? '✓ Chosen for ' : 'Choose for ') + E(meal) + '</button>';
     h += '<h3>Ingredients</h3>' + it.map(function (z) { return '<div class="line"><span>' + E(z.name) + '</span><b style="text-align:right">' + E(amount(z)) + '</b></div>'; }).join('');
     if (r[0] !== OWN && r[3]) h += '<h3>How to make it</h3><p>' + E(r[3]) + '</p>';
