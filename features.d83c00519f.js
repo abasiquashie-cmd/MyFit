@@ -1,0 +1,1294 @@
+/* MyFit 5.40.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout.
+   Built by build540.py from the separate layer files, same order. */
+window.__myfitFeatures=0;
+/* ===== safety.7870a4bc7d.js ===== */
+/* MyFit 5.34 safety pop-up: coach-voiced, shown before a live workout starts */
+(function(){
+const COM="Dizzy, chest pain or trouble breathing: stop and get medical help (call 911 in an emergency).";
+const LEGAL="MyFit gives general fitness information. It is not medical advice and does not replace a doctor, physiotherapist or other qualified professional. Exercise carries a risk of injury. By continuing you confirm you are able to exercise safely and that you train at your own risk and are responsible for your choices.";
+const T={
+Marcus:["Before we touch iron, listen up. Earning reps means nothing if you're hurt.",["Form first.|A sloppy rep isn't a rep, it's an injury waiting to happen. Slow it down.","Lift what you can handle,|not what your ego wants. Add weight when the form stays clean.","Going heavy?|Get a spotter or use the safety bars. No hero lifts alone.","Pain? Stop.|Sharp or joint pain isn't \"no pain no gain.\" Stop the set. If it stays, see a doctor.","Warm up first.|Breathe, don't hold it. Drink water.","Health condition, pregnant, injured, or just starting out?|Get your doctor's okay before we go."],"Alive and healthy beats strong and broken. Now let's get to work.","Clean form, honest weight, spotter on heavy sets. Stop if it hurts."],
+Rosa:["I love the fire, but fire needs control. Five seconds of safety first.",["Precision before ego.|Perfect technique is how you get strong and stay strong.","Pick a weight you can control|for every rep. If the bar is winning, it's too heavy.","Heavy set coming?|Ask someone to spot you or set the safety pins. Strong people ask for help.","If something hurts, stop.|Don't push through pain. If it lingers, see a doctor.","Warm up,|breathe through each rep, sip water.","Medical condition, pregnancy, an injury, or new to training?|Check with your doctor first."],"Bring the fire and leave the ego. Let's go.","Precision first. Spotter on heavy sets. Pain means stop."],
+Mason:["Team, before we start, a quick safety brief. Prepared, not reckless.",["Form before load.|Learn the movement properly and keep it controlled.","Lift only what you can handle|with good form, every rep. Build up gradually.","For heavy lifts, use a spotter or safety bars.|That is standard practice.","If you feel pain, stop immediately.|If it continues, consult a doctor.","Warm up properly,|breathe steadily, keep water nearby, cool down after.","Medical condition, pregnant, injured, or returning after a long break?|Get medical clearance first."],"A sound plan beats rushing. Ready when you are.","Form, sensible weight, spotter for heavy sets. Stop if there is pain."],
+Adrian:["Game plan check before we start. Injuries are the only thing that beat us.",["Technique first.|Good form is performance. Bad form is a setback.","Train at the load you can execute cleanly.|Progress is measured, not rushed.","Heavy attempts need a spotter or safety bars.|Pros never skip it.","Pain is a stop signal.|Stop, and if it sticks around, see a doctor.","Warm up, breathe, hydrate, cool down.|Recovery is part of the plan.","Health condition, pregnancy, injury, or new to training?|Get your doctor's clearance first."],"Better than yesterday, and still healthy tomorrow. Game on.","Clean form, right weight, spotter on heavy sets. Pain = stop."],
+Simone:["Easy now, let me set the pace on safety first. Big up for taking care of yourself.",["Form first.|Smooth and controlled beats fast and sloppy, every time.","Lift only what you can handle.|Start lighter, build as it feels solid.","Going heavy?|Have a spotter or use the safety bars. No lifting heavy alone.","Feel pain? Stop right there.|If it doesn't ease, talk to a doctor.","Warm up, breathe steady,|drink your water, and cool down after.","Health condition, pregnancy, injury, or just starting?|Check with your doctor before training."],"Find your pace and own it, safely. Let's move.","Good form, honest weight, spotter on heavy lifts. Pain? Stop."],
+Priya:["A short note on injury prevention. Most injuries come from poor mechanics and excess load.",["Technique before load.|Poor form shifts stress to joints and spine, which raises injury risk.","Choose a weight you can control|through the full range of motion for every rep.","For heavy sets, use a spotter or safety bars|so a failed rep is not an injury.","Pain is a signal, not a challenge.|Stop, and consult a doctor if it persists.","Warm up to raise tissue temperature,|breathe steadily, hydrate, cool down.","Medical condition, pregnant or injured, or new to exercise?|Get medical clearance first."],"Good data comes from safe training. Let's begin.","Technique before load. Spotter for heavy sets. Stop on pain."],
+Carlos:["Hey, before we start, let's keep this safe and simple.",["Form first.|Do it right, even if it's light. Right beats heavy.","Only lift what you can handle.|Small steps, then add a little.","Lifting heavy?|Have a spotter or set the safety bars. Ask a buddy.","If something hurts, stop.|If it keeps hurting, go see a doctor.","Warm up, breathe,|drink water, and cool down.","Health condition, pregnant, hurt, or new to this?|Check with your doctor before you start."],"Small steps, real strength, and no injuries. Let's go.","Right form, right weight, spotter on heavy sets. Hurts? Stop."],
+Jasmine:["Hey superstar! One quick thing before we go. Keeping you safe is my favorite job!",["Form first!|Great form is a win. Take it slow and show off that control.","Lift a weight you can handle.|Starting lighter is smart, not small!","Heavy lifts?|Grab a spotter or use the safety bars. Teams look out for each other!","If anything hurts, stop.|Please see a doctor if it doesn't go away.","Warm up, breathe,|sip water, and cool down!","Health condition, pregnant, injured, or brand new?|Check with your doctor first!"],"Safe reps are big wins. Let's celebrate this workout!","Nice form, smart weight, spotter on heavy! Pain means stop."],
+Kenji:["Before practice begins, a moment for safety. Control before force.",["Form is the practice.|Move slowly and with awareness. Rushing invites injury.","Lift only what you can handle|with calm control. Mastery includes knowing your limit.","For heavy weights,|practice with a spotter or safety bars.","If you feel pain, stop.|Rest, and consult a doctor if it remains.","Warm up gently,|breathe fully, drink water, and cool down.","Medical condition, pregnant, injured, or new to training?|Ask your doctor before starting."],"Strength begins with control. We begin.","Control before force. Spotter for heavy lifts. Pain means stop."],
+Leah:["Take a breath. Before we begin, let's make sure you feel safe in your body.",["Form first.|Gentle, steady movement protects your joints. No rush.","Choose a weight that feels manageable.|Lighter is always welcome here.","For heavier lifts,|please have a spotter or use the safety bars.","If you feel pain, stop and rest.|If it stays, please see a doctor.","Warm up slowly,|breathe, sip water, and cool down with care.","Health condition, pregnant, injured, or just beginning?|Check with your doctor first."],"Progress doesn't have to be loud. Take care of you.","Easy form, manageable weight, spotter on heavy. Pain? Stop and rest."]
+};
+const GEN=["Before we start, a quick safety check.",T.Carlos[1],"Train safe, and enjoy it.","Good form, sensible weight, spotter on heavy sets. Pain means stop."];
+const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function who(){try{const c=character58(),n=String(c&&c[0]||"Your coach");const k=n.split(" ")[0];return{name:n,key:k,t:T[k]||GEN,art:(function(){try{return avatarArt(activeCoach(),avatarChoice(coachPrefs(),activeCoach()))}catch(x){return""}})()}}catch(x){return{name:"Your coach",key:"",t:GEN,art:""}}}
+function rst(){try{return JSON.stringify(effectiveGymRestrictions(trainingEquipment()))}catch(x){return""}}
+function days(a,b){return Math.abs(new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5}
+function needFull(w){const a=S.safety534;if(!a||!a.date||a.coach!==w.name||a.rst!==rst())return true;try{return days(a.date,today())>=30}catch(x){return true}}
+const css='<style>.sf534 p,.sf534 ul{margin:0}.sf534 ul{padding:0;list-style:none}.sf534 li{font-size:14px;line-height:1.4;margin:0 0 9px}.sf534 li b{color:var(--accent,#ffb347)}.sf534 .hd{display:flex;gap:10px;align-items:center;margin-bottom:8px}.sf534 .hd span.f{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}.sf534 .hd small{display:block;opacity:.7}.sf534 .op{font-style:italic;margin:6px 0 12px}.sf534 .go{display:block;width:100%;margin-top:10px;padding:14px;font-weight:700;border-radius:12px}.sf534 .ft{font-size:11.5px;opacity:.75;line-height:1.35;margin-top:10px}.sf534 .ft b{display:block;margin-bottom:4px}.sf534 .rd{background:none;border:0;color:inherit;text-decoration:underline;width:100%;margin-top:8px;font-size:13px;padding:6px}</style>';
+function head(w,title){return'<div class="hd"><span class="f">'+w.art+'</span><span><b style="font-size:18px">'+title+'</b><small>from '+e(w.name)+'</small></span></div>'}
+const FT='<div class="ft"><b>'+e(COM)+'</b>'+e(LEGAL)+'</div>';
+function full(w,mode){const t=w.t;sheet517(css+'<div class="sf534">'+head(w,"Safety first")+'<p class="op">'+e(t[0])+'</p><ul>'+t[1].map(l=>{const p=l.split("|");return"<li><b>"+e(p[0])+"</b> "+e(p[1])+"</li>"}).join("")+'</ul><p class="op" style="margin:6px 0 0">'+e(t[2])+'</p>'+(mode==="start"?'<button class="go" onclick="safetyOk534()">I understand and accept · Start workout</button>':'<button class="go" onclick="closeSheet517()">Close</button>')+FT+'</div>')}
+function brief(w){sheet517(css+'<div class="sf534">'+head(w,"Quick safety check")+'<p class="op">'+e(w.t[3])+'</p><button class="go" onclick="safetyOk534()">Start workout</button><button class="rd" onclick="safetyFull534()">Read full safety guide</button><div class="ft">'+e(LEGAL.split(". ")[0])+'. Exercise carries a risk of injury; train at your own risk.</div></div>')}
+window.safetyFull534=function(){full(who(),"start")};
+window.safetyGuide534=function(){full(who(),"read")};
+window.safetyOk534=function(){const w=who();S.safety534={date:today(),coach:w.name,rst:rst(),v:1};try{save()}catch(x){}closeSheet517();pend=false;orig("live")};
+let pend=false,orig=entryStart;
+entryStart=function(m){if(m!=="live"||pend&&false)return orig.apply(this,arguments);const w=who();pend=true;needFull(w)?full(w,"start"):brief(w)};
+const r0=render;render=function(){const x=r0.apply(this,arguments);try{const u=document.querySelector(".upd524");if(u&&!u.querySelector(".sf534l")){const a=document.createElement("a");a.className="sf534l";a.textContent="Safety guide";a.style.marginRight="14px";a.onclick=safetyGuide534;u.insertBefore(a,u.lastElementChild)}}catch(x){}return x};
+})();
+;window.__myfitFeatures++;
+/* ===== legal.d14e4de194.js ===== */
+/* MyFit 5.36 legal (v2: trainer connection): acceptance sheet, About and legal pages, credits. Not a lawyer's review. */
+(function(){
+var V=2,DATE="December 4, 2026",WHO="Abasi Quashie, Edmonton, Alberta, Canada",MAIL="abasi.quashie@gmail.com",KEY="myfit-legal-v1";
+function e(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function got(){try{var a=JSON.parse(localStorage.getItem(KEY)||"null");return a&&a.v>=V}catch(x){return false}}
+var P={
+terms:["Terms of Use",[
+["1. What MyFit is","MyFit is a personal fitness and nutrition planning app. It gives general information and suggestions: workouts, meal ideas, grocery lists, reminders and progress tracking. Your coach is a character in the app that presents these plans in a friendly voice."],
+["2. Not medical advice","MyFit is not medical, nutritional, dietetic, physiotherapy or mental health advice and does not replace a doctor or other qualified professional. Talk to a doctor before starting or changing an exercise or eating plan, especially if you have a medical condition, are pregnant or recovering from injury or illness, take medication, or have had an eating disorder. If you feel dizzy, have chest pain or trouble breathing, stop and get medical help (call 911 in an emergency)."],
+["3. Exercise carries risk","You use MyFit and do any exercise at your own risk. You are responsible for choosing weights and intensity you can handle, for good form, for your equipment and surroundings, and for stopping if something hurts. To the fullest extent the law allows, "+WHO.split(",")[0]+" is not liable for injury, illness, loss or damage arising from your use of MyFit. Nothing here limits rights you have under law that cannot be limited, including consumer protection law."],
+["4. Food, allergies and diets","Meal plans, recipes, calorie and nutrient numbers, allergy and diet filters and food database entries are estimates and may be incomplete or wrong. Allergy and diet filters are an aid, not a guarantee. Always read the label and ingredient list, and ask the manufacturer or restaurant when unsure. If you have a food allergy, intolerance or medical diet, consult your doctor or a registered dietitian."],
+["5. Prices and stores","Grocery prices are averages from Statistics Canada or prices you enter yourself. Store locations come from OpenStreetMap. They may be out of date or wrong. Check prices, flyers and opening hours with the store."],
+["6. Coaches and AI voices","The coaches in MyFit are fictional characters. They are not real people, real trainers or real health professionals. Their voices are AI-generated. Their advice is general information, not personal professional advice. A trainer you connect to through MyFit Pro is different: that is a real person, and you will see their name on their messages."],
+["6A. Trainers and gyms","You can choose to connect MyFit to a personal trainer or gym that uses MyFit Pro. Trainers and gyms are independent professionals and businesses. They are not employed or supervised by MyFit, and MyFit does not review or take responsibility for their advice, messages or programs. Talk to your trainer and a doctor before changing your exercise or eating plan. Connecting is your choice and you can stop at any time."],
+["7. Who can use it","You must be 18 or older. If you are under 18, please do not use MyFit."],
+["8. Your data","Unless you connect a trainer, your data stays on your phone as described in the Privacy Policy. Because it is on your phone, you are responsible for backing it up. We cannot recover data lost with a phone or browser reset."],
+["9. Fair use","Use MyFit for your own personal, non-commercial use. Do not copy, resell or take apart the app, its coach characters, recordings or content, and do not misuse the reminder service."],
+["10. Content and credits","MyFit's own design, text and recordings belong to "+WHO.split(",")[0]+". Data and images from other sources are used under their own licences, listed on the Credits page."],
+["11. As is","MyFit is provided \"as is\", free of charge, with no promise that it will always work, be accurate or be available. We may change or stop it at any time. If we change these Terms we will ask you to accept the new version."],
+["12. Law","These Terms are governed by the laws of Alberta and the federal laws of Canada that apply there."],
+["13. Contact",MAIL]]],
+privacy:["Privacy Policy",[
+["Short version","MyFit has no accounts. Unless you connect a trainer, your profile, meals, weight, workouts and progress photos are stored only on your own phone and never sent to us. If you choose to connect a trainer or gym that uses MyFit Pro, only the items you agree to share are sent to a MyFit Pro server and shown to them. Progress photos are never shared. We do not sell data and do not run ads or analytics."],
+["Connecting a trainer (MyFit Pro)","This only happens if you enter a trainer's invite code and tick Agree and connect. You will see who the trainer is and which items are shared: profile and goals; weight, measurements and check-ins; workouts; meals and calories; and food allergies. You can turn each item off, pause sharing, or disconnect at any time in Profile > My trainer. The trainer and their gym can see what you share and can message you. They can also keep notes about you. Notes marked shared are visible to you in MyFit. The trainer and their gym are responsible for how they use what they see and have their own privacy policy. Disconnecting deletes the data and messages shared with them from our server, and your data on your phone is not touched. Shared data is sent over encrypted connections and stored on servers that may be outside Canada, where local authorities may be able to access it. We keep a record of when a trainer views your data, and you can see the last time in Profile > My trainer. Questions or requests to see, correct or delete your information: "+MAIL+"."],
+["Who is responsible",WHO+". Contact: "+MAIL+". We follow Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and apply the same care as Alberta's Personal Information Protection Act."],
+["Stored on your phone only","Your profile (name or nickname, age, height, weight, goals, coach, allergies and diet), check-ins, food and workout logs, budget and grocery prices you typed, settings, and cached voice clips so the app works offline. Progress photos are kept in your phone's browser storage on this device only. They are never uploaded, never sent to the reminder server and never shared. Deleting a photo, or clearing the app's data, removes it for good. Backups are files you save where you choose."],
+["What leaves your phone, only when you use the feature","Barcode scan: the barcode number is sent to Open Food Facts. Find stores near me: your location, rounded to about 1 km, or the town you type is sent to OpenStreetMap services (Nominatim and Overpass); it is asked for each time and not stored. Food database: Canadian Nutrient File (Health Canada) lookups, nothing identifying. Dish photos: requested from Wikimedia Commons. Nutrition label scan: the first time, the text-reading tool (Tesseract) is downloaded from the jsDelivr network; your photo is read on your phone and is not uploaded. Opening links (recipes, exercise videos, store flyers) takes you to those sites, which have their own privacy policies. These services see your device's IP address like any website does."],
+["Coach reminders (optional)","If you turn on reminders, a small server we run on Cloudflare stores your phone's anonymous push address (issued by Google, Apple, Mozilla or Microsoft for your browser), the reminder kinds and times you chose, the days you skip, your time zone offset, and a short list of reminders already sent. It does not receive your name, meals, weight, goals, photos or location. This entry is deleted when you turn reminders off, when the push address stops working, or automatically after 60 days without an update. The push provider and Cloudflare deliver the message and see the address."],
+["Voices","Coach voices are pre-recorded audio files made with an AI voice service (ElevenLabs) and stored with the app. Playing them sends nothing about you. If a recording is missing the app may use your phone's built-in voice."],
+["No ads, no tracking, no accounts","We do not use cookies for tracking, advertising or analytics."],
+["Your choices","You can export your data (Profile, Backup), delete a profile, delete photos, turn reminders off, and clear all MyFit data by clearing site data in your browser. We do not hold your profile data, so we cannot look it up or recover it. For reminder-server data, email us and we will delete it."],
+["Children","MyFit is for adults 18 and over."],
+["Safeguards and breaches","Reminder data is kept to the minimum above. If we learn of a breach that creates a real risk of significant harm, we will notify affected people as the law requires."],
+["Changes and contact","If this policy changes we will update the version and show the notice again. Questions or complaints: "+MAIL+". You may also contact the Office of the Privacy Commissioner of Canada."]]],
+diet:["Diet and allergy notice",[
+["","Meal plans, recipes and nutrition numbers in MyFit are general guidance and estimates. Allergy and diet filters reduce risk but cannot guarantee a food is safe: recipes vary, food databases have errors, and manufacturers change ingredients. Always read labels."],
+["","If you have an allergy, an intolerance, diabetes, a kidney or heart condition, an eating disorder history, or are pregnant or breastfeeding, plan your eating with your doctor or a registered dietitian."],
+["","Cook meat to safe temperatures (see the Health Canada guide). Do not follow very low calorie intakes without medical supervision."]]],
+coaches:["Coaches and AI voices",[
+["","The coaches (Marcus, Rosa, Mason, Adrian, Simone, Priya, Carlos, Jasmine, Kenji, Leah and front-desk host Maya) are fictional characters written for MyFit. They are not real people and do not represent any real trainer or professional."],
+["","Their voices are AI-generated under a commercial licence and are not imitations of any real person. Their advice is general fitness information."]]],
+credits:["Credits",[
+["Open Food Facts","Product data under the Open Database Licence (ODbL); product images under CC BY-SA. openfoodfacts.org"],
+["OpenStreetMap","Store and map data © OpenStreetMap contributors, ODbL. Search by Nominatim, queries by Overpass API."],
+["Statistics Canada","Average retail food prices, Table 18-10-0245-01. Contains information licensed under the Statistics Canada Open Licence. Adapted from Statistics Canada; this does not constitute an endorsement by Statistics Canada."],
+["Canadian Nutrient File","Health Canada. Contains information licensed under the Open Government Licence, Canada."],
+["USDA FoodData Central","U.S. Department of Agriculture, public domain (CC0), used for the world dishes list."],
+["Wikimedia Commons","Dish photos by their individual authors under their own Creative Commons licences. Each photo links to its Commons page with author and licence."],
+["Tesseract.js","Apache 2.0. Label reading, loaded from jsDelivr."],
+["ElevenLabs","AI voice generation for the coaches and Maya."],
+["Coach portraits","Illustrations created for MyFit."],
+["Links","Recipe and exercise links open third-party sites (for example Mayo Clinic, ACE Fitness, Health Canada, recipe blogs). MyFit is not affiliated with them or with any source above."]]]
+};
+function body(k){var p=P[k];return p[1].map(function(s){return(s[0]?"<h4>"+e(s[0])+"</h4>":"")+"<p>"+e(s[1])+"</p>"}).join("")}
+var css='<style>.lg1 h4{margin:12px 0 2px;font-size:14px}.lg1 p{margin:0 0 6px;font-size:13.5px;line-height:1.4}.lg1 h3{margin:0 0 4px}.lg1 small{opacity:.7}.lg1 .row{display:block;width:100%;text-align:left;padding:13px;margin:0 0 8px;border-radius:12px}.lg1 .go{display:block;width:100%;margin-top:12px;padding:14px;font-weight:700;border-radius:12px}.lg1 label{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px}.lg1 label input{margin-top:3px;width:20px;height:20px;flex:none}#lgGate1{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center}#lgGate1>div{background:var(--card,#17201a);color:var(--text,#f2f6f3);width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px 18px 22px;border-radius:18px 18px 0 0;box-sizing:border-box}#lgGate1 details{margin:6px 0;font-size:14px}#lgGate1 summary{cursor:pointer;text-decoration:underline}.lg1n{display:block;font-size:12px;opacity:.7;margin:6px 0}</style>';
+function page(k){sheet517(css+'<div class="lg1"><small>'+e(P[k][0]==="Credits"?"":"Version "+V+" · "+DATE)+'</small><h3>'+e(P[k][0])+'</h3>'+body(k)+'<button class="go" onclick="legalMenu1()">Back</button></div>')}
+window.legalPage1=page;
+window.legalMenu1=function(){var it=[["terms","Terms of Use"],["privacy","Privacy Policy"],["diet","Diet and allergy notice"],["credits","Credits"],["coaches","Coaches and AI voices"]];
+sheet517(css+'<div class="lg1"><h3>About and legal</h3><small>General information, not legal advice.</small><div style="height:10px"></div>'+it.map(function(x){return'<button class="row" onclick="legalPage1(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'<button class="row" onclick="safetyGuide534()">Safety guide</button><button class="go" onclick="closeSheet517()">Close</button></div>')};
+function gate(){if(got()||document.getElementById("lgGate1"))return;var g=document.createElement("div");g.id="lgGate1";
+g.innerHTML=css+'<div class="lg1" role="dialog" aria-modal="true"><h3>Before you start</h3><p>MyFit gives general fitness and nutrition information. It is not medical advice, exercise carries a risk of injury, and allergy and diet filters are not a guarantee. You use MyFit at your own risk. Your data stays on your phone unless you choose to connect a trainer, and your progress photos never leave it. Coaches are fictional characters with AI-generated voices.</p>'
++'<details><summary>Terms of Use</summary>'+body("terms")+'</details><details><summary>Privacy Policy</summary>'+body("privacy")+'</details><details><summary>Diet and allergy notice</summary>'+body("diet")+'</details>'
++'<label><input type="checkbox" id="lgChk1"> I am 18 or older and I accept the Terms of Use and Privacy Policy.</label><button class="go" id="lgBtn1" disabled style="opacity:.5" onclick="legalOk1()">Continue</button></div>';
+document.body.appendChild(g);var c=document.getElementById("lgChk1"),b=document.getElementById("lgBtn1");c.onchange=function(){b.disabled=!c.checked;b.style.opacity=c.checked?1:.5}}
+window.legalOk1=function(){try{localStorage.setItem(KEY,JSON.stringify({v:V,date:new Date().toISOString().slice(0,10)}))}catch(x){}var g=document.getElementById("lgGate1");if(g)g.remove()};
+var r0=render;render=function(){var x=r0.apply(this,arguments);try{
+var u=document.querySelector(".upd524");if(u&&!u.querySelector(".lg1l")){var a=document.createElement("a");a.className="lg1l";a.textContent="About and legal";a.style.marginRight="14px";a.onclick=legalMenu1;var s=u.querySelector(".sf534l");u.insertBefore(a,s||u.lastElementChild)}
+var c=document.getElementById("coachAppearance");if(c&&!c.querySelector(".lg1n")){var n=document.createElement("small");n.className="lg1n";n.textContent="Coaches are fictional characters with AI-generated voices.";c.appendChild(n)}
+var f=document.querySelector(".allergy516");if(f&&!f.querySelector(".lg1n")){var m=document.createElement("small");m.className="lg1n";m.textContent="Allergy filters help but are not a guarantee. Always read labels.";f.appendChild(m)}
+}catch(x){}gate();return x};
+if(document.body)gate();else document.addEventListener("DOMContentLoaded",gate);
+})();
+;window.__myfitFeatures++;
+/* ===== pro.e28fbe58ed.js ===== */
+/* MyFit 5.36.1 Pro (trainer icon, movable icons, message alerts): "My trainer". Optional. Does nothing until the person enters a trainer's invite code.
+   Needs voices.js: pro:{server:'https://...workers.dev'}. Sends only what the person agrees to share. */
+(function(){
+var CFG=function(){return(window.MYFIT_VOICES&&window.MYFIT_VOICES.pro&&window.MYFIT_VOICES.pro.server||"").replace(/\/+$/,"")};
+function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var CATS=[["profile","Profile and goals","name, age, height, weight, goal, training days"],["body","Weight, measurements and check-ins","weight, measurements, sleep, energy, mood, aches, steps"],["training","Workouts","exercises, sets, reps and weights"],["food","Meals and calories","calories, protein, carbs, fat, water, meals logged"],["health","Allergies","food allergies you entered, so your trainer can keep you safe"]];
+function pid(){try{return typeof activeProfileId!=="undefined"?activeProfileId:"main"}catch(x){return"main"}}
+function key(){return"myfit-pro-v1:"+pid()}
+function ld(){try{return JSON.parse(localStorage.getItem(key())||"null")}catch(x){return null}}
+function sv(o){try{if(o)localStorage.setItem(key(),JSON.stringify(o));else localStorage.removeItem(key())}catch(x){}}
+function call(p,b,keep){var s=CFG();if(!s)return Promise.reject(new Error("MyFit Pro is not set up in this copy of MyFit."));
+ return fetch(s+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{}),keepalive:!!keep}).then(function(r){return r.json().then(function(j){if(!r.ok){var er=new Error(j.error||"Something went wrong");er.status=r.status;throw er}return j})})}
+// ---- build what to share ----
+function today(){return new Date().toISOString().slice(0,10)}
+function d90(){return new Date(Date.now()-90*864e5).toISOString().slice(0,10)}
+function djb(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h}
+function build(cons){
+ var days={},st0=ld(),lo=(st0&&st0.from)||d90();function D(d){return d>=lo&&d<=today()?(days[d]=days[d]||{}):null}
+ (S.measure||[]).forEach(function(m){var o=D(m.date);if(!o||!m.v)return;if(+m.v[0]>0)o.w=+m.v[0];for(var i=1;i<5;i++)if(m.v[i]!==""&&m.v[i]!=null&&+m.v[i]>0)o["m"+(i-1)]=+m.v[i]});
+ Object.keys(S.meals||{}).forEach(function(d){var o=D(d);if(!o)return;var en=S.meals[d]||[],items=[],water=0;en.forEach(function(x){if(x.drink5326){(x.items||[]).forEach(function(i){water+=+i.g||0})}else items=items.concat(x.items||[])});
+  var t=totals(items);o.k=t[0];o.p=t[1];o.c=t[2];o.f=t[3];o.meals=en.length;if(water)o.water=Math.round(water)});
+ var ex={};Object.keys(S.setDetails||{}).forEach(function(k){var p=k.split("|"),d=/^\d{4}-\d{2}-\d{2}$/.test(p[0])?p[0]:p[1],n=/^\d{4}-\d{2}-\d{2}$/.test(p[0])?p[1]:p[0];if(!D(d))return;
+  var sets=S.setDetails[k]||[];(ex[d]=ex[d]||[]).push({n:n,s:sets.length,l:Math.max.apply(null,sets.map(function(z){return+z.load||0}).concat([0])),r:+(sets.slice().sort(function(a,b){return(+b.load||0)-(+a.load||0)})[0]||{}).reps||0});
+  var o=days[d];o.sets=(o.sets||0)+sets.length;o.vol=(o.vol||0)+Math.round(sets.reduce(function(a,z){return a+(+z.load||0)*(+z.reps||0)},0))});
+ Object.keys(ex).forEach(function(d){days[d].ex=ex[d].slice(0,40)});
+ var ci=S.checkin518||{};Object.keys(ci).forEach(function(d){var o=D(d);if(!o)return;var c=ci[d];if(c.sleep!=null)o.sleep=+c.sleep;if(c.energy!=null)o.energy=+c.energy;if(c.mood)o.mood=String(c.mood);if(c.ache)o.ache=String(c.ache)});
+ Object.keys(S.steps518||{}).forEach(function(d){var o=D(d);if(o)o.steps=+S.steps518[d]||0});
+ // strip categories that are off (the server checks again)
+ Object.keys(days).forEach(function(d){var o=days[d];if(!cons.body)["w","m0","m1","m2","m3","sleep","energy","mood","ache","steps"].forEach(function(k){delete o[k]});if(!cons.food)["k","p","c","f","meals","water"].forEach(function(k){delete o[k]});if(!cons.training){delete o.sets;delete o.vol;delete o.ex}});
+ return days}
+function profileOut(cons){var p=S.profile||{},o={};if(cons.profile){o={name:p.name||"",age:p.age,height:p.height,weight:p.weight,sex:p.sex,goal:p.goal,days:p.days};try{o.coach=coachStyles[activeCoach()][0]}catch(x){}}
+ if(cons.health){try{var a=prefs().allergies516;o.allergies=Array.isArray(a)?a.join(", "):(a&&typeof a==="object"?Object.keys(a).filter(function(k){return a[k]}).join(", "):String(a||""))}catch(x){}}return o}
+var syncing=false;
+function syncNow(full,keep){var st=ld();if(!st||!st.token||st.paused||syncing||!CFG()||navigator.onLine===false)return Promise.resolve();
+ syncing=true;st.tried=Date.now();sv(st);var cons=st.consent||{},all=build(cons),sent=full?{}:(st.sent||{}),send={},nh={};
+ Object.keys(all).forEach(function(d){var h=djb(JSON.stringify(all[d]));nh[d]=h;if(sent[d]!==h)send[d]=all[d]});
+ var ph=djb(JSON.stringify(profileOut(cons))),body={t:st.token,days:send};if(full||st.ph!==ph)body.profile=profileOut(cons);if(full)body.consent=cons;
+ if(!Object.keys(send).length&&!body.profile&&!full&&st.last&&Date.now()-st.last<6*3600e3){return call("/api/c/status",{t:st.token},keep).then(function(r){var s2=ld();if(s2){s2.unread=r.unread||0;s2.paused=!!r.paused;sv(s2)}syncing=false;refresh()}).catch(function(er){syncing=false;if(er.status===401){sv(null);refresh()}})}
+ return call("/api/c/sync",body,keep).then(function(r){var s2=ld();if(!s2)return;s2.sent=nh;s2.ph=ph;s2.last=Date.now();s2.unread=r.unread||0;if(r.paused)s2.paused=true;sv(s2);syncing=false;refresh()}).catch(function(er){syncing=false;if(er.status===401){sv(null);note("Your trainer connection has ended. Nothing more is being shared.");refresh()}})}
+var pending=null;function schedule(){var st=ld();if(!st||!st.token||st.paused)return;if(pending)return;
+ var gap=st.saver?864e5:15*60e3;if(Date.now()-(st.tried||0)<gap&&sessionStorage.getItem("pro1s"))return;
+ pending=setTimeout(function(){pending=null;try{sessionStorage.setItem("pro1s","1")}catch(x){}syncNow()},4000)}
+document.addEventListener("visibilitychange",function(){var st=ld();if(document.visibilityState==="hidden"&&st&&st.token&&!st.paused&&!st.saver&&Date.now()-(st.tried||0)>60e3)syncNow(false,true)});
+// ---- UI ----
+var css='<style>.pr1 h3{margin:0 0 4px}.pr1 small{opacity:.75}.pr1 p{font-size:13.5px;line-height:1.4;margin:6px 0}.pr1 .go{display:block;width:100%;margin-top:10px;padding:14px;font-weight:700;border-radius:12px}.pr1 .tg{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px}.pr1 .tg input{width:22px;height:22px;flex:none;margin-top:2px}.pr1 input[type=text]{width:100%;padding:14px;border-radius:12px;font-size:20px;letter-spacing:3px;text-transform:uppercase;text-align:center}.pr1 .msg{max-width:80%;padding:9px 12px;border-radius:14px;margin:6px 0;font-size:14px;white-space:pre-wrap}.pr1 .me{margin-left:auto;background:var(--accent,#2f9e6e);color:#fff}.pr1 .th{background:rgba(127,127,127,.18)}.pr1 .er{color:#e5484d;font-size:13px;min-height:18px}.pro1c .pr1b{display:inline-block;margin:6px 6px 0 0;padding:10px 14px;border-radius:10px;font-weight:700}</style>';
+function note(t){try{sheet517(css+'<div class="pr1"><h3>My trainer</h3><p>'+e(t)+'</p><button class="go" onclick="closeSheet517()">OK</button></div>')}catch(x){}}
+function ago(t){if(!t)return"not yet";var m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
+function card(){var st=ld(),h='<section class="pro1c"><div class="pr1">';
+ if(!st||!st.token){h+='<h3>My trainer</h3><p>Have a personal trainer or gym that uses MyFit Pro? Connect with their invite code. You choose what they can see, and you can stop any time. Without a code, nothing leaves your phone.</p><button class="pr1b" onclick="pro1Code()">Enter invite code</button>'}
+ else{h+='<div style="display:flex;justify-content:space-between;align-items:center"><h3>My trainer</h3><small>'+(st.paused?"Sharing paused":"Connected")+'</small></div><p><b>'+e(st.trainer||"Your trainer")+'</b>'+(st.gym?'<br><small>'+e(st.gym)+' · last synced '+e(ago(st.last))+'</small>':'')+'</p>'
+ +'<button class="pr1b" onclick="pro1Msgs()">Messages'+(st.unread?" ("+st.unread+" new)":"")+'</button><button class="pr1b" onclick="pro1Manage()">What my trainer sees</button>'}
+ return h+'</div></section>'}
+window.pro1Code=function(){sheet517(css+'<div class="pr1"><h3>Enter invite code</h3><p>Your trainer gives you an 8-character code.</p><input type="text" id="pro1code" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off"><div class="er" id="pro1er"></div><button class="go" onclick="pro1Check()">Continue</button><button class="go" onclick="closeSheet517()">Cancel</button></div>')};
+window.pro1Check=function(){var c=document.getElementById("pro1code").value;call("/api/c/connect",{code:c,preview:1}).then(function(r){consent(c,r)}).catch(function(er){var x=document.getElementById("pro1er");if(x)x.textContent=er.message})};
+function consent(code,tr){var b='<div class="pr1"><h3>'+e(tr.trainer)+' wants to connect</h3><small>'+e(tr.gym)+'</small><p><b>'+e(tr.trainer)+'</b> is a real person, not your coach character. If you agree, the items you leave on below are sent to MyFit Pro and shown to '+e(tr.trainer)+' and '+e(tr.gym)+' on their computers.</p>';
+ CATS.forEach(function(c){b+='<label class="tg"><input type="checkbox" checked data-c="'+c[0]+'"><span><b>'+e(c[1])+'</b><br><small>'+e(c[2])+'</small></span></label>'});
+ b+='<label class="tg"><input type="checkbox" id="pro1h" checked><span>Include my last 90 days</span></label><p><small>Progress photos are never shared. Nothing else leaves your phone. Uses about 100 KB a month. You can pause, change this, or disconnect and delete your shared data any time in Profile > My trainer. Your trainer\'s own privacy policy also applies to what they see. Read the Privacy Policy in About and legal.</small></p><div class="er" id="pro1er"></div><button class="go" id="pro1ok">Agree and connect</button><button class="go" onclick="closeSheet517()">Not now</button></div>';
+ sheet517(css+b);document.getElementById("pro1ok").onclick=function(){var cons={photos:false};document.querySelectorAll(".pr1 input[data-c]").forEach(function(i){cons[i.dataset.c]=i.checked});var nick=(S.profile&&S.profile.name)||"";
+  call("/api/c/connect",{code:code,nickname:nick,consent:cons}).then(function(r){var st={token:r.token,trainer:r.trainer,gym:r.gym,consent:cons,paused:false,sent:{},connectedAt:Date.now(),since:document.getElementById("pro1h").checked?90:0};st.from=st.since?d90():today();sv(st);closeSheet517();syncNow(true).then(function(){refresh()});refresh()}).catch(function(er){document.getElementById("pro1er").textContent=er.message})}}
+window.pro1Manage=function(){var st=ld();if(!st)return;call("/api/c/status",{t:st.token}).then(function(r){st.consent=r.consent;st.paused=r.paused;sv(st);var b='<div class="pr1"><h3>What '+e(r.trainer)+' sees</h3><small>'+e(r.gym)+'</small>';
+  CATS.forEach(function(c){b+='<label class="tg"><input type="checkbox" '+(r.consent[c[0]]?"checked":"")+' data-c="'+c[0]+'"><span><b>'+e(c[1])+'</b><br><small>'+e(c[2])+'</small></span></label>'});
+  b+='<label class="tg"><input type="checkbox" id="pro1s" '+(st.saver?"checked":"")+'><span>Data saver: send only when I open MyFit</span></label>';
+  b+='<label class="tg"><input type="checkbox" id="pro1n" '+(pushOn()?"checked":"")+' onchange="pro1Push(this)"><span><b>Alert me when '+e(r.trainer)+' writes</b><br><small>A notification even when MyFit is closed. It says only that there is a message, never what it says.</small></span></label><div class="er" id="pro1pe"></div>';
+  b+='<p><small>Last synced '+e(ago(st.last))+'. '+(r.lastViewed?"Your trainer last looked at your data "+e(ago(Date.parse(r.lastViewed)))+".":"Your trainer has not looked yet.")+'</small></p>';
+  if(r.sharedNotes&&r.sharedNotes.length){b+='<h4>Notes shared with you</h4>'+r.sharedNotes.map(function(n){return'<p>'+e(n.body)+'<br><small>'+e(String(n.created).slice(0,10))+'</small></p>'}).join("")}
+  b+='<button class="go" id="pro1sv">Save</button><button class="go" id="pro1p">'+(r.paused?"Resume sharing":"Pause sharing")+'</button><button class="go" id="pro1d" style="color:#e5484d">Disconnect and delete my shared data</button><button class="go" onclick="closeSheet517()">Close</button></div>';
+  sheet517(css+b);
+  document.getElementById("pro1sv").onclick=function(){var c2={photos:false},ch=false;document.querySelectorAll(".pr1 input[data-c]").forEach(function(i){c2[i.dataset.c]=i.checked;if(!!r.consent[i.dataset.c]!==i.checked)ch=true});st.saver=document.getElementById("pro1s").checked;st.consent=c2;sv(st);closeSheet517();if(ch)syncNow(true);refresh()};
+  document.getElementById("pro1p").onclick=function(){call("/api/c/pause",{t:st.token,paused:!r.paused}).then(function(){st.paused=!r.paused;sv(st);closeSheet517();if(!st.paused)syncNow(true);refresh()})};
+  document.getElementById("pro1d").onclick=function(){if(!confirm("Disconnect from "+r.trainer+" and delete everything shared with them, including messages? Your data on this phone is not touched."))return;call("/api/c/disconnect",{t:st.token}).then(function(){try{localStorage.removeItem(pk())}catch(x){}pidb("pro",null);sv(null);closeSheet517();refresh()})}
+ }).catch(function(er){if(er.status===401){sv(null);refresh();note("Your trainer connection has ended.")}else note("Could not reach the server. Try again later.")})};
+window.pro1Msgs=function(){var st=ld();if(!st)return;call("/api/c/inbox",{t:st.token}).then(function(r){st.unread=0;sv(st);if(pushOn())pidb("pro",{server:CFG(),token:st.token,trainer:st.trainer||"",seen:0});refresh();
+  sheet517(css+'<div class="pr1"><h3>'+e(r.trainer)+'</h3><small>Your trainer, not your coach</small><div id="pro1l" style="max-height:48vh;overflow:auto;margin:8px 0">'+(r.messages.map(function(m){return'<div class="msg '+(m.from_trainer?"th":"me")+'">'+e(m.body)+'</div>'}).join("")||'<p><small>No messages yet. Say hello.</small></p>')+'</div><div style="display:flex;gap:8px"><input id="pro1m" type="text" style="letter-spacing:0;text-transform:none;font-size:16px;padding:12px" maxlength="1000" placeholder="Message"><button id="pro1s2" style="padding:0 16px;border-radius:12px;font-weight:700">Send</button></div><div class="er" id="pro1er"></div><button class="go" onclick="closeSheet517()">Close</button></div>');
+  var l=document.getElementById("pro1l");l.scrollTop=1e6;var go=function(){var v=document.getElementById("pro1m").value.trim();if(!v)return;call("/api/c/send",{t:st.token,body:v}).then(function(){pro1Msgs()}).catch(function(er){document.getElementById("pro1er").textContent=er.message})};
+  document.getElementById("pro1s2").onclick=go;document.getElementById("pro1m").onkeydown=function(ev){if(ev.key==="Enter")go()}}).catch(function(er){note(er.status===401?"Your trainer connection has ended.":"Could not reach the server. Try again later.")})};
+
+// ---- 5.36.1: trainer icon, movable icons, message alerts ----
+var FABCSS='#pro1fab{position:fixed;right:17px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:50;width:52px;height:52px;border-radius:50%;padding:0;margin:0;display:flex;align-items:center;justify-content:center;background:#1b2721;border:2px solid #6cb6ff;color:#6cb6ff;box-shadow:0 6px 20px rgba(0,0,0,.45)}#pro1fab[hidden],body.sheet-open517 #pro1fab{display:none}#pro1fab svg{width:28px;height:28px;pointer-events:none}#pro1fab .dot522{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#ff5d4d;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #101a15}#pro1fab,#ask517{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.fabm{transition:left .18s,top .18s,transform .18s}.fabdrag{opacity:.9;transform:scale(1.12)!important;transition:none!important;box-shadow:0 10px 30px rgba(0,0,0,.6)!important}.tuckr{transform:translateX(64%)}.tuckl{transform:translateX(-64%)}body.fabmoved #hint522{display:none}.pro1f small{opacity:.75;font-size:13px;line-height:1.4}';
+var POSK="myfit-fab-v1";
+function lp(){try{return JSON.parse(localStorage.getItem(POSK)||"{}")||{}}catch(x){return{}}}
+function sp(o){try{if(Object.keys(o).length)localStorage.setItem(POSK,JSON.stringify(o));else localStorage.removeItem(POSK)}catch(x){}}
+function applyPos(el,id){if(!el)return;var p=lp()[id];
+ if(!p){el.style.removeProperty("left");el.style.removeProperty("top");el.style.removeProperty("right");el.style.removeProperty("bottom");el.classList.remove("fabm","tuckl","tuckr");return}
+ var W=innerWidth,H=innerHeight,w=el.offsetWidth||52,h=el.offsetHeight||52,y=Math.max(8,Math.min(H-h-8,p.y*H)),left=p.s==="l";
+ el.style.top=y+"px";el.style.bottom="auto";el.style.right="auto";el.style.left=(p.t?(left?0:W-w):(left?8:W-w-8))+"px";
+ el.classList.add("fabm");el.classList.toggle("tuckl",!!p.t&&left);el.classList.toggle("tuckr",!!p.t&&!left)}
+function movedClass(){var m=Object.keys(lp()).length>0;document.body.classList.toggle("fabmoved",!!lp().ask)}
+function makeDrag(el,id){if(!el||el.__fd)return;el.__fd=1;var timer=0,sx=0,sy=0,ox=0,oy=0,drag=false,block=0;
+ el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+ el.addEventListener("pointerdown",function(ev){if(ev.button>0)return;sx=ev.clientX;sy=ev.clientY;var r=el.getBoundingClientRect();ox=r.left;oy=r.top;clearTimeout(timer);
+  timer=setTimeout(function(){drag=true;el.classList.add("fabdrag");el.classList.remove("tuckl","tuckr","fabm");try{el.setPointerCapture(ev.pointerId)}catch(x){}try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}},380)});
+ el.addEventListener("pointermove",function(ev){if(!drag){if(Math.abs(ev.clientX-sx)>10||Math.abs(ev.clientY-sy)>10)clearTimeout(timer);return}
+  ev.preventDefault();el.style.left=(ox+ev.clientX-sx)+"px";el.style.top=(oy+ev.clientY-sy)+"px";el.style.right="auto";el.style.bottom="auto"});
+ function end(){clearTimeout(timer);if(!drag)return;drag=false;block=Date.now();el.classList.remove("fabdrag");
+  var r=el.getBoundingClientRect(),W=innerWidth,H=innerHeight,cx=r.left+r.width/2,left=cx<W/2,edge=left?cx:W-cx,o=lp();
+  o[id]={s:left?"l":"r",y:Math.max(0,Math.min(1,r.top/H)),t:edge<r.width*0.35};sp(o);applyPos(el,id);movedClass()}
+ el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+ el.addEventListener("click",function(ev){var p=lp()[id];if(Date.now()-block<300){ev.stopImmediatePropagation();ev.preventDefault();return}
+  if(p&&p.t){ev.stopImmediatePropagation();ev.preventDefault();p.t=false;var o=lp();o[id]=p;sp(o);applyPos(el,id)}},true)}
+window.pro1Reset=function(){sp({});applyPos(document.getElementById("ask517"),"ask");applyPos(document.getElementById("pro1fab"),"pro");movedClass();note("Icons are back in their usual spots.")};
+function fabSvg(){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'}
+function ensureFab(){var st=ld(),ask=document.getElementById("ask517"),f=document.getElementById("pro1fab"),on=!!(CFG()&&st&&st.token&&ask&&!ask.hidden);
+ if(!document.getElementById("pro1css")){var c=document.createElement("style");c.id="pro1css";c.textContent=FABCSS;document.head.appendChild(c)}
+ if(ask)makeDrag(ask,"ask");
+ if(!on){if(f)f.hidden=true;if(ask)applyPos(ask,"ask");return}
+ if(!f){f=document.createElement("button");f.id="pro1fab";f.type="button";f.onclick=function(){pro1Msgs()};document.body.appendChild(f)}
+ f.hidden=false;f.setAttribute("aria-label","Message "+(st.trainer||"your trainer")+(st.unread?" ("+st.unread+" new)":""));
+ var h=fabSvg()+(st.unread?'<span class="dot522">'+(st.unread>9?"9+":st.unread)+'</span>':"");if(f.__h!==h){f.innerHTML=h;f.__h=h}
+ makeDrag(f,"pro");applyPos(ask,"ask");applyPos(f,"pro");movedClass()}
+addEventListener("resize",function(){applyPos(document.getElementById("ask517"),"ask");applyPos(document.getElementById("pro1fab"),"pro")});
+// open the trainer chat from a notification tap
+(function(){if(/[?&]trainer=1/.test(location.search)){try{history.replaceState(null,"",location.pathname)}catch(x){}setTimeout(function(){if(ld())pro1Msgs()},1500)}})();
+// message alerts: the phone is woken by an empty push, then asks the server for the count
+function pidb(k,v){return new Promise(function(ok){try{var r=indexedDB.open("myfit-push-v1",1);r.onupgradeneeded=function(){r.result.createObjectStore("s")};r.onsuccess=function(){var t=r.result.transaction("s","readwrite"),o=t.objectStore("s");if(v===null)o.delete(k);else o.put(v,k);t.oncomplete=function(){ok(true)};t.onerror=function(){ok(false)}};r.onerror=function(){ok(false)}}catch(x){ok(false)}})}
+function pk(){return"myfit-pro-push-v1:"+pid()}
+function pushOn(){try{return localStorage.getItem(pk())==="1"}catch(x){return false}}
+function u8(s){s=s+"=".repeat((4-s.length%4)%4);s=s.replace(/-/g,"+").replace(/_/g,"/");var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function sameKey(sub,k){try{var a=new Uint8Array(sub.options.applicationServerKey),b=u8(k);if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}catch(x){return true}}
+function pushEnable(st){
+ if(!("serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window))return Promise.reject(new Error("This browser cannot show alerts. On iPhone, add MyFit to your Home Screen first, then open it from there."));
+ return Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("Notifications are blocked. Allow them for MyFit in your phone or browser settings, then try again.");
+  return call("/api/c/vapid",{t:st.token})}).then(function(v){if(!v.key)throw new Error("Message alerts are not set up on the server yet. Ask your trainer.");
+  return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){
+   if(sub&&!sameKey(sub,v.key))return sub.unsubscribe().then(function(){return null});return sub}).then(function(sub){
+   return sub||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(v.key)})})})}).then(function(sub){
+  return call("/api/c/push",{t:st.token,sub:sub.toJSON()})}).then(function(){try{localStorage.setItem(pk(),"1")}catch(x){}
+  try{localStorage.setItem(pk()+":at",String(Date.now()))}catch(x){}return pidb("pro",{server:CFG(),token:st.token,trainer:st.trainer||"",seen:st.unread||0})})}
+function pushDisable(st){try{localStorage.removeItem(pk())}catch(x){}return pidb("pro",null).then(function(){return call("/api/c/push",{t:st.token,sub:null}).catch(function(){})})}
+window.pro1Push=function(cb){var st=ld(),er=document.getElementById("pro1pe");if(er)er.textContent="";if(!st)return;
+ (cb.checked?pushEnable(st):pushDisable(st)).catch(function(x){cb.checked=!cb.checked;if(er)er.textContent=x.message})};
+var lastPoll=0;
+function poll(force){var st=ld();if(!st||!st.token||!CFG()||document.visibilityState!=="visible"||navigator.onLine===false)return;
+ if(!force&&(st.saver||Date.now()-lastPoll<150e3))return;if(force&&Date.now()-lastPoll<45e3)return;lastPoll=Date.now();
+ call("/api/c/status",{t:st.token}).then(function(r){var s2=ld();if(!s2)return;var ch=(s2.unread||0)!==(r.unread||0);s2.unread=r.unread||0;s2.paused=!!r.paused;sv(s2);
+  if(!s2.unread&&pushOn())pidb("pro",{server:CFG(),token:s2.token,trainer:s2.trainer||"",seen:0});
+  if(pushOn()&&Date.now()-(+localStorage.getItem(pk()+":at")||0)>7*864e5){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub)return call("/api/c/push",{t:s2.token,sub:sub.toJSON()}).then(function(){try{localStorage.setItem(pk()+":at",String(Date.now()))}catch(x){}})}).catch(function(){})}
+  if(ch)ensureFab()}).catch(function(er){if(er.status===401){sv(null);ensureFab()}})}
+setInterval(function(){poll(false)},60e3);setTimeout(function(){ui();poll(true)},500);setTimeout(ui,2000);addEventListener("load",function(){setTimeout(ui,300)});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")poll(true)});
+function ui(){try{ensureFab()}catch(x){}
+ try{var w=document.querySelector(".who524");if(w&&!document.querySelector(".pro1f")){var d=document.createElement("div");d.innerHTML='<section class="pro1f"><div class="pr1"><small>Hold an icon, then drag it where you like. Drop it on the screen edge to tuck it away; tap the tab to bring it back.</small><button class="pr1b" onclick="pro1Reset()">Reset icon positions</button></div></section>';var a=document.querySelector(".pro1c")||w;a.parentNode.insertBefore(d.firstChild,a.nextSibling)}}catch(x){}}
+function refresh(){try{render()}catch(x){}}
+var r0=render;render=function(){var x=r0.apply(this,arguments);ui();try{
+ if(CFG()||ld()){
+  var w=document.querySelector(".who524");if(w&&!document.querySelector(".pro1c")){var d=document.createElement("div");d.innerHTML=card();w.parentNode.insertBefore(d.firstChild,w.nextSibling)}
+  var st=ld();if(st&&st.token&&st.unread&&!st.paused&&document.querySelector("#app>section")&&!document.querySelector(".pro1m")&&(typeof tab!=="undefined"&&tab==="Home")){var s=document.createElement("section");s.className="pro1m";s.innerHTML=css+'<div class="pr1"><b>Message from '+e(st.trainer)+'</b><p><small>'+e(st.unread)+' new. Your trainer wrote to you.</small></p><button class="pr1b" onclick="pro1Msgs()" style="padding:10px 14px;border-radius:10px;font-weight:700">Read and reply</button></div>';var f=document.querySelector("#app>section");f.parentNode.insertBefore(s,f)}
+  schedule()}
+}catch(y){}return x};
+})();
+;window.__myfitFeatures++;
+/* ===== cardio.7d0ca352d2.js ===== */
+/* MyFit 5.37.0: balanced training. Strength + Cardio + Stretch, goal-driven personal plan, cardio and stretch sessions, weekly balance ring, Apply-tap suggestions.
+   Text only, offline, no network, no AI. Data stays in S.train537 (per profile) and the existing activity log (S.activity5324.log). No voice lines. */
+(function(){
+"use strict";
+var DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function E(s){return typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function TD(){return today()}
+function dow(d){return(new Date(d+"T12:00:00").getDay()+6)%7}
+function wkStart(d){return addDays518(d,-dow(d))}
+function T(){S.train537=S.train537||{};return S.train537}
+function sv(){try{save()}catch(e){}}
+/* ---------- GOALS ---------- */
+// id,emoji,name,blurb, strength days, cardio min, stretch days, stretch min, cardio kind, focus routine
+var GOALS=[
+["fat","🔥","Lose fat","Steady cardio plus lifting",3,150,3,8,"fat","full"],
+["muscle","💪","Build muscle","Lift more, light cardio",4,75,3,8,"lean","full"],
+["strong","🏋️","Get stronger","Heavy lifts, smart recovery",4,60,3,8,"lean","full"],
+["recomp","🔄","Tone up and recomp","Lose fat, keep muscle",3,110,3,8,"fat","full"],
+["endure","🏃","Improve endurance","5K or a longer race",2,200,3,10,"run","runner"],
+["heart","❤️","Heart health and fitness","Feel fit for life",2,150,3,8,"fat","full"],
+["flex","🧘","Flexibility and mobility","Move easier every day",2,90,6,12,"easy","yoga_beg"],
+["pain","🌿","Move pain-free","Back, joints and posture",2,100,6,10,"easy","back"],
+["sport","⚡","Sports performance","Speed and agility",3,120,4,10,"run","hips"],
+["age","🌅","Stay active as you age","Balance and independence",2,150,5,10,"easy","balance"]];
+var GMAP={cut:"fat",bulk:"muscle",recomp:"recomp",strong:"strong",skill:"strong",run:"endure",mobility:"flex",habit:"heart",feel:"heart"};
+function G(id){for(var i=0;i<GOALS.length;i++)if(GOALS[i][0]===id)return GOALS[i];return GOALS[5]}
+function mainGoal(){var t=T();if(t.main)return t.main;var d="";try{d=goal518().dir}catch(e){}return GMAP[d]||"heart"}
+var MIX={balanced:["Balanced","Even mix for your goal"],strength:["More strength","One more lift day, less cardio"],cardio:["More cardio","Extra cardio, one less lift"],mobility:["More mobility","Stretch nearly every day"],coach:["Coach decides","Your coach picks the mix"],classic:["Keep my current plan","Leave my workout days as they are"]};
+var BIAS={Marcus:[1,.75,0],Rosa:[1,.95,0],Mason:[0,1.05,0],Adrian:[0,1.05,0],Simone:[0,1.05,1],Priya:[0,1.1,0],Carlos:[-1,1.2,1],Jasmine:[-1,1.25,0],Kenji:[-1,1,2],Leah:[-1,1,2]};
+var FLAV={Marcus:"Heavy lifts first, short cardio finishers, a 5 minute cool-down.",Rosa:"Strength first, with sprints and rowing to keep you sharp.",Mason:"Grit work: rowing, hills and long steady efforts, one stretch flow.",Adrian:"Athletic: intervals and agility, mobility after training.",Simone:"Tempo cardio, dynamic warm-ups and two stretch flows.",Priya:"Evidence-based: easy zone 2 base plus one interval day.",Carlos:"Joint-friendly cardio (bike, swim, walks) and physio-style stretching.",Jasmine:"Fun cardio: dance, skipping and circuits, with a cheer.",Kenji:"Walking, tai chi and yoga with daily mobility.",Leah:"Gentle flows, walks and a bedtime wind-down."};
+var CDEF={Marcus:["walk","bike","rower"],Rosa:["rower","skip","jog"],Mason:["rower","trail","stairs"],Adrian:["jog","shadow","bike"],Simone:["jog","bike","stairs"],Priya:["walk","bike","swim"],Carlos:["bike","swim","walk"],Jasmine:["dance","skip","jacks"],Kenji:["walk","trail","swim"],Leah:["walk","swim","dance"]};
+var TONE=[ // by coach style 0..6: opener variants
+["Let's go.","No excuses, ","Good work."],["Listen up.","Drill: ","Solid."],["Game on.","Play: ","Nice."],["Here is the data.","Evidence says ","Good."],["Small steps.","A practical tip: ","Well done."],["Yes!","You've got this, ","Amazing!"],["Breathe.","Gently: ","Lovely."]];
+function style(){try{return Math.max(0,Math.min(6,activeCoach()))}catch(e){return 4}}
+function cname(){try{return character58()[0]}catch(e){return"Coach"}}
+function cfirst(){return cname().split(" ")[0]}
+function say(kind,fact){var o=TONE[style()];return(kind==="done"?o[2]:kind==="push"?o[1]:o[0])+" "+fact}
+/* ---------- CARDIO ACTIVITIES ---------- */
+// id,name,emoji,where(a any,h home,g gym,o outdoor,p pool,s sport),impact 0/1/2,tip,logName
+var CA=[
+["walk","Brisk walk","🚶","a",0,"Pace where you can chat but not sing.","Walking"],
+["jog","Run or jog","🏃","o",2,"Start with run/walk blocks and build slowly.","Running"],
+["trail","Hike","🥾","o",1,"Hills count as a workout. Bring water.","Hiking"],
+["stairs","Stair climbing","🪜","a",1,"Take it steadily and hold the rail.",""],
+["dogwalk","Walk with kids or dog","🐕","o",0,"Easy and social counts.","Walking"],
+["nordic","Walk with poles","🥢","o",0,"Poles add arms and take load off the knees.","Walking"],
+["march","March in place","🚶","h",0,"Lift the knees, swing the arms. Great indoors.",""],
+["lowhiit","Low-impact HIIT","🔥","h",0,"Fast but no jumping: punches, squats, step taps.",""],
+["hiit","HIIT circuit","⚡","h",2,"40 s hard, 20 s rest. Squat jumps, burpees, high knees.",""],
+["jacks","Jumping jacks","🤸","h",2,"Short bursts add up. Land softly.",""],
+["mtn","Mountain climbers","🧗","h",2,"Strong plank, quick feet.",""],
+["skip","Skipping","🪢","h",2,"Rope or pretend rope. Stay low off the floor.",""],
+["shadow","Shadow boxing","🥊","h",1,"Light on your feet, hands up, breathe out on punches.",""],
+["dance","Dance","💃","h",1,"Put on a playlist and keep moving.","Dance"],
+["stepups","Step-ups","🪜","h",1,"Step onto a sturdy step, alternate legs.",""],
+["kbswing","Kettlebell swings","🔔","h",1,"Hinge at the hips, snap to stand.",""],
+["bag","Heavy bag","🥊","g",1,"Rounds of 2 minutes, 1 minute rest.",""],
+["tread","Treadmill","🏃","g",1,"Use a slight incline to ease the impact.","Running"],
+["bike","Bike (stationary)","🚴","g",0,"Smooth pedalling, easy on the joints.","Cycling"],
+["spin","Spin class","🚴","g",0,"Follow the instructor, adjust resistance to feel.","Cycling"],
+["rower","Rowing machine","🚣","g",0,"Legs, then body, then arms.",""],
+["ellip","Elliptical","🌀","g",0,"Smooth and low impact.",""],
+["skierg","Ski erg","⛷️","g",0,"Pull down and hinge. Full body.",""],
+["stairm","Stair machine","🪜","g",1,"Stand tall, light grip on the rails.",""],
+["cyc","Cycling outdoors","🚴","o",0,"Helmet on, steady pace.","Cycling"],
+["swim","Swimming","🏊","p",0,"Easy on the joints, full body.","Swimming"],
+["aqua","Water walking or aqua jog","💧","p",0,"The water carries your weight.",""],
+["kayak","Kayak or paddle","🛶","o",0,"Rotate from the trunk, not just arms.",""],
+["sup","Stand-up paddle","🌊","o",0,"Balance and core.",""],
+["skate","Skating","⛸️","o",1,"Keep knees soft.",""],
+["rollers","Roller skating","🛼","o",1,"Wear pads, glide steady.",""],
+["xcski","Cross-country ski","⛷️","o",1,"Full body, big heart rate.",""],
+["snow","Snowshoeing","❄️","o",1,"Walk with a wide stance.",""],
+["soccer","Soccer","⚽","s",2,"Play for fun and keep moving.","Soccer"],
+["basket","Basketball","🏀","s",2,"Shoot hoops or play a game.","Basketball"],
+["tennis","Tennis","🎾","s",1,"Rally and keep moving.","Tennis"],
+["pickle","Pickleball","🏓","s",1,"Social and active.","Pickleball"],
+["badm","Badminton","🏸","s",1,"Quick feet, light grip.",""],
+["hockey","Hockey","🏒","s",2,"Skating shifts add up fast.","Hockey"],
+["volley","Volleyball","🏐","s",1,"Short bursts and jumps.",""],
+["ultimate","Ultimate or frisbee","🥏","s",1,"Running in bursts.",""],
+["mart","Martial arts","🥋","s",1,"Drills and bag work.",""],
+["climb","Climbing","🧗","s",1,"Full body strength and focus.",""]];
+var CMAP={};CA.forEach(function(a){CMAP[a[0]]=a});
+var WH={all:"All",h:"No gear",g:"Gym machines",o:"Outdoors",p:"Pool",s:"Sports"};
+var CPOP=["walk","jog","bike","cyc","swim","dance","hiit","jacks","skip","shadow","trail","rower","tread","stairs","soccer","basket","pickle","tennis","march","lowhiit","ellip"];
+/* ---------- STRETCH MOVES ---------- */
+// id,name,sec,cue,flags: X two sides, F floor, O overhead, K kneel, B back bend/fold, R wrist load, W wall/chair
+var SM={
+pulse:["Easy cardio to warm up",150,"Walk, bike or row at an easy pace until you feel warm. You should still be able to talk.",""],
+band:["Band pull-aparts",30,"Arms out in front, pull the band apart and squeeze the shoulder blades. No band? Reach wide and squeeze.",""],
+scap:["Scapular push-ups",30,"In a plank or on the wall, arms straight, let the shoulder blades sink together then push them apart.","FR"],
+book:["Open-book rotation",40,"Lie on your side, knees bent, open the top arm back and follow it with your eyes. Both sides.","XFR"],
+squat:["Bodyweight squats",40,"Feet shoulder width, sit back and down, chest tall, stand up smoothly.","K"],
+lunge:["Walking lunges",40,"Long step, drop the back knee toward the floor, push up and step through.","XK"],
+rocks:["Ankle rocks",30,"Half-kneel or stand at a wall, drive the front knee over the toes, heel stays down.","XW"],
+glutebr:["Glute bridges",40,"On your back, feet flat, lift the hips and squeeze the glutes at the top.","F"],
+gm:["Good mornings (no weight)",30,"Hands behind your head, soft knees, push the hips back and hinge, then stand tall.","B"],
+lat:["Lat stretch on a rack",40,"Hold a rack or doorframe, sink the hips back and let the chest drop between your arms.","XO"],
+bicw:["Biceps wall stretch",40,"Palm flat on a wall behind you, fingers back, turn your body away gently.","XR"],
+neck:["Neck side tilt",40,"Ear toward shoulder, other shoulder low. Gentle, never pull hard.","X"],
+shrug:["Shoulder rolls",30,"Big slow circles backward, then forward.",""],
+chest:["Doorway chest stretch",40,"Forearm on a doorframe, turn away until the chest opens.","XW"],
+cross:["Cross-body shoulder stretch",40,"Pull one arm across your chest with the other hand.","X"],
+tri:["Triceps stretch",40,"Hand down your upper back, other hand eases the elbow.","XO"],
+wrist:["Wrist and forearm stretch",40,"Arm out, palm up, fingers gently back, then palm down.","XR"],
+chin:["Chin tuck",30,"Slide your head straight back, long neck.",""],
+upback:["Upper back reach",30,"Clasp hands in front, round the upper back, push away.",""],
+catcow:["Cat cow",40,"On hands and knees, round then arch your back slowly with the breath.","FKR"],
+child:["Child pose",45,"Hips back toward heels, arms long, breathe into your back.","FK"],
+thread:["Thread the needle",50,"From hands and knees, slide one arm under your body and rest the shoulder down.","XFKR"],
+cobra:["Gentle cobra",30,"Lie on your belly, press up onto forearms, shoulders relaxed.","FB"],
+twist:["Lying spinal twist",50,"On your back, knees to one side, arms wide, look the other way.","XF"],
+knees:["Knees to chest",30,"Hug both knees in and rock gently.","F"],
+hipflex:["Hip flexor lunge stretch",50,"Half-kneel, tuck the pelvis, shift forward until the front of the hip stretches.","XFK"],
+fig4:["Figure 4 glute stretch",50,"On your back, ankle over the opposite knee, pull the thigh toward you.","XF"],
+n90:["90/90 hip rotation",50,"Sit with both knees bent at 90°, lean over the front shin.","XF"],
+butter:["Butterfly stretch",40,"Soles together, knees fall out, sit tall.","F"],
+ham:["Hamstring stretch",50,"One leg straight, hinge from the hips until the back of the thigh stretches.","XF"],
+hams:["Standing hamstring reach",40,"Heel forward, soft knee, hinge from the hips.","XB"],
+quad:["Standing quad stretch",50,"Heel to glute, knees together, hold a wall for balance.","XW"],
+calf:["Calf stretch at the wall",50,"Back heel down, front knee bends.","XW"],
+sol:["Bent-knee calf stretch",40,"Back knee bent, heel down.","XW"],
+wide:["Wide side lunge stretch",40,"Step wide, sink to one side, other leg straight.","X"],
+side:["Standing side bend",40,"Reach one arm overhead and lean away.","XO"],
+fold:["Forward fold",40,"Soft knees, let your head hang, roll up slowly.","B"],
+arm:["Arm circles",30,"Small to large circles, both directions.",""],
+swing:["Leg swings",40,"Hold support, swing front to back, then side to side.","XW"],
+torso:["Standing torso twist",30,"Feet planted, rotate gently side to side.",""],
+hipc:["Hip circles",30,"Hands on hips, big slow circles each way.",""],
+march:["March in place",30,"Loosen up, knees to hip height.",""],
+wgs:["World's greatest stretch",60,"Lunge, hand down, rotate the chest up, then straighten the front leg.","XFKR"],
+dog:["Downward dog",40,"Hips up and back, press the floor away, pedal the feet.","FR"],
+stwist:["Seated chair twist",40,"Sit tall, turn toward the back of the chair.","XW"],
+sfig4:["Seated figure 4",40,"Ankle on opposite knee, lean forward from the hips.","XW"],
+chair:["Chair hamstring stretch",40,"Heel on the floor, toes up, hinge forward.","XW"],
+ankle:["Ankle circles",30,"Lift a foot, draw circles each way.","XW"],
+breath:["Slow belly breathing",60,"Breathe in for 4, out for 6, belly soft.",""],
+legsup:["Legs up the wall",90,"Hips near the wall, legs up, arms relaxed.","FW"],
+happy:["Happy baby",40,"On your back, hold the feet, knees wide.","F"],
+scan:["Body scan",60,"Lie still and relax from toes to face.","F"],
+foamq:["Foam roll quads",60,"Slow rolls from hip to knee.","XF"],
+foamb:["Foam roll upper back",60,"Arms crossed, roll between shoulder blades.","FO"],
+foamc:["Foam roll calves",60,"Roll from ankle to knee, pause on tender spots.","XF"],
+foamg:["Foam roll glutes",60,"Sit on the roller, cross one ankle over, lean into that side.","XF"],
+taio:["Tai chi opening",60,"Feet shoulder width, sink slightly, arms float up and down with your breath.",""],
+taic:["Tai chi cloud hands",60,"Shift weight side to side while your hands trace slow loops.",""],
+taib:["Tai chi brush knee",60,"Step, brush the hand past the knee, push forward.","X"],
+bal:["Single-leg balance",40,"Stand on one leg, fingertips on a wall if needed.","XW"],
+dead:["Dead bug",40,"Press your low back down, extend opposite arm and leg slowly.","F"],
+tilt:["Pelvic tilt",30,"On your back, flatten then arch the low back gently.","F"],
+bird:["Bird dog",40,"Opposite arm and leg reach long, hips level.","XFKR"],
+bridge:["Glute bridge hold",40,"Lift hips, squeeze the glutes, ribs down.","F"],
+splank:["Side plank (knees)",40,"Forearm down, lift hips, hold steady.","XFR"]};
+// routine: id,name,emoji,cat,moves[]
+var SR=[
+["wu_push","Push day warm-up","🔥","warm",["pulse","arm","band","scap","book"]],
+["wu_pull","Pull day warm-up","🔥","warm",["pulse","catcow","band","arm","book"]],
+["wu_lower","Quads and calves warm-up","🔥","warm",["pulse","swing","squat","lunge","rocks"]],
+["wu_post","Hamstrings and glutes warm-up","🔥","warm",["pulse","hipc","glutebr","gm","swing"]],
+["wu_upper","Upper body warm-up","🔥","warm",["pulse","arm","band","catcow","scap"]],
+["wu_full","Full body warm-up","🔥","warm",["pulse","swing","arm","squat","catcow"]],
+["cs_push","Push day stretch","🧊","cool",["chest","cross","tri","upback","wrist","child","thread"]],
+["cs_pull","Pull day stretch","🧊","cool",["child","lat","cross","bicw","neck","upback","thread"]],
+["cs_lower","Quads and calves stretch","🧊","cool",["quad","hams","calf","sol","hipflex","fig4"]],
+["cs_post","Hamstrings and glutes stretch","🧊","cool",["fig4","hams","hipflex","knees","child","butter","twist"]],
+["cs_upper","Upper body stretch","🧊","cool",["chest","cross","tri","upback","wrist","neck","child"]],
+["cs_full","Full body stretch","🧊","cool",["calf","hams","hipflex","chest","twist","child"]],
+["am","Morning wake-up","🌅","quick",["catcow","shrug","hipc","torso","fold","arm"]],
+["cool_full","Full body cool-down","🧊","quick",["calf","hams","hipflex","chest","twist","child"]],
+["bed","Bedtime wind-down","🌙","quick",["child","twist","butter","legsup","breath"]],
+["desk","Desk break","💺","quick",["chin","shrug","stwist","wrist","sfig4"]],
+["cool_lower","Legs cool-down","🦵","cool",["quad","hams","calf","hipflex","fig4"]],
+["cool_upper","Upper body cool-down","💪","cool",["chest","cross","tri","wrist","upback"]],
+["cool_run","Post-run cool-down","🏃","cool",["calf","sol","quad","hams","hipflex","fig4"]],
+["warm_lift","Lift warm-up (dynamic)","🔥","warm",["arm","torso","swing","hipc","catcow"]],
+["warm_run","Pre-run warm-up","🏃","warm",["swing","march","hipc","arm","wgs"]],
+["yoga_beg","Yoga for beginners","🧘","flow",["catcow","child","dog","wgs","hipflex","thread","cobra","ham","twist","scan"]],
+["hips","Tight hips reset","🪑","hips",["n90","hipflex","fig4","butter","wide","hipc"]],
+["runner","Runner legs","🏃","legs",["calf","sol","quad","hams","hipflex","fig4"]],
+["back","Sore back relief (gentle)","🌿","back",["catcow","child","knees","twist","tilt","cobra"]],
+["shoulders","Shoulder and neck release","🙆","upper",["neck","shrug","cross","tri","chest","chin"]],
+["legs","Legs recovery","🦵","legs",["quad","ham","calf","fig4","butter","hipflex"]],
+["neck","Neck and upper back","🙆","upper",["chin","neck","shrug","upback","cross"]],
+["full","Full body stretch","🧘","flow",["neck","chest","cat","hams","hipflex","fig4","twist","calf"].map(function(x){return x==="cat"?"catcow":x})],
+["tai","Tai chi basics","☯️","flow",["taio","taic","taib","bal","breath"]],
+["pilates","Pilates core","🌀","flow",["tilt","dead","bird","bridge","splank","child"]],
+["foam","Foam rolling","🧱","flow",["foamq","foamg","foamc","foamb"]],
+["chair","Chair flow (low mobility)","🪑","chair",["shrug","neck","stwist","sfig4","chair","ankle","wrist","breath"]],
+["balance","Balance and steadiness","⚖️","balance",["bal","swing","march","taio","taic"]],
+["posture","Posture reset","🧍","upper",["chest","upback","chin","catcow","thread"]],
+["calm","Calm and breathe","😮‍💨","calm",["breath","child","legsup","scan"]],
+["gentle","Gentle full body","🌤️","flow",["shrug","neck","catcow","knees","twist","hams","butter","breath"]],
+["hamcalf","Hamstrings and calves","🦵","legs",["ham","hams","calf","sol","chair"]],
+["opener","Chest and shoulders opener","🙆","upper",["chest","cross","tri","upback","thread"]],
+["typist","Wrist and forearm relief","⌨️","upper",["wrist","tri","cross","neck","chin"]],
+["reset","Sunday reset","🌤️","flow",["child","catcow","wgs","fig4","twist","legsup","breath"]],
+["sport","Sports mobility","⚡","hips",["swing","wgs","n90","hipflex","wide","calf"]],
+["stress","Stress release","🍃","calm",["neck","shrug","child","happy","breath"]]];
+var SRM={};SR.forEach(function(r){SRM[r[0]]=r});
+var FOC={all:"All",quick:"Quick",cool:"Cool-down",flow:"Flows",hips:"Hips",back:"Back",upper:"Shoulders and neck",legs:"Legs",balance:"Balance",calm:"Calm"};
+/* ---------- LIMITS ---------- */
+function lim(){try{return effectiveGymRestrictions(trainingEquipment())}catch(e){return[]}}
+function okCardio(a){var l=lim(),i=a[4];if(l.indexOf("impact")>=0||l.indexOf("knee")>=0||l.indexOf("ankle")>=0||l.indexOf("hip")>=0||l.indexOf("back")>=0)if(i>=2)return false;if(l.indexOf("hold")>=0&&i>0)return false;if(l.indexOf("steps")>=0&&/stairs|stepups|stairm/.test(a[0]))return false;if(l.indexOf("shoulder")>=0&&/shadow|bag|mart|climb|kayak|swim|sup|xcski/.test(a[0]))return false;return true}
+function moveOk(m){var l=lim(),f=m[3]||"";if(l.indexOf("floor")>=0&&f.indexOf("F")>=0)return false;if((l.indexOf("overhead")>=0||l.indexOf("shoulder")>=0)&&f.indexOf("O")>=0)return false;if(l.indexOf("knee")>=0&&f.indexOf("K")>=0)return false;if(l.indexOf("back")>=0&&f.indexOf("B")>=0)return false;if((l.indexOf("wrist")>=0)&&f.indexOf("R")>=0)return false;return true}
+function movesOf(r){var o=[];r[4].forEach(function(id){var m=SM[id];if(m&&moveOk(m))o.push(id)});return o}
+function routineMin(r){var s=0;movesOf(r).forEach(function(id){s+=SM[id][1]});return Math.max(1,Math.round(s/60))}
+function routineOk(r){return movesOf(r).length>=3}
+/* ---------- STATS ---------- */
+function actLog(){try{return activityData5324().log||[]}catch(e){return[]}}
+function weekStats(ws){var we=addDays518(ws,6),end=we<TD()?we:TD(),c=0,i,cn=0;actLog().forEach(function(l){if(l.date>=ws&&l.date<=we){c+=+l.minutes||0;cn++}});
+ var sd={},sm=0;(T().stretch||[]).forEach(function(s){if(s.d>=ws&&s.d<=we){sd[s.d]=1;sm+=s.m||0}});
+ var st=0;try{st=trainedDays518(ws,end)}catch(e){}
+ return{strength:st,cardio:c,cardioN:cn,stretchDays:Object.keys(sd).length,stretchMin:sm}}
+/* ---------- PLAN ---------- */
+function level(){var t=T();if(t.level)return t.level;return(+S.profile.activity>=1.55)?"some":"beginner"}
+function weeksIn(){var t=T(),s=t.start||TD();return Math.max(0,Math.floor(dayDiff518(wkStart(TD()),wkStart(s))/7))}
+function targets(){
+ var t=T(),g1=G(mainGoal()),g2=t.second&&t.second!==g1[0]?G(t.second):null,w=g2?.7:1;
+ function bl(i){return g2?g1[i]*w+g2[i]*(1-w):g1[i]}
+ var mix=t.mix||"balanced",b=BIAS[cfirst()]||[0,1,0];
+ var s=bl(4),c=bl(5),m=bl(6),mm=bl(7);
+ if(mix==="classic"){return{off:true}}
+ if(mix==="strength"){s+=1;c*=.75}else if(mix==="cardio"){s-=1;c*=1.3}else if(mix==="mobility"){m=Math.max(m,6);c*=.9}else if(mix==="coach"){s+=b[0];c*=b[1];m+=b[2]}
+ else{s+=b[0]*.5;c*=1+(b[1]-1)*.5;m+=b[2]*.5}
+ s=Math.round(Math.max(2,Math.min(5,s)));m=Math.round(Math.max(2,Math.min(7,m)));
+ var lv=level(),start=lv==="exp"?1:lv==="some"?.8:.6,wk=weeksIn(),r=Math.min(1,start+.1*wk);
+ var deload=wk>=3&&(wk+1)%4===0,ease=t.ease===wkStart(TD());
+ var f=r*(deload?.75:1)*(ease?.8:1);
+ var cm=Math.max(40,Math.min(300,Math.round(c*f/5)*5+(t.bump||0)));
+ var sm=Math.max(5,Math.min(15,Math.round(mm*(deload?.8:1))));
+ return{strength:s,cardio:cm,cardioFull:Math.round(c/5)*5,stretchDays:m,stretchMin:sm,ramp:r,week:wk+1,deload:deload,ease:ease,lv:lv,goal:g1,second:g2}}
+function activeLikes(){var t=T(),l=(t.likes||[]).filter(function(i){return CMAP[i]&&okCardio(CMAP[i])});if(!l.length)l=(CDEF[cfirst()]||["walk","bike"]).filter(function(i){return okCardio(CMAP[i])});if(!l.length)l=["walk"];return l}
+function coolFor(base){return base==="lower"||base==="posterior"?"cool_lower":base==="upper"||base==="push"||base==="pull"?"cool_upper":"cool_full"}
+function restFlow(){var k=cfirst(),g=mainGoal(),t=G(g)[9];if(k==="Kenji"||k==="Leah")return"yoga_beg";if(!routineOk(SRM[t]))t="gentle";return t}
+function weekPlan(){
+ var tg=targets(),base=window.__schedule537(),i,out=[];
+ if(tg.off){for(i=0;i<7;i++){var b0=base[i];out.push({i:i,main:b0==="rest"?"R":b0==="mobility"?"M":"S",title:b0==="rest"?"Rest":b0==="mobility"?"Mobility day":(typeof names!=="undefined"&&names[b0]||b0),min:0,cool:null,base:b0})}return{plan:out,tg:tg}}
+ var cur=adjustBase(base,tg.strength),free=[],lifts=[];
+ for(i=0;i<7;i++){if(cur[i]==="rest"||cur[i]==="mobility")free.push(i);else lifts.push(i)}
+ var restIdx=-1;for(i=6;i>=0;i--)if(base[i]==="rest"){restIdx=i;break}
+ if(restIdx<0&&free.length)restIdx=free[free.length-1];
+ var cand=free.filter(function(x){return x!==restIdx});
+ var nC=Math.max(1,Math.min(5,Math.round(tg.cardio/30))),len=Math.max(10,Math.min(60,Math.round(tg.cardio/nC/5)*5));
+ var likes=activeLikes(),cardioDays=[],fin=[];
+ var full=Math.min(nC,cand.length);
+ for(i=0;i<full;i++)cardioDays.push(cand[Math.round(i*(cand.length-1)/Math.max(1,full-1))]);
+ cardioDays=cardioDays.filter(function(x,k,a){return a.indexOf(x)===k});
+ while(cardioDays.length<full){for(var q=0;q<cand.length&&cardioDays.length<full;q++)if(cardioDays.indexOf(cand[q])<0)cardioDays.push(cand[q])}
+ var extra=nC-cardioDays.length;
+ for(i=lifts.length-1;i>=0&&fin.length<extra;i-=2)fin.push(lifts[i]);
+ for(i=lifts.length-1;i>=0&&fin.length<extra;i--)if(fin.indexOf(lifts[i])<0)fin.push(lifts[i]);
+ var finMin=15,sessions=0,intervalDone=false;
+ var hasInt=tg.lv!=="beginner"&&/fat|run/.test(tg.goal[8])&&nC>=3;
+ for(i=0;i<7;i++){var m=cur[i],d={i:i,base:m,main:"R",title:"Rest",min:0,cool:null,fin:0};
+  if(lifts.indexOf(i)>=0){d.main="S";d.title=(typeof names!=="undefined"&&names[m])||"Strength";d.min=(typeof sessionMinutes516==="function"?sessionMinutes516():45)||45}
+  else if(cardioDays.indexOf(i)>=0){var id=likes[sessions%likes.length],eff="Steady";
+    if(hasInt&&cardioDays.indexOf(i)===cardioDays[cardioDays.length-1]&&okCardio(CMAP[id])&&CMAP[id][4]<2)eff="Intervals";
+    d.main="C";d.act=id;d.eff=eff;d.min=len;d.title=CMAP[id][1]+" · "+eff;sessions++}
+  else if(i===restIdx){d.main="R";d.title="Rest day";d.restFlow=true}
+  else{d.main="M";d.title="Stretch and mobility";d.min=Math.max(10,tg.stretchMin+4);d.flow=restFlow()}
+  if(fin.indexOf(i)>=0&&d.main==="S"){d.fin=finMin;d.finAct=likes[(sessions++)%likes.length]}
+  out.push(d)}
+ var sc=0;out.forEach(function(d){if(d.main==="M"||d.restFlow){d.st=d.restFlow?{id:restFlow(),min:tg.stretchMin}:{id:d.flow,min:d.min};sc++}});
+ out.forEach(function(d){if(sc<tg.stretchDays&&(d.main==="S"||d.main==="C")){d.cool={id:d.main==="S"?coolFor(d.base):"cool_run",min:5};sc++}});
+ return{plan:out,tg:tg}}
+function adjustBase(base,nS){var a=base.slice(),lifts=[],i;for(i=0;i<7;i++)if(a[i]!=="rest"&&a[i]!=="mobility")lifts.push(i);
+ var keep=Math.max(1,Math.min(lifts.length,nS));while(lifts.length>keep){a[lifts.pop()]="mobility"}return a}
+/* wrap schedule(): fewer lift days when the goal needs more cardio or stretch */
+var _sch=schedule;window.__schedule537=function(){return _sch.apply(this,arguments)};
+var _inSch=false;
+schedule=function(){var a=_sch.apply(this,arguments);if(_inSch)return a;try{_inSch=true;var tg=targets();_inSch=false;if(tg.off)return a;return adjustBase(a,tg.strength)}catch(e){_inSch=false;return a}};
+/* ---------- SUGGESTIONS (always need an Apply tap) ---------- */
+function suggestion(){
+ var t=T(),tg=targets();if(tg.off)return null;var ws=wkStart(TD()),lw=addDays518(ws,-7),dis=t.dis||{};
+ if(weeksIn()<1&&dayDiff518(TD(),t.start||TD())<7)return null;
+ var ls=weekStats(lw),prev=null;
+ var sess=Math.max(1,tg.strength);
+ if(ls.strength<sess/2&&ls.cardio<tg.cardio*.5&&!dis["ease:"+ws])return{k:"ease",key:"ease:"+ws,text:"Last week was light. Ease this week about 20% shorter, then build again.",apply:"ease"};
+ var st=null;try{st=goalStatus518()}catch(e){}
+ var look=(t.look||[]).filter(function(x){return dayDiff518(TD(),x.d)<=21&&x.t!=="same"}).length;
+ if(st&&st.kind==="weight"&&st.behind&&!look&&!dis["bump:"+ws]){
+  if(st.g.dir==="cut"&&(t.bump||0)<45)return{k:"bump",key:"bump:"+ws,text:"Your weight is a little behind the pace for your goal. Add 15 minutes of easy cardio a week?",apply:"bump",d:15};
+  if(st.g.dir==="bulk"&&(t.bump||0)>-30)return{k:"bump",key:"bump:"+ws,text:"You are not gaining fast enough. Trim 15 minutes of cardio a week and eat a little more?",apply:"bump",d:-15}}
+ return null}
+function applySug(key){var s=suggestion();if(!s||s.key!==key)return;var t=T();if(s.apply==="ease")t.ease=wkStart(TD());else t.bump=Math.max(-30,Math.min(45,(t.bump||0)+s.d));(t.applied=t.applied||[]).push({d:TD(),k:s.k});(t.dis=t.dis||{})[s.key]=1;sv();closeSheet517();render()}
+function dismissSug(key){var t=T();(t.dis=t.dis||{})[key]=1;sv();render()}
+/* ---------- CSS ---------- */
+var CSS='.c537{margin:12px 0}.c537 h3{margin:0 0 8px}.c537 .r{display:flex;align-items:center;gap:10px}.c537 .sb{justify-content:space-between}.c537 small{color:#9db3a8}'+
+'.tg537{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;margin-right:5px;letter-spacing:.3px}.tg537.S{background:#a4f52b;color:#11200a}.tg537.C{background:#f5a742;color:#2a1700}.tg537.M,.tg537.R{background:#6cc7f0;color:#032033}'+
+'.d537{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #2c3d36}.d537:last-child{border:0}.d537.now{background:#1d2c25;margin:0 -8px;padding:9px 8px;border-radius:10px}.d537 .n{width:34px;font-weight:800;color:#9db3a8}.d537 b{display:block;font-size:14px}'+
+'.b537{border-radius:12px;padding:12px;font-weight:800;text-align:center;border:0;background:#a4f52b;color:#11200a;cursor:pointer;font-size:15px}.b537.alt{background:#243630;color:#eaf3ea;font-weight:600}.row537{display:flex;gap:8px;margin-top:10px}.row537>*{flex:1}'+
+'.p537{display:inline-block;border-radius:99px;padding:7px 12px;background:#243630;font-size:13px;margin:3px 3px 3px 0;border:1px solid #33493f;color:#eaf3ea;cursor:pointer}.p537.on{background:#a4f52b;color:#11200a;font-weight:700;border-color:#a4f52b}'+
+'.g537{display:grid;grid-template-columns:1fr 1fr;gap:8px}.t537{background:#243630;border-radius:14px;padding:10px;border:0;color:#eaf3ea;text-align:left;font-size:14px;cursor:pointer}.t537 small{display:block;margin-top:2px;font-size:12px}'+
+'.bar537{height:9px;border-radius:9px;background:#26362f;overflow:hidden;margin:4px 0 8px}.bar537 i{display:block;height:100%}'+
+'.clk537{text-align:center;font-size:54px;font-weight:800;margin:6px 0}.ph537{text-align:center;font-size:34px;font-weight:800}.warn537{border:1px dashed #f5a742;border-radius:14px;padding:10px;margin-top:10px;font-size:13px;color:#f7c98f}.sug537{border:1px solid #a4f52b;border-radius:14px;padding:12px;margin:10px 0}';
+function css(){if(!document.getElementById("c537css")){var s=document.createElement("style");s.id="c537css";s.textContent=CSS;document.head.appendChild(s)}}
+/* ---------- UI HELPERS ---------- */
+function tag(k){return'<span class="tg537 '+k+'">'+(k==="S"?"STRENGTH":k==="C"?"CARDIO":"STRETCH")+'</span>'}
+function ring(a,b,c){function arc(r,f,col){var C=2*Math.PI*r;f=Math.max(0,Math.min(1,f));return'<circle cx="55" cy="55" r="'+r+'" fill="none" stroke="#26362f" stroke-width="9"/><circle cx="55" cy="55" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(f*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 55 55)"/>'}
+ return'<svg width="104" height="104" viewBox="0 0 110 110" role="img" aria-label="Weekly balance">'+arc(46,a,"#a4f52b")+arc(34,b,"#f5a742")+arc(22,c,"#6cc7f0")+'</svg>'}
+function toast(msg){try{if(typeof voiceNotice59==="function"){voiceNotice59(msg);return}}catch(e){}}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
+function hrs(){return new Date().getHours()}
+/* ---------- HOME / WORKOUT CARDS ---------- */
+function balanceBlock(){
+ var ws=wkStart(TD()),st=weekStats(ws),wp=weekPlan(),tg=wp.tg;
+ if(tg.off)return"";
+ var fs=Math.min(1,st.strength/Math.max(1,tg.strength)),fc=Math.min(1,st.cardio/tg.cardio),fm=Math.min(1,st.stretchDays/tg.stretchDays);
+ var low=[["Strength",fs],["Cardio",fc],["Stretch",fm]].sort(function(a,b){return a[1]-b[1]})[0],all=fs>=1&&fc>=1&&fm>=1;
+ var line=all?say("done","This week is balanced. Strength, cardio and stretch are all on target."):low[0]==="Cardio"?say("push",(tg.cardio-st.cardio)+" more minutes of cardio will balance the week. A walk works."):low[0]==="Stretch"?say("push","a short stretch tonight keeps your stretch days on track."):say("push","your next lift keeps strength on track this week.");
+ return{html:'<div class="r"><div>'+ring(fs,fc,fm)+'</div><div style="flex:1"><b>Weekly balance</b><br><small>'+tag("S")+st.strength+' of '+tg.strength+' lifts</small><br><small>'+tag("C")+st.cardio+' of '+tg.cardio+' min</small><br><small>'+tag("M")+st.stretchDays+' of '+tg.stretchDays+' days</small></div></div><p><small>'+E(line)+'</small></p>',tg:tg,st:st}}
+function quickRow(){
+ var h=hrs(),st=h<11?["am","Morning wake-up"]:h>=19?["bed","Bedtime wind-down"]:["cool_full","5 min stretch"];
+ return'<div class="row537"><button class="b537 alt" onclick="c537.quick(\'walk\',20)">🚶 Walk 20 min</button><button class="b537" onclick="c537.cardio()">🏃 Cardio</button></div><div class="row537"><button class="b537 alt" onclick="c537.stretch(\''+st[0]+'\')">🧘 '+E(st[1])+'</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div>'}
+function sugBlock(){var s=suggestion();if(!s)return"";return'<div class="sug537"><b>'+E(cfirst())+' suggests</b><br><small>'+E(s.text)+'</small><div class="row537"><button class="b537 alt" onclick="c537.dismiss(\''+s.key+'\')">Not now</button><button class="b537" onclick="c537.apply(\''+s.key+'\')">Apply</button></div></div>'}
+function nudgeLine(){var n=T().nudge||{},h=hrs(),t=TD(),did=(T().stretch||[]).some(function(x){return x.d===t}),lifted=0;try{lifted=trainedDays518(t,t)}catch(e){}if(did)return"";
+ if(n.post&&lifted)return say("push","a 5 minute cool-down after today's lift helps you recover.");if(n.am&&h<11)return say("push","a 6 minute morning wake-up is an easy way to start the day.");if(n.bed&&h>=19)return say("push","a bedtime wind-down helps you sleep.");return""}
+function homeSection(){var b=balanceBlock();if(!b)return"";var nl=nudgeLine();return'<section class="c537 c537inj"><h3>Cardio, stretch and strength</h3>'+b.html+(nl?'<p><small>'+E(nl)+'</small></p>':"")+quickRow()+sugBlock()+'</section>'}
+function todayItem(wp){var d=wp.plan[dow(TD())];if(!d)return"";var h="";
+ if(d.main==="C")h='<div class="row537"><button class="b537" onclick="c537.start(\''+d.act+'\','+d.min+',\''+(d.eff==="Intervals"?"int":"std")+'\')">Start '+E(CMAP[d.act][1])+' · '+d.min+' min</button></div>';
+ if(d.st)h+='<div class="row537"><button class="b537 alt" onclick="c537.stretch(\''+d.st.id+'\')">🧘 '+E(SRM[d.st.id][1])+' · '+routineMin(SRM[d.st.id])+' min</button></div>';
+ if(d.main==="S"){h+='<div class="row537"><button class="b537 alt" onclick="c537.stretch(\'warm_lift\')">Warm-up 5 min</button>'+(d.cool?'<button class="b537 alt" onclick="c537.stretch(\''+d.cool.id+'\')">Cool-down 5 min</button>':"")+'</div>';if(d.fin)h+='<small>Finisher: '+d.fin+' min '+E(CMAP[d.finAct][1])+'</small>'}
+ return h}
+function weekSection(){var wp=weekPlan(),tg=wp.tg,ti=dow(TD());
+ if(tg.off)return'<section class="c537 c537inj"><h3>Training mix</h3><small>You kept your current plan.</small><div class="row537"><button class="b537 alt" onclick="c537.plan()">My training plan</button></div></section>';
+ var rows=wp.plan.map(function(d){var tags=d.main==="R"?(d.st?tag("M"):""):tag(d.main);if(d.main==="S"&&d.fin)tags+=tag("C");if(d.cool)tags+=tag("M");
+  var sub=d.main==="S"?(d.min?d.min+" min":"")+(d.fin?" + "+d.fin+" min "+CMAP[d.finAct][1].toLowerCase():""):d.main==="C"?d.min+" min":d.main==="M"?d.min+" min":d.st?routineMin(SRM[d.st.id])+" min gentle":"Full rest";
+  return'<div class="d537'+(d.i===ti?" now":"")+'"><span class="n">'+DN[d.i]+'</span><div><b>'+E(d.title)+'</b><small>'+tags+E(sub)+'</small></div></div>'}).join("");
+ return'<section class="c537 c537inj"><div class="r sb"><h3>This week · '+E(G(mainGoal())[2])+'</h3><small>Week '+tg.week+(tg.deload?" · easy week":tg.ease?" · eased":"")+'</small></div>'+rows+todayItem(wp)+'<div class="row537"><button class="b537 alt" onclick="c537.cardio()">Cardio ideas</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div><div class="row537"><button class="b537 alt" onclick="c537.plan()">My training plan</button></div>'+sugBlock()+'</section>'}
+function inject(){
+ css();var app=document.getElementById("app");if(!app)return;
+ [].forEach.call(app.querySelectorAll(".c537inj"),function(n){n.remove()});
+ if(typeof tab==="undefined")return;
+ if(tab==="Home"){var d=app.querySelector(".dash");if(d){var h=document.createElement("div");h.innerHTML=homeSection();if(h.firstChild)d.parentNode.insertBefore(h.firstChild,d.nextSibling)}}
+ if(tab==="Workout"){var f=app.querySelector("section"),w=document.createElement("div");w.innerHTML=weekSection();if(f&&w.firstChild)f.parentNode.insertBefore(w.firstChild,f.nextSibling)}}
+var _r=render;render=function(){var x=_r.apply(this,arguments);try{inject()}catch(e){}return x};
+/* ---------- CARDIO ---------- */
+var C0={where:"all"};
+function cardioList(){var w=C0.where,likes=T().likes||[];
+ var l=CA.filter(function(a){return(w==="all"||a[3]===w||(a[3]==="a"&&(w==="o"||w==="h")))&&okCardio(a)});
+ l.sort(function(a,b){return(likes.indexOf(b[0])>=0)-(likes.indexOf(a[0])>=0)});return l}
+function openCardio(){
+ var l=cardioList(),n=CA.filter(okCardio).length,lm=lim().length;
+ sheet517('<div class="c537"><h2>Cardio</h2><small>Pick what you enjoy. It logs by time and effort. '+n+' ideas'+(lm?" fit your My Gym limits":"")+'.</small><div style="margin:10px 0">'+Object.keys(WH).map(function(k){return'<button class="p537'+(C0.where===k?" on":"")+'" onclick="c537.where(\''+k+'\')">'+WH[k]+'</button>'}).join("")+'</div><div class="g537">'+l.map(function(a){return'<button class="t537" onclick="c537.start(\''+a[0]+'\')">'+a[2]+' <b>'+E(a[1])+'</b><small>'+(a[4]===0?"Low impact":a[4]===1?"Some impact":"High impact")+'</small></button>'}).join("")+'</div><div class="row537"><button class="b537 alt" onclick="c537.manual()">Log cardio I already did</button></div></div>')}
+var run=null;
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function elapsed(){return run?run.acc+(run.run?(Date.now()-run.t0)/1000:0):0}
+var PRE={std:[["Standard 30 s hard, 60 s easy",30,60,8],["Beginner 20 s hard, 60 s easy",20,60,8],["Longer 2 min hard, 1 min easy",120,60,6]]};
+function startSession(id,min,mode){var a=CMAP[id];if(!a)return;
+ run={id:id,min:min||(T().lastMin&&T().lastMin[id])||20,mode:mode==="int"?"int":"std",eff:mode==="int"?"hard":"moderate",pre:0,acc:0,run:false,t0:0};drawSession()}
+function drawSession(){var a=CMAP[run.id],int=run.mode==="int",p=PRE.std[run.pre];
+ sheet517('<div class="c537"><h2>'+a[2]+' '+E(a[1])+'</h2><small>'+E(a[5])+'</small>'+
+ '<div style="margin:12px 0"><button class="p537'+(!int?" on":"")+'" onclick="c537.mode(\'std\')">Steady</button><button class="p537'+(int?" on":"")+'" onclick="c537.mode(\'int\')">Intervals</button></div>'+
+ '<label>Target minutes</label><div class="r"><button class="b537 alt" onclick="c537.minus()">−</button><b id="m537" style="font-size:24px;flex:1;text-align:center">'+run.min+'</b><button class="b537 alt" onclick="c537.plus()">+</button></div>'+
+ (int?'<div style="margin-top:8px">'+PRE.std.map(function(x,i){return'<button class="p537'+(run.pre===i?" on":"")+'" onclick="c537.pre('+i+')">'+E(x[0])+'</button>'}).join("")+'</div>':"")+
+ '<div style="margin-top:8px"><small>How hard does it feel? Talk test, no gear needed.</small><br>'+[["light","Easy: can sing"],["moderate","Steady: can chat"],["hard","Hard: few words"]].map(function(x){return'<button class="p537'+(run.eff===x[0]?" on":"")+'" onclick="c537.eff(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'+
+ '<div class="clk537" id="clk537">'+fmt(elapsed())+'</div><div class="ph537" id="ph537"></div><div class="bar537"><i id="pb537" style="width:0;background:#f5a742"></i></div>'+
+ '<div class="row537"><button class="b537 alt" id="pause537" onclick="c537.toggle()">'+(run.run?"Pause":elapsed()>0?"Resume":"Start")+'</button><button class="b537" onclick="c537.finish()">Finish and log</button></div><small>The timer works offline. Closing this sheet stops it.</small>'+demoBox(a[1]+" how to")+'</div>');tick()}
+var iv=null;
+function tick(){clearInterval(iv);iv=setInterval(function(){if(!run||!document.getElementById("clk537")){clearInterval(iv);return}
+ var s=elapsed(),c=document.getElementById("clk537");c.textContent=fmt(s);var pb=document.getElementById("pb537");pb.style.width=Math.min(100,s/(run.min*60)*100)+"%";
+ var ph=document.getElementById("ph537");
+ if(run.mode==="int"&&run.run){var p=PRE.std[run.pre],cyc=p[1]+p[2],pos=s%cyc,hard=pos<p[1],round=Math.floor(s/cyc)+1,left=hard?p[1]-pos:cyc-pos;
+  if(round>p[3]){ph.textContent="Cool down";}else{ph.innerHTML='<span style="color:'+(hard?"#f5a742":"#6cc7f0")+'">'+(hard?"HARD":"EASY")+' '+fmt(left)+'</span><br><small>Round '+round+' of '+p[3]+'</small>';var key=round+(hard?"h":"e");if(run.last!==key){if(run.last)buzz();run.last=key}}}
+ else if(run.run&&s>=run.min*60&&!run.done){run.done=1;buzz();ph.textContent="Target reached"}},500)}
+function logCardio(id,minutes,eff,name){var a=CMAP[id],nm=name||(a&&a[6])||(a&&a[1])||"Cardio";
+ var d={name:nm,minutes:Math.max(1,Math.min(720,Math.round(minutes))),effort:eff||"moderate",date:TD()};
+ S.activity5324={...activityData5324(),log:[...activityData5324().log,d]};var t=T();t.lastMin=t.lastMin||{};t.lastMin[id]=d.minutes;t.cardioLast=id;sv()}
+function finishSession(){if(!run)return;var m=Math.max(1,Math.round(elapsed()/60)),id=run.id,eff=run.eff;if(elapsed()<30&&!confirmShort())return;clearInterval(iv);logCardio(id,m,eff);var a=CMAP[id];run=null;
+ sheet517('<div class="c537"><h2>Logged ✓</h2><p>'+a[2]+' '+E(a[1])+' · '+m+' min</p><p><small>'+E(say("done","That counts toward your weekly cardio."))+'</small></p><div class="row537"><button class="b537" onclick="c537.stretch(\'cool_full\')">Cool-down stretch 5 min</button><button class="b537 alt" onclick="closeSheet517();render()">Done</button></div></div>');render()}
+function confirmShort(){return true}
+function manualLog(){sheet517('<div class="c537"><h2>Log cardio</h2><label>Activity<select id="ma537">'+CA.map(function(a){return'<option value="'+a[0]+'">'+E(a[1])+'</option>'}).join("")+'</select></label><label>Minutes<input id="mm537" type="number" min="1" max="720" value="30"></label><label>Effort<select id="me537"><option value="light">Easy</option><option value="moderate" selected>Steady</option><option value="hard">Hard</option></select></label><div class="row537"><button class="b537" onclick="c537.saveManual()">Save</button></div></div>')}
+/* ---------- DEMO LINKS (open only on tap, search link, no data until then) ---------- */
+var YOGA={catcow:1,child:1,thread:1,cobra:1,dog:1,wgs:1,happy:1,legsup:1,bird:1,n90:1};
+var PH={neck:"Side_Neck_Stretch",shrug:"Shoulder_Circles",cross:"Shoulder_Stretch",tri:"Triceps_Stretch",upback:"Upper_Back_Stretch",catcow:"Cat_Stretch",child:"Childs_Pose",knees:"Hug_Knees_To_Chest",hipflex:"Kneeling_Hip_Flexor",fig4:"Ankle_On_The_Knee",ham:"Seated_Floor_Hamstring_Stretch",hams:"Standing_Hamstring_and_Calf_Stretch",quad:"Quad_Stretch",calf:"Calf_Stretch_Hands_Against_Wall",sol:"Standing_Soleus_And_Achilles_Stretch",side:"Standing_Lateral_Stretch",fold:"Standing_Toe_Touches",arm:"Arm_Circles",swing:"Front_Leg_Raises",torso:"Torso_Rotation",hipc:"Standing_Hip_Circles",wgs:"Worlds_Greatest_Stretch",chair:"Chair_Leg_Extended_Stretch",ankle:"Ankle_Circles",foamq:"Quadriceps-SMR",foamb:"Rhomboids-SMR",foamc:"Calves-SMR",foamg:"Piriformis-SMR",tilt:"Pelvic_Tilt_Into_Bridge",bridge:"Pelvic_Tilt_Into_Bridge"};
+var PHB="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+function photoBox(mid,k){var id=PH[mid];if(!id)return"";return'<button class="b537 alt" style="width:100%;margin-top:10px" onclick="c537.photos(\''+mid+'\',\''+k+'\')">📷 See start and end photos (about 70 KB)</button><div id="ph537'+k+'" hidden></div>'}
+function showPhotos(mid,k){var el=document.getElementById("ph537"+k),id=PH[mid];if(!el||!id)return;if(!el.hidden){el.hidden=true;return}
+ el.innerHTML='<div class="g537" style="margin-top:8px">'+[0,1].map(function(i){return'<figure style="margin:0"><img src="'+PHB+id+'/'+i+'.jpg" alt="'+(i?"End":"Start")+' position" loading="lazy" style="width:100%;border-radius:10px;display:block;background:#243630;min-height:60px"><figcaption><small>'+(i?"End":"Start")+'</small></figcaption></figure>'}).join("")+'</div><small>Photos load from the open free-exercise-db project on GitHub. They need internet and are not stored in MyFit.</small>';el.hidden=false;if(sr&&sr.run)stPause()}
+function demoUrl(q){return"https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+function demoBox(q){return'<div class="row537"><button class="b537 alt" onclick="c537.demo()">▶ Watch a real demo (uses data)</button></div><div id="dm537" class="warn537" hidden>Opens a free video search on YouTube in a new tab. It can use about 5 to 20 MB of mobile data, so Wi-Fi is better. Nothing downloads unless you tap the link.<br><a class="b537" style="display:block;margin-top:8px;text-decoration:none" href="'+demoUrl(q)+'" target="_blank" rel="noopener noreferrer">Open video search</a></div>'}
+/* ---------- STRETCH ---------- */
+var F0={f:"all"},sr=null;
+function openLibrary(){var f=F0.f,l=SR.filter(function(r){return routineOk(r)&&(f==="all"||r[3]===f||(f==="quick"&&r[3]==="quick")||(f==="calm"&&r[3]==="calm"))});
+ var q=["am","cool_full","bed","desk"].map(function(id){var r=SRM[id];return'<button class="t537" onclick="c537.preview(\''+id+'\')">'+r[2]+' <b>'+E(r[1])+'</b><small>'+routineMin(r)+' min</small></button>'}).join("");
+ var st=0,tt=T().stretch||[],d=TD(),dd={};tt.forEach(function(x){dd[x.d]=1});while(dd[d]){st++;d=addDays518(d,-1)}
+ sheet517('<div class="c537"><h2>Stretch and mobility</h2><small>Step by step with a timer. No video needed. '+SR.filter(routineOk).length+' routines'+(lim().length?" that fit your limits":"")+'.'+(st?" Streak: "+st+" day"+(st>1?"s":"")+" 🔥":"")+'</small><h3 style="margin-top:12px">Quick picks</h3><div class="g537">'+q+'</div><h3 style="margin-top:14px">Browse</h3><div>'+Object.keys(FOC).map(function(k){return'<button class="p537'+(f===k?" on":"")+'" onclick="c537.focus(\''+k+'\')">'+FOC[k]+'</button>'}).join("")+'</div>'+l.map(function(r){return'<button class="t537" style="width:100%;margin-top:7px" onclick="c537.preview(\''+r[0]+'\')">'+r[2]+' <b>'+E(r[1])+'</b><small>'+routineMin(r)+' min · '+movesOf(r).length+' moves</small></button>'}).join("")+'</div>')}
+function previewRoutine(id){var r=SRM[id];if(!r)return;sheet517('<div class="c537"><h2>'+r[2]+' '+E(r[1])+'</h2><small>'+routineMin(r)+' min · '+movesOf(r).length+' moves</small><div style="margin-top:8px">'+movesOf(r).map(function(m){var x=SM[m];return'<p><b>'+E(x[0])+'</b> <small>'+x[1]+' s'+(x[3].indexOf("X")>=0?" total, both sides":"")+'</small><br><small>'+E(x[2])+'</small>'+(PH[m]?' <a href="#" onclick="c537.photos(\''+m+'\',\''+m+'\');return false" style="font-size:12px">📷 photos</a><span id="ph537'+m+'" hidden></span>':'')+' <a href="'+demoUrl(x[0]+(YOGA[m]?" yoga pose how to":" stretch how to"))+'" target="_blank" rel="noopener noreferrer" style="font-size:12px">▶ demo</a></p>'}).join("")+'</div><small>Photos use about 70 KB per move. Video demos open YouTube and can use 5 to 20 MB. Nothing loads unless you tap. Stop if anything hurts. Stretch gently, never to pain.</small><div class="row537"><button class="b537 alt" onclick="c537.library()">Back</button><button class="b537" onclick="c537.stretch(\''+id+'\')">Start</button></div></div>')}
+function startStretch(id){var r=SRM[id];if(!r)return;var mv=movesOf(r);if(mv.length<3){openLibrary();return}sr={id:id,mv:mv,i:0,left:SM[mv[0]][1],run:true,t0:Date.now(),tot:0};drawStretch();clearInterval(iv);iv=setInterval(stTick,500)}
+function stTick(){if(!sr||!document.getElementById("sl537")){clearInterval(iv);return}if(!sr.run)return;var m=SM[sr.mv[sr.i]],spent=(Date.now()-sr.t0)/1000,left=Math.max(0,m[1]-spent);
+ var el=document.getElementById("sl537");el.textContent=Math.ceil(left);var pb=document.getElementById("sp537");pb.style.width=(100-left/m[1]*100)+"%";
+ if(m[3].indexOf("X")>=0){var sw=document.getElementById("ss537");var half=spent>=m[1]/2;sw.textContent=half?"Second side":"First side";if(half&&!sr.sw){sr.sw=1;buzz()}}
+ if(left<=0){buzz();stNext()}}
+function drawStretch(){var r=SRM[sr.id],m=SM[sr.mv[sr.i]],n=sr.mv.length;
+ sheet517('<div class="c537"><small>'+E(r[1])+' · move '+(sr.i+1)+' of '+n+'</small><h2>'+E(m[0])+'</h2><p>'+E(m[2])+'</p><div class="ph537" id="sl537">'+m[1]+'</div><div class="ph537" style="font-size:18px;color:#6cc7f0" id="ss537">'+(m[3].indexOf("X")>=0?"First side":"")+'</div><div class="bar537"><i id="sp537" style="width:0;background:#6cc7f0"></i></div><div class="row537"><button class="b537 alt" onclick="c537.sprev()">Back</button><button class="b537 alt" onclick="c537.spause()" id="spb537">'+(sr.run?"Pause":"Resume")+'</button><button class="b537" onclick="c537.snext()">'+(sr.i===n-1?"Finish":"Next")+'</button></div><small>Stop if anything hurts.</small>'+photoBox(sr.mv[sr.i],'s')+demoBox(m[0]+(YOGA[sr.mv[sr.i]]?" yoga pose how to":" stretch how to"))+'</div>')}
+function stNext(){if(!sr)return;sr.tot+=SM[sr.mv[sr.i]][1];sr.i++;if(sr.i>=sr.mv.length){finishStretch();return}sr.t0=Date.now();sr.sw=0;sr.run=true;drawStretch()}
+function stPrev(){if(!sr||sr.i===0)return;sr.i--;sr.t0=Date.now();sr.sw=0;drawStretch()}
+function stPause(){if(!sr)return;if(sr.run){sr.run=false;sr.hold=Date.now()-sr.t0}else{sr.run=true;sr.t0=Date.now()-(sr.hold||0)}var b=document.getElementById("spb537");if(b)b.textContent=sr.run?"Pause":"Resume"}
+function finishStretch(){clearInterval(iv);var r=SRM[sr.id],mins=Math.max(1,Math.round(sr.tot/60)),t=T(),wu=/^wu_/.test(sr.id);if(!wu){(t.stretch=t.stretch||[]).push({d:TD(),id:sr.id,m:mins});t.stretch=t.stretch.slice(-400);sv()}sr=null;
+ if(wu){sheet517('<div class="c537"><h2>Warm-up done ✓</h2><p>Now do your ramp-up sets, then your lifts.</p><div class="row537"><button class="b537" onclick="closeSheet517();render()">Start lifting</button></div></div>');render();return}
+ sheet517('<div class="c537"><h2>Done ✓</h2><p>'+E(r[1])+' · '+mins+' min logged.</p><p><small>'+E(say("done","Stretch days build the base for everything else."))+'</small></p><div class="row537"><button class="b537" onclick="closeSheet517();render()">Done</button></div></div>');render()}
+/* ---------- PLAN SHEET ---------- */
+function openPlan(){var t=T(),tg=targets(),main=mainGoal(),lv=level();
+ var tgBox=tg.off?'<small>You kept your current plan.</small>':'<div class="r sb"><span>'+tag("S")+'Strength</span><b>'+tg.strength+' days</b></div><div class="r sb"><span>'+tag("C")+'Cardio</span><b>'+tg.cardio+' min'+(tg.cardio<tg.cardioFull?' → '+tg.cardioFull:'')+'</b></div><div class="bar537"><i style="width:'+Math.min(100,tg.cardio/tg.cardioFull*100)+'%;background:#f5a742"></i></div><div class="r sb"><span>'+tag("M")+'Stretch</span><b>'+tg.stretchDays+' days × '+tg.stretchMin+' min</b></div><p><small>'+E(cfirst())+': '+E(FLAV[cfirst()]||"Your coach builds the mix around your goal.")+'</small></p><p><small>Week '+tg.week+'. '+(tg.lv==="beginner"?"Starting at about 60% and building about 10% a week.":tg.lv==="some"?"Starting at about 80% and building.":"Full targets from week 1.")+' Every fourth week is easier.</small></p>';
+ var why=[];if(!tg.off){why.push("Goal: "+G(main)[2]+(tg.second?" and "+tg.second[2]:""));why.push("Experience: "+(lv==="exp"?"experienced":lv==="some"?"some":"new to training"));var l=lim();if(l.length)why.push("My Gym limits apply ("+l.length+" saved)");try{var st=goalStatus518();if(st.kind==="weight")why.push("Weight trend: "+(st.tag||""))}catch(e){}}
+ sheet517('<div class="c537"><h2>My training plan</h2><small>Built from your goal, weight, measurements and check-ins. Everything stays on your phone.</small>'+
+ '<h3 style="margin-top:12px">Main goal</h3><div class="g537">'+GOALS.map(function(g){return'<button class="t537" style="'+(main===g[0]?"outline:2px solid #a4f52b":"")+'" onclick="c537.set(\'main\',\''+g[0]+'\')">'+g[1]+' <b>'+g[2]+'</b><small>'+g[3]+'</small></button>'}).join("")+'</div>'+
+ '<h3 style="margin-top:12px">Second goal (optional)</h3><div><button class="p537'+(!t.second?" on":"")+'" onclick="c537.set(\'second\',\'\')">None</button>'+GOALS.filter(function(g){return g[0]!==main}).map(function(g){return'<button class="p537'+(t.second===g[0]?" on":"")+'" onclick="c537.set(\'second\',\''+g[0]+'\')">'+g[2]+'</button>'}).join("")+'</div>'+
+ '<div class="row537"><button class="b537 alt" onclick="closeSheet517();tab=\'Goals\';render()">Set target weight and date</button></div>'+
+ '<h3 style="margin-top:12px">Weekly mix</h3><div>'+Object.keys(MIX).map(function(k){return'<button class="p537'+((t.mix||"balanced")===k?" on":"")+'" onclick="c537.set(\'mix\',\''+k+'\')">'+MIX[k][0]+'</button>'}).join("")+'</div><small>'+E(MIX[t.mix||"balanced"][1])+'</small>'+
+ '<h3 style="margin-top:12px">Experience</h3><div>'+[["beginner","New to training"],["some","Some experience"],["exp","Experienced"]].map(function(x){return'<button class="p537'+(lv===x[0]?" on":"")+'" onclick="c537.set(\'level\',\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'+
+ '<div class="card" style="margin-top:12px"><b>This week</b><div style="margin-top:8px">'+tgBox+'</div></div>'+(why.length?'<small>Why: '+E(why.join(" · "))+'</small>':"")+
+ '<h3 style="margin-top:12px">Cardio I enjoy</h3><div>'+CPOP.filter(function(i){return okCardio(CMAP[i])}).map(function(i){var a=CMAP[i];return'<button class="p537'+((t.likes||[]).indexOf(i)>=0?" on":"")+'" onclick="c537.like(\''+i+'\')">'+a[2]+' '+E(a[1])+'</button>'}).join("")+'</div><small>More in the Cardio list.</small>'+
+ '<h3 style="margin-top:12px">Stretch reminders on Today</h3><div>'+[["am","Morning"],["post","After workouts"],["bed","Bedtime"]].map(function(x){return'<button class="p537'+((t.nudge||{})[x[0]]?" on":"")+'" onclick="c537.nudge(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'+
+ '<h3 style="margin-top:12px">Optional check-in</h3><small>Photos stay on your phone and are never analysed. Tell your coach what you notice:</small><div>'+[["looser","Clothes fit looser"],["def","More definition"],["same","No change yet"]].map(function(x){return'<button class="p537" onclick="c537.look(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'+
+ '<small>General guidance, not medical advice. Your Safety guide and My Gym limits still apply.</small><div class="row537"><button class="b537" onclick="c537.confirmPlan()">Looks good</button></div></div>')}
+/* ---------- PUBLIC ---------- */
+window.c537x={level:level,goal:mainGoal,weeks:weeksIn,bias:function(){return BIAS[cfirst()]||[0,1,0]},deload:function(){try{return !!targets().deload}catch(e){return false}},ok:function(id){var r=SRM[id];return !!r&&routineOk(r)},min:function(id){var r=SRM[id];return r?routineMin(r):0},names:function(id){var r=SRM[id];return r?movesOf(r).map(function(m){return SM[m][0]}):[]}};
+window.c537={
+ plan:openPlan,cardio:openCardio,library:openLibrary,
+ where:function(k){C0.where=k;openCardio()},
+ focus:function(k){F0.f=k;openLibrary()},
+ start:function(id,m,mode){startSession(id,m,mode)},
+ quick:function(id,m){startSession(id,m,"std")},
+ mode:function(m){run.mode=m;if(m==="int")run.eff="hard";else run.eff="moderate";drawSession()},
+ pre:function(i){run.pre=i;drawSession()},eff:function(e){run.eff=e;drawSession()},
+ minus:function(){run.min=Math.max(5,run.min-5);document.getElementById("m537").textContent=run.min},
+ plus:function(){run.min=Math.min(180,run.min+5);document.getElementById("m537").textContent=run.min},
+ toggle:function(){if(run.run){run.acc+=(Date.now()-run.t0)/1000;run.run=false}else{run.t0=Date.now();run.run=true}var b=document.getElementById("pause537");if(b)b.textContent=run.run?"Pause":"Resume"},
+ finish:finishSession,manual:manualLog,
+ saveManual:function(){var id=document.getElementById("ma537").value,m=+document.getElementById("mm537").value,e=document.getElementById("me537").value;if(!(m>=1))return;logCardio(id,m,e);closeSheet517();render()},
+ stretch:startStretch,preview:previewRoutine,snext:stNext,sprev:stPrev,spause:stPause,
+ set:function(k,v){var t=T();if(!t.start)t.start=TD();if(k==="main"&&t.second===v)t.second="";t[k]=v||"";if(k==="main")t.second=t.second===v?"":t.second;sv();openPlan();render()},
+ like:function(i){var t=T(),l=t.likes=t.likes||[],p=l.indexOf(i);if(p>=0)l.splice(p,1);else l.push(i);sv();openPlan()},
+ nudge:function(k){var t=T(),n=t.nudge=t.nudge||{};n[k]=!n[k];sv();openPlan();render()},
+ look:function(k){var t=T();(t.look=t.look||[]).push({d:TD(),t:k});t.look=t.look.slice(-30);sv();toast("Noted. Thanks.");openPlan()},
+ confirmPlan:function(){var t=T();if(!t.start)t.start=TD();t.main=mainGoal();sv();closeSheet517();render()},
+ apply:applySug,dismiss:dismissSug,
+ photos:showPhotos,
+ demo:function(){var b=document.getElementById("dm537");if(!b)return;b.hidden=!b.hidden;if(sr&&sr.run&&!b.hidden)stPause()},
+ _t:{targets:targets,weekPlan:weekPlan,weekStats:weekStats,suggestion:suggestion}};
+window.c537.minusSafe=0;
+var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=null;return _cs.apply(this,arguments)};
+})();
+;window.__myfitFeatures++;
+/* ===== fuller.784530e036.js ===== */
+/* MyFit 5.39.0 "fuller" layer: fuller workouts.
+   - Sets and reps follow the goal, level, week and coach (replaces the old coach "-1 set" rule that made most lifts 2 sets).
+   - A warm-up card before and a body-part stretch card after every lifting day (timer routines from the cardio layer).
+   - Session length now also FILLS time (extra accessory, then core) and reserves time for warm-up and stretch.
+   - One switch (Workout > tools) turns the warm-up and stretch cards off. Nothing is removed.
+   Needs window.c537x from the cardio layer. Text only, no downloads. */
+(function () {
+  'use strict';
+  var X = window.c537x, app = document.getElementById('app');
+  if (!X || !app || typeof exerciseList !== 'function' || typeof ex === 'undefined') return;
+
+  /* ---------- sets and reps ---------- */
+  var MAIN = { 'Leg press': 1, 'Hip thrust': 1, 'Dumbbell Romanian deadlift': 1, 'Dumbbell bench press': 1, 'Lat pulldown': 1 };
+  var OTHER = { 'Incline press': 1, 'Seated shoulder press': 1, 'Chest-supported row': 1, 'Cable row': 1, 'Leg extension': 1, 'Seated hamstring curl': 1, 'Hamstring curl': 1, 'Dumbbell step-up': 1 };
+  var SMALL = { 'Lateral raise': 1, 'Triceps pushdown': 1, 'Biceps curl': 1, 'Face pull': 1, 'Calf raise': 1, 'Hammer curl': 1, 'Machine chest fly': 1, 'Straight-arm pulldown': 1 };
+  var ACC = { push: ['Machine chest fly', 'Lateral raise'], pull: ['Straight-arm pulldown', 'Hammer curl'], lower: ['Dumbbell step-up', 'Calf raise'], posterior: ['Dumbbell step-up', 'Seated hamstring curl'], upper: ['Face pull', 'Hammer curl'], full: ['Face pull', 'Dumbbell step-up'] };
+  var NAMES = { push: 'push', pull: 'pull', lower: 'lower', posterior: 'post', upper: 'upper', full: 'full' };
+  var ORIG = null;
+
+  function plan() {
+    var g = '', lv = 'beginner', wk = 0, b = [0, 1, 0], dl = false;
+    try { g = X.goal(); lv = X.level(); wk = X.weeks(); b = X.bias(); dl = X.deload(); } catch (e) {}
+    var fam = g === 'strong' ? 'strong' : g === 'muscle' ? 'muscle' : (g === 'fat' || g === 'recomp') ? 'fat' : 'gen';
+    var T = {
+      muscle: { m: 4, mr: '6–10', o: 3, or: '8–12', rest: ['2 min', '90 sec', '60 sec'] },
+      strong: { m: 5, mr: '3–6', o: 3, or: '6–8', rest: ['3 min', '2 min', '90 sec'] },
+      fat: { m: 3, mr: '10–12', o: 3, or: '12–15', rest: ['60 to 75 sec', '60 to 75 sec', '45 to 60 sec'] },
+      gen: { m: 3, mr: '8–12', o: 3, or: '10–12', rest: ['90 sec', '75 sec', '60 sec'] }
+    }[fam];
+    var P = { m: T.m, mr: T.mr, o: T.o, or: T.or, s: 3, rest: T.rest, fam: fam, lv: lv };
+    if (fam === 'strong' && lv === 'some') { P.m = 4; P.mr = '4–6'; }
+    if (lv === 'beginner') {
+      P.m = Math.min(P.m, 3); P.s = wk >= 4 ? 3 : 2;
+      if (wk >= 4) P.m = Math.min(T.m, 4);
+      if (fam === 'strong') P.mr = '5–8';
+    } else {
+      if (b[0] > 0) P.m = Math.min(P.m + 1, 5);
+      else if (b[0] < 0) P.m = Math.max(3, P.m - 1);
+      if (dl) P.m = Math.max(3, P.m - 1);
+    }
+    return P;
+  }
+
+  function snap() {
+    if (ORIG) return;
+    ORIG = {};
+    Object.keys(ex).forEach(function (k) { ORIG[k] = ex[k].slice(); });
+    // The old coach rule took one set off most lifts for six coaches. Sets now come from the goal, level and coach bias above.
+    try { Object.keys(coachingPhilosophies).forEach(function (k) { coachingPhilosophies[k][2] = 0; }); } catch (e) {}
+  }
+  function applyEx() {
+    snap();
+    var P = plan();
+    Object.keys(ORIG).forEach(function (k) {
+      if (k === 'rest' || k === 'mobility') return;
+      ex[k] = ORIG[k].map(function (row) {
+        var p = row.split('|'), n = p[0];
+        if (!/^\d+(?:[–-]\d+)?(?:\/side)?$/.test(p[2] || '')) return row;
+        if (MAIN[n]) return [n, P.m, P.mr].join('|');
+        if (OTHER[n]) return [n, P.o, P.or].join('|');
+        if (SMALL[n]) return [n, P.s, p[2]].join('|');
+        return row;
+      });
+    });
+    return P;
+  }
+
+  /* ---------- session length fills time ---------- */
+  function on() { return !(S.fuller539 && S.fuller539.off); }
+  function allowedName(name) {
+    try {
+      var t = trainingEquipment(), gear = new Set(t.gear), rs = effectiveGymRestrictions(t);
+      var a = (exerciseAlternatives[name] || [['']]).find(function (x) { return (!x[0] || x[0].split('+').every(function (g) { return gear.has(g); })) && gymAllows(x[1] || name, rs); });
+      return a ? (a[1] || name) : null;
+    } catch (e) { return name; }
+  }
+  var depth = 0, lastExtra = 0;
+  var prev = exerciseList;
+  exerciseList = function (e) {
+    if (depth > 0) return prev(e);
+    depth++;
+    var P0 = S && S.profile, saved = P0 && P0.sessionMinutes516, lim = +saved, reserve = 0, res;
+    try {
+      var P = applyEx();
+      var limited = P0 && lim >= 10 && lim <= 180 && e !== 'rest' && e !== 'mobility';
+      if (limited && on()) { reserve = lim < 40 ? 6 : 11; P0.sessionMinutes516 = Math.max(10, lim - reserve); }
+      res = prev(e);
+      lastExtra = 0;
+      if (reserve && typeof sessionTrim516 !== 'undefined' && sessionTrim516) { sessionTrim516.limit += reserve; sessionTrim516.now += reserve; sessionTrim516.full += reserve; }
+      if (Array.isArray(res) && e !== 'rest' && e !== 'mobility') {
+        if (P.lv !== 'beginner') res = res.map(function (r) { var p = r.split('|'); return (+p[1] === 2 && /^\d+(?:[–-]\d+)?$/.test(p[2] || '')) ? [p[0], 3, p[2]].join('|') : r; });
+        if (limited && !(typeof sessionTrim516 !== 'undefined' && sessionTrim516)) {
+          var a = lim - reserve, used = 5 + res.reduce(function (s, r) { return s + rowMinutes516(r); }, 0), have = {};
+          res.forEach(function (r) { have[r.split('|')[0]] = 1; });
+          var cand = (ACC[e] || []).map(function (n) { return n + '|3|' + (SMALL[n] ? '12–15' : '10'); }).concat(['Plank|2|30–45 sec', 'Dead bug|2|10/side']), added = 0;
+          cand.forEach(function (c) {
+            var n = c.split('|')[0], m = rowMinutes516(c);
+            if (added >= 3 || have[n] || a - used < m) return;
+            var nm = allowedName(n); if (!nm || have[nm]) return;
+            res.push([nm].concat(c.split('|').slice(1)).join('|')); have[nm] = 1; used += m; added++;
+          });
+          lastExtra = added;
+        }
+      }
+    } finally {
+      if (P0) { if (saved === undefined) delete P0.sessionMinutes516; else P0.sessionMinutes516 = saved; }
+      depth--;
+    }
+    return res;
+  };
+
+  /* ---------- warm-up and stretch cards ---------- */
+  var css = '' +
+    '.fw539{background:#1a251f;border:1px solid #3a5545;border-radius:16px;padding:14px;margin:10px 0;color:#e8f0ea;font-size:16px;line-height:1.4}' +
+    '.fw539 h3{margin:0 0 4px;font-size:20px;color:#fff}' +
+    '.fw539 p{margin:6px 0;font-size:16px;color:#e8f0ea}' +
+    '.fw539 .m{color:#cfdcd3;font-size:15px}' +
+    '.fw539 .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}' +
+    '.fw539 .bar i{display:block;height:100%}' +
+    '.fw539 .row{display:flex;gap:8px;margin-top:10px}.fw539 .row button{flex:1;min-height:48px;font-size:17px}' +
+    '.fw539 ol{margin:6px 0 4px 20px;padding:0;font-size:16px}.fw539 li{margin:2px 0}' +
+    '.fwrest539{font-size:15px;color:#cfdcd3;margin:6px 0 10px}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function moveList(id) { try { return X.names(id); } catch (e) { return []; } }
+  function cardHTML(kind, id, label, mins, sub, extra) {
+    var names = moveList(id);
+    return '<h3>' + (kind === 'w' ? '🔥 Warm-up' : '🧘 Stretch after') + ' · ' + mins + ' min</h3><div class="m">' + esc(sub) + '</div>' +
+      '<ol>' + names.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ol>' + (extra || '') +
+      '<div class="row"><button class="b537" onclick="c537.stretch(\'' + id + '\')">Start ' + (kind === 'w' ? 'warm-up' : 'stretch') + '</button><button class="b537 alt" onclick="c537.preview(\'' + id + '\')">See moves</button></div>';
+  }
+  function inject() {
+    if (!on()) { removeCards(); toggleBtn(); return; }
+    var sec = [].slice.call(app.children).filter(function (s) { return s.tagName === 'SECTION' && s.querySelector('details.workout-example'); })[0];
+    toggleBtn();
+    if (!sec) return;
+    var day; try { day = workout(); } catch (e) { return; }
+    var key = NAMES[day]; if (!key) return;
+    var wid = 'wu_' + key, sid = 'cs_' + key;
+    var rows = []; try { rows = exerciseList(day); } catch (e) {}
+    var sig = day + '|' + (S.profile.sessionMinutes516 || 0) + '|' + lastExtra + '|' + rows.join(',');
+    if (sec.getAttribute('data-fw539') === sig && sec.querySelector('.fw539')) return;
+    removeCards();
+    sec.setAttribute('data-fw539', sig);
+    var P = plan();
+    var wm = X.ok(wid) ? X.min(wid) : 0, sm = X.ok(sid) ? X.min(sid) : 0;
+    var lm = Math.round(rows.reduce(function (s, r) { return s + rowMinutes516(r); }, 0)), tot = wm + lm + sm;
+    var bar = '<div class="bar"><i style="width:' + Math.round(wm / tot * 100) + '%;background:#f5a83a"></i><i style="width:' + Math.round(lm / tot * 100) + '%;background:#a5ef91"></i><i style="width:' + Math.round(sm / tot * 100) + '%;background:#e8f0ea"></i></div>';
+    var gentle = (function () { try { return X.bias()[0] < 0; } catch (e) { return false; } })();
+    var tip = gentle ? 'Easy does it. Warm the joints first, then add weight slowly.' : 'Never go straight to the heavy weight. Warm up first.';
+    var ramp = '<p><b>Ramp-up sets:</b> before your first heavy lift, do 1 set of 10 with an empty bar or a light weight, then 1 set of 5 at about 60% of today\'s weight. They are not counted in your sets.</p>';
+    var head = document.createElement('div'); head.className = 'fw539';
+    head.innerHTML = '<h3>About ' + tot + ' min today</h3>' + bar + '<div class="m">Warm-up ' + wm + ' · Lifting ' + lm + ' · Stretch ' + sm + (lastExtra ? ' · Extended to fit your session length' : '') + '</div>';
+    var rest = document.createElement('div'); rest.className = 'fwrest539';
+    rest.textContent = 'Rest between sets: heavy lifts ' + P.rest[0] + ', other lifts ' + P.rest[1] + ', small ones ' + P.rest[2] + '. Leave 1 to 3 reps in reserve.';
+    var first = sec.firstElementChild;
+    if (X.ok(wid)) { var w = document.createElement('div'); w.className = 'fw539'; w.innerHTML = cardHTML('w', wid, '', wm, tip + ' For ' + (names[day] || 'today') + '.', ramp); sec.insertBefore(w, first); }
+    sec.insertBefore(head, sec.firstChild);
+    var h3 = sec.querySelector(':scope > h3'); if (h3) h3.after(rest);
+    if (X.ok(sid)) { var s = document.createElement('div'); s.className = 'fw539'; s.innerHTML = cardHTML('s', sid, '', sm, 'Hold each one about 30 seconds and breathe out as you ease deeper. Counts toward your weekly Stretch.'); sec.appendChild(s); }
+  }
+  function removeCards() {
+    [].slice.call(app.querySelectorAll('.fw539,.fwrest539')).forEach(function (n) { n.remove(); });
+    [].slice.call(app.querySelectorAll('[data-fw539]')).forEach(function (n) { n.removeAttribute('data-fw539'); });
+  }
+  function toggleBtn() {
+    var box = app.querySelector('.tools538'); if (!box || !app.querySelector('.wk538')) return;
+    var b = box.querySelector('.fwbtn539'), txt = 'Warm-up & stretch: ' + (on() ? 'On' : 'Off');
+    if (!b) { b = document.createElement('button'); b.className = 'alt fwbtn539'; b.setAttribute('onclick', 'fuller539.toggle()'); box.appendChild(b); }
+    if (b.textContent !== txt) b.textContent = txt;
+  }
+  window.fuller539 = { toggle: function () { S.fuller539 = S.fuller539 || {}; S.fuller539.off = !S.fuller539.off; try { save(); } catch (e) {} render(); }, plan: plan };
+
+  var t = null;
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { try { inject(); } catch (e) { if (window.console) console.warn('fuller539', e); } }, 80); }).observe(app, { childList: true });
+  setTimeout(function () { try { inject(); } catch (e) {} }, 300);
+})();
+;window.__myfitFeatures++;
+/* ===== tidy.e0ca5caa71.js ===== */
+/* MyFit 5.39.1 tidy layer (cleanup + width fix + bigger stretch text + consistent layout) "tidy" layer: cleans up every tab after it is drawn, without removing any feature.
+   - The "Your coach explains" box becomes a thin "About this tab" line (tap to read, tour button inside).
+   - One home per feature, shorter screens, tap-to-open sections that show a one-line preview.
+   - The floating coach icon stays the chat (nothing here touches it).
+   Runs after every redraw of #app (MutationObserver), so it is safe with all older patches. */
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  if (!app) return;
+  var OPEN = {};                       // which tap-to-open sections the person opened this session
+  var busy = false;
+
+  var css = '' +
+    '.tip538{margin:6px 0 10px;border:1px dashed #33463b;border-radius:12px;background:#151e19;color:#a6b9ad;font-size:14px}' +
+    '.tip538>summary{padding:9px 12px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}' +
+    '.tip538>summary::-webkit-details-marker{display:none}.tip538>summary:after{content:"›";font-weight:700}.tip538[open]>summary:after{content:"⌄"}' +
+    '.tip538>div{padding:0 12px 12px}.tip538 p{margin:0 0 10px;color:#dfe9e2}' +
+    '.d538{margin:10px 0;border:1px solid #2a3a31;border-radius:16px;background:#1a251f}' +
+    '.d538>summary{padding:13px 14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}' +
+    '.d538>summary::-webkit-details-marker{display:none}.d538>summary:after{content:"›";font-weight:700;color:#a5ef91}.d538[open]>summary:after{content:"⌄"}' +
+    '.d538>summary b{display:block}.d538>summary small{color:#a6b9ad}.d538>section,.d538>div.in538{margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}' +
+    '.slim538{display:flex;align-items:center;gap:10px;padding:10px 14px!important}.slim538 p{margin:0;flex:1;font-size:14px}.slim538 button{width:auto!important;flex:none;margin:0!important;padding:9px 14px}' +
+    '.quick538{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}.quick538 button{padding:10px 2px!important;font-size:12px!important;min-height:0!important;margin:0!important}.quick538 button svg,.quick538 button img{display:none}' +
+    '[data-tab538=Home] .c537 svg{width:66px;height:66px}[data-tab538=Home] .c537 h3{margin-bottom:6px}[data-tab538=Home] .c537 p{margin:6px 0}' +
+    '.row4538{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.row4538 button{padding:9px 4px!important;font-size:13px!important;margin:0!important}' +
+    '.gh538{font-size:11px;letter-spacing:.1em;color:#a5ef91;font-weight:700;margin:16px 4px 6px}' +
+    '.prim538{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.prim538 button{padding:13px 6px}' +
+    '.meth538{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}.meth538 button{padding:10px 2px!important;font-size:12.5px!important;margin:0!important}' +
+    '.intro538{margin:2px 4px 8px!important;font-size:14px;padding:0!important;border:0!important;background:transparent!important;color:#a6b9ad;font-size:13px}.intro538 p{margin:0}' +
+    '.wk538 .d537.hide538{display:none}.wk538.all538 .d537.hide538{display:flex}.more538{background:transparent!important;color:#a5ef91!important;padding:6px 0!important;font-weight:700;width:auto!important}' +
+    '.tools538{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.tools538 button{margin:0!important;padding:10px 4px!important;font-size:13px!important}' +
+    '.head538 .hrow538{display:flex;align-items:center;gap:12px}.head538 .hrow538>div:first-child img{width:56px;height:56px;border-radius:50%;object-fit:cover}' +
+    '.head538 h2{margin:0;font-size:20px}.head538 .tag538{margin:2px 0 0;color:#a6b9ad;font-size:13px}.head538 .acts538{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px}.head538 .acts538>*,.head538 .hrow538>*{min-width:0;max-width:100%}.head538{max-width:100%;overflow:hidden}.head538 #coachCustomize[open]{border:0;padding:0;background:transparent;margin:0 -8px!important}.head538 #coachCustomize[open]>section{margin:8px 0 0}' +
+    '.head538 .acts538 details>summary{text-align:center}.head538 small.fc538{display:block;margin-top:8px;color:#7f9387}' +
+    '.pair538{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pair538 section{margin:0!important;padding:10px!important;flex-direction:column;align-items:flex-start;gap:6px}.pair538 section button{width:100%}' +
+    '.one538{padding:10px 14px!important}.one538 .pill{display:inline-block;margin-right:6px}' +
+    '[data-tab538=Planner] .week-day{padding:8px 10px!important;font-size:13px}' +
+    '#sheet517 .c537 small{font-size:15.5px!important;line-height:1.45;color:#c9d6cd}#sheet517 .c537 p{margin:0 0 14px;font-size:16px}#sheet517 .c537 p b{font-size:18px}' +
+    '.c537 a[onclick^="c537.photos"],.c537 a[href*="youtube.com"]{display:inline-block;font-size:15px!important;font-weight:700;color:#142019!important;background:#a5ef91;padding:9px 14px;border-radius:10px;text-decoration:none!important;margin:8px 8px 0 0}' +
+    '.c537 a[href*="youtube.com"]{background:#2a3a31;color:#e8f0ea!important}.c537 small{font-size:14px}.c537 a{color:#a5ef91}' +
+    '.g538{margin-top:0!important}.d538 .ccard518>.line{display:none}.d538 .rcard518>.mut518{display:none}' ;
+
+  // 5.38.3 consistency layer: one look for text, headings, cards, buttons, links and tap-to-open rows on every tab and pop-up sheet.
+  css += '' +
+    // Text: one body size, one muted size and colour (tags/badges excluded).
+    '#app p,#sheet517 p{font-size:15.5px;line-height:1.45}' +
+    '#app small:not(.tg537):not(.lab522):not(.pill),#sheet517 small:not(.tg537){font-size:14px!important;line-height:1.4;color:#aebfb4}' +
+    '#app h2,#sheet517 h2{font-size:22px;margin:4px 0 10px;line-height:1.2}#app h3,#sheet517 h3{font-size:18px;margin:0 0 10px;line-height:1.25}' +
+    // Cards: same corners, padding and gap between them.
+    '#app>section:not(.intro538),.dash>section,.nutrition-hub>section,#app>details.d538,.dash>details.d538,.nutrition-hub>details.d538{border-radius:18px!important;margin:12px 0!important}' +
+    '#app>section:not(.intro538),.dash>section,.nutrition-hub>section{padding:16px!important}' +
+    // Buttons: same corners, comfortable tap size, no tiny labels.
+    '#app button,#sheet517 button{border-radius:12px}#nav button{border-radius:0}' +
+    '#app button:not(.p537):not(.more538):not(.link518):not(.inline518),#sheet517 button:not(.p537){min-height:44px;font-size:max(14px,1em)}' +
+    '.quick538 button,.meth538 button,.row4538 button,.tools538 button{font-size:14px!important;min-height:46px}' +
+    '.p537,.chips518 button{border-radius:99px!important}' +
+    // Links: no default blue anywhere. Inside text they are green; outside links (videos, sites) look like buttons.
+    '#app a,#sheet517 a{color:#a5ef91;font-weight:700;text-decoration:none}' +
+    '#app a[target=_blank],#sheet517 a[target=_blank]{display:inline-block;font-size:15px!important;color:#e8f0ea!important;background:#2a3a31;padding:10px 14px;border-radius:12px;margin:8px 8px 0 0}' +
+    '#app a[target=_blank]:before,#sheet517 a[target=_blank]:before{content:"▶ "}#app a[target=_blank][href*="youtube"]:before,#sheet517 a[target=_blank][href*="youtube"]:before{content:""}' +
+    '.upd524 a{text-decoration:underline;font-weight:600}' +
+    // Tap-to-open rows: same spacing and the same › arrow everywhere (instead of mixed ▶ triangles).
+    '#app details>summary,#sheet517 details>summary{list-style:none;padding:12px 26px 12px 0;position:relative;font-size:16px}' +
+    '#app details>summary::-webkit-details-marker,#sheet517 details>summary::-webkit-details-marker{display:none}' +
+    '#app details:not(.d538):not(.tip538)>summary:after,#sheet517 details>summary:after{content:"›";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-weight:800;font-size:20px;color:#a5ef91}' +
+    '#app details:not(.d538):not(.tip538)[open]>summary:after,#sheet517 details[open]>summary:after{content:"⌄";transform:translateY(-70%)}' +
+    '#app details>summary small{margin:2px 0 0!important;display:block}' +
+    '.workout-example{padding:4px 0!important;margin:0!important}.workout-example>summary{padding:12px 26px 12px 0!important}' +
+    '.tag538,.intro538 p{font-size:14px!important;line-height:1.4}.dash-rings small{font-size:12px!important}' +
+    '.d538>summary{padding:13px 14px!important}.d538>summary:after{position:static!important;transform:none!important}.tip538>summary{padding:9px 12px!important;font-size:14px}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function qa(sel, root) { return Array.prototype.slice.call((root || app).querySelectorAll(sel)); }
+  function q(sel, root) { return (root || app).querySelector(sel); }
+  function txt(el) { return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function btn(root, re) { return qa('button', root).filter(function (b) { return re.test(txt(b)); })[0]; }
+  function rename(b, label) { if (b && b.childElementCount === 0) b.textContent = label; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // Wrap an element in a tap-to-open box that remembers if it was opened.
+  function disclose(el, key, title, preview) {
+    if (!el || !el.parentNode || el.closest('.d538')) return null;
+    var d = document.createElement('details');
+    d.className = 'd538'; d.dataset.k538 = key;
+    d.innerHTML = '<summary><span><b>' + esc(title) + '</b>' + (preview ? '<small>' + esc(preview) + '</small>' : '') + '</span></summary>';
+    el.parentNode.insertBefore(d, el); d.appendChild(el);
+    if (OPEN[key]) d.open = true;
+    d.addEventListener('toggle', function () { OPEN[key] = d.open; });
+    return d;
+  }
+
+  // 1. Every tab: the big explainer box becomes a thin line.
+  function tips() {
+    qa(':scope > section').forEach(function (s) {
+      var h = q(':scope > h3', s);
+      if (!h || txt(h) !== 'Your coach explains') return;
+      var d = document.createElement('details'); d.className = 'tip538';
+      d.innerHTML = '<summary><span>💡 About this tab</span></summary><div></div>';
+      var body = d.lastChild;
+      qa(':scope > p, :scope > button', s).forEach(function (n) { body.appendChild(n); });
+      var b = q('button', body); if (b) { b.className = 'alt wide'; b.textContent = 'Replay the tour'; }
+      s.replaceWith(d);
+      var first = app.firstElementChild, it = intro();
+      if (it && it !== d) it.after(d); else if (first !== d) app.prepend(d);
+    });
+  }
+
+  function home() {
+    var dash = q('.dash'); if (!dash) return;
+    // Setup reminder: one slim line.
+    var setup = qa(':scope > section').filter(function (s) { return btn(s, /^Complete profile setup$/); })[0];
+    if (setup) { setup.classList.add('slim538'); var p = q('p', setup); if (p) p.innerHTML = '<b>Finish setup</b> so targets and workouts fit you.'; rename(btn(setup, /^Complete profile setup$/), 'Continue'); }
+    // Same words as Food.
+    var nx = q('.next522');
+    if (nx) { rename(btn(nx, /^I had it$/), 'I ate this'); rename(btn(nx, /^Something else$/), 'Swap'); }
+    // Quick row: four small buttons, including Log an activity (moved up from the bottom).
+    var quick = q('.quick591', dash);
+    var act = qa(':scope > section').filter(function (s) { return btn(s, /^Log an activity$/) && s.children.length === 1; })[0];
+    if (quick) {
+      quick.classList.add('quick538');
+      rename(btn(quick, /^Add water/), '💧 Add water');
+      if (act) { var ab = btn(act, /^Log an activity$/); ab.className = 'alt'; ab.textContent = 'Log activity'; quick.appendChild(ab); act.remove(); }
+    }
+    // Daily check-in: tap to open, shows if already done.
+    var ck = q('.ccard518');
+    if (ck) {
+      var done = qa('.chips518 button, .faces518 button', ck).some(function (b) { return b.className && b.className.trim(); });
+      disclose(ck, 'checkin', 'How are you today?', done ? '✓ Checked in · tap to change' : '10 seconds · optional · sleep, energy, steps');
+    }
+    // Balance card moves inside, above "More", so "More" is the last thing on the page.
+    var bal = qa(':scope > section.c537').filter(function (s) { return q('.r', s); })[0];
+    var more = q('.more522', dash);
+    if (bal && more) dash.insertBefore(bal, more);
+    if (bal) {
+      var rows = qa('.row537', bal);
+      if (rows.length === 2 && !q('.row4538', bal)) {
+        var r = document.createElement('div'); r.className = 'row4538';
+        qa('button', rows[0]).concat(qa('button', rows[1])).forEach(function (b) { r.appendChild(b); });
+        rows[0].replaceWith(r); rows[1].remove();
+      }
+    }
+  }
+
+  function food() {
+    var hub = q('.nutrition-hub'); if (!hub || q('.meth538', hub)) return;
+    var h2 = q(':scope > h2', hub);
+    var quickH = qa(':scope > h3', hub).filter(function (h) { return txt(h) === 'Quick log'; })[0];
+    var drink = btn(hub, /^Log a drink$/);
+    var log = qa(':scope > section', hub).filter(function (s) { return txt(q(':scope > h3', s)) === 'Food log'; })[0];
+    var hyd = q(':scope > .hydration594', hub);
+    var kcal = qa(':scope > section', hub).filter(function (s) { return q(':scope > .metric', s); })[0];
+    var fq = q(':scope > .fq518', hub);
+    var coach = qa(':scope > section', hub).filter(function (s) { return q(':scope > .pill', s); })[0];
+    var acts = qa(':scope > .nutrition-actions', hub);
+    var methods = acts.filter(function (a) { return btn(a, /Snap meal|Barcode/); })[0];
+    var tools = acts.filter(function (a) { return btn(a, /^Diary$/); })[0];
+    var sched = q(':scope > details.daily-disclosure', hub);
+    if (quickH) quickH.remove();
+    // Totals first; the protein/variety strip joins the totals card; the duplicate Calories bar is hidden.
+    var after = h2 || hub.firstChild;
+    function put(el) { if (!el) return; if (after && after.parentNode === hub) after.after(el); else hub.prepend(el); after = el; }
+    if (kcal) {
+      var cl = qa(':scope > .line', kcal).filter(function (l) { return /^Calories/.test(txt(l)); })[0];
+      if (cl) { cl.style.display = 'none'; var nb = cl.nextElementSibling; if (nb && nb.classList.contains('bar')) nb.style.display = 'none'; }
+      if (fq) { fq.style.cssText = 'margin:8px 0 0;padding:0;border:0;background:transparent;box-shadow:none'; kcal.appendChild(fq); }
+      put(kcal);
+    }
+    put(coach);
+    // One "Add food" block: two main ways first, the rest as small buttons (drink included).
+    if (methods) {
+      var h = document.createElement('div'); h.className = 'gh538'; h.textContent = 'ADD FOOD'; put(h);
+      var prim = document.createElement('div'); prim.className = 'prim538';
+      var snap = btn(methods, /Snap meal/), search = btn(methods, /^Search food$/);
+      [snap, search].forEach(function (b) { if (b) { b.className = ''; prim.appendChild(b); } });
+      put(prim);
+      methods.classList.add('meth538');
+      if (drink) { drink.className = 'alt'; drink.textContent = 'Drink'; methods.appendChild(drink); }
+      put(methods);
+    }
+    if (log) put(log);
+    if (hyd) {
+      var amt = txt(q(':scope > p', hyd));
+      put(hyd);
+      var wd = disclose(hyd, 'water', '💧 Water', amt + ' · tap to add'); if (wd) after = wd;
+    }
+    if (sched) put(sched);
+    if (tools) {
+      rename(btn(tools, /^Settings$/), 'Food settings');
+      var mh = document.createElement('div'); mh.className = 'gh538'; mh.textContent = 'MORE'; put(mh); put(tools);
+    }
+    qa('button').forEach(function (b) { if (txt(b) === 'I had it') rename(b, 'I ate this'); });
+  }
+
+  function intro() {
+    var s = app.firstElementChild; if (s && s.classList.contains('tip538')) s = s.nextElementSibling;
+    if (s && s.tagName === 'SECTION' && s.children.length === 1 && s.firstElementChild.tagName === 'P') return s;
+    return null;
+  }
+
+  function workout() {
+    var wk = qa(':scope > section.c537').filter(function (s) { return qa('.d537', s).length; })[0];
+    var tr = qa(':scope > section').filter(function (s) { return txt(q(':scope > h2', s)) === 'Training and records'; })[0];
+    if (!wk && !tr) return;
+    var it = intro(); if (it) it.classList.add('intro538');
+    if (wk) {
+      wk.classList.add('wk538');
+      var days = qa('.d537', wk), now = days.findIndex(function (d) { return d.classList.contains('now'); });
+      if (now < 0) now = 0;
+      if (!q('.more538', wk)) {
+        days.forEach(function (d, i) { if (i < now || i > now + 2) d.classList.add('hide538'); });
+        if (days.some(function (d) { return d.classList.contains('hide538'); })) {
+          var mb = document.createElement('button'); mb.className = 'more538';
+          var setLbl = function () { mb.textContent = wk.classList.contains('all538') ? 'Show less ⌃' : 'Show full week ⌄'; };
+          if (OPEN.week) wk.classList.add('all538');
+          setLbl();
+          mb.onclick = function () { wk.classList.toggle('all538'); OPEN.week = wk.classList.contains('all538'); setLbl(); };
+          days[days.length - 1].after(mb);
+        }
+        var rows = qa('.row537', wk), extra = [];
+        rows.forEach(function (r) { qa('button', r).forEach(function (b) { if (!/^Start/.test(txt(b))) extra.push(b); }); });
+        if (extra.length) {
+          var g = document.createElement('div'); g.className = 'tools538';
+          extra.forEach(function (b) { g.appendChild(b); });
+          rows.forEach(function (r) { if (!r.children.length) r.remove(); });
+          wk.appendChild(g);
+        }
+      }
+    }
+    // Today's exercise list comes right after the week; records and tools go last as a small grid.
+    var today = qa(':scope > section').filter(function (s) { return q('details.workout-example', s); })[0];
+    if (wk && today) wk.after(today);
+    if (tr) {
+      var h = q(':scope > h2', tr); if (h) { h.outerHTML = '<h3>Records and tools</h3>'; }
+      var box = q(':scope > div', tr);
+      if (box) {
+        box.className = 'tools538';
+        rename(btn(box, /^Workout log & progression$/), 'Log & progression');
+        rename(btn(box, /^View workout schedule$/), 'Full schedule');
+        rename(btn(box, /^Edit equipment in My Gym$/), 'My Gym equipment');
+        qa('button', box).forEach(function (b) { b.classList.remove('wide'); });
+      }
+      app.appendChild(tr);
+    }
+  }
+
+  function coachTab() {
+    var row = qa(':scope > div').filter(function (d) { return btn(d, /^Change coach$/) && q('img', d); })[0];
+    var card = qa(':scope > section').filter(function (s) { return q(':scope > h2', s) && /Fictional coach/.test(txt(s)); })[0];
+    var brief = qa(':scope > section').filter(function (s) { return /^Daily briefing/.test(txt(q(':scope > h3', s))); })[0];
+    if ((!brief && !card) || q(':scope > .head538')) return;
+    var it = intro();
+    var cust = q('#coachCustomize');
+    // One coach card at the top: photo, name, style, Change coach, Customize.
+    var head = document.createElement('section'); head.className = 'head538';
+    var hr = document.createElement('div'); hr.className = 'hrow538'; head.appendChild(hr);
+    if (row) { var pic = row.firstElementChild; if (pic) hr.appendChild(pic); }
+    var who = document.createElement('div'); hr.appendChild(who);
+    if (card) {
+      var h2 = q(':scope > h2', card), ps = qa(':scope > p', card);
+      who.innerHTML = '<h2>' + esc(txt(h2)) + '</h2><p class="tag538">' + esc(txt(ps[0])) + '</p>';
+    }
+    if (it) { var ip = document.createElement('p'); ip.className = 'tag538'; ip.textContent = txt(it); who.appendChild(ip); it.remove(); }
+    var acts = document.createElement('div'); acts.className = 'acts538'; head.appendChild(acts);
+    var cb = row && btn(row, /^Change coach$/); if (cb) { cb.className = 'alt wide'; acts.appendChild(cb); }
+    if (cust) { cust.style.margin = '0'; acts.appendChild(cust); }
+    if (card) { var fc = qa(':scope > small', card)[0]; if (fc) { fc.className = 'fc538'; head.appendChild(fc); } card.remove(); }
+    if (row) row.remove();
+    app.prepend(head);
+    // Daily briefing right below; its own name/photo line is now in the card above (Hear button stays).
+    if (brief) {
+      head.after(brief);
+      var bi = q('.briefing-identity', brief);
+      qa('details', brief).forEach(function (dd) { var sm = txt(q(':scope > summary', dd)); if (/Suggested snack/.test(sm)) { dd.open = !!OPEN.snacks; dd.addEventListener('toggle', function () { OPEN.snacks = dd.open; }); } });
+      if (bi) { qa('.briefing-portrait, b', bi).forEach(function (n) { n.style.display = 'none'; }); var pill = bi.nextElementSibling; if (pill && pill.classList.contains('pill')) pill.style.display = 'none'; }
+    }
+    // Weekly review: tap to open.
+    var rv = q(':scope > .rcard518');
+    if (rv) {
+      var when = txt(q('.mut518', rv)), focus = txt(q('.focus518 b', rv));
+      (brief || head).after(rv);
+      disclose(rv, 'review', when || 'Weekly review', focus ? 'Next week: ' + focus : '');
+    }
+    // Coaching style + daily reminders: tap to open.
+    var style = qa(':scope > section').filter(function (s) { return q(':scope > .pill', s) && q(':scope > h3', s) && /Daily coaching/.test(txt(s)); })[0];
+    if (style) disclose(style, 'style', 'Coaching style & reminders', txt(q(':scope > h3', style)) + ' · ' + txt(q(':scope > small', style)).replace(/^Nutrition:\s*/, ''));
+    // Accountability: drop the repeated coach message, keep the numbers.
+    var acc = qa(':scope > section').filter(function (s) { return txt(q(':scope > h3', s)) === 'Last seven completed days'; })[0];
+    if (acc) {
+      var pl = q(':scope > .pill', acc); if (pl) { pl.style.display = 'none'; var rep = pl.nextElementSibling; if (rep && rep.tagName === 'P') rep.style.display = 'none'; }
+      var hh = q(':scope > h3', acc); if (hh) hh.style.display = 'none';
+      disclose(acc, 'seven', 'Last seven days: planned vs logged', txt(qa(':scope > p', acc).filter(function (p) { return p.style.display !== 'none'; })[0]));
+    }
+    var last = app.lastElementChild;
+    if (last && last.tagName === 'H2' && txt(last) === 'MyFit Coach') last.remove();
+  }
+
+  function planner() {
+    var seg = q(':scope > .seg517'); if (!seg) return;
+    // The coach line shrinks to one short sentence; Change coach lives on Coach and Profile.
+    var row = qa(':scope > div').filter(function (d) { return btn(d, /^Change coach$/) && q('img', d); })[0];
+    if (row) row.remove();
+    var cs = qa(':scope > section').filter(function (s) { return q(':scope > .pill', s) && q(':scope > p.muted', s); })[0];
+    if (cs) { q(':scope > p.muted', cs).style.display = 'none'; cs.classList.add('one538'); }
+    // Eating style + diet side by side.
+    var eats = qa(':scope > section.eat522');
+    if (eats.length === 2 && eats[0].nextElementSibling === eats[1]) {
+      var pr = document.createElement('div'); pr.className = 'pair538'; eats[0].before(pr); pr.appendChild(eats[0]); pr.appendChild(eats[1]);
+    }
+    // Budget: headline, bar, coach tip and "Fit" button stay; the fine print opens on tap.
+    var bud = q('.budget516');
+    if (bud && !q('.d538', bud)) {
+      var keep = function (n) { return n.classList.contains('line') || n.classList.contains('bar516') || n.classList.contains('coachline516') || (n.tagName === 'BUTTON'); };
+      var rest = Array.prototype.filter.call(bud.children, function (n) { return !keep(n); });
+      if (rest.length) {
+        var box = document.createElement('div'); box.className = 'in538'; box.style.padding = '0 14px 12px';
+        rest.forEach(function (n) { box.appendChild(n); });
+        bud.appendChild(box);
+        var d = disclose(box, 'budget', 'Budget details', 'variety, still to buy, calories, how it is counted');
+        if (d) { d.style.margin = '8px 0 0'; d.style.background = 'transparent'; }
+      }
+    }
+    var wo = q('.week-overview');
+    if (wo && !q('.more538', wo)) {
+      var dd = qa('.week-day', wo), ti = dd.findIndex(function (x) { return /Today/.test(txt(x)); });
+      if (ti > 0) {
+        dd.slice(0, ti).forEach(function (x) { x.classList.add('hide538'); if (!OPEN.past) x.style.display = 'none'; });
+        var pb = document.createElement('button'); pb.className = 'more538';
+        var lbl = function () { pb.textContent = OPEN.past ? 'Hide earlier days ⌃' : 'Show earlier days (' + ti + ') ⌄'; };
+        lbl();
+        pb.onclick = function () { OPEN.past = !OPEN.past; dd.slice(0, ti).forEach(function (x) { x.style.display = OPEN.past ? '' : 'none'; }); lbl(); };
+        dd[0].before(pb);
+      }
+    }
+    var tl = q('.tools517'); if (tl) rename(btn(tl, /Settings$/), '⚙︎ Planner settings');
+  }
+
+  function profile() {
+    var list = q('.list524'), ph = q('.ph524'); if (!list || !ph || q('.g538')) return;
+    var who = q('.who524', ph);
+    function pick(re) { return qa(':scope > button', list).filter(function (b) { return re.test(txt(b)); })[0]; }
+    function group(title, nodes) {
+      nodes = nodes.filter(Boolean); if (!nodes.length) return null;
+      var h = document.createElement('div'); h.className = 'gh538'; h.textContent = title;
+      var g = document.createElement('div'); g.className = 'list524 g538';
+      nodes.forEach(function (n) { g.appendChild(n); });
+      ph.appendChild(h); ph.appendChild(g); return g;
+    }
+    var photo = pick(/^Add profile photo|^Change profile photo|profile photo/i);
+    var goals = pick(/^Goals & targets/), coach = pick(/^My coach/), gym = pick(/^My Gym/), act = pick(/^My activity/);
+    var prog = pick(/^Progress/), data = pick(/^Data & backup/), sw = pick(/^Switch profile/), help = pick(/^Help & tours/);
+    var rem = qa(':scope > section.eat522', ph).filter(function (s) { return /Coach reminders/.test(txt(s)); })[0];
+    var tr = q(':scope > section.pro1c', ph), ic = q(':scope > section.pro1f', ph);
+    var upd = q(':scope > .upd524', ph);
+    // "My plan" keeps the original list (other code may look for it), so anything unknown stays visible there.
+    var mh = document.createElement('div'); mh.className = 'gh538'; mh.textContent = 'MY PLAN';
+    if (who) who.after(mh); else ph.prepend(mh);
+    mh.after(list);
+    [photo, goals, coach, gym, act].filter(Boolean).reverse().forEach(function (b) { list.prepend(b); });
+    group('PROGRESS', [prog]);
+    var cg = group('CONNECT & REMIND', [rem, tr, ic]);
+    if (cg) {
+      cg.classList.remove('list524'); cg.style.display = 'block';
+      if (tr) disclose(tr, 'trainer', 'My trainer', 'Connect with an invite code from your trainer or gym');
+      if (ic) disclose(ic, 'icons', 'Coach and trainer icons', 'Move them, tuck them away, or reset');
+      if (rem) rem.style.margin = '0';
+    }
+    group('DATA', [data, sw]);
+    group('HELP & ABOUT', [help]);
+    if (upd) ph.appendChild(upd);
+  }
+
+  function tidy() {
+    if (busy) return; busy = true;
+    try {
+      var t = (typeof tab === 'string') ? tab : '';
+      document.body.dataset.tab538 = t;
+      tips();
+      if (t !== 'Coach') { var it0 = intro(); if (it0) it0.classList.add('intro538'); }
+      if (t === 'Home') home();
+      else if (t === 'Food') food();
+      else if (t === 'Workout') workout();
+      else if (t === 'Coach') coachTab();
+      else if (t === 'Planner') planner();
+      else if (t === 'Profile') profile();
+    } catch (e) { console.warn('tidy538', e); }
+    obs.takeRecords(); busy = false;
+  }
+  var obs = new MutationObserver(function () { tidy(); });
+  obs.observe(app, { childList: true });
+  window.tidy538 = tidy;
+  // "Change coach" redraws then scrolls to the picker; tidy first so it lands on the picker, not mid-page.
+  if (typeof window.openCoachAppearance === 'function') {
+    var oca = window.openCoachAppearance;
+    window.openCoachAppearance = function () {
+      var r = oca.apply(this, arguments); tidy();
+      var el = document.getElementById('coachAppearance'); if (el) el.scrollIntoView({ block: 'start' });
+      return r;
+    };
+  }
+  tidy();
+})();
+;window.__myfitFeatures++;
+window.__myfitFeaturesDone=1;
