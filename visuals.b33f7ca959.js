@@ -116,18 +116,29 @@
     hunger?.closest('section')?.classList.add('visual-meal-ideas');
 
     for (const card of app.querySelectorAll('.meal517, .planner-meal, #fullRecipe')) {
+      if (card.querySelector('.visual-recipe-photo')) continue;
       const title = card.querySelector('.recipe-title, summary b, h3');
-      const photo = title && recipePhotos.get(title.textContent.trim().toLowerCase());
-      if (!photo || card.querySelector('.visual-recipe-photo')) continue;
+      const photo = mealArtwork(title?.textContent, card.dataset.type || card.querySelector('small')?.textContent);
+      if (!photo) continue;
+
       const image = document.createElement('img');
       image.className = 'visual-recipe-photo';
-      image.src = photo;
+      image.src = photo.path;
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
       const summary = card.querySelector(':scope > summary');
       if (summary) summary.prepend(image);
       else title.before(image);
+
+      if (photo.illustrative && card.id === 'fullRecipe') {
+        const caption = document.createElement('small');
+        caption.className = 'visual-recipe-caption';
+        caption.textContent = 'Meal category illustration';
+        image.after(caption);
+      } else if (!photo.illustrative) {
+        card.classList.add('visual-recipe-specific');
+      }
     }
 
     const budget = app.querySelector(':scope > section > .budget516');
@@ -169,11 +180,35 @@
   }
 
   const recipePhotos = new Map([
+    ['banana and peanut butter rice bowl', 'img/meal-banana-rice-bowl.55d6db23cf.webp'],
+    ['pita pizza', 'img/meal-pita-pizza.cf1ef6a780.webp'],
+    ['peanut butter and banana toast', 'img/meal-banana-toast.060b7a915f.webp'],
     ['huevos a la mexicana', 'img/recipe-huevos.7fa723a677.webp'],
     ['beef and black bean tacos', 'img/recipe-tacos.1bf4fc3aa4.webp'],
     ['peach and peanut quinoa cup', 'img/recipe-quinoa.a0af590621.webp'],
     ['lentil and carrot potato plate', 'img/recipe-lentils.f4c52599f6.webp']
   ]);
+
+  const mealCategories = [
+    [/\b(soup|broth|chowder)\b/i, 'img/meal-soup.8360527e29.webp'],
+    [/\b(pasta|spaghetti|penne|rigatoni|macaroni)\b/i, 'img/meal-pasta.d409b14b5b.webp'],
+    [/\bsalad\b/i, 'img/meal-salad.fd5299bcba.webp'],
+    [/\b(chicken|poultry)\b/i, 'img/meal-chicken.4867b3de16.webp'],
+    [/\b(fish|salmon|tuna|cod|trout)\b/i, 'img/meal-fish.d8f6dde51c.webp'],
+    [/\b(beef|steak)\b/i, 'img/meal-beef.c069d18063.webp'],
+    [/\b(oat|oats|oatmeal|porridge)\b/i, 'img/meal-oatmeal.1c1a01a11e.webp'],
+    [/\bbreakfast\b/i, 'img/meal-oatmeal.1c1a01a11e.webp'],
+    [/\bsnack\b/i, 'img/meal-snack.d258288730.webp']
+  ];
+
+  function mealArtwork(title, slot = '') {
+    const name = title?.trim().toLowerCase();
+    if (!name || name === 'no recipe') return null;
+    const exact = recipePhotos.get(name);
+    if (exact) return { path: exact, illustrative: false };
+    const category = mealCategories.find(([pattern]) => pattern.test(name + ' ' + slot));
+    return { path: category?.[1] || 'img/meal-vegetable-bowl.0a839d55ff.webp', illustrative: true };
+  }
 
   const actionIcons = {
     'Search food': '⌕', 'Goals & targets': '◎', 'My Gym': '↔', Progress: '↗',

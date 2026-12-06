@@ -224,7 +224,7 @@ main { padding-inline: clamp(12px, 4vw, 24px); }
   object-fit: cover;
   border-radius: 8px;
 }
-#app #fullRecipe:has(.visual-recipe-photo) .dish-photo {
+#app #fullRecipe.visual-recipe-specific .dish-photo {
   display: none;
 }
 
@@ -245,3 +245,5 @@ main { padding-inline: clamp(12px, 4vw, 24px); }
 #app .visual-disclosure > .ask543 { margin-block: 0 10px; }
 #app .dash > .next522 { margin-block: 10px; }
 #app .nutrition-hub .visual-meal-ideas { min-height: 150px; }
+
+#app .visual-recipe-caption { display: block; margin-block-end: 8px; }
