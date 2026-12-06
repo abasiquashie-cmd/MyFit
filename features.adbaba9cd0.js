@@ -1,4 +1,4 @@
-/* MyFit 5.40.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout.
+/* MyFit 5.41.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -888,8 +888,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   setTimeout(function () { try { inject(); } catch (e) {} }, 300);
 })();
 ;window.__myfitFeatures++;
-/* ===== tidy.e0ca5caa71.js ===== */
-/* MyFit 5.39.1 tidy layer (cleanup + width fix + bigger stretch text + consistent layout) "tidy" layer: cleans up every tab after it is drawn, without removing any feature.
+/* ===== tidy.02a632dfe7.js ===== */
+/* MyFit 5.41.0 tidy layer (+ slim top bar, Settings sheet, grocery aisles) (cleanup + width fix + bigger stretch text + consistent layout) "tidy" layer: cleans up every tab after it is drawn, without removing any feature.
    - The "Your coach explains" box becomes a thin "About this tab" line (tap to read, tour button inside).
    - One home per feature, shorter screens, tap-to-open sections that show a one-line preview.
    - The floating coach icon stays the chat (nothing here touches it).
@@ -959,6 +959,19 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     '.workout-example{padding:4px 0!important;margin:0!important}.workout-example>summary{padding:12px 26px 12px 0!important}' +
     '.tag538,.intro538 p{font-size:14px!important;line-height:1.4}.dash-rings small{font-size:12px!important}' +
     '.d538>summary{padding:13px 14px!important}.d538>summary:after{position:static!important;transform:none!important}.tip538>summary{padding:9px 12px!important;font-size:14px}';
+
+  // 5.41.0: slim top bar, one Settings sheet, grocery aisles.
+  css += '' +
+    'header{margin-bottom:6px!important;align-items:center!important;gap:10px}header h1.brand,header h1{font-size:28px!important;margin:0!important;line-height:1}header small{display:none!important}' +
+    '.profile-header-actions{display:none!important}' +
+    '.chip541{flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#2a3a31!important;color:#e8f0ea!important;border:0;border-radius:99px!important;padding:9px 14px!important;font:700 14px system-ui,sans-serif!important;min-height:40px}' +
+    '.chip541:before{content:"👤 "}' +
+    '#recordDate{display:flex!important;align-items:center;gap:8px;font-size:14px!important;color:#aebfb4;margin:0 0 6px}#recordDate[hidden]{display:none!important}' +
+    '#recordDate input{width:auto!important;margin:0!important;padding:6px 10px;font-size:15px;border-radius:10px}' +
+    '.set541 .gh538{margin-top:14px}.set541 button.row541{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#1a251f!important;color:#e8f0ea!important;border:1px solid #2a3a31;border-radius:12px!important;padding:11px 14px!important;margin:6px 0 0;font-weight:600}' +
+    '.set541 button.row541 small{display:block;color:#aebfb4;font-weight:400;font-size:13.5px!important}.set541 button.row541:after{content:"›";color:#a5ef91;font-weight:800;font-size:20px}' +
+    '.groc517 details.aisle541{margin:8px 0!important;border-radius:14px}.groc517 details.aisle541>summary{padding:12px 14px!important}.aisle541 .item517{padding-left:12px;padding-right:12px}' +
+    '.open541{background:transparent!important;color:#a5ef91!important;min-height:0!important;padding:6px 0!important;font-weight:700}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function qa(sel, root) { return Array.prototype.slice.call((root || app).querySelectorAll(sel)); }
@@ -1260,25 +1273,106 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     if (upd) ph.appendChild(upd);
   }
 
+
+  // ---- 5.41.0 additions ----
+  function topBar() {
+    var hd = document.querySelector('main > header'), pb = document.getElementById('activeProfileButton'), rd = document.getElementById('recordDate');
+    if (hd && pb && pb.parentNode !== hd) { pb.classList.add('chip541'); pb.classList.remove('alt'); hd.appendChild(pb); }
+    if (hd && rd && rd.parentNode === hd) {
+      hd.after(rd);
+      for (var i = 0; i < rd.childNodes.length; i++) { var n = rd.childNodes[i]; if (n.nodeType === 3 && /Record date/.test(n.textContent)) n.textContent = '📅 Logging for'; }
+    }
+  }
+  function goSet(js) { try { closeSheet517(); } catch (e) {} setTimeout(function () { try { (new Function(js))(); } catch (e) { console.warn('settings541', e); } }, 30); }
+  function openCoachStyle() {
+    try { coachCustomizeOpen = true; } catch (e) {}
+    tab = 'Coach'; render(); window.scrollTo(0, 0);
+    setTimeout(function () { var c = document.getElementById('coachCustomize'); if (c) c.open = true; var st = document.getElementById('coachStyleSettings'); if (st) { st.open = true; st.scrollIntoView({ block: 'start' }); } }, 60);
+  }
+  function settingsSheet() {
+    var fw = window.fuller539 ? !(window.S && S.fuller539 && S.fuller539.off) : null;
+    var hasPro = typeof window.pro1Code === 'function' && !!document.querySelector('.pro1c, [onclick="pro1Code()"]');
+    function row(title, sub, js) { return '<button class="row541" onclick="tidy538.go(' + esc(JSON.stringify(js)) + ')"><span>' + esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>'; }
+    function grp(t) { return '<div class="gh538">' + esc(t) + '</div>'; }
+    var h = '<div class="set541"><h2>Settings</h2><small>Everything you can change, in one place. Each one still opens where it lives.</small>' +
+      grp('YOU AND YOUR GOALS') +
+      row('Goals & targets', 'Goal, calories, protein, water goal', "tab='Profile';profileSection598('Goals')") +
+      row('My activity', 'Job, weekly activities', "tab='Profile';render();openActivity5324()") +
+      row('My Gym', 'Equipment and movement limits', "tab='Profile';profileSection598('Gym')") +
+      grp('COACH') +
+      row('Change coach or look', '', 'openCoachAppearance()') +
+      row('Coaching style', 'Intensity, accountability, detail, automatic coach', 'tidy538.coachStyle()') +
+      row('Coach reminders', 'Morning, meal and workout nudges', 'pushSheet527()') +
+      grp('FOOD AND PLANNER') +
+      row('Food settings', 'Diet, allergies, meal times and more', "openMainTab('Food');foodOpen('Settings')") +
+      row('Eating style', 'Everyday, meal prep, explorer', 'eatSheet522()') +
+      row('Diet', 'Balanced, high protein, keto, vegan and more', 'dietSheet526()') +
+      row('Planner settings', 'Budget, store, week and theme', "openMainTab('Planner');plannerTab='Settings517';render();scrollTo(0,0)") +
+      grp('WORKOUT') +
+      (fw === null ? '' : row('Warm-up & stretch: ' + (fw ? 'On' : 'Off'), 'Tap to turn ' + (fw ? 'off' : 'on'), "fuller539.toggle();tidy538.settings()")) +
+      row('Workout schedule', 'Training days and time', "openMainTab('Workout');openWorkoutSchedule()") +
+      grp('APP') +
+      (hasPro ? row('My trainer', 'Connect with an invite code', "tab='Profile';render();pro1Code()") : '') +
+      (typeof window.pro1Reset === 'function' ? row('Reset coach and trainer icons', 'Put the floating icons back', 'pro1Reset()') : '') +
+      row('Data & backup', 'Save or restore your data', "tab='Profile';profileSection598('Data')") +
+      row('Switch profile', '', "tab='Profile';profileSection598('Profiles')") +
+      row('Help & tours', 'Guides and the welcome tour', "tab='Profile';profileSection598('Help')") +
+      row('Check for updates', '', 'checkUpdate()') +
+      '</div>';
+    sheet517(h);
+  }
+  function settingsRow() {
+    var ph = q('.ph524'); if (!ph || q('.setrow541', ph)) return;
+    var who = q('.who524', ph);
+    var b = document.createElement('div'); b.className = 'list524 g538 setrow541';
+    b.innerHTML = '<button onclick="tidy538.settings()"><div>⚙️ Settings<span>Goals, coach, food, planner, workout and app, all in one place</span></div></button>';
+    if (who) who.after(b); else ph.prepend(b);
+  }
+  function aisles() {
+    var g = q('.groc517'); if (!g || q('.aisle541', g)) return;
+    var heads = qa(':scope > .aisle517', g); if (!heads.length) return;
+    heads.forEach(function (hd) {
+      var items = [], n = hd.nextElementSibling;
+      while (n && n.classList.contains('item517')) { items.push(n); n = n.nextElementSibling; }
+      if (!items.length) return;
+      var name = txt(hd), key = 'aisle:' + name;
+      var done = items.filter(function (it) { var c = q('input[type=checkbox]', it); return c && c.checked; }).length;
+      var d = document.createElement('details'); d.className = 'd538 aisle541'; d.dataset.k538 = key;
+      d.innerHTML = '<summary><span><b>' + esc(name) + '</b><small>' + items.length + ' item' + (items.length > 1 ? 's' : '') + (done ? ' · ' + done + ' checked' : '') + '</small></span></summary>';
+      hd.replaceWith(d); items.forEach(function (it) { d.appendChild(it); });
+      if (OPEN[key]) d.open = true;
+      d.addEventListener('toggle', function () { OPEN[key] = d.open; });
+    });
+    var first = q('.aisle541', g);
+    if (first && !q('.open541', g)) {
+      var ob = document.createElement('button'); ob.className = 'open541';
+      var all = function () { return qa('.aisle541', g); };
+      var lbl = function () { ob.textContent = all().every(function (x) { return x.open; }) ? 'Close all aisles ⌃' : 'Open all aisles ⌄'; };
+      lbl();
+      ob.onclick = function () { var o = !all().every(function (x) { return x.open; }); all().forEach(function (x) { x.open = o; OPEN[x.dataset.k538] = o; }); lbl(); };
+      first.before(ob);
+    }
+  }
   function tidy() {
     if (busy) return; busy = true;
     try {
       var t = (typeof tab === 'string') ? tab : '';
       document.body.dataset.tab538 = t;
+      topBar();
       tips();
       if (t !== 'Coach') { var it0 = intro(); if (it0) it0.classList.add('intro538'); }
       if (t === 'Home') home();
       else if (t === 'Food') food();
       else if (t === 'Workout') workout();
       else if (t === 'Coach') coachTab();
-      else if (t === 'Planner') planner();
-      else if (t === 'Profile') profile();
+      else if (t === 'Planner') { planner(); aisles(); }
+      else if (t === 'Profile') { profile(); settingsRow(); }
     } catch (e) { console.warn('tidy538', e); }
     obs.takeRecords(); busy = false;
   }
   var obs = new MutationObserver(function () { tidy(); });
   obs.observe(app, { childList: true });
-  window.tidy538 = tidy;
+  window.tidy538 = tidy; tidy538.settings = settingsSheet; tidy538.go = goSet; tidy538.coachStyle = openCoachStyle;
   // "Change coach" redraws then scrolls to the picker; tidy first so it lands on the picker, not mid-page.
   if (typeof window.openCoachAppearance === 'function') {
     var oca = window.openCoachAppearance;
