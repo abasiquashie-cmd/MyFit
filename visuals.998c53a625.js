@@ -611,24 +611,272 @@
     "Bodyweight squats": "img/12b04100c1.webp"
   };
 
+  const movementPhotoTiles = {
+    "Leg press": [
+      "img/a387653885.webp",
+      0
+    ],
+    "Leg extension": [
+      "img/a387653885.webp",
+      1
+    ],
+    "Seated hamstring curl": [
+      "img/a387653885.webp",
+      2
+    ],
+    "Calf raise": [
+      "img/a387653885.webp",
+      3
+    ],
+    "Standing calf raise": [
+      "img/a387653885.webp",
+      3
+    ],
+    "Hip thrust": [
+      "img/a387653885.webp",
+      4
+    ],
+    "Dumbbell bench press": [
+      "img/ce7fad0460.webp",
+      0
+    ],
+    "Incline dumbbell press": [
+      "img/ce7fad0460.webp",
+      1
+    ],
+    "Seated shoulder press": [
+      "img/ce7fad0460.webp",
+      2
+    ],
+    "Lateral raise": [
+      "img/ce7fad0460.webp",
+      3
+    ],
+    "Triceps pushdown": [
+      "img/ce7fad0460.webp",
+      4
+    ],
+    "Lat pulldown": [
+      "img/2262c844aa.webp",
+      0
+    ],
+    "Chest-supported row": [
+      "img/2262c844aa.webp",
+      1
+    ],
+    "Cable row": [
+      "img/2262c844aa.webp",
+      2
+    ],
+    "Face pull": [
+      "img/2262c844aa.webp",
+      3
+    ],
+    "Biceps curl": [
+      "img/2262c844aa.webp",
+      4
+    ],
+    "Plank": [
+      "img/513fded2b6.webp",
+      0
+    ],
+    "Dead bug": [
+      "img/513fded2b6.webp",
+      1
+    ],
+    "Bird dog": [
+      "img/513fded2b6.webp",
+      2
+    ],
+    "Glute bridge": [
+      "img/513fded2b6.webp",
+      3
+    ],
+    "Glute bridges": [
+      "img/513fded2b6.webp",
+      3
+    ],
+    "Dumbbell step-up": [
+      "img/513fded2b6.webp",
+      4
+    ],
+    "Push-up": [
+      "img/e47d2dda7a.webp",
+      0
+    ],
+    "Wall push-up": [
+      "img/e47d2dda7a.webp",
+      1
+    ],
+    "Incline push-up": [
+      "img/e47d2dda7a.webp",
+      2
+    ],
+    "Dumbbell row": [
+      "img/e47d2dda7a.webp",
+      3
+    ],
+    "Dumbbell shoulder press": [
+      "img/e47d2dda7a.webp",
+      4
+    ],
+    "Barbell back squat": [
+      "img/afa8d50adf.webp",
+      0
+    ],
+    "Kettlebell goblet squat": [
+      "img/afa8d50adf.webp",
+      1
+    ],
+    "Walking lunge": [
+      "img/afa8d50adf.webp",
+      2
+    ],
+    "Walking lunges": [
+      "img/afa8d50adf.webp",
+      2
+    ],
+    "Split squat": [
+      "img/afa8d50adf.webp",
+      3
+    ],
+    "Bulgarian split squat": [
+      "img/afa8d50adf.webp",
+      4
+    ],
+    "Hammer curl": [
+      "img/1899b5d20d.webp",
+      0
+    ],
+    "Overhead triceps extension": [
+      "img/1899b5d20d.webp",
+      1
+    ],
+    "Rear delt fly": [
+      "img/1899b5d20d.webp",
+      2
+    ],
+    "Band pull-apart": [
+      "img/1899b5d20d.webp",
+      3
+    ],
+    "Band pull-aparts": [
+      "img/1899b5d20d.webp",
+      3
+    ],
+    "Machine chest fly": [
+      "img/1899b5d20d.webp",
+      4
+    ],
+    "Side plank": [
+      "img/33f7f94456.webp",
+      0
+    ],
+    "Side-lying hip abduction": [
+      "img/33f7f94456.webp",
+      1
+    ],
+    "Seated knee straightening": [
+      "img/33f7f94456.webp",
+      2
+    ],
+    "Bodyweight hip hinge": [
+      "img/33f7f94456.webp",
+      3
+    ],
+    "Farmer carry": [
+      "img/33f7f94456.webp",
+      4
+    ],
+    "Doorway chest stretch": [
+      "img/806ad2d0d0.webp",
+      0
+    ],
+    "Cross-body shoulder stretch": [
+      "img/806ad2d0d0.webp",
+      1
+    ],
+    "Triceps stretch": [
+      "img/806ad2d0d0.webp",
+      2
+    ],
+    "Child pose": [
+      "img/806ad2d0d0.webp",
+      3
+    ],
+    "Cat cow": [
+      "img/806ad2d0d0.webp",
+      4
+    ],
+    "Open-book rotation": [
+      "img/c9f2a33fd1.webp",
+      0
+    ],
+    "Hamstring stretch": [
+      "img/c9f2a33fd1.webp",
+      1
+    ],
+    "Knees to chest": [
+      "img/c9f2a33fd1.webp",
+      2
+    ],
+    "Butterfly stretch": [
+      "img/c9f2a33fd1.webp",
+      3
+    ],
+    "Standing side bend": [
+      "img/c9f2a33fd1.webp",
+      4
+    ]
+  };
+
+
+  function movementPhotoElement(path, tile) {
+    if (tile === undefined) {
+      const image = document.createElement('img');
+      image.src = path;
+      image.alt = '';
+      image.decoding = 'async';
+      return image;
+    }
+
+    // Five photos share a 3-column, 2-row WebP. The viewBox selects one tile.
+    const ns = 'http://www.w3.org/2000/svg';
+    const width = 320;
+    const height = 320;
+    const preview = document.createElementNS(ns, 'svg');
+    preview.setAttribute('width', width);
+    preview.setAttribute('height', height);
+    preview.setAttribute('viewBox', `${tile % 3 * width} ${Math.floor(tile / 3) * height} ${width} ${height}`);
+    preview.setAttribute('aria-hidden', 'true');
+    preview.style.overflow = 'hidden';
+
+    const sheet = document.createElementNS(ns, 'image');
+    sheet.setAttribute('href', path);
+    sheet.setAttribute('width', width * 3);
+    sheet.setAttribute('height', height * 2);
+    preview.append(sheet);
+    return preview;
+  }
+
   function showMovementPhoto(name, anchor) {
     if (!anchor) return;
     const next = anchor.nextElementSibling;
     const existing = next?.classList.contains('visual-movement-photo') ? next : null;
-    const path = Object.hasOwn(movementPhotos, name) ? movementPhotos[name] : null;
+    const entry = Object.hasOwn(movementPhotoTiles, name) ? movementPhotoTiles[name] : null;
+    const [path, tile] = entry || [Object.hasOwn(movementPhotos, name) ? movementPhotos[name] : null];
     if (!path) {
       existing?.remove();
       return;
     }
-    if (existing?.getAttribute('src') === path) return;
+    const key = tile === undefined ? path : `${path}#${tile}`;
+    if (existing?.dataset.photoKey === key) return;
 
-    const image = document.createElement('img');
-    image.className = 'visual-movement-photo';
-    image.src = path;
-    image.alt = '';
-    image.decoding = 'async';
+    const image = movementPhotoElement(path, tile);
+    image.classList.add('visual-movement-photo');
+    image.dataset.photoKey = key;
     Object.assign(image.style, {
-      display: 'block', width: '100%', maxHeight: '240px',
+      display: 'block', width: tile === undefined ? '100%' : 'min(100%, 240px)', maxHeight: '240px', marginInline: 'auto',
       objectFit: 'contain', borderRadius: '12px', marginBlock: '8px 12px'
     });
     if (existing) existing.replaceWith(image);
