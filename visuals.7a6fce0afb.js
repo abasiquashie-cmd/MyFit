@@ -47,17 +47,8 @@
       details.addEventListener('toggle', () => { foodMethodsOpen = details.open; });
     }
 
-    const next = app.querySelector('.dash > .next591');
-    const rings = app.querySelector('.dash > .dash-rings');
-    if (next && rings && (rings.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-      rings.before(next);
-    }
-
-    const week = app.querySelector('.wk538');
-    const exercises = app.querySelector('.workout-example')?.closest('section');
-    if (week && exercises && week.parentElement === exercises.parentElement) {
-      exercises.classList.add('visual-training-card');
-    }
+    const week = app.querySelector('section.wk538');
+    if (week) week.classList.add('visual-training-card');
 
     const profile = app.querySelector('.ph524');
     const profileCard = profile?.querySelector('.who524');
