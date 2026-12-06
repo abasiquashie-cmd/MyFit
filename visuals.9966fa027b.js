@@ -827,6 +827,206 @@
     "Standing side bend": [
       "img/c9f2a33fd1.webp",
       4
+    ],
+    "Front squat": [
+      "img/03ee2a04a1.webp",
+      0
+    ],
+    "Barbell Romanian deadlift": [
+      "img/03ee2a04a1.webp",
+      1
+    ],
+    "Deadlift": [
+      "img/03ee2a04a1.webp",
+      2
+    ],
+    "Kettlebell deadlift": [
+      "img/03ee2a04a1.webp",
+      3
+    ],
+    "Kettlebell swing": [
+      "img/03ee2a04a1.webp",
+      4
+    ],
+    "Seated calf raise": [
+      "img/2f2be5255f.webp",
+      0
+    ],
+    "Single-leg glute bridge": [
+      "img/2f2be5255f.webp",
+      1
+    ],
+    "Standing band leg curl": [
+      "img/2f2be5255f.webp",
+      2
+    ],
+    "Hamstring walkout": [
+      "img/2f2be5255f.webp",
+      3
+    ],
+    "Cable pull-through": [
+      "img/2f2be5255f.webp",
+      4
+    ],
+    "Barbell bench press": [
+      "img/ed2cf8b407.webp",
+      0
+    ],
+    "Incline barbell press": [
+      "img/ed2cf8b407.webp",
+      1
+    ],
+    "Dumbbell floor press": [
+      "img/ed2cf8b407.webp",
+      2
+    ],
+    "Decline push-up": [
+      "img/ed2cf8b407.webp",
+      3
+    ],
+    "Dumbbell fly": [
+      "img/ed2cf8b407.webp",
+      4
+    ],
+    "Cable crossover": [
+      "img/870b0b76cc.webp",
+      0
+    ],
+    "Standing band chest press": [
+      "img/870b0b76cc.webp",
+      1
+    ],
+    "Pull-up": [
+      "img/870b0b76cc.webp",
+      2
+    ],
+    "Chin-up": [
+      "img/870b0b76cc.webp",
+      3
+    ],
+    "Band pulldown": [
+      "img/870b0b76cc.webp",
+      4
+    ],
+    "Barbell row": [
+      "img/a21599f0d7.webp",
+      0
+    ],
+    "Kettlebell row": [
+      "img/a21599f0d7.webp",
+      1
+    ],
+    "Resistance band row": [
+      "img/a21599f0d7.webp",
+      2
+    ],
+    "Straight-arm pulldown": [
+      "img/a21599f0d7.webp",
+      3
+    ],
+    "Prone W raise": [
+      "img/a21599f0d7.webp",
+      4
+    ],
+    "Barbell overhead press": [
+      "img/35a3e48694.webp",
+      0
+    ],
+    "Kettlebell shoulder press": [
+      "img/35a3e48694.webp",
+      1
+    ],
+    "Arnold press": [
+      "img/35a3e48694.webp",
+      2
+    ],
+    "Band shoulder press": [
+      "img/35a3e48694.webp",
+      3
+    ],
+    "Pike push-up": [
+      "img/35a3e48694.webp",
+      4
+    ],
+    "Cable lateral raise": [
+      "img/08d52526d3.webp",
+      0
+    ],
+    "Band lateral raise": [
+      "img/08d52526d3.webp",
+      1
+    ],
+    "Prone T raise": [
+      "img/08d52526d3.webp",
+      2
+    ],
+    "Concentration curl": [
+      "img/08d52526d3.webp",
+      3
+    ],
+    "Barbell curl": [
+      "img/08d52526d3.webp",
+      4
+    ],
+    "Cable curl": [
+      "img/a2830efc9a.webp",
+      0
+    ],
+    "Band curl": [
+      "img/a2830efc9a.webp",
+      1
+    ],
+    "Dumbbell skull crusher": [
+      "img/a2830efc9a.webp",
+      2
+    ],
+    "Band triceps extension": [
+      "img/a2830efc9a.webp",
+      3
+    ],
+    "Bench dip": [
+      "img/a2830efc9a.webp",
+      4
+    ],
+    "Band lateral walk": [
+      "img/4fcbae0891.webp",
+      0
+    ],
+    "Wall sit": [
+      "img/4fcbae0891.webp",
+      1
+    ],
+    "Ankle rocks": [
+      "img/4fcbae0891.webp",
+      2
+    ],
+    "Lying spinal twist": [
+      "img/4fcbae0891.webp",
+      3
+    ],
+    "90/90 hip rotation": [
+      "img/4fcbae0891.webp",
+      4
+    ],
+    "Downward dog": [
+      "img/eee4a44a57.webp",
+      0
+    ],
+    "Seated chair twist": [
+      "img/eee4a44a57.webp",
+      1
+    ],
+    "Seated figure 4": [
+      "img/eee4a44a57.webp",
+      2
+    ],
+    "Chair hamstring stretch": [
+      "img/eee4a44a57.webp",
+      3
+    ],
+    "Legs up the wall": [
+      "img/eee4a44a57.webp",
+      4
     ]
   };
 
