@@ -2,10 +2,10 @@
 // - app code, styles and images have unique names, so each is downloaded once and reused
 //   until it actually changes (even across app updates);
 // - the small index.html is checked on each open, and only re-downloaded if it changed.
-const CACHE = 'myfit-fresh-v5-visual-08';
+const CACHE = 'myfit-fresh-v5-visual-09';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["img/recipe-enfrijoladas.ff1071e5c5.webp", "img/recipe-jamaican-peanut-porridge.184780dfce.webp", "img/recipe-ciambellone.8c235c5c62.webp", "img/recipe-cilbir.a4d2197f44.webp", "img/recipe-dan-bing.e97d022b57.webp", "img/recipe-rava-upma.ab182781d8.webp", "img/recipe-pain-dore.793f762567.webp", "img/recipe-salmon-ochazuke.1023435b44.webp", "img/recipe-ji-dan-bing.2b12c98bc8.webp", "img/recipe-ganjang-gyeranbap.fd01c32e84.webp", "img/recipe-dakjuk.33baa1e6d6.webp", "img/recipe-khao-tom-goong.fab80766b2.webp", "img/meal-banana-rice-bowl.55d6db23cf.webp", "img/meal-pita-pizza.cf1ef6a780.webp", "img/meal-banana-toast.060b7a915f.webp", "img/meal-oatmeal.1c1a01a11e.webp", "img/meal-chicken.4867b3de16.webp", "img/meal-fish.d8f6dde51c.webp", "img/meal-beef.c069d18063.webp", "img/meal-vegetable-bowl.0a839d55ff.webp", "img/meal-salad.fd5299bcba.webp", "img/meal-pasta.d409b14b5b.webp", "img/meal-soup.8360527e29.webp", "img/meal-snack.d258288730.webp", "img/grocery-banner.6e4bb67c77.webp", "img/meal-ideas.4a4a4df8b8.webp", "img/progress-banner.d1d31b2087.webp", "img/recipe-huevos.7fa723a677.webp", "img/recipe-lentils.f4c52599f6.webp", "img/recipe-quinoa.a0af590621.webp", "img/recipe-tacos.1bf4fc3aa4.webp", "img/training-banner.76398bfc7b.webp", "visuals.e58bc2b126.css", "visuals.6a179dd96d.js", "img/workout-banner.bae51ff36e.webp", "features.ae6f222f8a.js", "app.33d8053d67.css", "app.a9ae328e5b.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["visuals.e58bc2b126.css", "visuals.0b184ccc97.js", "img/workout-banner.bae51ff36e.webp", "features.ae6f222f8a.js", "app.33d8053d67.css", "app.a9ae328e5b.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./foods-world.1.json'].map(p => new URL(p, SCOPE).href);
 // The photo/label text scanner library: kept after first use.
@@ -85,7 +85,8 @@ self.addEventListener('fetch', event => {
     return;
   }
   // Files with a content code in their name never change, so any version can keep them.
-  const hashed = /\.[0-9a-f]{10}\.(js|css)$|\/img\/[0-9a-f]{10}\.(webp|png|jpeg)$/.test(url.pathname);
+  // Photos are saved the first time they are shown, so nothing extra downloads up front.
+  const hashed = /\.[0-9a-f]{10}\.(js|css)$|\/img\/([\w-]+\.)?[0-9a-f]{10}\.(webp|png|jpe?g)$/.test(url.pathname);
   if (ASSETS.includes(clean) || EXTRAS.includes(clean) || hashed) {
     event.respondWith((async () => {
       const hit = await caches.match(clean);
