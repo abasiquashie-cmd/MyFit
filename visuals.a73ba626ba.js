@@ -1,7 +1,24 @@
 (() => {
   const app = document.getElementById('app');
   const nav = document.getElementById('nav');
-  const icons = { Dashboard: '⌂', Food: '♨', Workout: '↔', Coach: '☏', Planner: '▦', Profile: '♙' };
+  const icons = {
+    Dashboard: 'M3 10l9-7 9 7v10H3z M9 20v-6h6v6',
+    Food: 'M3 4v5a3 3 0 0 0 6 0V4 M6 4v16 M17 4c-3 0-4 4-4 8h4 M17 4v16',
+    Workout: 'M2 9v6 M5 6v12 M19 6v12 M22 9v6 M5 12h14',
+    Coach: 'M21 11a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 21 11z M9 11h6',
+    Planner: 'M3 6h18v15H3z M3 10h18 M8 3v5 M16 3v5 M8 15h2 M14 15h2',
+    Profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M4 21v-2a8 8 0 0 1 16 0v2'
+  };
+
+  function drawIcon(container, pathData) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', pathData);
+    svg.append(path);
+    container.replaceChildren(svg);
+  }
   let foodMethodsOpen = false;
 
   function refresh() {
@@ -11,7 +28,7 @@
       const label = button.textContent.slice(icon.textContent.length).trim();
       if (!icons[label]) continue;
       icon.setAttribute('aria-hidden', 'true');
-      if (icon.textContent !== icons[label]) icon.textContent = icons[label];
+      if (!icon.querySelector('svg')) drawIcon(icon, icons[label]);
       if (button.classList.contains('active')) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
@@ -21,7 +38,8 @@
       const details = document.createElement('details');
       const summary = document.createElement('summary');
       details.className = 'visual-food-methods';
-      details.open = foodMethodsOpen;
+      const guided = typeof cuePlan519 !== 'undefined' && cuePlan519 != null;
+      details.open = foodMethodsOpen || guided;
       summary.textContent = 'More ways to log';
       details.append(summary);
       methods.before(details);
@@ -33,6 +51,12 @@
     const rings = app.querySelector('.dash > .dash-rings');
     if (next && rings && (rings.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)) {
       rings.before(next);
+    }
+
+    const week = app.querySelector('.wk538');
+    const exercises = app.querySelector('.workout-example')?.closest('section');
+    if (week && exercises && week.parentElement === exercises.parentElement) {
+      exercises.classList.add('visual-training-card');
     }
 
     const profile = app.querySelector('.ph524');
