@@ -1,4 +1,4 @@
-/* MyFit 5.41.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout.
+/* MyFit 5.42.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -1383,6 +1383,112 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     };
   }
   tidy();
+})();
+;window.__myfitFeatures++;
+
+/* ===== produce.f159cb3fd9.js ===== */
+/* MyFit 5.42.0 produce amounts.
+   Recipes show fruit and vegetables as whole pieces too, for example
+   "40 g, about ⅓ bell pepper". Sizes are typical medium pieces
+   (the grocery list uses the same sizes). Works in grams and kitchen units. */
+(function(){
+  if(typeof recipeMeasure!=='function')return;
+  // name: [grams per piece, singular, plural, whole-only?, prefix]
+  var P={
+    'onion':[110,'onion','onions'],
+    'tomato':[120,'tomato','tomatoes'],
+    'potato':[150,'potato','potatoes'],
+    'sweet potato':[130,'sweet potato','sweet potatoes'],
+    'bell pepper':[115,'bell pepper','bell peppers'],
+    'cucumber':[200,'cucumber','cucumbers'],
+    'carrots':[60,'carrot','carrots'],
+    'carrot':[60,'carrot','carrots'],
+    'zucchini':[180,'zucchini','zucchini'],
+    'eggplant':[300,'eggplant','eggplants'],
+    'broccoli':[200,'head of broccoli','heads of broccoli'],
+    'cabbage':[700,'small head of cabbage','small heads of cabbage'],
+    'cooked cabbage':[600,'small head of cabbage','small heads of cabbage'],
+    'celery':[40,'celery stalk','celery stalks'],
+    'mushrooms':[18,'mushroom','mushrooms',1],
+    'garlic':[3,'garlic clove','garlic cloves',1],
+    'green onion':[15,'green onion','green onions',1],
+    'serrano pepper':[6,'serrano pepper','serrano peppers',1],
+    'cilantro':[30,'bunch of cilantro','bunches of cilantro'],
+    'parsley':[30,'bunch of parsley','bunches of parsley'],
+    'dill':[20,'bunch of dill','bunches of dill'],
+    'collard greens':[200,'bunch of collard greens','bunches of collard greens'],
+    'banana':[118,'banana','bananas'],
+    'apple':[182,'apple','apples'],
+    'pear':[178,'pear','pears'],
+    'orange':[131,'orange','oranges'],
+    'peach':[150,'peach','peaches'],
+    'mango':[200,'mango','mangoes'],
+    'avocado':[140,'avocado','avocados'],
+    'plantain':[175,'plantain','plantains'],
+    'pineapple':[500,'small pineapple','small pineapples'],
+    'lemon juice':[30,'lemon','lemons',0,'juice of '],
+    'lime juice':[20,'lime','limes',0,'juice of ']
+  };
+  var FR=[[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾']];
+  function amount(q,whole){
+    if(whole){var n=Math.max(1,Math.round(q));return [n,String(n)];}
+    if(q<0.1)return null;
+    var w=Math.floor(q), f=q-w, step=w>=3?[[0,''],[.5,'½'],[1,'']]:[[0,'']].concat(w>=1?FR.slice(1):FR,[[1,'']]);
+    var best=step.reduce(function(a,b){return Math.abs(f-b[0])<Math.abs(f-a[0])?b:a});
+    if(best[0]===1){w+=1;best=[0,'']}
+    if(!w&&!best[1])best=FR[0];
+    var v=w+best[0];
+    return [v,[w||'',best[1]].filter(Boolean).join(' ')];
+  }
+  function piece(name,g){
+    var d=P[name]; if(!d||!(g>0))return null;
+    var a=amount(g/d[0],d[3]); if(!a)return null;
+    return (d[4]||'')+'about '+a[1]+' '+(a[0]>1?d[2]:d[1]);
+  }
+  var base=recipeMeasure;
+  recipeMeasure=function(e,t,a){
+    var p=piece(e,+t);
+    if(!p)return base.apply(this,arguments);
+    return a==='kitchen'?p:base.apply(this,arguments)+'\n'+p;
+  };
+  var st=document.createElement('style');
+  st.textContent='#fullRecipe [data-recipe-grams]{white-space:pre-line;text-align:right;line-height:1.35}';
+  document.head.appendChild(st);
+  window.produce542={piece:piece};
+})();
+;window.__myfitFeatures++;
+
+/* ===== speed.eac2e49e42.js ===== */
+/* MyFit 5.42.0 speed layer.
+   Changing the budget, diet or meal settings, or making a new week, re-scored every
+   recipe hundreds of times (picks()). While one of those actions runs, the scored list
+   is remembered and reused. It is forgotten as soon as anything is saved, when meal
+   settings change, and when the action ends, so plans come out exactly the same. */
+(function(){
+  if(typeof picks!=='function'||typeof save!=='function')return;
+  var depth=0, cache=new Map();
+  var basePicks=picks;
+  function key(e,t){
+    var p='';try{p=JSON.stringify(S.prep||null)+'|'+(S.profile&&S.profile.coach||'')+'|'+(typeof mealBudget!=='undefined'?mealBudget:'')}catch(x){}
+    return e+'|'+(t===undefined?'':t)+'|'+(typeof poolMode521!=='undefined'?poolMode521:'')+'|'+(typeof busyNow522!=='undefined'?busyNow522:'')+'|'+p;
+  }
+  picks=function(e,t){
+    if(!depth)return basePicks.apply(this,arguments);
+    var k=key(e,t), v=cache.get(k);
+    if(!v){v=basePicks.apply(this,arguments);cache.set(k,v)}
+    return v.map(function(o){return Object.assign({},o)});
+  };
+  function scoped(name){
+    var f=window[name]; if(typeof f!=='function')return;
+    window[name]=function(){
+      if(!depth)cache.clear();
+      depth++;
+      try{return f.apply(this,arguments)}
+      finally{depth--;if(!depth)cache.clear()}
+    };
+  }
+  ['render','prepSet','regenerateWeek','generateThemedWeek','fitWeekToBudget516'].forEach(scoped);
+  var baseSave=save; save=function(){cache.clear();return baseSave.apply(this,arguments)};
 })();
 ;window.__myfitFeatures++;
 window.__myfitFeaturesDone=1;
