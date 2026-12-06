@@ -1027,6 +1027,286 @@
     "Legs up the wall": [
       "img/eee4a44a57.webp",
       4
+    ],
+    "Band knee extension": [
+      "img/8506d328e0.webp",
+      0
+    ],
+    "Barbell hip thrust": [
+      "img/8506d328e0.webp",
+      1
+    ],
+    "Good morning": [
+      "img/8506d328e0.webp",
+      2
+    ],
+    "Superman hold": [
+      "img/8506d328e0.webp",
+      3
+    ],
+    "Close-grip push-up": [
+      "img/8506d328e0.webp",
+      4
+    ],
+    "Crunch": [
+      "img/f694efdc4d.webp",
+      0
+    ],
+    "Bicycle crunch": [
+      "img/f694efdc4d.webp",
+      1
+    ],
+    "Reverse crunch": [
+      "img/f694efdc4d.webp",
+      2
+    ],
+    "Hollow hold": [
+      "img/f694efdc4d.webp",
+      3
+    ],
+    "Russian twist": [
+      "img/f694efdc4d.webp",
+      4
+    ],
+    "Mountain climber": [
+      "img/84d989f5bd.webp",
+      0
+    ],
+    "Hanging knee raise": [
+      "img/84d989f5bd.webp",
+      1
+    ],
+    "Cable crunch": [
+      "img/84d989f5bd.webp",
+      2
+    ],
+    "Pallof press": [
+      "img/84d989f5bd.webp",
+      3
+    ],
+    "Burpee": [
+      "img/84d989f5bd.webp",
+      4
+    ],
+    "Jump squat": [
+      "img/653e4f9ee6.webp",
+      0
+    ],
+    "Dumbbell thruster": [
+      "img/653e4f9ee6.webp",
+      1
+    ],
+    "Dumbbell clean and press": [
+      "img/653e4f9ee6.webp",
+      2
+    ],
+    "Kettlebell clean and press": [
+      "img/653e4f9ee6.webp",
+      3
+    ],
+    "Jumping jacks": [
+      "img/653e4f9ee6.webp",
+      4
+    ],
+    "Hamstring curl": [
+      "img/e080592239.webp",
+      0
+    ],
+    "Incline press": [
+      "img/e080592239.webp",
+      1
+    ],
+    "Brisk walk": [
+      "img/e080592239.webp",
+      2
+    ],
+    "Hip flexor stretch": [
+      "img/e080592239.webp",
+      3
+    ],
+    "90/90 hip stretch": [
+      "img/e080592239.webp",
+      4
+    ],
+    "Close-grip wall push-up": [
+      "img/fd4aec5d05.webp",
+      0
+    ],
+    "Prone lat pull": [
+      "img/fd4aec5d05.webp",
+      1
+    ],
+    "Reverse snow angel": [
+      "img/fd4aec5d05.webp",
+      2
+    ],
+    "Prone Y raise": [
+      "img/fd4aec5d05.webp",
+      3
+    ],
+    "Self-resisted curl": [
+      "img/fd4aec5d05.webp",
+      4
+    ],
+    "Bodyweight step-up": [
+      "img/f4a718f843.webp",
+      0
+    ],
+    "Band chest fly": [
+      "img/f4a718f843.webp",
+      1
+    ],
+    "Kettlebell carry": [
+      "img/f4a718f843.webp",
+      2
+    ],
+    "March in place": [
+      "img/f4a718f843.webp",
+      3
+    ],
+    "Easy cardio to warm up": [
+      "img/f4a718f843.webp",
+      4
+    ],
+    "Scapular push-ups": [
+      "img/8c145627ce.webp",
+      0
+    ],
+    "Good mornings (no weight)": [
+      "img/8c145627ce.webp",
+      1
+    ],
+    "Lat stretch on a rack": [
+      "img/8c145627ce.webp",
+      2
+    ],
+    "Biceps wall stretch": [
+      "img/8c145627ce.webp",
+      3
+    ],
+    "Neck side tilt": [
+      "img/8c145627ce.webp",
+      4
+    ],
+    "Shoulder rolls": [
+      "img/f12cfb63d1.webp",
+      0
+    ],
+    "Wrist and forearm stretch": [
+      "img/f12cfb63d1.webp",
+      1
+    ],
+    "Chin tuck": [
+      "img/f12cfb63d1.webp",
+      2
+    ],
+    "Upper back reach": [
+      "img/f12cfb63d1.webp",
+      3
+    ],
+    "Thread the needle": [
+      "img/f12cfb63d1.webp",
+      4
+    ],
+    "Gentle cobra": [
+      "img/4b80a4cc38.webp",
+      0
+    ],
+    "Standing hamstring reach": [
+      "img/4b80a4cc38.webp",
+      1
+    ],
+    "Bent-knee calf stretch": [
+      "img/4b80a4cc38.webp",
+      2
+    ],
+    "Wide side lunge stretch": [
+      "img/4b80a4cc38.webp",
+      3
+    ],
+    "Forward fold": [
+      "img/4b80a4cc38.webp",
+      4
+    ],
+    "Arm circles": [
+      "img/1217886592.webp",
+      0
+    ],
+    "Leg swings": [
+      "img/1217886592.webp",
+      1
+    ],
+    "Standing torso twist": [
+      "img/1217886592.webp",
+      2
+    ],
+    "Hip circles": [
+      "img/1217886592.webp",
+      3
+    ],
+    "World's greatest stretch": [
+      "img/1217886592.webp",
+      4
+    ],
+    "Ankle circles": [
+      "img/70a4e28c9b.webp",
+      0
+    ],
+    "Slow belly breathing": [
+      "img/70a4e28c9b.webp",
+      1
+    ],
+    "Happy baby": [
+      "img/70a4e28c9b.webp",
+      2
+    ],
+    "Body scan": [
+      "img/70a4e28c9b.webp",
+      3
+    ],
+    "Foam roll quads": [
+      "img/70a4e28c9b.webp",
+      4
+    ],
+    "Foam roll upper back": [
+      "img/60a08a560d.webp",
+      0
+    ],
+    "Foam roll calves": [
+      "img/60a08a560d.webp",
+      1
+    ],
+    "Foam roll glutes": [
+      "img/60a08a560d.webp",
+      2
+    ],
+    "Tai chi opening": [
+      "img/60a08a560d.webp",
+      3
+    ],
+    "Tai chi cloud hands": [
+      "img/60a08a560d.webp",
+      4
+    ],
+    "Tai chi brush knee": [
+      "img/fcf24ab20a.webp",
+      0
+    ],
+    "Single-leg balance": [
+      "img/fcf24ab20a.webp",
+      1
+    ],
+    "Pelvic tilt": [
+      "img/fcf24ab20a.webp",
+      2
+    ],
+    "Side plank (knees)": [
+      "img/fcf24ab20a.webp",
+      3
+    ],
+    "Glute bridge hold": [
+      "img/513fded2b6.webp",
+      3
     ]
   };
 
