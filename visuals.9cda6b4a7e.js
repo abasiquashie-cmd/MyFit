@@ -85,6 +85,7 @@
   }
 
   function refresh() {
+    refreshMovementPhotos();
     for (const button of nav.querySelectorAll('button')) {
       const icon = button.firstElementChild;
       if (!icon || icon.tagName !== 'SPAN') continue;
@@ -598,6 +599,266 @@
     'Data & backup': '⇩', 'Help & tours': '?', 'My activity': '◷', 'Switch profile': '⇄'
   };
 
+  const movementPhotos = {
+    "Dumbbell goblet squat": "img/527d8bda88.webp",
+    "Bodyweight squat": "img/12b04100c1.webp",
+    "Reverse lunge": "img/acdb39529f.webp",
+    "Dumbbell Romanian deadlift": "img/4ea0760228.webp",
+    "Calf stretch at the wall": "img/9b7a44052b.webp",
+    "Hip flexor lunge stretch": "img/efd2009353.webp",
+    "Standing quad stretch": "img/a3d04f9fc9.webp",
+    "Figure 4 glute stretch": "img/0cdd240be0.webp",
+    "Bodyweight squats": "img/12b04100c1.webp"
+  };
+
+  const movementPhotoTiles = {
+    "Leg press": ["img/3e124feab9.webp"],
+    "Leg extension": ["img/035a2eef2d.webp"],
+    "Seated hamstring curl": ["img/b295179b79.webp"],
+    "Calf raise": ["img/9aef26f150.webp"],
+    "Standing calf raise": ["img/9aef26f150.webp"],
+    "Hip thrust": ["img/187513653d.webp"],
+    "Dumbbell bench press": ["img/699cd538a6.webp"],
+    "Incline dumbbell press": ["img/6f88b572cf.webp"],
+    "Seated shoulder press": ["img/8dd9caa47d.webp"],
+    "Lateral raise": ["img/724c7156a7.webp"],
+    "Triceps pushdown": ["img/05911abc3c.webp"],
+    "Lat pulldown": ["img/90c27ac115.webp"],
+    "Chest-supported row": ["img/aaf31f13d1.webp"],
+    "Cable row": ["img/991707df09.webp"],
+    "Face pull": ["img/3cec6f167b.webp"],
+    "Biceps curl": ["img/ee74276bc0.webp"],
+    "Plank": ["img/298282c213.webp"],
+    "Dead bug": ["img/4ca894f527.webp"],
+    "Bird dog": ["img/54375dac8d.webp"],
+    "Glute bridge": ["img/0b77589f96.webp"],
+    "Glute bridges": ["img/0b77589f96.webp"],
+    "Dumbbell step-up": ["img/4824d08001.webp"],
+    "Push-up": ["img/eb2782c4c0.webp"],
+    "Wall push-up": ["img/e76de2c4a7.webp"],
+    "Incline push-up": ["img/53f4687975.webp"],
+    "Dumbbell row": ["img/c974f51026.webp"],
+    "Dumbbell shoulder press": ["img/48bc89b521.webp"],
+    "Barbell back squat": ["img/78ef5dd323.webp"],
+    "Kettlebell goblet squat": ["img/a332f6fd2e.webp"],
+    "Walking lunge": ["img/0647b2b575.webp"],
+    "Walking lunges": ["img/0647b2b575.webp"],
+    "Split squat": ["img/9ceda9f879.webp"],
+    "Bulgarian split squat": ["img/21d06c42c4.webp"],
+    "Hammer curl": ["img/c038be4b0c.webp"],
+    "Overhead triceps extension": ["img/4c962d6a54.webp"],
+    "Rear delt fly": ["img/d912c7a0fb.webp"],
+    "Band pull-apart": ["img/108e7581d8.webp"],
+    "Band pull-aparts": ["img/108e7581d8.webp"],
+    "Machine chest fly": ["img/bbfe4a8a75.webp"],
+    "Side plank": ["img/25ae587301.webp"],
+    "Side-lying hip abduction": ["img/160050cd3d.webp"],
+    "Seated knee straightening": ["img/26ceda62de.webp"],
+    "Bodyweight hip hinge": ["img/3ea66a86ce.webp"],
+    "Farmer carry": ["img/16c8be7f83.webp"],
+    "Doorway chest stretch": ["img/048a5b8474.webp"],
+    "Cross-body shoulder stretch": ["img/a78ff16999.webp"],
+    "Triceps stretch": ["img/438e8ebdc3.webp"],
+    "Child pose": ["img/f3b02308d2.webp"],
+    "Cat cow": ["img/d26f38b014.webp"],
+    "Open-book rotation": ["img/9c402ea8ac.webp"],
+    "Hamstring stretch": ["img/224fcd777f.webp"],
+    "Knees to chest": ["img/947640252e.webp"],
+    "Butterfly stretch": ["img/180c6b4f7b.webp"],
+    "Standing side bend": ["img/19fdc4a54c.webp"],
+    "Front squat": ["img/cdfdfabc7b.webp"],
+    "Barbell Romanian deadlift": ["img/e5aa79b7f3.webp"],
+    "Deadlift": ["img/563b96a250.webp"],
+    "Kettlebell deadlift": ["img/8112c8f44b.webp"],
+    "Kettlebell swing": ["img/83191c0363.webp"],
+    "Seated calf raise": ["img/d66a557056.webp"],
+    "Single-leg glute bridge": ["img/38b969bc57.webp"],
+    "Standing band leg curl": ["img/cdeec99bb9.webp"],
+    "Hamstring walkout": ["img/231d132258.webp"],
+    "Cable pull-through": ["img/c468a54e48.webp"],
+    "Barbell bench press": ["img/00400f02e6.webp"],
+    "Incline barbell press": ["img/e12e2ca961.webp"],
+    "Dumbbell floor press": ["img/7cdfcbbec5.webp"],
+    "Decline push-up": ["img/d76b98912b.webp"],
+    "Dumbbell fly": ["img/145ffd0166.webp"],
+    "Cable crossover": ["img/63ec7a5248.webp"],
+    "Standing band chest press": ["img/5a718b3d32.webp"],
+    "Pull-up": ["img/8b1c062e9c.webp"],
+    "Chin-up": ["img/5be1d07b20.webp"],
+    "Band pulldown": ["img/ef05a45b4e.webp"],
+    "Barbell row": ["img/dc3022ac4b.webp"],
+    "Kettlebell row": ["img/019a6a6e21.webp"],
+    "Resistance band row": ["img/65bf336a5b.webp"],
+    "Straight-arm pulldown": ["img/fa0a2fc2f2.webp"],
+    "Prone W raise": ["img/4968279299.webp"],
+    "Barbell overhead press": ["img/8bdec2dff2.webp"],
+    "Kettlebell shoulder press": ["img/89b403c9dc.webp"],
+    "Arnold press": ["img/f9ec8d1fc6.webp"],
+    "Band shoulder press": ["img/3c36424682.webp"],
+    "Pike push-up": ["img/a2dc776697.webp"],
+    "Cable lateral raise": ["img/0ee5926820.webp"],
+    "Band lateral raise": ["img/9325f373c5.webp"],
+    "Prone T raise": ["img/bfa7c4708e.webp"],
+    "Concentration curl": ["img/cf37c4c46d.webp"],
+    "Barbell curl": ["img/04dc32d02b.webp"],
+    "Cable curl": ["img/add969b42e.webp"],
+    "Band curl": ["img/2125e9707b.webp"],
+    "Dumbbell skull crusher": ["img/25873100fb.webp"],
+    "Band triceps extension": ["img/155fee7fb4.webp"],
+    "Bench dip": ["img/6019f08793.webp"],
+    "Band lateral walk": ["img/fa0c40d459.webp"],
+    "Wall sit": ["img/8c03f79134.webp"],
+    "Ankle rocks": ["img/9bb21bf506.webp"],
+    "Lying spinal twist": ["img/bd87e9dda1.webp"],
+    "90/90 hip rotation": ["img/089b57ce76.webp"],
+    "Downward dog": ["img/a8f12a4b59.webp"],
+    "Seated chair twist": ["img/e931168a20.webp"],
+    "Seated figure 4": ["img/e50c4fee84.webp"],
+    "Chair hamstring stretch": ["img/2c6fcac5fe.webp"],
+    "Legs up the wall": ["img/ea33a3440c.webp"],
+    "Band knee extension": ["img/eb40fba677.webp"],
+    "Barbell hip thrust": ["img/5439802fcb.webp"],
+    "Good morning": ["img/f8d235a229.webp"],
+    "Superman hold": ["img/af8783ae50.webp"],
+    "Close-grip push-up": ["img/688fa75ba0.webp"],
+    "Crunch": ["img/8d69a5f40d.webp"],
+    "Bicycle crunch": ["img/a505e524e0.webp"],
+    "Reverse crunch": ["img/2865ce0fff.webp"],
+    "Hollow hold": ["img/802fdecd5e.webp"],
+    "Russian twist": ["img/9b0e3aac6e.webp"],
+    "Mountain climber": ["img/a38a337dc5.webp"],
+    "Hanging knee raise": ["img/21bace93a3.webp"],
+    "Cable crunch": ["img/3d0ce1bb60.webp"],
+    "Pallof press": ["img/b8efb71f37.webp"],
+    "Burpee": ["img/3f45bd693a.webp"],
+    "Jump squat": ["img/486c4c1bb3.webp"],
+    "Dumbbell thruster": ["img/17ae5a49a6.webp"],
+    "Dumbbell clean and press": ["img/3eb933b090.webp"],
+    "Kettlebell clean and press": ["img/9e7a602b40.webp"],
+    "Jumping jacks": ["img/706543e977.webp"],
+    "Hamstring curl": ["img/19fb181323.webp"],
+    "Incline press": ["img/e1634a9efb.webp"],
+    "Brisk walk": ["img/5f667ff230.webp"],
+    "Hip flexor stretch": ["img/41c4197635.webp"],
+    "90/90 hip stretch": ["img/da97b4d948.webp"],
+    "Close-grip wall push-up": ["img/229c1428f8.webp"],
+    "Prone lat pull": ["img/e80320679d.webp"],
+    "Reverse snow angel": ["img/314d301a0a.webp"],
+    "Prone Y raise": ["img/4806d3f759.webp"],
+    "Self-resisted curl": ["img/6281fd0a36.webp"],
+    "Bodyweight step-up": ["img/48d2533cb6.webp"],
+    "Band chest fly": ["img/d953e468c9.webp"],
+    "Kettlebell carry": ["img/8211cbcd3f.webp"],
+    "March in place": ["img/a2af93ac10.webp"],
+    "Easy cardio to warm up": ["img/fb53a51113.webp"],
+    "Scapular push-ups": ["img/58f8ea4501.webp"],
+    "Good mornings (no weight)": ["img/afd895c7e9.webp"],
+    "Lat stretch on a rack": ["img/412d0ef43c.webp"],
+    "Biceps wall stretch": ["img/6beb9bb085.webp"],
+    "Neck side tilt": ["img/d3e8663a12.webp"],
+    "Shoulder rolls": ["img/1bb5a9a119.webp"],
+    "Wrist and forearm stretch": ["img/1b341622da.webp"],
+    "Chin tuck": ["img/e83b104a89.webp"],
+    "Upper back reach": ["img/1b03ac1873.webp"],
+    "Thread the needle": ["img/c6582e9733.webp"],
+    "Gentle cobra": ["img/920aa38e77.webp"],
+    "Standing hamstring reach": ["img/5e1ff8eabb.webp"],
+    "Bent-knee calf stretch": ["img/b673eb757f.webp"],
+    "Wide side lunge stretch": ["img/13f707615f.webp"],
+    "Forward fold": ["img/9b117c212f.webp"],
+    "Arm circles": ["img/35b5fffed1.webp"],
+    "Leg swings": ["img/4750cd9606.webp"],
+    "Standing torso twist": ["img/18eacbf61f.webp"],
+    "Hip circles": ["img/cb82d06aa2.webp"],
+    "World's greatest stretch": ["img/951e93c62e.webp"],
+    "Ankle circles": ["img/a1e253b733.webp"],
+    "Slow belly breathing": ["img/6eeedb26f5.webp"],
+    "Happy baby": ["img/a8b00d381e.webp"],
+    "Body scan": ["img/a0ed50acf7.webp"],
+    "Foam roll quads": ["img/8f928dccf5.webp"],
+    "Foam roll upper back": ["img/08fd94ac9d.webp"],
+    "Foam roll calves": ["img/499ff2e72a.webp"],
+    "Foam roll glutes": ["img/5aa5f038a9.webp"],
+    "Tai chi opening": ["img/c4d30f2549.webp"],
+    "Tai chi cloud hands": ["img/acdfc00ff1.webp"],
+    "Tai chi brush knee": ["img/6f2507b9f5.webp"],
+    "Single-leg balance": ["img/40ef28053f.webp"],
+    "Pelvic tilt": ["img/e3ff452fa6.webp"],
+    "Side plank (knees)": ["img/826f2d805a.webp"],
+    "Glute bridge hold": ["img/0b77589f96.webp"]
+  };
+
+
+  // Shared with the workout layout (workout-ui.*.js): photo path for an exercise name, or null.
+  window.visualMovementPhoto = (name) => {
+    if (!name) return null;
+    const entry = Object.hasOwn(movementPhotoTiles, name) ? movementPhotoTiles[name] : null;
+    return (entry && entry[0]) || (Object.hasOwn(movementPhotos, name) ? movementPhotos[name] : null);
+  };
+
+  function movementPhotoElement(path, tile) {
+    if (tile === undefined) {
+      const image = document.createElement('img');
+      image.src = path;
+      image.alt = '';
+      image.decoding = 'async';
+      return image;
+    }
+
+    // Five photos share a 3-column, 2-row WebP. The viewBox selects one tile.
+    const ns = 'http://www.w3.org/2000/svg';
+    const width = 320;
+    const height = 320;
+    const preview = document.createElementNS(ns, 'svg');
+    preview.setAttribute('width', width);
+    preview.setAttribute('height', height);
+    preview.setAttribute('viewBox', `${tile % 3 * width} ${Math.floor(tile / 3) * height} ${width} ${height}`);
+    preview.setAttribute('aria-hidden', 'true');
+    preview.style.overflow = 'hidden';
+
+    const sheet = document.createElementNS(ns, 'image');
+    sheet.setAttribute('href', path);
+    sheet.setAttribute('width', width * 3);
+    sheet.setAttribute('height', height * 2);
+    preview.append(sheet);
+    return preview;
+  }
+
+  function showMovementPhoto(name, anchor) {
+    if (!anchor) return;
+    const next = anchor.nextElementSibling;
+    const existing = next?.classList.contains('visual-movement-photo') ? next : null;
+    const entry = Object.hasOwn(movementPhotoTiles, name) ? movementPhotoTiles[name] : null;
+    const [path, tile] = entry || [Object.hasOwn(movementPhotos, name) ? movementPhotos[name] : null];
+    if (!path) {
+      existing?.remove();
+      return;
+    }
+    const key = tile === undefined ? path : `${path}#${tile}`;
+    if (existing?.dataset.photoKey === key) return;
+
+    const image = movementPhotoElement(path, tile);
+    image.classList.add('visual-movement-photo');
+    image.dataset.photoKey = key;
+    Object.assign(image.style, {
+      display: 'block', width: tile === undefined ? '100%' : 'min(100%, 240px)', maxHeight: '240px', marginInline: 'auto',
+      objectFit: 'contain', borderRadius: '12px', marginBlock: '8px 12px'
+    });
+    if (existing) existing.replaceWith(image);
+    else anchor.after(image);
+  }
+
+  function refreshMovementPhotos() {
+    const heading = app.querySelector('#entryPanel .live-exercise-heading');
+    showMovementPhoto(heading?.querySelector('h3')?.textContent.trim(), heading);
+
+    const swap = app.querySelector('#liveSwapChoice');
+    showMovementPhoto(swap?.value, swap?.closest('label'));
+
+    const stretch = document.querySelector('#sheet517 .c537:has(#sl537) > h2');
+    showMovementPhoto(stretch?.textContent.trim(), stretch);
+  }
+
   // Existing renderers and their observers still own content and actions.
   let frame = 0;
   const observer = new MutationObserver(() => {
@@ -608,6 +869,20 @@
     });
   });
   observer.observe(app, { childList: true, subtree: true });
+  app.addEventListener('change', event => {
+    if (event.target.id === 'liveSwapChoice') refreshMovementPhotos();
+  });
+  const sheetObserver = new MutationObserver(records => {
+    if (records.some(record => record.target.id === 'sheet517' ||
+      Array.from(record.addedNodes).some(node => node.id === 'sheet517'))) observeSheet();
+  });
+  sheetObserver.observe(document.body, { childList: true });
+  const observeSheet = () => {
+    const sheet = document.getElementById('sheet517');
+    if (sheet) sheetObserver.observe(sheet, { childList: true });
+    refreshMovementPhotos();
+  };
+  observeSheet();
   observer.observe(nav, { childList: true });
   if (typeof plannerRange === 'string' && plannerRange === 'Week') plannerRange = 'Day';
   refresh();
