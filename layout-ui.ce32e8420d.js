@@ -224,12 +224,118 @@
   }
 
   // Profile: a page title, and the version line's small links become large buttons.
+  // Profile (5.49.0): a "You" card with 3 numbers, then a Progress / My plan / App switch so
+  // only one part shows at a time. Every row stays; Help and About stay at the bottom.
+  let profPane = (() => { try { return sessionStorage.getItem('lu-ptab') || 'progress'; } catch (e) { return 'progress'; } })();
+  const iso = d => d.toISOString().slice(0, 10);
+  function dayKey(n) { const d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() - n); return iso(d); }
+  function weights() {
+    try {
+      return (S.measure || []).filter(m => m && m.v && m.v[0] && Number.isFinite(+m.v[0]))
+        .map(m => ({ d: m.date, w: +m.v[0] })).sort((a, b) => a.d.localeCompare(b.d));
+    } catch (e) { return []; }
+  }
+  function trainedOn(d) {
+    try { return Object.keys(S.work || {}).some(k => k.startsWith(d + '|') && (+S.work[k].sets > 0 || +S.work[k].weight > 0 || +S.work[k].reps > 0)); } catch (e) { return false; }
+  }
+  function loggedOn(d) {
+    let food = false;
+    try { food = (S.meals && S.meals[d] || []).length > 0; } catch (e) { }
+    return food || trainedOn(d);
+  }
+  function profStats() {
+    const w = weights();
+    let wc = '—', wl = 'log 2 weigh-ins';
+    if (w.length >= 2) {
+      const dv = Math.round((w.at(-1).w - w[0].w) * 10) / 10;
+      wc = (dv > 0 ? '+' : dv < 0 ? '−' : '') + Math.abs(dv) + ' lb'; wl = 'weight since start';
+    } else if (w.length === 1) { wc = w[0].w + ' lb'; wl = 'starting weight'; }
+    else if (+(S.profile && S.profile.weight) > 0) { wc = +S.profile.weight + ' lb'; wl = 'starting weight'; }
+    let streak = 0;
+    for (let n = loggedOn(dayKey(0)) ? 0 : 1; n < 400 && loggedOn(dayKey(n)); n++) streak++;
+    let wk = 0;
+    for (let n = 0; n < 7; n++) if (trainedOn(dayKey(n))) wk++;
+    const box = el('div', 'lu-pstats');
+    box.innerHTML = `<div><b>${esc(wc)}</b><span>${esc(wl)}</span></div>` +
+      `<div><b>${streak} ${streak === 1 ? 'day' : 'days'}</b><span>logged in a row</span></div>` +
+      `<div><b>${wk}</b><span>workouts in the last 7 days</span></div>`;
+    return box;
+  }
+  function shortDate(d) {
+    try { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return d; }
+  }
+  function weightCard() {
+    const w = weights().slice(-12);
+    const card = el('section', 'lu-wcard');
+    let body;
+    if (w.length >= 2) {
+      const lo = Math.min(...w.map(x => x.w)), hi = Math.max(...w.map(x => x.w)), r = hi - lo || 1;
+      const pts = w.map((x, i) => [Math.round(i / (w.length - 1) * 340), Math.round(12 + (hi - x.w) / r * 62)]);
+      const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ');
+      const last = pts.at(-1);
+      body = `<svg viewBox="0 0 340 90" aria-hidden="true"><path d="${line} L340 90 L0 90Z" fill="rgba(165,239,145,.16)"/>` +
+        `<path d="${line}" fill="none" stroke="#a5ef91" stroke-width="3" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#a5ef91"/></svg>` +
+        `<p class="lu-wends"><span>${esc(shortDate(w[0].d))} · ${w[0].w} lb</span><span>Latest · ${w.at(-1).w} lb</span></p>`;
+    } else {
+      body = '<p class="lu-wnone">Log your weight about once a week and your trend line shows up here.</p>';
+    }
+    card.innerHTML = '<h3>Weight</h3>' + body;
+    const go = el('button', 'lu-primary lu-wgo', w.length ? 'Log weight or see all progress' : 'Log my weight');
+    go.type = 'button';
+    go.addEventListener('click', () => { try { profileSection598('Progress'); } catch (e) { } });
+    card.append(go);
+    return card;
+  }
+  function showPane(ph) {
+    for (const e of ph.querySelectorAll('[data-lu-pane]')) e.classList.toggle('lu-off', e.dataset.luPane !== profPane);
+    for (const b of ph.querySelectorAll('.lu-seg button')) {
+      const on = b.dataset.pane === profPane;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
   function profile() {
     const ph = app.querySelector(':scope > .ph524');
     if (!ph) return;
     title('Profile', ph);
     const upd = ph.querySelector('.upd524');
     if (upd && !upd.classList.contains('lu-links')) upd.classList.add('lu-links');
+    if (ph.querySelector(':scope > .lu-seg')) return;
+    const who = ph.querySelector(':scope > .who524');
+    if (!who) return;
+    // Sort every group into a pane by the heading above it.
+    let head = '';
+    for (const c of [...ph.children]) {
+      if (c === who) continue;
+      if (c.classList.contains('gh538')) {
+        head = clean(c.textContent).toUpperCase();
+        if (/^PROGRESS|^MY PLAN/.test(head)) { c.dataset.luPane = 'none'; continue; }
+      }
+      let pane = null;
+      if (/HELP/.test(head)) pane = null;
+      else if (c.classList.contains('setrow541')) pane = 'app';
+      else if (c.classList.contains('mode543')) pane = 'plan';
+      else if (/^PROGRESS/.test(head)) pane = 'progress';
+      else if (/^MY PLAN/.test(head)) pane = 'plan';
+      else if (/CONNECT|DATA/.test(head)) pane = 'app';
+      if (pane && c.tagName !== 'INPUT') c.dataset.luPane = pane;
+    }
+    who.classList.add('lu-who');
+    who.append(profStats());
+    const seg = el('div', 'lu-seg');
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Profile sections');
+    for (const [k, t] of [['progress', 'Progress'], ['plan', 'My plan'], ['app', 'App']]) {
+      const b = el('button', '', t); b.type = 'button'; b.dataset.pane = k;
+      b.addEventListener('click', () => { profPane = k; try { sessionStorage.setItem('lu-ptab', k); } catch (e) { } showPane(ph); });
+      seg.append(b);
+    }
+    const wc = weightCard(); wc.dataset.luPane = 'progress';
+    // The visuals layer keeps the PROGRESS heading right after the You card, so the
+    // switch and weight card go after that (hidden) heading, then the Progress row.
+    const pgroup = ph.querySelector(':scope > .g538 > button[onclick*="Progress"]')?.parentElement;
+    const phead = pgroup?.previousElementSibling;
+    if (phead && phead.classList.contains('gh538')) { who.after(phead); phead.after(seg, wc, pgroup); }
+    else { who.after(seg, wc); }
+    showPane(ph);
   }
 
   // Food, Planner and Profile: the page title sits on a wide photo at the very top of the page.

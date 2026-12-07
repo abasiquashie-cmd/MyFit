@@ -186,3 +186,25 @@ body.lu-coach-tab #ask517 { display: none !important; }
 .lu-vmore p { margin: 0 0 10px; font-size: 16px; color: #dbe7de; }
 .lu-vmore .lu-vgo { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 6px 14px; border-radius: 14px;
   background: #a5ef91; color: #0d1a12 !important; font-size: 17px; font-weight: 800; text-decoration: none; text-align: center; }
+
+/* Profile 5.49.0: You card with 3 numbers, Progress / My plan / App switch, weight card */
+#app .ph524 .lu-off { display: none !important; }
+#app .ph524 > .who524.lu-who { flex-wrap: wrap; }
+#app .who524 .lu-pstats { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+#app .lu-pstats > div { background: #24322a; border-radius: 14px; padding: 10px 6px; text-align: center; }
+#app .lu-pstats b { display: block; font-size: 21px; color: #a5ef91; font-weight: 800; line-height: 1.2; }
+#app .lu-pstats span { display: block; font-size: 14px; color: #d3ddd5; line-height: 1.3; margin-top: 2px; }
+#app .ph524 > .lu-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #1b2721; border: 1px solid #2c3a32; border-radius: 16px; padding: 4px; margin: 14px 0 6px; }
+#app .lu-seg button { min-height: 48px; border: 0 !important; border-radius: 12px !important; background: transparent !important; color: #d3ddd5 !important; font-size: 17px !important; font-weight: 800; padding: 0 !important; width: auto !important; }
+#app .lu-seg button.on { background: #a5ef91 !important; color: #0d1a12 !important; }
+#app .ph524 > .lu-wcard { background: #1b2721; border: 1px solid #2c3a32; border-radius: 18px; padding: 16px; margin: 10px 0; }
+#app .lu-wcard h3 { margin: 0 0 6px; font-size: 20px; }
+#app .lu-wcard svg { display: block; width: 100%; height: auto; }
+#app .lu-wends { display: flex; justify-content: space-between; color: #c9d6cc; font-size: 14px; margin: 6px 0 0; }
+#app .lu-wnone { color: #d3ddd5; font-size: 16px; line-height: 1.45; margin: 4px 0 0; }
+#app .lu-wcard .lu-wgo { display: block; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 14px; font-size: 17px; font-weight: 800; border: 0; }
+#app .who524.lu-who > span { flex: 1 1 0; min-width: 0; }
+#app .who524.lu-who > .face517 { flex: 0 0 auto; }
+#app .ph524 details.d538:has(> .pro1c) > summary { padding-left: 58px !important; background: url("img/icon-heart.2698f782b2.webp") 16px center / 30px no-repeat; }
+#app .ph524 details.d538:has(> .pro1f) > summary { padding-left: 58px !important; background: url("img/icon-profile.0cd23992dd.webp") 16px center / 30px no-repeat; }
+#app .ph524 .g538 > section.eat522 { padding-left: 58px !important; background: #1b2721 url("img/icon-voice.21fc3ae703.webp") 16px center / 30px no-repeat; }
