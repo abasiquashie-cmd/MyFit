@@ -1,4 +1,4 @@
-/* MyFit 5.44.2 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.50.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -2403,6 +2403,189 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   var appEl = document.getElementById('app');
   if (appEl) { obs = new MutationObserver(decorate); obs.observe(appEl, { childList: true }); }
   window.selfProgress544 = { review: review, _t: { stats: stats } };
+  decorate();
+})();
+;window.__myfitFeatures++;
+
+/* ===== intensity.65e7199715.js ===== */
+/* MyFit 5.50.0 "intensity" layer: workouts that match training experience, and session length that is honest.
+   - One question, asked once (Dashboard card) and changeable in Profile/Settings: "How long have you been training?"
+     Brand new -> beginner, under 1 year -> some, 1 to 3 years -> exp, 3+ years -> exp + adv flag (S.train537.adv).
+     The same setting as Workout > My training plan > Experience (cardio layer), so nothing is duplicated.
+   - Experienced (1+ years): a barbell main lift first when the gym has one, 4 to 5 heavier sets on it, at least 3 sets
+     on other moves. 3+ years: 5 sets of 3 to 5 plus back-off sets. A "go heavier" cue sits on the live workout.
+   - Session length: each set is timed with its rest (heavy sets 3.5 min, other sets 2.25 min), and the chosen time is
+     filled with more sets, then more moves from a gym-checked pool, up to a safe weekly-volume cap per level.
+   Coach workouts only. Self-serve days (ss0-ss6) are left exactly as the user built them. Offline, no network. */
+(function () {
+  "use strict";
+  if (typeof exerciseList !== 'function') return;
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  function T() { S.train537 = S.train537 || {}; return S.train537; }
+  function lvl() { var t = T(), l = t.level || ((+S.profile.activity >= 1.55) ? 'some' : 'beginner'); return l === 'exp' && t.adv ? 'adv' : l; }
+  function sv() { try { save(); } catch (e) { } }
+  var ANS = [['beginner', 'Brand new', 'Just starting, or back after a long break'], ['some', 'Under 1 year', 'I know the basic lifts'], ['exp', '1 to 3 years', 'I train regularly and lift with good form'], ['adv', '3+ years', 'Years of steady training, I know my numbers']];
+  function setLvl(k) { var t = T(); if (!t.start) try { t.start = today(); } catch (e) { } t.level = k === 'adv' ? 'exp' : k; t.adv = k === 'adv' ? 1 : 0; t.lvAsked = 1; sv(); }
+
+  /* ---------- gear check ---------- */
+  var REQ = { 'Barbell back squat': 'barbell', 'Front squat': 'barbell', 'Deadlift': 'barbell', 'Barbell Romanian deadlift': 'barbell', 'Barbell bench press': 'barbell+bench', 'Incline barbell press': 'barbell+bench', 'Barbell overhead press': 'barbell', 'Barbell row': 'barbell', 'Pull-up': 'pullup', 'Chin-up': 'pullup', 'Barbell hip thrust': 'barbell+bench', 'Good morning': 'barbell', 'Barbell curl': 'barbell' };
+  function req(n) { if (REQ[n] != null) return REQ[n]; try { var x = window.self543 && self543._t.LIB.find(function (y) { return y[0] === n; }); if (x) return x[2]; } catch (e) { } return null; }
+  function can(n) {
+    var r = req(n); if (r == null) return false;
+    try { var t = trainingEquipment(), g = new Set(t.gear || []); if (r && !r.split('+').every(function (k) { return g.has(k); })) return false; return gymAllows(n, effectiveGymRestrictions(t)); } catch (e) { return false; }
+  }
+  /* main barbell lift per day type, best first */
+  var MAINL = { lower: ['Barbell back squat', 'Front squat'], posterior: ['Deadlift', 'Barbell Romanian deadlift'], push: ['Barbell bench press', 'Barbell overhead press'], pull: ['Pull-up', 'Barbell row'], upper: ['Barbell bench press', 'Barbell row'], full: ['Barbell back squat', 'Deadlift'] };
+  /* the dumbbell or machine move a barbell lift replaces, so the day does not repeat a pattern */
+  var REPL = { 'Barbell bench press': ['Dumbbell bench press', 'Dumbbell floor press', 'Push-up'], 'Barbell overhead press': ['Seated shoulder press', 'Dumbbell shoulder press', 'Kettlebell shoulder press', 'Band shoulder press', 'Pike push-up'], 'Barbell row': ['Chest-supported row', 'Dumbbell row', 'Kettlebell row', 'Resistance band row'], 'Pull-up': ['Band pulldown', 'Prone lat pull'], 'Barbell Romanian deadlift': ['Dumbbell Romanian deadlift', 'Kettlebell deadlift', 'Bodyweight hip hinge'], 'Deadlift': [], 'Barbell back squat': ['Dumbbell goblet squat', 'Kettlebell goblet squat', 'Bodyweight squat'], 'Front squat': [] };
+  var POOL = {
+    lower: ['Bulgarian split squat', 'Walking lunge', 'Leg extension', 'Seated hamstring curl', 'Seated calf raise', 'Dumbbell step-up', 'Wall sit'],
+    posterior: ['Barbell hip thrust', 'Hip thrust', 'Seated hamstring curl', 'Good morning', 'Kettlebell swing', 'Cable pull-through', 'Single-leg glute bridge'],
+    push: ['Incline dumbbell press', 'Dumbbell fly', 'Cable crossover', 'Arnold press', 'Overhead triceps extension', 'Dumbbell skull crusher', 'Close-grip push-up', 'Cable lateral raise'],
+    pull: ['Barbell row', 'Chin-up', 'Dumbbell row', 'Rear delt fly', 'Barbell curl', 'Concentration curl', 'Hanging knee raise', 'Face pull'],
+    upper: ['Incline dumbbell press', 'Dumbbell row', 'Arnold press', 'Rear delt fly', 'Hammer curl', 'Overhead triceps extension', 'Hanging knee raise'],
+    full: ['Walking lunge', 'Pull-up', 'Dumbbell row', 'Arnold press', 'Kettlebell swing', 'Hanging knee raise', 'Farmer carry']
+  };
+  var CAP = { beginner: [8, 22], some: [9, 26], exp: [10, 34], adv: [11, 38] };
+  var CORE = /plank|dead bug|bird dog|crunch|hollow|side plank|knee raise|mountain|russian twist|pallof/i; /* [max moves, max sets] */
+
+  /* ---------- honest time per row ---------- */
+  function heavy(n, reps, i) { var lo = parseInt(reps, 10); return i < 2 || /barbell|squat|deadlift|bench press|overhead press|pull-up|chin-up|row\b/i.test(n) && lo <= 8 || lo <= 6; }
+  function rowMin(row, i) {
+    var p = row.split('|'), s = Math.max(1, +p[1] || 1), r = String(p[2] || ''), m = r.match(/(\d+)\s*min/);
+    if (m) return s * +m[1];
+    if (/sec/.test(r)) return s * 1.25;
+    return s * (heavy(p[0], r, i) ? 3.5 : 2.25);
+  }
+  function est(l) { return l.reduce(function (a, r, i) { return a + rowMin(r, i); }, 0); }
+  function sets(l) { return l.reduce(function (a, r) { return a + (+r.split('|')[1] || 0); }, 0); }
+
+  /* ---------- reshape one coach workout ---------- */
+  function shape(k, list) {
+    var lv = lvl(), out = list.slice(), names = function () { return out.map(function (r) { return r.split('|')[0]; }); };
+    if (lv === 'exp' || lv === 'adv') {
+      var mainName = (MAINL[k] || []).filter(can)[0];
+      if (mainName && names().indexOf(mainName) < 0) {
+        var rep = REPL[mainName] || [], at = -1;
+        out.forEach(function (r, i) { if (at < 0 && rep.indexOf(r.split('|')[0]) >= 0) at = i; });
+        if (at >= 0) out.splice(at, 1);
+        out.unshift([mainName, lv === 'adv' ? 5 : 4, lv === 'adv' ? '3–5' : '5–8'].join('|'));
+        if (lv === 'adv') out.splice(1, 0, [mainName + ' back-off sets', 2, '8–10'].join('|'));
+      } else if (out.length) {
+        var p0 = out[0].split('|'); if (/^\d/.test(p0[2] || '')) { p0[1] = Math.max(+p0[1] || 3, lv === 'adv' ? 5 : 4); out[0] = p0.join('|'); }
+      }
+      out = out.map(function (r, i) { var p = r.split('|'); if (i > 0 && /^\d/.test(p[2] || '') && !/sec|min/.test(p[2])) p[1] = Math.max(+p[1] || 0, 3); return p.join('|'); });
+    }
+    /* fill the chosen session time */
+    var lim = 0; try { lim = sessionMinutes516(); } catch (e) { }
+    var fw = !(S.fuller539 && S.fuller539.off), target = lim ? lim - (fw ? (lim < 40 ? 6 : 11) : 0) - 4 : 0, cap = CAP[lv];
+    var added = 0;
+    if (target > 0 && est(out) < target - 3) {
+      /* 1. one more set on the moves that have room (main lifts up to 5, others up to 4) */
+      var grew = true;
+      while (grew && est(out) < target - 3 && sets(out) < cap[1]) {
+        grew = false;
+        for (var i = 0; i < out.length && est(out) < target - 3 && sets(out) < cap[1]; i++) {
+          var p = out[i].split('|'), max = i === 0 ? 5 : lv === 'beginner' ? 3 : 4;
+          if (CORE.test(p[0])) max = 3;
+          if (/^\d/.test(p[2] || '') && !/sec|min/.test(p[2]) && +p[1] < max) { p[1] = +p[1] + 1; out[i] = p.join('|'); grew = true; }
+        }
+      }
+      /* 2. more moves from a pool that fits the gym */
+      var pool = (POOL[k] || []).filter(function (n) { return names().indexOf(n) < 0 && can(n); });
+      while (est(out) < target - 3 && out.length < cap[0] && sets(out) + 3 <= cap[1] && pool.length) {
+        var n = pool.shift(), x = null;
+        try { x = self543._t.LIB.find(function (y) { return y[0] === n; }); } catch (e) { }
+        var reps = x ? x[3] : '10–12';
+        if (/^\d+$/.test(reps)) reps = reps + '–' + (+reps + 4);
+        var lastCore = out.length && /plank|dead bug|bird dog|crunch|hollow|side plank/i.test(out[out.length - 1].split('|')[0]);
+        out.splice(lastCore ? out.length - 1 : out.length, 0, [n, lv === 'beginner' ? 2 : 3, reps].join('|'));
+        added++;
+      }
+    }
+    /* too long for the chosen time: trim sets on the last moves, then drop extra moves (main lifts stay) */
+    if (target > 0) {
+      var floor = lv === 'beginner' ? 2 : 3, guard = 40;
+      while (est(out) > target + 4 && guard--) {
+        var cut = false;
+        for (var j = out.length - 1; j >= 1 && !cut; j--) { var q = out[j].split('|'); if (+q[1] > floor && !/sec|min/.test(q[2] || '')) { q[1] = +q[1] - 1; out[j] = q.join('|'); cut = true; } }
+        if (!cut && out.length > 4) { for (var z = out.length - 1; z >= 2 && !cut; z--) { if (!CORE.test(out[z].split('|')[0]) || z === out.length - 1) { out.splice(z, 1); cut = true; } } }
+        if (!cut) break;
+      }
+    }
+    last = { k: k, lim: lim, now: Math.round(est(out) + (fw && lim ? (lim < 40 ? 6 : 11) : 0)), added: added, capped: !!target && est(out) < target - 3, lv: lv };
+    return out;
+  }
+  var last = null;
+  var _el = exerciseList;
+  exerciseList = function (k) {
+    var l = _el.apply(this, arguments);
+    if (typeof k !== 'string' || /^ss\d$/.test(k) || k === 'rest' || k === 'mobility' || !Array.isArray(l) || !l.length || typeof l[0] !== 'string') return l;
+    try {
+      var o = shape(k, l);
+      if (typeof sessionTrim516 !== 'undefined' && sessionTrim516 && last && last.lim) { sessionTrim516.now = last.now; sessionTrim516.limit = last.lim; }
+      return o;
+    } catch (e) { if (window.console) console.warn('intensity550', e); return l; }
+  };
+
+  /* ---------- the question ---------- */
+  function sheet() {
+    var cur = lvl(), h = '<div class="sh543"><h2>How long have you been training?</h2><p>This sets how hard your coach\'s workouts are. You can change it any time.</p>';
+    ANS.forEach(function (a) { h += '<button class="pk543" onclick="intensity550.set(\'' + a[0] + '\')"><span>' + E(a[1]) + '<small>' + E(a[2]) + '</small></span><span class="tg' + (cur === a[0] ? ' done' : '') + '">' + (cur === a[0] ? '✓ Now' : 'Pick') + '</span></button>'; });
+    h += '<button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
+    sheet517(h);
+  }
+  function label() { var c = lvl(); return (ANS.find(function (a) { return a[0] === c; }) || ANS[0])[1]; }
+  function ask(app) {
+    var t = T(); if (t.lvAsked || app.querySelector('.ask543') || app.querySelector('.lv550')) return;
+    try { if (S.self543 && S.self543.wk === 1) return; } catch (e) { }
+    var c = document.createElement('section'); c.className = 'lv550 ask543x';
+    c.innerHTML = '<h3>How long have you been training?</h3><p>So your workouts match your experience.</p>' + ANS.map(function (a, i) { return '<button class="b543' + (i ? ' alt' : '') + '" onclick="intensity550.set(\'' + a[0] + '\')">' + E(a[1]) + '</button>'; }).join('');
+    var tip = app.querySelector('.tip538'); if (tip) tip.after(c); else app.prepend(c);
+  }
+  function profileRow(app) {
+    var anchor = app.querySelector('.mode543'); if (!anchor) return;
+    var b = app.querySelector('.lvrow550');
+    if (!b) { b = document.createElement('div'); b.className = 'list524 g538 lvrow550'; anchor.after(b); }
+    if (anchor.dataset.luPane) b.dataset.luPane = anchor.dataset.luPane;
+    b.classList.toggle('lu-off', anchor.classList.contains('lu-off'));
+    var h = '<button onclick="intensity550.sheet()"><div>🏋️ Training experience: ' + E(label()) + '<span>Sets how hard your coach\'s workouts are</span></div></button>';
+    if (b.__h !== h) { b.innerHTML = h; b.__h = h; }
+  }
+  /* "go heavier" cue on the live workout, for 1+ years */
+  function cue(app) {
+    if (lvl() !== 'exp' && lvl() !== 'adv') return;
+    app.querySelectorAll('b,strong').forEach(function (x) {
+      var host = x.parentNode;
+      if (/^(Coach.s|Your) target:/.test(x.textContent) && !(host.nextElementSibling && host.nextElementSibling.classList.contains('cue550'))) {
+        var s = document.createElement('p'); s.className = 'cue550'; s.style.cssText = 'color:#c5d6c9;font-size:16px;margin:4px 0 10px';
+        s.textContent = '💪 Hit the top of the rep range on every set? Add 2.5 kg (5 lb) next time.';
+        host.after(s);
+      }
+    });
+  }
+  var busy = false, obs = null;
+  function decorate() {
+    if (busy) return; busy = true;
+    try {
+      var app = document.getElementById('app'), t = typeof tab === 'string' ? tab : '';
+      if (app) { if (t === 'Home') ask(app); if (t === 'Profile') profileRow(app); cue(app); }
+    } catch (e) { if (window.console) console.warn('intensity550', e); }
+    finally { if (obs) obs.takeRecords(); busy = false; }
+  }
+  var appEl = document.getElementById('app');
+  if (appEl) { obs = new MutationObserver(decorate); obs.observe(appEl, { childList: true }); }
+  /* the Experience chips in My training plan stay in step (they cannot pick 3+ years, so they clear it) */
+  if (window.c537 && typeof c537.set === 'function') { var _cs = c537.set; c537.set = function (k) { if (k === 'level') { T().adv = 0; T().lvAsked = 1; } return _cs.apply(this, arguments); }; }
+  if (window.tidy538 && typeof tidy538.settings === 'function') {
+    var _set = tidy538.settings;
+    tidy538.settings = function () {
+      var r = _set.apply(this, arguments);
+      try { var box = document.querySelector('#sheet517 .set541'), m = box && box.querySelector('.mode543b'); if (box && !box.querySelector('.lv550b')) { var b = document.createElement('button'); b.className = 'row541 lv550b'; b.innerHTML = '<span>Training experience: ' + E(label()) + '<small>Sets how hard your coach\'s workouts are</small></span>'; b.onclick = sheet; if (m) m.after(b); else box.appendChild(b); } } catch (e) { }
+      return r;
+    };
+  }
+  window.intensity550 = { sheet: sheet, set: function (k) { setLvl(k); closeSheet517(); render(); }, _t: { shape: shape, last: function () { return last; }, lvl: lvl } };
   decorate();
 })();
 ;window.__myfitFeatures++;
