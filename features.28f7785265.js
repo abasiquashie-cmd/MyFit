@@ -1,4 +1,4 @@
-/* MyFit 5.51.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.52.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -2704,6 +2704,93 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function decorate() { if (busy) return; busy = true; try { if (document.getElementById('entryPanel')) draw(); else if (st && !st.done) { /* left the workout */ } } catch (e) { if (window.console) console.warn('timer551', e); } finally { if (obs) obs.takeRecords(); busy = false; } }
   if (app) { obs = new MutationObserver(decorate); obs.observe(app, { childList: true, subtree: false }); }
   decorate();
+})();
+;window.__myfitFeatures++;
+
+/* ===== session.5213e691cf.js ===== */
+/* MyFit 5.52.0 "session" layer.
+   1. Sheets keep their scroll place when they redraw themselves (picking cardio you enjoy, a goal, a filter chip,
+      adding a move to a self-serve day): the page no longer jumps to the top on every tap.
+   2. The live workout keeps the screen awake while it is open (where the phone allows it).
+   3. If the phone sleeps or closes the app mid-workout, opening MyFit again goes straight back into the same
+      workout and exercise (same day, within 4 hours). Nothing is sent anywhere: a tiny note in localStorage. */
+(function () {
+  "use strict";
+  /* ---------- 1. keep sheet scroll on redraw ---------- */
+  function h2Of(html) { var m = String(html || '').match(/<h2[^>]*>([\s\S]*?)<\/h2>/i); return m ? m[1].replace(/<[^>]+>/g, '').trim() : ''; }
+  if (typeof sheet517 === 'function') {
+    var sheetPrev = sheet517;
+    sheet517 = function (html) {
+      var box = document.getElementById('sheet517'), keep = null;
+      try {
+        if (box && !box.hidden && typeof html === 'string') {
+          var p = box.querySelector('.panel517'), h = p && p.querySelector('h2');
+          if (p && h && h.textContent.trim() === h2Of(html) && h2Of(html)) keep = { p: p.scrollTop, b: box.scrollTop };
+        }
+      } catch (e) { }
+      var r = sheetPrev.apply(this, arguments);
+      if (keep) try {
+        var np = box.querySelector('.panel517');
+        if (np) np.scrollTop = keep.p; box.scrollTop = keep.b;
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ---------- 2 + 3. live workout: screen awake, resume after sleep ---------- */
+  var KEY = 'myfit-live-session-v1', lock = null, want = false;
+  function live() { try { return entryMode === 'live'; } catch (e) { return false; } }
+  function wake(on) {
+    want = on;
+    try {
+      if (on && !lock && !document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener && l.addEventListener('release', function () { lock = null; }); if (!want) { l.release().catch(function () { }); } }).catch(function () { });
+      if (!on && lock) { lock.release().catch(function () { }); lock = null; }
+    } catch (e) { }
+  }
+  var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+  var restored = false;
+  function note() {
+    try {
+      if (!restored) return;
+      if (live()) localStorage.setItem(KEY, JSON.stringify({ d: today(), w: entryWorkout || '', x: entryExercise || '', r: restUntil || 0, t: Date.now() }));
+      else localStorage.removeItem(KEY);
+    } catch (e) { }
+  }
+  function toast(msg) {
+    try {
+      var t = document.createElement('div');
+      t.setAttribute('role', 'status');
+      t.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#a5ef91;color:#101714;font-weight:800;font-size:18px;padding:14px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.4);text-align:center';
+      t.textContent = msg; document.body.appendChild(t);
+      setTimeout(function () { t.remove(); }, 4500);
+    } catch (e) { }
+  }
+  function blocked() { return !!(document.querySelector('#lgGate1:not([hidden])') || (document.getElementById('orientation') && !document.getElementById('orientation').hidden)); }
+  function restore() {
+    if (restored) return; restored = true;
+    try {
+      var s = saved;
+      if (!s || live() || s.d !== today() || Date.now() - s.t > 4 * 3600e3 || blocked()) { note(); return; }
+      if (typeof tab !== 'undefined' && !/^(Home|Workout)$/.test(tab)) { note(); return; }
+      tab = 'Home'; entryMode = 'live'; entryNotice = ''; entryWorkout = s.w || ''; entryExercise = s.x || '';
+      if (s.r && s.r > Date.now()) restUntil = s.r;
+      try { document.getElementById('date').value = today(); } catch (e) { }
+      render(); window.scrollTo(0, 0);
+      toast('Welcome back. Your workout is right where you left it.');
+    } catch (e) { if (window.console) console.warn('session552 restore', e); }
+    note();
+  }
+  var app = document.getElementById('app'), busy = false, obs = null;
+  function decorate() {
+    if (busy) return; busy = true;
+    try { note(); wake(live()); } catch (e) { } finally { if (obs) obs.takeRecords(); busy = false; }
+  }
+  if (app) { obs = new MutationObserver(decorate); obs.observe(app, { childList: true, subtree: false }); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { note(); lock = null; } else wake(live()); });
+  window.addEventListener('pagehide', note);
+  function go() { setTimeout(restore, 300); }
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  window.session552 = { restore: restore, _key: KEY };
 })();
 ;window.__myfitFeatures++;
 window.__myfitFeaturesDone=1;
