@@ -312,8 +312,77 @@
     }
   }
 
+  // Recipes (5.48.0): fuller step-by-step methods, loaded only when a recipe's method is
+  // on screen, and a Watch someone cook it button (YouTube search, tap only).
+  const STEPS_SRC = 'recipe-steps.e7b67084c1.js';
+  let stepsState = 0; // 0 not loaded, 1 loading, 2 ready, 3 failed
+  if (typeof cookSteps === 'function') {
+    const baseSteps = cookSteps;
+    cookSteps = function (r) {
+      const s = stepsState === 2 && window.recipeSteps548 && r && window.recipeSteps548[r[1]];
+      return s && s.m ? s.m.slice() : baseSteps.apply(this, arguments);
+    };
+  }
+  // Each recipe's own seasoning (tsp per serving, or a text note) once the file is loaded.
+  if (typeof seasonings531 === 'function') {
+    const baseSeason = seasonings531;
+    seasonings531 = function (r) {
+      const s = stepsState === 2 && window.recipeSteps548 && r && window.recipeSteps548[r[1]];
+      if (!s || !s.z || !s.z.length) return baseSeason.apply(this, arguments);
+      return s.z.map(([k, v]) => typeof v === 'number' ? { k, s: v } : { k, t: String(v) });
+    };
+  }
+  function loadSteps(done) {
+    if (stepsState) return;
+    stepsState = 1;
+    const sc = document.createElement('script');
+    sc.src = STEPS_SRC;
+    sc.onload = () => { stepsState = window.recipeSteps548 ? 2 : 3; done(); };
+    sc.onerror = () => { stepsState = 3; };
+    document.head.append(sc);
+  }
+  function refreshMethods() {
+    for (const ol of document.querySelectorAll('ol.recipe-method:not([data-lu-steps])')) {
+      const m = (ol.querySelector('button[onclick^="speakCook("]')?.getAttribute('onclick') || '').match(/speakCook\((\d+)/);
+      const i = m ? +m[1] : -1;
+      ol.dataset.luSteps = '1';
+      if (i < 0 || typeof cookGuide !== 'function' || !recipes[i] || !window.recipeSteps548?.[recipes[i][1]]) continue;
+      const t = document.createElement('template');
+      t.innerHTML = cookGuide(recipes[i], i);
+      const fresh = t.content.querySelector('ol.recipe-method');
+      const season = t.content.querySelector('ul.recipe-season531');
+      const oldSeason = ol.parentElement && ol.parentElement.querySelector('ul.recipe-season531');
+      if (season && oldSeason) oldSeason.replaceWith(season);
+      if (fresh) { fresh.dataset.luSteps = '1'; ol.replaceWith(fresh); }
+    }
+  }
+  function cookUi() {
+    const lists = document.querySelectorAll('ol.recipe-method');
+    if (!lists.length) return;
+    if (stepsState === 0) loadSteps(refreshMethods);
+    if (stepsState === 2) refreshMethods();
+    for (const ol of lists) {
+      const next = ol.nextElementSibling;
+      if (next && next.classList.contains('lu-video')) continue;
+      const m = (ol.querySelector('button[onclick^="speakCook("]')?.getAttribute('onclick') || '').match(/speakCook\((\d+)/);
+      const r = m && recipes[+m[1]];
+      if (!r) continue;
+      const box = el('div', 'lu-video');
+      const btn = el('button', 'alt lu-vbtn', '▶  Watch someone cook it');
+      btn.type = 'button';
+      const more = el('div', 'lu-vmore');
+      more.hidden = true;
+      more.innerHTML = '<p>Opens a free video search on YouTube. Videos use about 5 to 20 MB of mobile data, so Wi-Fi is better.</p>' +
+        '<a class="lu-vgo" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' +
+        encodeURIComponent(r[1] + ' recipe') + '">Open YouTube videos for ' + esc(r[1]) + '</a>';
+      btn.addEventListener('click', () => { more.hidden = !more.hidden; });
+      box.append(btn, more);
+      ol.after(box);
+    }
+  }
+
   function apply() {
-    for (const f of [dashboard, coach, profile, banners]) {
+    for (const f of [dashboard, coach, profile, banners, cookUi]) {
       try { f(); } catch (e) { console.warn('layout', e); }
     }
     try { swapIcons(document.body); } catch (e) { console.warn('icons', e); }

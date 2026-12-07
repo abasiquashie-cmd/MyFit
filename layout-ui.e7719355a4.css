@@ -179,3 +179,10 @@ body.lu-coach-tab #ask517 { display: none !important; }
 .lu-ci.lu-ui { width: 1.55em; height: 1.55em; vertical-align: -0.38em; margin-right: 1px; }
 .faces518 .lu-ci.lu-ui { width: 1.6em; height: 1.6em; }
 .chip541:before { content: "" !important; display: inline-block; width: 1.45em; height: 1.45em; vertical-align: -0.4em; margin-right: 6px; background: url(img/icon-profile.0cd23992dd.webp) center / contain no-repeat; }
+
+/* 5.48.0 recipes: video button under the method */
+.lu-video { margin: 14px 0 6px; display: grid; gap: 10px; }
+.lu-video .lu-vbtn { width: 100%; min-height: 52px; font-size: 17px !important; font-weight: 800; margin: 0; }
+.lu-vmore p { margin: 0 0 10px; font-size: 16px; color: #dbe7de; }
+.lu-vmore .lu-vgo { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 6px 14px; border-radius: 14px;
+  background: #a5ef91; color: #0d1a12 !important; font-size: 17px; font-weight: 800; text-decoration: none; text-align: center; }
