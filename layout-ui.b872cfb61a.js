@@ -64,8 +64,18 @@
     if (upd && !upd.classList.contains('lu-links')) upd.classList.add('lu-links');
   }
 
+  // Food, Planner and Profile: the page title sits on a wide photo, like the reference headers.
+  function banners() {
+    const marks = [
+      [app.querySelector('.nutrition-hub > h2'), 'lu-bn-food'],
+      [app.querySelector(':scope > h2:not(.lu-title)'), /Planner/.test(clean(app.querySelector(':scope > h2:not(.lu-title)')?.textContent)) ? 'lu-bn-planner' : ''],
+      [app.querySelector(':scope > .lu-title + .ph524') ? app.querySelector(':scope > .lu-title') : null, 'lu-bn-profile']
+    ];
+    for (const [h, cls] of marks) if (h && cls && !h.classList.contains(cls)) h.classList.add('lu-banner', cls);
+  }
+
   function apply() {
-    for (const f of [dashboard, coach, profile]) {
+    for (const f of [dashboard, coach, profile, banners]) {
       try { f(); } catch (e) { console.warn('layout', e); }
     }
   }

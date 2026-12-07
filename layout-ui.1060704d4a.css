@@ -58,3 +58,12 @@
   background: #304238; color: #eef5ef; border-radius: 14px; font-size: 16px; font-weight: 700;
   text-decoration: none; text-align: center; padding: 6px 10px; }
 #app .upd524.lu-links > a:last-child { grid-column: 1 / -1; }
+
+/* Wide photo headers behind the page title (Food, Planner, Profile) */
+#app h2.lu-banner {
+  display: flex; align-items: center; min-height: clamp(130px, 38vw, 170px); padding: 0 20px; margin: 6px 0 14px;
+  border: 1px solid #304238; border-radius: 20px; color: #fff; text-shadow: 0 2px 8px #000a;
+  background: linear-gradient(90deg, #101714 0%, #101714d9 34%, #10171400 70%), var(--lu-bn) right center / cover no-repeat, #101714; }
+#app h2.lu-bn-food { --lu-bn: url("img/hdr-food.a160a3b72d.webp"); }
+#app h2.lu-bn-planner { --lu-bn: url("img/hdr-planner.5308fb709c.webp"); }
+#app h2.lu-bn-profile { --lu-bn: url("img/hdr-profile.4dfc2e419c.webp"); }
