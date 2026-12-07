@@ -1,0 +1,181 @@
+/* MyFit app-wide layout (5.46.0): one look on every tab, matching the Workout tab.
+   Big page titles, cards with a photo on top, one big lime action, tap-to-open rows
+   with a title, a short line under it and a lime arrow. Large text, high contrast. */
+
+/* Page titles */
+#app .lu-title, #app .dash > div:first-child > h2, #app .nutrition-hub > h2, #app > h2 {
+  font-size: clamp(26px, 7vw, 32px) !important; line-height: 1.15; letter-spacing: -0.3px; margin: 6px 0 12px; }
+
+/* Cards */
+#app section, #app .meals517, #app .list524 { border-radius: 20px; }
+#app .gcard518 { border-color: #304238; }
+
+/* Tap-to-open rows: same height, colours, text sizes and arrow everywhere */
+#app > details.d538, #app .dash > details.d538, #app .nutrition-hub > details.d538,
+#app .nutrition-hub > details.visual-disclosure, #app .nutrition-hub > details.visual-food-methods,
+#app .nutrition-hub > details.daily-disclosure, #app > details.visual-disclosure, #app .dash > details.more522 {
+  background: #1b2721; border: 1px solid #304238; border-radius: 16px; margin: 10px 0; }
+#app > details.d538 > summary, #app .dash > details.d538 > summary, #app .nutrition-hub > details.d538 > summary,
+#app .nutrition-hub > details.visual-disclosure > summary, #app .nutrition-hub > details.visual-food-methods > summary,
+#app .nutrition-hub > details.daily-disclosure > summary, #app > details.visual-disclosure > summary,
+#app .dash > details.more522 > summary {
+  min-height: 60px; padding: 12px 16px; font-size: 17px; font-weight: 700; color: #eef5ef;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#app .nutrition-hub > details.daily-disclosure, #app .nutrition-hub > details.visual-food-methods,
+#app .nutrition-hub > details.visual-disclosure, #app > details.visual-disclosure { padding: 0; }
+#app .nutrition-hub > details > summary small, #app > details.d538 > summary small, #app .dash > details.d538 > summary small {
+  font-size: 14px; color: #b9cabe; font-weight: 400; }
+#app > button.quiet517 { width: 100%; min-height: 60px; border: 1px solid #304238; border-style: solid;
+  background: #1b2721; border-radius: 16px; font-size: 17px; color: #eef5ef; }
+#app .list524 > button { min-height: 62px; font-size: 17px; }
+
+/* Buttons: one big lime action, the rest dark, all easy to tap */
+#app button.wide:not(.alt), #app .btns522 > button, #app .prim538 > button, #app .lu-primary {
+  min-height: 52px; border-radius: 14px; font-size: 17px; }
+#app button.alt { border-radius: 14px; }
+#app .lu-primary { background: #a5ef91 !important; color: #142019 !important; }
+#app .quick591 > button, #app .nutrition-actions > button, #app .tools517 > button { min-height: 52px; font-size: 16px; }
+
+/* Dashboard: the Next up card shows the next meal's photo */
+/* Dashboard (5.47.0): Today. Workout photo card, rings, big buttons, timeline, then the rest. */
+#app .dash.lu-dash { display: flex !important; flex-direction: column; gap: 14px; }
+#app .lu-dash > * { order: 20; margin-top: 0 !important; margin-bottom: 0 !important; }
+#app .lu-dash > div:first-child { order: 0; display: flex; flex-direction: column-reverse; gap: 2px; }
+#app .lu-dash > div:first-child .pill { background: none !important; padding: 0 !important; color: #cfe0d3 !important;
+  font-size: 17px !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 600; }
+#app .lu-dash > div:first-child h2 { margin: 0 0 2px !important; }
+#app .lu-dash > .lu-wo { order: 1; }
+#app .lu-dash > .dash-rings { order: 2; }
+#app .lu-dash > .quick591 { order: 3; }
+#app .lu-dash > .lu-tl { order: 4; }
+#app .lu-dash > .week522 { order: 5; }
+#app .lu-dash > .next522.lu-hidden { display: none !important; }
+#app .lu-wo { position: relative; overflow: hidden; border-radius: 18px; min-height: 210px; background: #1b2721; padding: 0 !important; }
+#app .lu-wo .lu-wobg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 50%; }
+#app .lu-wo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,22,17,.96) 0%, rgba(14,22,17,.78) 48%, rgba(14,22,17,.1) 100%); }
+#app .lu-wotx { position: relative; z-index: 1; padding: 20px 18px; display: grid; gap: 6px; justify-items: start; max-width: 78%; }
+#app .lu-wotx small { color: #a5ef91; font-weight: 800; font-size: 13px; letter-spacing: .06em; }
+#app .lu-wotx h3 { margin: 0; font-size: clamp(26px, 7.4vw, 32px); line-height: 1.1; color: #f4f8f5; }
+#app .lu-wotx > span { color: #dbe7de; font-size: 17px; }
+#app .lu-wostart { margin: 10px 0 0 !important; min-height: 54px; padding: 0 26px !important; border-radius: 14px !important;
+  background: #a5ef91 !important; color: #0d1a12 !important; font-size: 19px !important; font-weight: 800; border: 0 !important; width: auto !important; }
+#app .lu-woshort { margin: 2px 0 0 !important; background: none !important; border: 0 !important; padding: 6px 0 !important; min-height: 0 !important;
+  color: #a5ef91 !important; font-size: 16px !important; font-weight: 700; text-decoration: none; width: auto !important; text-align: left !important; }
+#app .lu-wotx .busy522 { font-size: 15px; color: #eef5ef; background: rgba(20,32,25,.85); border-radius: 10px; padding: 8px 10px; }
+#app .lu-wotx .busy522 a { color: #a5ef91; font-weight: 700; }
+
+#app .dash.lu-dash > .quick591.lu-quick { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#app .dash.lu-dash > .quick591.lu-quick > .lu-live { display: none !important; }
+#app .dash.lu-dash > .quick591.lu-quick > button { display: grid !important; justify-items: center; align-content: center; gap: 6px; margin: 0 !important;
+  min-height: 92px !important; padding: 10px 4px !important; border-radius: 16px !important; background: #1b2721 !important;
+  border: 1px solid #2d3f34 !important; color: #eef5ef !important; font-size: 15px !important; font-weight: 700; line-height: 1.15; text-align: center; }
+#app .dash.lu-dash > .quick591.lu-quick > button .lu-ci { display: block !important; width: 34px !important; height: 34px !important; margin: 0 !important; }
+#app .dash.lu-dash > .quick591.lu-quick > button svg { width: 30px; height: 30px; }
+#app .dash.lu-dash > .quick591.lu-quick > button lu-i { display: grid; justify-items: center; gap: 6px; }
+
+#app .lu-tl { background: #1b2721; border-radius: 18px; padding: 16px 14px 6px !important; }
+#app .lu-tl h3 { margin: 0 0 10px; font-size: 21px; color: #f2f7f3; }
+#app .lu-tli { display: grid; grid-template-columns: 58px 16px minmax(0, 1fr); gap: 0 8px; position: relative; padding-bottom: 12px; }
+#app .lu-tli::before { content: ""; position: absolute; left: 73px; top: 22px; bottom: -4px; width: 2px; background: #34473b; }
+#app .lu-tli:last-child::before { display: none; }
+#app .lu-tlt { color: #dbe7de; font-size: 15px; font-weight: 700; line-height: 1.2; padding-top: 12px; text-align: right; }
+#app .lu-tld { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #7f9686; background: #1b2721; margin-top: 15px; position: relative; z-index: 1; }
+#app .lu-tli.lu-next .lu-tld { background: #a5ef91; border-color: #a5ef91; }
+#app .lu-tli.lu-done .lu-tld { background: #4b6252; border-color: #4b6252; }
+#app .lu-tlc { background: #223128; border-radius: 14px; padding: 10px 12px; min-width: 0; }
+#app .lu-tli.lu-next .lu-tlc { border: 2px solid #a5ef91; }
+#app .lu-tli.lu-past .lu-tlc, #app .lu-tli.lu-done .lu-tlc { opacity: .62; }
+#app .lu-tlh { display: flex; align-items: center; gap: 10px; }
+#app .lu-tlh > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+#app .lu-tlh small { color: #a5ef91; font-weight: 800; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+#app .lu-tlh b { font-size: 17px; line-height: 1.25; color: #f2f7f3; }
+#app .lu-tlh span { color: #cfe0d3; font-size: 15px; }
+#app .lu-tlp { width: 74px; height: 58px; object-fit: cover; border-radius: 10px; flex: none; }
+#app .lu-tli-ic { width: 40px; height: 40px; flex: none; }
+#app .lu-tlb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+#app .lu-tlb button { margin: 0 !important; min-height: 46px; font-size: 16px !important; }
+
+/* Coach (5.47.0): coach first. Portrait beside the name, Talk + Manage, folds below. */
+#app .lu-coach { padding: 16px !important; }
+#app .lu-coach .hrow538 { display: grid !important; grid-template-columns: 40% minmax(0, 1fr); gap: 14px; align-items: start; }
+#app .lu-coach .hrow538 > div:first-child { width: 100% !important; }
+#app .lu-coach .hrow538 > div:first-child img {
+  width: 100% !important; height: clamp(150px, 44vw, 200px) !important; object-fit: cover;
+  object-position: 50% 18%; border-radius: 14px !important; }
+#app .lu-coach .hrow538 h2 { font-size: clamp(22px, 6vw, 27px); line-height: 1.15; margin: 2px 0 2px; }
+#app .lu-coach .lu-csub { display: block; color: #cfe0d3; font-size: 16px; margin-bottom: 8px; }
+#app .lu-coach .lu-cdesc { color: #e2ece4; font-size: 15px; line-height: 1.4; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+#app .lu-coach .acts538, #app .lu-coach .fc538 { display: none !important; }
+#app .lu-coach.lu-manage .acts538 { display: grid !important; gap: 10px; margin-top: 12px; }
+#app .lu-coach.lu-manage .fc538 { display: block !important; }
+#app .lu-cacts { display: grid; gap: 10px; margin-top: 14px; }
+#app .lu-talk { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; margin: 0;
+  background: #a5ef91 !important; color: #0d1a12 !important; border: 0; border-radius: 14px;
+  font-size: 19px; font-weight: 800; padding: 0 18px; justify-content: center; }
+#app .lu-talk .lu-ci { width: 1.5em; height: 1.5em; filter: brightness(0.25); }
+#app .lu-talk .lu-arrow { margin-left: auto; font-size: 22px; }
+#app .lu-talk span:first-of-type { margin-right: auto; }
+#app .lu-managebtn { width: 100%; min-height: 50px; margin: 0; background: transparent !important;
+  color: #eef5ef !important; border: 2px solid #4b6252 !important; border-radius: 14px; font-size: 17px; font-weight: 700; }
+#app .lu-coach.lu-manage .lu-managebtn { border-color: #a5ef91 !important; color: #a5ef91 !important; }
+
+/* Today: the daily briefing folds under one row */
+#app section.lu-today { display: block; padding: 16px !important; }
+#app section.lu-today.lu-closed > :not(.lu-th) { display: none !important; }
+#app section.lu-today:not(.lu-closed) > .lu-th { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #2d3f34; }
+#app .lu-th { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+#app .lu-thl { flex: 1; min-width: 0; display: grid; gap: 4px; }
+#app .lu-thl .lu-chip { justify-self: start; background: #a5ef91; color: #0d1a12 !important; opacity: 1; font-weight: 800; font-size: 13px;
+  letter-spacing: .05em; padding: 3px 10px; border-radius: 8px; }
+#app .lu-thl b { font-size: clamp(22px, 6vw, 26px); line-height: 1.15; color: #f2f7f3; }
+#app .lu-thl .lu-thsee { color: #a5ef91; font-size: 15px; font-weight: 700; }
+#app section.lu-today:not(.lu-closed) .lu-thsee { display: none; }
+#app .lu-listen { display: grid; justify-items: center; gap: 2px; margin: 0; min-height: 0; padding: 4px 4px 4px 14px;
+  background: transparent !important; border: 0; border-left: 1px solid #3a4f42 !important; border-radius: 0;
+  color: #eef5ef !important; font-size: 15px; font-weight: 700; }
+#app .lu-listen .lu-ci { width: 2em; height: 2em; margin: 0; }
+#app .lu-chev { color: #a5ef91; font-size: 26px; transition: transform .2s; }
+#app section.lu-today:not(.lu-closed) .lu-chev { transform: rotate(90deg); }
+
+#app section.lu-today.lu-haslisten .briefing-identity { display: none !important; }
+
+/* This week: two bars on top of the weekly review fold */
+#app details.lu-review > summary { display: block !important; padding: 16px !important; }
+#app details.lu-review > summary > span { display: none !important; }
+#app details.lu-review > summary::after { display: none !important; }
+#app .lu-week { display: grid; gap: 12px; }
+#app .lu-week .lu-wt { font-size: clamp(22px, 6vw, 26px); color: #f2f7f3; }
+#app .lu-wrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 12px; font-size: 17px; font-weight: 700; color: #eef5ef; }
+#app .lu-wrow .lu-ci { width: 1.7em; height: 1.7em; margin: 0; }
+#app .lu-wrow i { grid-column: 2 / -1; display: block; height: 10px; border-radius: 99px; background: #34473b; overflow: hidden; }
+#app .lu-wrow em { display: block; height: 100%; background: #a5ef91; border-radius: 99px; min-width: 0; }
+#app .lu-week .lu-wsee { display: flex; justify-content: center; align-items: center; min-height: 52px; border-radius: 14px;
+  background: #a5ef91; color: #0d1a12; font-size: 18px; font-weight: 800; }
+#app details.lu-review[open] .lu-wsee { display: none; }
+
+/* The floating coach bubble hides on the Coach tab: Talk to coach is right there. */
+body.lu-coach-tab #ask517 { display: none !important; }
+
+/* Profile: version line links become big buttons */
+#app .upd524.lu-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 8px; }
+#app .upd524.lu-links > span { grid-column: 1 / -1; font-size: 15px; color: #b9cabe; }
+#app .upd524.lu-links > a { display: flex; align-items: center; justify-content: center; min-height: 52px;
+  background: #304238; color: #eef5ef; border-radius: 14px; font-size: 16px; font-weight: 700;
+  text-decoration: none; text-align: center; padding: 6px 10px; }
+#app .upd524.lu-links > a:last-child { grid-column: 1 / -1; }
+
+/* Wide photo headers behind the page title (Food, Planner, Profile) */
+#app h2.lu-banner {
+  display: flex; align-items: center; min-height: clamp(130px, 38vw, 170px); padding: 0 20px; margin: 6px 0 14px;
+  border: 1px solid #304238; border-radius: 20px; color: #fff; text-shadow: 0 2px 8px #000a;
+  background: linear-gradient(90deg, #101714 0%, #101714d9 34%, #10171400 70%), var(--lu-bn) right center / cover no-repeat, #101714; }
+#app h2.lu-bn-food { --lu-bn: url("img/hdr-food.a160a3b72d.webp"); }
+#app h2.lu-bn-planner { --lu-bn: url("img/hdr-planner.5308fb709c.webp"); }
+#app h2.lu-bn-profile { --lu-bn: url("img/hdr-profile.4dfc2e419c.webp"); }
+#app .lu-ci, #sheet517 .lu-ci { width: 2.1em; height: 2.1em; vertical-align: middle; object-fit: contain; margin-right: 2px; }
+
+/* 5.46.3 app icons: Abasi's drawn set in place of emoji */
+.lu-ci.lu-ui { width: 1.55em; height: 1.55em; vertical-align: -0.38em; margin-right: 1px; }
+.faces518 .lu-ci.lu-ui { width: 1.6em; height: 1.6em; }
+.chip541:before { content: "" !important; display: inline-block; width: 1.45em; height: 1.45em; vertical-align: -0.4em; margin-right: 6px; background: url(img/icon-profile.0cd23992dd.webp) center / contain no-repeat; }
