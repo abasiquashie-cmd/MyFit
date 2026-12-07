@@ -1,4 +1,4 @@
-// MyFit app-wide layout (5.46.0): the picture-first look of the Workout tab on every tab.
+// MyFit app-wide layout (5.46.0, icons 5.46.3): the picture-first look of the Workout tab on every tab.
 // A DOM layer only: it adds titles and pictures and marks elements for the stylesheet.
 // The app still draws everything, and every button still calls the app's own code.
 (() => {
@@ -82,24 +82,65 @@
   // Cardio: Abasi's drawn icons replace the emoji in front of each cardio activity name.
   const CARDIO = {"Brisk walk": "img/cardio-walk.29aa68573b.webp", "Run or jog": "img/cardio-jog.def66609c1.webp", "Hike": "img/cardio-trail.d9b4e24f12.webp", "Stair climbing": "img/cardio-stairs.a389353fbd.webp", "Walk with kids or dog": "img/cardio-dogwalk.94beb17ed3.webp", "Walk with poles": "img/cardio-nordic.fa17fb81b0.webp", "March in place": "img/cardio-march.ee6c6ad3f1.webp", "Low-impact HIIT": "img/cardio-lowhiit.0f4270b1d7.webp", "HIIT circuit": "img/cardio-hiit.f7c55528d4.webp", "Jumping jacks": "img/cardio-jacks.3f17d04b88.webp", "Mountain climbers": "img/cardio-mtn.fa57ba258b.webp", "Skipping": "img/cardio-skip.d1dc262355.webp", "Shadow boxing": "img/cardio-shadow.4b935dc798.webp", "Dance": "img/cardio-dance.001eaa2126.webp", "Step-ups": "img/cardio-stepups.aa64fd7da8.webp", "Kettlebell swings": "img/cardio-kbswing.2ee9887447.webp", "Heavy bag": "img/cardio-bag.8e787e5e46.webp", "Treadmill": "img/cardio-tread.e9efe37cd6.webp", "Bike (stationary)": "img/cardio-bike.c3368d2192.webp", "Spin class": "img/cardio-spin.ee02642d29.webp", "Rowing machine": "img/cardio-rower.3f4b76132f.webp", "Elliptical": "img/cardio-ellip.3850fbb161.webp", "Ski erg": "img/cardio-skierg.2ff1409f22.webp", "Stair machine": "img/cardio-stairm.f731e7e68e.webp", "Cycling outdoors": "img/cardio-cyc.608f8961f5.webp", "Swimming": "img/cardio-swim.7a949f8202.webp", "Water walking or aqua jog": "img/cardio-aqua.5e27deadb6.webp", "Kayak or paddle": "img/cardio-kayak.324a016729.webp", "Stand-up paddle": "img/cardio-sup.a9210c4c5b.webp", "Skating": "img/cardio-skate.bef08b3587.webp", "Roller skating": "img/cardio-rollers.01c477a0a4.webp", "Cross-country ski": "img/cardio-xcski.3347926dfa.webp", "Snowshoeing": "img/cardio-snow.5cad6ecebc.webp", "Soccer": "img/cardio-soccer.e385d681bc.webp", "Basketball": "img/cardio-basket.27b1fde609.webp", "Tennis": "img/cardio-tennis.93f6ae2836.webp", "Pickleball": "img/cardio-pickle.be11d19ef8.webp", "Badminton": "img/cardio-badm.58c0283ea7.webp", "Hockey": "img/cardio-hockey.2ca3d5027f.webp", "Volleyball": "img/cardio-volley.e92a84421b.webp", "Ultimate or frisbee": "img/cardio-ultimate.f5e5a8e50c.webp", "Martial arts": "img/cardio-mart.339dd63260.webp", "Climbing": "img/cardio-climb.7eb2c5e754.webp"};
   const NAMES = Object.keys(CARDIO).sort((a, b) => b.length - a.length);
-  const EMOJI = /^\s*((?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|\u200D|\p{Extended_Pictographic})*)\s*/u;
-  function cardioIcons(root) {
+  const EMOJI = /^\s*((?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|\u25A5)(?:\uFE0F|\uFE0E|\u200D|\p{Extended_Pictographic})*)\s*/u;
+  // App icons (5.46.3): Abasi's drawn set replaces the app's emoji. Some emoji mean
+  // different things in different places, so the words beside them pick the icon.
+  const ICON = {"age-well": "img/icon-age-well.99eaa928ce.webp", "balance": "img/icon-balance.5549070be7.webp", "barcode": "img/icon-barcode.145a714c9c.webp", "bedtime": "img/icon-bedtime.f24fa1eea1.webp", "breathe": "img/icon-breathe.1107364081.webp", "budget": "img/icon-budget.6ffb837cb3.webp", "build-muscle": "img/icon-build-muscle.d21703b806.webp", "calendar": "img/icon-calendar.841d1aab00.webp", "camera": "img/icon-camera.22915dbf7e.webp", "chair": "img/icon-chair.74dbe3e43b.webp", "chat": "img/icon-chat.2720392cfa.webp", "consistent": "img/icon-consistent.1e4652751b.webp", "cool-down": "img/icon-cool-down.4d21ef5179.webp", "desk": "img/icon-desk.d45569537f.webp", "eat-next": "img/icon-eat-next.07829bf96b.webp", "favourite": "img/icon-favourite.9bbf886aeb.webp", "foam-roll": "img/icon-foam-roll.b34c58f639.webp", "gallery": "img/icon-gallery.1fc4e4cd50.webp", "get-stronger": "img/icon-get-stronger.c8dc0b8763.webp", "grocery": "img/icon-grocery.94656a38f1.webp", "hear": "img/icon-hear.cd51387b64.webp", "heart": "img/icon-heart.2698f782b2.webp", "label": "img/icon-label.f27d4c244f.webp", "legs": "img/icon-legs.a894877d0e.webp", "lose-fat": "img/icon-lose-fat.5fdbfbcf4d.webp", "master-move": "img/icon-master-move.42d9e9ea5b.webp", "meal": "img/icon-meal.a004c33697.webp", "mode": "img/icon-mode.a8c60caece.webp", "mood-drained": "img/icon-mood-drained.7ac67cb0f1.webp", "mood-good": "img/icon-mood-good.ade61d5611.webp", "mood-great": "img/icon-mood-great.6002e23df9.webp", "mood-low": "img/icon-mood-low.b15f57dabb.webp", "mood-ok": "img/icon-mood-ok.88a9457057.webp", "morning": "img/icon-morning.8f5eb7fb11.webp", "move-better": "img/icon-move-better.a4b6034b14.webp", "near-me": "img/icon-near-me.c23643ab44.webp", "profile": "img/icon-profile.0cd23992dd.webp", "recomp": "img/icon-recomp.f3bc49579c.webp", "recovery": "img/icon-recovery.5a2f2b23f1.webp", "run-distance": "img/icon-run-distance.7ec437eb8f.webp", "search": "img/icon-search.f29af7c882.webp", "settings": "img/icon-settings.f9c0cbcb5e.webp", "sports": "img/icon-sports.83cd0326a5.webp", "strength": "img/icon-strength.1f4878089d.webp", "stretch": "img/icon-stretch.4a4881a791.webp", "style-athlete": "img/icon-style-athlete.834c3b147a.webp", "style-beast": "img/icon-style-beast.8ebac25da0.webp", "style-cheer": "img/icon-style-cheer.f98432ebe3.webp", "style-scientist": "img/icon-style-scientist.76230532be.webp", "tai-chi": "img/icon-tai-chi.269350f190.webp", "timer": "img/icon-timer.1efa6ce757.webp", "tip": "img/icon-tip.836da4b84b.webp", "type": "img/icon-type.d9cf2f51dc.webp", "upper": "img/icon-upper.6389ea3307.webp", "voice": "img/icon-voice.21fc3ae703.webp", "warm-up": "img/icon-warm-up.1c737d4d76.webp", "water": "img/icon-water.dce4c8985c.webp", "week": "img/icon-week.d35566f8c3.webp", "weight": "img/icon-weight.066c28620b.webp"};
+  const RULES = {
+    '📷': 'camera', '🖼': 'gallery', '🎙': 'voice', '▥': 'barcode', '🔍': 'search', '💧': 'water',
+    '💡': 'tip', '⚙': 'settings', '🧭': 'mode', '📅': 'calendar', '📋': 'week', '🛒': 'grocery',
+    '💲': 'budget', '🍽': 'meal', '🥗': 'eat-next', '💬': 'chat', '🔊': 'hear', '⏱': 'timer', '📍': 'near-me',
+    '🧊': 'cool-down', '🦵': 'legs', '🙆': 'upper', '🧍': 'upper', '🪑': 'chair', '💺': 'desk', '🌙': 'bedtime',
+    '😮‍💨': 'breathe', '🍃': 'breathe', '🧱': 'foam-roll', '☯': 'tai-chi', '🔄': 'recomp', '🧗': 'master-move',
+    '⚡': 'sports', '❤': 'heart', '🌤': 'morning', '🛡': 'style-beast', '🏆': 'style-athlete',
+    '🧠': 'style-scientist', '💚': 'style-cheer', '😕': 'mood-low', '🙂': 'mood-ok', '😄': 'mood-good',
+    '⌨': [[/Type/, 'type'], [null, 'desk']],
+    '⚖': [[/weight/i, 'weight'], [null, 'balance']],
+    '🔥': [[/Lose fat/, 'lose-fat'], [null, 'warm-up']],
+    '🧘': [[/Move better|Flexibility/, 'move-better'], [null, 'stretch']],
+    '💪': [['.faces518', 'mood-great'], [/Great/, 'mood-great'], [/Build muscle/, 'build-muscle'], [null, 'strength']],
+    '😴': [['.faces518', 'mood-drained'], [/Drained/, 'mood-drained'], [null, 'bedtime']],
+    '🌅': [[/as you age/, 'age-well'], [null, 'morning']],
+    '🌿': [[/consistent/i, 'consistent'], [null, 'recovery']],
+    '🏋': [[/stronger/i, 'get-stronger'], [null, 'strength']],
+    '🏃': [[null, 'run-distance']]
+  };
+  ICON.walk = CARDIO['Brisk walk']; RULES['🚶'] = 'walk';
+  function pickIcon(lead, n, rest) {
+    const key = lead.replace(/[\uFE0E\uFE0F]/g, '');
+    const r = RULES[key];
+    if (!r) return null;
+    if (typeof r === 'string') return r;
+    const near = rest.trim() || clean(n.parentElement?.parentElement?.textContent).slice(0, 120);
+    for (const [test, id] of r) {
+      if (test === null) return id;
+      if (typeof test === 'string' ? n.parentElement?.closest(test) : test.test(near)) return id;
+    }
+    return null;
+  }
+  function swapIcons(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const hits = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const m = n.data.match(EMOJI);
-      if (!m || n.parentElement?.closest('.lu-ci, script, style, option, textarea')) continue;
+      if (!m || n.parentElement?.closest('.lu-ci, lu-i, script, style, option, select, textarea, title')) continue;
       let rest = n.data.slice(m[0].length);
       if (!rest.trim()) rest = n.nextSibling?.textContent || '';
       const name = NAMES.find((k) => rest.trim().startsWith(k));
-      if (name) hits.push([n, m[0], name]);
+      const src = name ? CARDIO[name] : ICON[pickIcon(m[1], n, rest)];
+      if (src) hits.push([n, m[0], src, !name]);
     }
-    for (const [n, lead, name] of hits) {
+    for (const [n, lead, src, ui] of hits) {
       const img = document.createElement('img');
-      img.className = 'lu-ci'; img.src = CARDIO[name]; img.alt = ''; img.decoding = 'async';
+      img.className = ui ? 'lu-ci lu-ui' : 'lu-ci'; img.src = src; img.alt = ''; img.decoding = 'async';
       n.data = n.data.slice(lead.length);
-      n.before(img, ' ');
+      const box = n.parentElement && getComputedStyle(n.parentElement).display;
+      if (n.data && /flex|grid/.test(box || '')) {
+        // In a grid or flex box the picture would sit on its own line: keep it with its words.
+        const w = document.createElement('lu-i');
+        n.before(w); w.append(img, ' ', n);
+      } else if (n.data) n.before(img, ' '); else n.before(img);
     }
   }
 
@@ -107,7 +148,7 @@
     for (const f of [dashboard, coach, profile, banners]) {
       try { f(); } catch (e) { console.warn('layout', e); }
     }
-    try { cardioIcons(app); cardioIcons(document.getElementById('sheet517')); } catch (e) { console.warn('cardio icons', e); }
+    try { swapIcons(document.body); } catch (e) { console.warn('icons', e); }
   }
   let frame = 0;
   new MutationObserver(() => {

@@ -68,3 +68,8 @@
 #app h2.lu-bn-planner { --lu-bn: url("img/hdr-planner.5308fb709c.webp"); }
 #app h2.lu-bn-profile { --lu-bn: url("img/hdr-profile.4dfc2e419c.webp"); }
 #app .lu-ci, #sheet517 .lu-ci { width: 2.1em; height: 2.1em; vertical-align: middle; object-fit: contain; margin-right: 2px; }
+
+/* 5.46.3 app icons: Abasi's drawn set in place of emoji */
+.lu-ci.lu-ui { width: 1.55em; height: 1.55em; vertical-align: -0.38em; margin-right: 1px; }
+.faces518 .lu-ci.lu-ui { width: 1.6em; height: 1.6em; }
+.chip541:before { content: "" !important; display: inline-block; width: 1.45em; height: 1.45em; vertical-align: -0.4em; margin-right: 6px; background: url(img/icon-profile.0cd23992dd.webp) center / contain no-repeat; }
