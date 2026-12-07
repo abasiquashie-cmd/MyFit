@@ -1,4 +1,4 @@
-/* MyFit 5.50.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.51.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -2586,6 +2586,123 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     };
   }
   window.intensity550 = { sheet: sheet, set: function (k) { setLvl(k); closeSheet517(); render(); }, _t: { shape: shape, last: function () { return last; }, lvl: lvl } };
+  decorate();
+})();
+;window.__myfitFeatures++;
+
+/* ===== timer.ef48212d68.js ===== */
+/* MyFit 5.51.0 "timer" layer: a countdown timer for timed moves in the live workout (planks, wall sits, marching,
+   carries, walks: any target in sec or min). Big clock, 5-second get-ready, a beep and buzz at the end, a "switch
+   sides" cue halfway through "/side" holds, and the round is marked complete when time is up. Keeps the screen awake
+   while it runs where the phone allows it. No downloads: the beep is made by the phone (Web Audio). */
+(function () {
+  "use strict";
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var st = null, iv = 0, ac = null, lock = null;
+  function target() {
+    try {
+      if (typeof entryExercise === 'undefined' || !entryExercise) return null;
+      var row = livePlan().find(function (r) { return r[0] === entryExercise; });
+      if (!row) return null;
+      var m = String(row[2] || '').match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*(sec|min)/i);
+      if (!m) return null;
+      var k = /min/i.test(m[3]) ? 60 : 1, side = /side/i.test(row[2]);
+      return { ex: row[0], lo: +m[1] * k, hi: m[2] ? +m[2] * k : 0, side: side };
+    } catch (e) { return null; }
+  }
+  function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return m + ':' + (x < 10 ? '0' : '') + x; }
+  function beep(f, ms, n) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      for (var i = 0; i < (n || 1); i++) {
+        var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * (ms / 1000 + .12);
+        o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + ms / 1000);
+        o.start(t); o.stop(t + ms / 1000 + .02);
+      }
+    } catch (e) { }
+    try { if (navigator.vibrate) navigator.vibrate(n > 1 ? [250, 120, 250] : 200); } catch (e) { }
+  }
+  function wake(on) {
+    try {
+      if (on && !lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () { });
+      if (!on && lock) { lock.release().catch(function () { }); lock = null; }
+    } catch (e) { }
+  }
+  function left() { if (!st) return 0; var used = st.acc + (st.run ? (Date.now() - st.t0) / 1000 : 0); return st.total + st.ready - used; }
+  function stop() { clearInterval(iv); iv = 0; wake(false); }
+  function tick() {
+    if (!st) return stop();
+    var l = left(), box = document.getElementById('tm551');
+    if (!box) { if (st.run) { /* panel redrew; keep counting and redraw on next decorate */ } }
+    var inReady = l > st.total;
+    if (st.ready && !inReady && !st.go) { st.go = 1; beep(880, 220, 1); }
+    if (st.side && !st.half && l <= st.total / 2) { st.half = 1; beep(660, 200, 2); }
+    if (l <= 3.05 && l > 0 && !inReady && st.last !== Math.ceil(l)) { st.last = Math.ceil(l); beep(520, 90, 1); }
+    if (l <= 0) {
+      stop(); beep(990, 400, 2);
+      var ex = st.ex; st = { ex: ex, done: 1 };
+      var b = [].slice.call(document.querySelectorAll('#entryPanel button')).find(function (x) { return /logTimedRound\(1\)/.test(x.getAttribute('onclick') || ''); });
+      if (b) b.click(); else draw();
+      return;
+    }
+    paint();
+  }
+  function paint() {
+    var c = document.getElementById('tm551c'), s = document.getElementById('tm551s'); if (!c || !st) return;
+    var l = left(), inReady = l > st.total;
+    c.textContent = inReady ? Math.ceil(l - st.total) : fmt(st.side && l > st.total / 2 ? l - st.total / 2 : l);
+    s.textContent = inReady ? 'Get ready' : st.side ? (l > st.total / 2 ? 'First side' : 'Switch sides: second side') : st.run ? 'Hold it' : 'Paused';
+  }
+  function box(t) {
+    var cur = st && st.ex === t.ex ? st : null, sec = chosen(t);
+    var h = '<div id="tm551" style="background:#142019;border:2px solid #a5ef91;border-radius:16px;padding:14px;margin:12px 0;text-align:center">';
+    h += '<div style="font-size:15px;color:#c5d6c9;font-weight:700;letter-spacing:.5px">⏱ TIMER</div>';
+    h += '<div id="tm551c" style="font-size:60px;font-weight:800;line-height:1.1;color:#eef5ef;font-variant-numeric:tabular-nums">' + (cur && cur.run !== undefined && !cur.done ? '' : fmt(sec)) + '</div>';
+    h += '<div id="tm551s" style="font-size:18px;color:#a5ef91;font-weight:700;min-height:24px">' + (cur && cur.done ? '✓ Round saved. Rest, then start the next one.' : t.side ? 'Each side, with a cue to switch' : '') + '</div>';
+    if (!cur || cur.done) {
+      if (t.hi && t.hi !== t.lo) {
+        h += '<div style="display:flex;gap:8px;margin:10px 0 4px">' + [t.lo, t.hi].map(function (v, i) { var on = (window.__tm551pick || {})[t.ex] === v || (!(window.__tm551pick || {})[t.ex] && !i); return '<button style="flex:1;min-height:48px;font-size:18px;' + (on ? '' : 'background:#304238;color:#eef5ef') + '" onclick="timer551.pick(' + JSON.stringify(t.ex).replace(/"/g, '&quot;') + ',' + v + ')">' + fmt(v) + '</button>'; }).join('') + '</div>';
+      }
+      h += '<button style="width:100%;min-height:56px;font-size:20px;margin-top:8px" onclick="timer551.start()">▶ Start timer</button>';
+    } else {
+      h += '<div style="display:flex;gap:8px;margin-top:10px"><button style="flex:1;min-height:56px;font-size:19px" onclick="timer551.pause()">' + (cur.run ? '❚❚ Pause' : '▶ Resume') + '</button><button style="flex:1;min-height:56px;font-size:19px;background:#304238;color:#eef5ef" onclick="timer551.reset()">Reset</button></div>';
+    }
+    return h + '</div>';
+  }
+  function draw() {
+    var p = document.getElementById('entryPanel'); if (!p) return;
+    var t = target(), old = document.getElementById('tm551');
+    if (!t) { if (old) old.remove(); return; }
+    if (st && st.ex !== t.ex && !st.done) { stop(); st = null; }
+    if (st && st.done && st.ex !== t.ex) st = null;
+    var mark = [].slice.call(p.querySelectorAll('button')).find(function (x) { return /logTimedRound\(1\)/.test(x.getAttribute('onclick') || ''); });
+    var html = box(t), w = document.createElement('div'); w.innerHTML = html; var nb = w.firstChild;
+    if (old) old.replaceWith(nb); else if (mark) mark.before(nb); else { var h = p.querySelector('.live-exercise-heading'); if (h) h.after(nb); else p.appendChild(nb); }
+    if (st && !st.done) paint();
+  }
+  function chosen(t) { var p = (window.__tm551pick || {})[t.ex]; return p || t.lo; }
+  window.timer551 = {
+    pick: function (ex, v) { (window.__tm551pick = window.__tm551pick || {})[ex] = v; draw(); },
+    start: function () {
+      var t = target(); if (!t) return;
+      var one = chosen(t), total = t.side ? one * 2 : one;
+      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { }
+      st = { ex: t.ex, total: total, ready: 5, acc: 0, t0: Date.now(), run: true, side: t.side };
+      clearInterval(iv); iv = setInterval(tick, 200); wake(true); draw();
+    },
+    pause: function () {
+      if (!st || st.done) return;
+      if (st.run) { st.acc += (Date.now() - st.t0) / 1000; st.run = false; clearInterval(iv); iv = 0; wake(false); }
+      else { st.t0 = Date.now(); st.run = true; clearInterval(iv); iv = setInterval(tick, 200); wake(true); }
+      draw();
+    },
+    reset: function () { stop(); st = null; draw(); },
+    _t: { target: target }
+  };
+  var app = document.getElementById('app'), busy = false, obs = null;
+  function decorate() { if (busy) return; busy = true; try { if (document.getElementById('entryPanel')) draw(); else if (st && !st.done) { /* left the workout */ } } catch (e) { if (window.console) console.warn('timer551', e); } finally { if (obs) obs.takeRecords(); busy = false; } }
+  if (app) { obs = new MutationObserver(decorate); obs.observe(app, { childList: true, subtree: false }); }
   decorate();
 })();
 ;window.__myfitFeatures++;
