@@ -563,6 +563,9 @@
     return { path: category?.[1] || 'img/meal-vegetable-bowl.0a839d55ff.webp', illustrative: true };
   }
 
+  // Shared with the app-wide layout layer (layout-ui.*.js): photo path for a dish, or null.
+  window.visualMealPhoto = (title, slot) => mealArtwork(title, slot)?.path || null;
+
   function recipeArtworkElement(photo) {
     if (photo.tile === undefined) {
       const image = document.createElement('img');
