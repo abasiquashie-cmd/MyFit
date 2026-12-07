@@ -17,35 +17,125 @@
     before.before(h);
   }
 
-  // Dashboard: the Next up card shows a photo of what is next (the meal, or the first exercise).
+  // Dashboard (5.47.0): Today. A workout photo card with Start, the rings, big buttons,
+  // and a timeline of today's meals and workout. The app's own Next up card stays in the
+  // page, hidden; the new cards use copies of its buttons, so every button runs the app's code.
+  const BANNER = 'img/workout-banner.bae51ff36e.webp';
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const clock = (hm) => { const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h >= 12 ? 'PM' : 'AM'); };
   function dashboard() {
-    const card = app.querySelector('.dash > .next522');
+    const dash = app.querySelector(':scope > .dash');
+    if (!dash) return;
+    dash.classList.add('lu-dash');
+    const head = dash.querySelector(':scope > div:first-child');
+    const h2 = head?.querySelector('h2');
+    if (h2 && h2.textContent !== 'Today') h2.textContent = 'Today';
+    const pill = head?.querySelector('.pill');
+    const d = new Date((typeof today === 'function' ? today() : '') + 'T12:00:00');
+    const when = isNaN(d) ? '' : DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
+    if (pill && when && pill.textContent !== when) pill.textContent = when;
+    const card = dash.querySelector(':scope > .next522');
     if (!card) return;
+    card.classList.add('lu-hidden');
     const rows = [...card.querySelectorAll(':scope > .row522')];
-    const first = rows[0];
-    const kind = clean(first?.querySelector('small')?.textContent);
-    const name = clean(first?.querySelector('b')?.textContent).replace(/\s*·\s*\d+\s*min$/, '');
-    let src = null;
-    if (/workout/i.test(kind)) {
-      const ex = app.querySelector('details.workout-example summary b');
-      src = movePhoto(clean(ex?.textContent));
-    } else if (name) {
-      src = mealPhoto(name, kind);
+    const wo = rows.find((r) => /WORKOUT/i.test(r.querySelector('small')?.textContent || ''));
+    const meal = rows.find((r) => r !== wo);
+    // Workout photo card
+    const woName = clean(wo?.querySelector('b')?.textContent);
+    const start = wo?.querySelector('button');
+    const short = card.querySelector('.short522');
+    const busy = card.querySelector('.busy522');
+    const sig = woName + '|' + !!start + '|' + !!short + '|' + clean(busy?.textContent);
+    let hero = dash.querySelector(':scope > .lu-wo');
+    if (!hero || hero.dataset.sig !== sig) {
+      const m = woName.match(/^(.*?)\s*·\s*(\d+)\s*min$/);
+      const done = /^Done/.test(woName), rest = /^Rest day/.test(woName);
+      const title = m ? m[1] : done ? 'Workout done' : rest ? 'Recovery day' : (woName || 'Workout');
+      const sub = m ? '◷ ' + m[2] + ' min' : done ? 'Nice work. Your workout is logged.' : clean(wo?.querySelector('span')?.textContent) || '';
+      const box = el('section', 'lu-wo');
+      box.dataset.sig = sig;
+      box.innerHTML = '<img class="lu-wobg" alt="" decoding="async" src="' + BANNER + '"><div class="lu-wotx"><small>' +
+        (done ? 'TODAY · DONE ✓' : rest ? 'TODAY · REST' : 'TODAY’S WORKOUT') + '</small><h3>' + esc(title) + '</h3>' +
+        (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>';
+      const tx = box.querySelector('.lu-wotx');
+      if (start) { const b = start.cloneNode(true); b.className = 'lu-wostart'; b.textContent = '▶  Start workout'; tx.append(b); }
+      if (short) { const b = el('button', 'lu-woshort', clean(short.textContent)); b.type = 'button'; b.setAttribute('onclick', short.getAttribute('onclick')); tx.append(b); }
+      if (!start && !done) {
+        // Rest days keep the app's Live Workout button, here instead of in the button row.
+        const b = el('button', 'lu-woshort', 'Start a workout anyway ›'); b.type = 'button'; b.setAttribute('onclick', 'dashboardStart()'); tx.append(b);
+      }
+      if (busy) tx.append(busy.cloneNode(true));
+      if (hero) hero.replaceWith(box); else (head ? head.after(box) : dash.prepend(box));
+      hero = box;
     }
-    const old = card.querySelector(':scope > .lu-hero');
-    if (old && old.dataset.src === (src || '')) return;
-    if (!src) { old?.remove(); card.classList.remove('lu-photo'); return; }
-    const box = document.createElement('div');
-    box.className = 'lu-hero';
-    box.dataset.src = src;
-    const img = document.createElement('img');
-    img.src = src; img.alt = ''; img.decoding = 'async';
-    box.append(img);
-    if (old) old.replaceWith(box); else card.prepend(box);
-    card.classList.add('lu-photo');
+    // Big buttons: Snap meal joins Log food, Add water and Log activity. Live Workout
+    // is the top card's Start button (or "Start a workout anyway" on rest days).
+    const quick = dash.querySelector(':scope > .quick591');
+    if (quick) {
+      quick.classList.add('lu-quick');
+      if (!quick.querySelector('.lu-snap')) {
+        const snap = el('button', 'alt lu-snap'); snap.type = 'button';
+        snap.setAttribute('onclick', "dashboardFood('camera')");
+        snap.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON.camera + '"><span>Snap meal</span>';
+        quick.prepend(snap);
+      }
+      for (const b of quick.querySelectorAll('button')) {
+        const oc = b.getAttribute('onclick') || '';
+        if (b.dataset.lu) continue;
+        b.dataset.lu = '1';
+        if (/dashboardFoodMenu/.test(oc)) { b.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON.meal + '"><span>Log food</span>'; }
+        if (/openActivity/.test(oc)) { b.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON['run-distance'] + '"><span>Log activity</span>'; }
+        if (/dashboardStart/.test(oc)) { b.classList.add('lu-live'); b.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON.strength + '"><span>Live workout</span>'; }
+      }
+    }
+    // Timeline: breakfast, lunch, workout and dinner, with times from the meal schedule.
+    let items = [];
+    try {
+      const day = today(), r = rhythm(), eaten = S.meals[day] || [];
+      for (const i of [0, 2, 4]) {
+        const type = type58(i), p = planned(day, type);
+        if (!p) continue;
+        items.push({ t: r.starts[i], kind: 'meal', type, name: p.r[1], done: eaten.some((m) => m.planSlot === day + '|' + type) });
+      }
+      if (woName && !/^Rest day/.test(woName)) {
+        const tt = (clean(dash.querySelector('.next591 h3')?.textContent).match(/Training · (\d+):(\d\d) (AM|PM)/) || []);
+        let t = r.work || '17:00';
+        if (tt[1]) { let h = +tt[1] % 12 + (tt[3] === 'PM' ? 12 : 0); t = String(h).padStart(2, '0') + ':' + tt[2]; }
+        items.push({ t, kind: 'work', name: woName.replace(/\s*·\s*\d+\s*min$/, ''), mins: (woName.match(/(\d+)\s*min$/) || [])[1], done: /^Done/.test(woName) });
+      }
+    } catch (e) { items = []; }
+    items.sort((x, y) => x.t.localeCompare(y.t));
+    const nextType = clean(meal?.querySelector('small')?.textContent);
+    const btns = card.querySelector('.btns522');
+    const tsig = JSON.stringify(items) + nextType + !!btns;
+    let tl = dash.querySelector(':scope > .lu-tl');
+    if (items.length && (!tl || tl.dataset.sig !== tsig)) {
+      const box = el('section', 'lu-tl');
+      box.dataset.sig = tsig;
+      box.innerHTML = '<h3>Today’s plan</h3>';
+      const now = new Date(), nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      let marked = false;
+      for (const it of items) {
+        const isNext = !marked && !it.done && (it.kind === 'meal' ? it.type.toUpperCase() === nextType.toUpperCase() : it.t >= nowHm);
+        if (isNext) marked = true;
+        const row = el('div', 'lu-tli' + (it.done ? ' lu-done' : '') + (isNext ? ' lu-next' : '') + (!it.done && !isNext && it.t < nowHm ? ' lu-past' : ''));
+        const pic = it.kind === 'meal' ? mealPhoto(it.name, it.type) : null;
+        row.innerHTML = '<span class="lu-tlt">' + clock(it.t).replace(' ', '<br>') + '</span><i class="lu-tld"></i><div class="lu-tlc"><div class="lu-tlh"><div><small>' +
+          (it.kind === 'meal' ? esc(it.type) : 'Workout') + (it.done ? ' · done ✓' : '') + '</small><b>' + esc(it.name) + '</b>' +
+          (it.mins ? '<span>' + it.mins + ' min</span>' : '') + '</div>' +
+          (pic ? '<img class="lu-tlp" alt="" decoding="async" src="' + pic + '">' : '<img class="lu-tli-ic" alt="" src="' + (it.kind === 'meal' ? ICON.meal : ICON.strength) + '">') + '</div></div>';
+        if (isNext && it.kind === 'meal' && btns) {
+          const c = btns.cloneNode(true); c.className = 'lu-tlb';
+          row.querySelector('.lu-tlc').append(c);
+        }
+        box.append(row);
+      }
+      if (tl) tl.replaceWith(box); else (quick || hero).after(box);
+    } else if (!items.length && tl) tl.remove();
   }
 
-  // Coach: a large coach portrait on top, like the exercise photo on Workout.
   // Coach (5.47.0): coach first. Portrait card with Talk to coach and Manage coach,
   // then Today (the daily briefing, folded), This week (two bars), Program and Progress.
   const coachUi = { today: false, manage: false };
