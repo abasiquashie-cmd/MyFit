@@ -1,0 +1,60 @@
+/* MyFit app-wide layout (5.46.0): one look on every tab, matching the Workout tab.
+   Big page titles, cards with a photo on top, one big lime action, tap-to-open rows
+   with a title, a short line under it and a lime arrow. Large text, high contrast. */
+
+/* Page titles */
+#app .lu-title, #app .dash > div:first-child > h2, #app .nutrition-hub > h2, #app > h2 {
+  font-size: clamp(26px, 7vw, 32px) !important; line-height: 1.15; letter-spacing: -0.3px; margin: 6px 0 12px; }
+
+/* Cards */
+#app section, #app .meals517, #app .list524 { border-radius: 20px; }
+#app .gcard518 { border-color: #304238; }
+
+/* Tap-to-open rows: same height, colours, text sizes and arrow everywhere */
+#app > details.d538, #app .dash > details.d538, #app .nutrition-hub > details.d538,
+#app .nutrition-hub > details.visual-disclosure, #app .nutrition-hub > details.visual-food-methods,
+#app .nutrition-hub > details.daily-disclosure, #app > details.visual-disclosure, #app .dash > details.more522 {
+  background: #1b2721; border: 1px solid #304238; border-radius: 16px; margin: 10px 0; }
+#app > details.d538 > summary, #app .dash > details.d538 > summary, #app .nutrition-hub > details.d538 > summary,
+#app .nutrition-hub > details.visual-disclosure > summary, #app .nutrition-hub > details.visual-food-methods > summary,
+#app .nutrition-hub > details.daily-disclosure > summary, #app > details.visual-disclosure > summary,
+#app .dash > details.more522 > summary {
+  min-height: 60px; padding: 12px 16px; font-size: 17px; font-weight: 700; color: #eef5ef;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#app .nutrition-hub > details.daily-disclosure, #app .nutrition-hub > details.visual-food-methods,
+#app .nutrition-hub > details.visual-disclosure, #app > details.visual-disclosure { padding: 0; }
+#app .nutrition-hub > details > summary small, #app > details.d538 > summary small, #app .dash > details.d538 > summary small {
+  font-size: 14px; color: #b9cabe; font-weight: 400; }
+#app > button.quiet517 { width: 100%; min-height: 60px; border: 1px solid #304238; border-style: solid;
+  background: #1b2721; border-radius: 16px; font-size: 17px; color: #eef5ef; }
+#app .list524 > button { min-height: 62px; font-size: 17px; }
+
+/* Buttons: one big lime action, the rest dark, all easy to tap */
+#app button.wide:not(.alt), #app .btns522 > button, #app .prim538 > button, #app .lu-primary {
+  min-height: 52px; border-radius: 14px; font-size: 17px; }
+#app button.alt { border-radius: 14px; }
+#app .lu-primary { background: #a5ef91 !important; color: #142019 !important; }
+#app .quick591 > button, #app .nutrition-actions > button, #app .tools517 > button { min-height: 52px; font-size: 16px; }
+
+/* Dashboard: the Next up card shows the next meal's photo */
+#app .dash > .next522.lu-photo { background: #1b2721 !important; padding-top: 16px !important; }
+#app .lu-hero { margin: 0 0 12px; border-radius: 14px; overflow: hidden; background: #142019; }
+#app .lu-hero img { display: block; width: 100%; height: clamp(170px, 48vw, 240px); object-fit: cover; }
+#app .dash > .next522 .row522 b { font-size: 19px; }
+
+/* Coach: large portrait on top, name and About under it */
+#app .lu-coach .hrow538 { display: block !important; }
+#app .lu-coach .hrow538 > div:first-child { width: 100% !important; }
+#app .lu-coach .hrow538 > div:first-child img {
+  width: 100% !important; height: clamp(200px, 58vw, 280px) !important; object-fit: cover;
+  object-position: 50% 22%; border-radius: 14px !important; }
+#app .lu-coach .hrow538 h2 { font-size: clamp(24px, 6.5vw, 28px); margin: 12px 0 2px; }
+#app .lu-coach .acts538 { display: grid; gap: 10px; margin-top: 12px; }
+
+/* Profile: version line links become big buttons */
+#app .upd524.lu-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 8px; }
+#app .upd524.lu-links > span { grid-column: 1 / -1; font-size: 15px; color: #b9cabe; }
+#app .upd524.lu-links > a { display: flex; align-items: center; justify-content: center; min-height: 52px;
+  background: #304238; color: #eef5ef; border-radius: 14px; font-size: 16px; font-weight: 700;
+  text-decoration: none; text-align: center; padding: 6px 10px; }
+#app .upd524.lu-links > a:last-child { grid-column: 1 / -1; }
