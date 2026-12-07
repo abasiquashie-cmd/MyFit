@@ -46,13 +46,91 @@
   }
 
   // Coach: a large coach portrait on top, like the exercise photo on Workout.
+  // Coach (5.47.0): coach first. Portrait card with Talk to coach and Manage coach,
+  // then Today (the daily briefing, folded), This week (two bars), Program and Progress.
+  const coachUi = { today: false, manage: false };
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function coach() {
     const head = app.querySelector(':scope > section.head538');
+    document.body.classList.toggle('lu-coach-tab', !!head);
     if (!head) return;
     title('Your coach', head);
     head.classList.add('lu-coach');
     const open = [...app.querySelectorAll('button.alt.wide')].find((b) => /^tab='Workout'/.test(b.getAttribute('onclick') || ''));
     if (open && !open.classList.contains('lu-primary')) open.classList.add('lu-primary');
+    // Coach card
+    head.classList.toggle('lu-manage', coachUi.manage);
+    const side = head.querySelector('.hrow538 > div:nth-child(2)');
+    if (side && !side.querySelector('.lu-csub')) {
+      const h = side.querySelector('h2');
+      const tags = side.querySelectorAll('p.tag538');
+      const sub = el('small', 'lu-csub', 'Your fitness coach');
+      const desc = el('p', 'lu-cdesc', clean((tags[1] || tags[0])?.textContent));
+      (h || side.firstChild)?.after(sub, desc);
+    }
+    const about = head.querySelector('.hrow538 details.visual-disclosure');
+    const acts = head.querySelector('.acts538');
+    if (about && acts && about.parentElement !== acts) acts.prepend(about);
+    if (!head.querySelector('.lu-talk')) {
+      const talk = el('button', 'lu-talk');
+      talk.type = 'button';
+      talk.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON.chat + '"> <span>Talk to ' + (clean(head.querySelector('.hrow538 h2')?.textContent).split(' ')[0] || 'your coach') + '</span><span class="lu-arrow">→</span>';
+      talk.addEventListener('click', () => { const a = document.getElementById('ask517'); if (typeof askSheet517 === 'function') askSheet517(); else if (a) a.click(); });
+      const manage = el('button', 'lu-managebtn', 'Manage coach');
+      manage.type = 'button';
+      manage.addEventListener('click', () => { coachUi.manage = !coachUi.manage; head.classList.toggle('lu-manage', coachUi.manage); manage.setAttribute('aria-expanded', coachUi.manage); });
+      manage.setAttribute('aria-expanded', coachUi.manage);
+      const row = el('div', 'lu-cacts'); row.append(talk, manage);
+      head.querySelector('.hrow538')?.after(row);
+    }
+    // Today: the daily briefing folds under one row with Listen.
+    const brief = [...app.querySelectorAll(':scope > section')].find((s) => /^Daily briefing/.test(clean(s.querySelector(':scope > h3')?.textContent)));
+    if (brief) {
+      brief.classList.add('lu-today');
+      brief.classList.toggle('lu-closed', !coachUi.today);
+      if (!brief.querySelector(':scope > .lu-th')) {
+        const txt = clean(brief.textContent);
+        let what = (txt.match(/Training:\s*([^.]+)\./) || [])[1] || '';
+        if (!what || /^Recovery/.test(what) || /Recovery day/.test(txt)) what = /Recovery|rest day/i.test(txt) || !what ? 'Recovery day' : what;
+        const th = el('div', 'lu-th');
+        th.setAttribute('role', 'button'); th.tabIndex = 0;
+        const left = el('div', 'lu-thl');
+        left.append(el('small', 'lu-chip', 'TODAY'), el('b', null, what), el('span', 'lu-thsee', 'See today’s plan'));
+        const hear = [...brief.querySelectorAll('button')].find((b) => /Hear your coach/.test(b.textContent));
+        const listen = el('button', 'lu-listen');
+        listen.type = 'button';
+        listen.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON.hear + '"><span>Listen</span>';
+        listen.addEventListener('click', (e) => { e.stopPropagation(); hear && hear.click(); });
+        const chev = el('span', 'lu-chev', '›');
+        th.append(left);
+        if (hear) { th.append(listen); brief.classList.add('lu-haslisten'); }
+        th.append(chev);
+        const toggle = () => { coachUi.today = !coachUi.today; brief.classList.toggle('lu-closed', !coachUi.today); };
+        th.addEventListener('click', toggle);
+        th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        brief.prepend(th);
+      }
+    }
+    // This week, Program and Progress: the app's own folds, renamed, with two bars on top.
+    const folds = [...app.querySelectorAll(':scope > details.d538')];
+    const named = (re) => folds.find((d) => re.test(clean(d.querySelector('summary b')?.textContent)));
+    const review = named(/^Weekly review/), style = named(/^Coaching style/), seven = named(/^Last seven days/);
+    if (style) { const b = style.querySelector('summary b'); if (b.textContent !== 'Program') b.textContent = 'Program'; }
+    if (seven) { const b = seven.querySelector('summary b'); if (b.textContent !== 'Progress') b.textContent = 'Progress'; }
+    if (review && !review.querySelector('.lu-week')) {
+      const s = clean(seven?.querySelector('summary small')?.textContent);
+      const w = s.match(/(\d+)\/(\d+) currently scheduled/) || [0, 0, 0];
+      const f = s.match(/(\d+)\/(\d+) days with food/) || [0, 0, 7];
+      const bar = (icon, name, a, b) => {
+        const r = el('div', 'lu-wrow');
+        r.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON[icon] + '"><span>' + name + '</span><b>' + a + '/' + b + '</b><i><em style="width:' + (b ? Math.min(100, Math.round(100 * a / b)) : 0) + '%"></em></i>';
+        return r;
+      };
+      const box = el('div', 'lu-week');
+      box.append(el('b', 'lu-wt', 'This week'), bar('strength', 'Workouts', +w[1], +w[2]), bar('meal', 'Food logs', +f[1], +f[2]), el('span', 'lu-wsee', 'See weekly review →'));
+      review.classList.add('lu-review');
+      review.querySelector('summary').prepend(box);
+    }
   }
 
   // Profile: a page title, and the version line's small links become large buttons.

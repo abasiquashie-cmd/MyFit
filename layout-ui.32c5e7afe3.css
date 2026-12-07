@@ -42,14 +42,67 @@
 #app .lu-hero img { display: block; width: 100%; height: clamp(170px, 48vw, 240px); object-fit: cover; }
 #app .dash > .next522 .row522 b { font-size: 19px; }
 
-/* Coach: large portrait on top, name and About under it */
-#app .lu-coach .hrow538 { display: block !important; }
+/* Coach (5.47.0): coach first. Portrait beside the name, Talk + Manage, folds below. */
+#app .lu-coach { padding: 16px !important; }
+#app .lu-coach .hrow538 { display: grid !important; grid-template-columns: 40% minmax(0, 1fr); gap: 14px; align-items: start; }
 #app .lu-coach .hrow538 > div:first-child { width: 100% !important; }
 #app .lu-coach .hrow538 > div:first-child img {
-  width: 100% !important; height: clamp(200px, 58vw, 280px) !important; object-fit: cover;
-  object-position: 50% 22%; border-radius: 14px !important; }
-#app .lu-coach .hrow538 h2 { font-size: clamp(24px, 6.5vw, 28px); margin: 12px 0 2px; }
-#app .lu-coach .acts538 { display: grid; gap: 10px; margin-top: 12px; }
+  width: 100% !important; height: clamp(150px, 44vw, 200px) !important; object-fit: cover;
+  object-position: 50% 18%; border-radius: 14px !important; }
+#app .lu-coach .hrow538 h2 { font-size: clamp(22px, 6vw, 27px); line-height: 1.15; margin: 2px 0 2px; }
+#app .lu-coach .lu-csub { display: block; color: #cfe0d3; font-size: 16px; margin-bottom: 8px; }
+#app .lu-coach .lu-cdesc { color: #e2ece4; font-size: 15px; line-height: 1.4; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+#app .lu-coach .acts538, #app .lu-coach .fc538 { display: none !important; }
+#app .lu-coach.lu-manage .acts538 { display: grid !important; gap: 10px; margin-top: 12px; }
+#app .lu-coach.lu-manage .fc538 { display: block !important; }
+#app .lu-cacts { display: grid; gap: 10px; margin-top: 14px; }
+#app .lu-talk { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; margin: 0;
+  background: #a5ef91 !important; color: #0d1a12 !important; border: 0; border-radius: 14px;
+  font-size: 19px; font-weight: 800; padding: 0 18px; justify-content: center; }
+#app .lu-talk .lu-ci { width: 1.5em; height: 1.5em; filter: brightness(0.25); }
+#app .lu-talk .lu-arrow { margin-left: auto; font-size: 22px; }
+#app .lu-talk span:first-of-type { margin-right: auto; }
+#app .lu-managebtn { width: 100%; min-height: 50px; margin: 0; background: transparent !important;
+  color: #eef5ef !important; border: 2px solid #4b6252 !important; border-radius: 14px; font-size: 17px; font-weight: 700; }
+#app .lu-coach.lu-manage .lu-managebtn { border-color: #a5ef91 !important; color: #a5ef91 !important; }
+
+/* Today: the daily briefing folds under one row */
+#app section.lu-today { display: block; padding: 16px !important; }
+#app section.lu-today.lu-closed > :not(.lu-th) { display: none !important; }
+#app section.lu-today:not(.lu-closed) > .lu-th { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #2d3f34; }
+#app .lu-th { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+#app .lu-thl { flex: 1; min-width: 0; display: grid; gap: 4px; }
+#app .lu-thl .lu-chip { justify-self: start; background: #a5ef91; color: #0d1a12 !important; opacity: 1; font-weight: 800; font-size: 13px;
+  letter-spacing: .05em; padding: 3px 10px; border-radius: 8px; }
+#app .lu-thl b { font-size: clamp(22px, 6vw, 26px); line-height: 1.15; color: #f2f7f3; }
+#app .lu-thl .lu-thsee { color: #a5ef91; font-size: 15px; font-weight: 700; }
+#app section.lu-today:not(.lu-closed) .lu-thsee { display: none; }
+#app .lu-listen { display: grid; justify-items: center; gap: 2px; margin: 0; min-height: 0; padding: 4px 4px 4px 14px;
+  background: transparent !important; border: 0; border-left: 1px solid #3a4f42 !important; border-radius: 0;
+  color: #eef5ef !important; font-size: 15px; font-weight: 700; }
+#app .lu-listen .lu-ci { width: 2em; height: 2em; margin: 0; }
+#app .lu-chev { color: #a5ef91; font-size: 26px; transition: transform .2s; }
+#app section.lu-today:not(.lu-closed) .lu-chev { transform: rotate(90deg); }
+
+#app section.lu-today.lu-haslisten .briefing-identity { display: none !important; }
+
+/* This week: two bars on top of the weekly review fold */
+#app details.lu-review > summary { display: block !important; padding: 16px !important; }
+#app details.lu-review > summary > span { display: none !important; }
+#app details.lu-review > summary::after { display: none !important; }
+#app .lu-week { display: grid; gap: 12px; }
+#app .lu-week .lu-wt { font-size: clamp(22px, 6vw, 26px); color: #f2f7f3; }
+#app .lu-wrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 12px; font-size: 17px; font-weight: 700; color: #eef5ef; }
+#app .lu-wrow .lu-ci { width: 1.7em; height: 1.7em; margin: 0; }
+#app .lu-wrow i { grid-column: 2 / -1; display: block; height: 10px; border-radius: 99px; background: #34473b; overflow: hidden; }
+#app .lu-wrow em { display: block; height: 100%; background: #a5ef91; border-radius: 99px; min-width: 0; }
+#app .lu-week .lu-wsee { display: flex; justify-content: center; align-items: center; min-height: 52px; border-radius: 14px;
+  background: #a5ef91; color: #0d1a12; font-size: 18px; font-weight: 800; }
+#app details.lu-review[open] .lu-wsee { display: none; }
+
+/* The floating coach bubble hides on the Coach tab: Talk to coach is right there. */
+body.lu-coach-tab #ask517 { display: none !important; }
 
 /* Profile: version line links become big buttons */
 #app .upd524.lu-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 8px; }
