@@ -1,4 +1,4 @@
-/* MyFit 5.55.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.56.1 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -1492,7 +1492,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 })();
 ;window.__myfitFeatures++;
 
-/* ===== selfserve.6f76dd3cca.js ===== */
+/* ===== selfserve.abb7c7f172.js ===== */
 /* MyFit 5.43.0: self-serve mode, part 1 (workouts).
    "How I use MyFit": Coached, Mix or Self-serve. In self-serve the user builds each weekday from MyFit's
    exercise list and templates (sets and reps), filtered by their gym equipment and movement limits.
@@ -1541,9 +1541,140 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     ['Burpee', 7, '', '8'], ['Jump squat', 7, '', '10'], ['Dumbbell thruster', 7, 'dumbbells', '10'], ['Dumbbell clean and press', 7, 'dumbbells', '8'],
     ['Kettlebell clean and press', 7, 'kettlebell', '8/side'], ['Jumping jacks', 7, '', '30 sec'],
     ['Treadmill run', 8, '', '20 min'], ['Incline treadmill walk', 8, '', '20 min'], ['Stationary bike', 8, '', '20 min'], ['Rowing machine', 8, '', '10 min'],
-    ['Stair climber', 8, '', '15 min'], ['Elliptical', 8, '', '20 min'], ['Jump rope', 8, '', '60 sec'], ['Brisk walk', 8, '', '20 min'], ['March in place', 8, '', '5 min']
+    ['Stair climber', 8, '', '15 min'], ['Elliptical', 8, '', '20 min'], ['Jump rope', 8, '', '60 sec'], ['Brisk walk', 8, '', '20 min'], ['March in place', 8, '', '5 min'],
+    ['Machine chest press', 2, 'machines', '10'],
+    ['Incline machine press', 2, 'machines', '10'],
+    ['Decline barbell bench press', 2, 'barbell+bench', '8'],
+    ['Decline dumbbell press', 2, 'dumbbells+bench', '10'],
+    ['Incline dumbbell fly', 2, 'dumbbells+bench', '12'],
+    ['Low-to-high cable fly', 2, 'cable', '12'],
+    ['High-to-low cable fly', 2, 'cable', '12'],
+    ['Smith machine bench press', 2, 'smith+bench', '8'],
+    ['Dumbbell pullover', 2, 'dumbbells+bench', '12'],
+    ['Parallel bar dip', 2, 'dip', '8'],
+    ['Svend press', 2, 'barbell', '12'],
+    ['Landmine press', 2, 'landmine', '10/side'],
+    ['T-bar row', 3, 'landmine', '8'],
+    ['Seated machine row', 3, 'machines', '10'],
+    ['Single-arm cable row', 3, 'cable', '12/side'],
+    ['Close-grip lat pulldown', 3, 'pulldown', '10'],
+    ['Single-arm lat pulldown', 3, 'cable', '12/side'],
+    ['Pendlay row', 3, 'barbell', '6'],
+    ['Rack pull', 3, 'barbell', '5'],
+    ['Inverted row', 3, 'smith', '10'],
+    ['Assisted pull-up', 3, 'machines', '8'],
+    ['Neutral-grip pull-up', 3, 'pullup', '6'],
+    ['Seal row', 3, 'dumbbells+bench', '10'],
+    ['Machine high row', 3, 'machines', '10'],
+    ['Back extension', 3, 'machines', '12'],
+    ['Renegade row', 3, 'dumbbells', '8/side'],
+    ['Machine shoulder press', 4, 'machines', '10'],
+    ['Smith machine overhead press', 4, 'smith', '8'],
+    ['Push press', 4, 'barbell', '5'],
+    ['Dumbbell front raise', 4, 'dumbbells', '12'],
+    ['Cable front raise', 4, 'cable', '12'],
+    ['Reverse pec deck', 4, 'chestFly', '15'],
+    ['Cable rear delt fly', 4, 'cable', '15'],
+    ['Upright row', 4, 'ezbar', '10'],
+    ['Barbell shrug', 4, 'barbell', '12'],
+    ['Dumbbell shrug', 4, 'dumbbells', '12'],
+    ['Incline Y raise', 4, 'dumbbells+bench', '12'],
+    ['Preacher curl', 5, 'ezbar+bench', '10'],
+    ['EZ-bar curl', 5, 'ezbar', '10'],
+    ['Incline dumbbell curl', 5, 'dumbbells+bench', '10'],
+    ['Spider curl', 5, 'dumbbells+bench', '12'],
+    ['Rope hammer curl', 5, 'cable', '12'],
+    ['Reverse curl', 5, 'ezbar', '12'],
+    ['Cable overhead triceps extension', 5, 'cable', '12'],
+    ['Rope triceps pushdown', 5, 'cable', '12'],
+    ['Close-grip bench press', 5, 'barbell+bench', '8'],
+    ['EZ-bar skull crusher', 5, 'ezbar+bench', '10'],
+    ['Dumbbell kickback', 5, 'dumbbells+bench', '12/side'],
+    ['Single-arm cable pushdown', 5, 'cable', '12/side'],
+    ['Machine biceps curl', 5, 'machines', '12'],
+    ['Wrist curl', 5, 'dumbbells', '15'],
+    ['Hack squat', 0, 'machines', '8'],
+    ['Smith machine squat', 0, 'smith', '8'],
+    ['Box squat', 0, 'barbell+bench', '5'],
+    ['Pause squat', 0, 'barbell', '5'],
+    ['Sissy squat', 0, '', '12'],
+    ['Leg press calf raise', 0, 'legPress', '15'],
+    ['Single-leg leg press', 0, 'legPress', '10/side'],
+    ['Lateral lunge', 0, '', '10/side'],
+    ['Curtsy lunge', 0, '', '10/side'],
+    ['Barbell lunge', 0, 'barbell', '8/side'],
+    ['Standing machine calf raise', 0, 'machines', '12'],
+    ['Cossack squat', 0, '', '8/side'],
+    ['Heel-elevated goblet squat', 0, 'dumbbells', '12'],
+    ['Dumbbell split squat', 0, 'dumbbells', '10/side'],
+    ['Lying leg curl', 1, 'legCurl', '12'],
+    ['Nordic hamstring curl', 1, 'bench', '5'],
+    ['Single-leg Romanian deadlift', 1, 'dumbbells', '10/side'],
+    ['Sumo deadlift', 1, 'barbell', '5'],
+    ['Trap bar deadlift', 1, 'trapbar', '6'],
+    ['Cable glute kickback', 1, 'cable', '12/side'],
+    ['Hip abduction machine', 1, 'machines', '15'],
+    ['Hip adduction machine', 1, 'machines', '15'],
+    ['Frog pump', 1, '', '20'],
+    ['Reverse hyperextension', 1, 'bench', '12'],
+    ['Stiff-leg deadlift', 1, 'barbell', '10'],
+    ['Hanging leg raise', 6, 'pullup', '10'],
+    ['Ab wheel rollout', 6, 'condition', '10'],
+    ['Cable woodchop', 6, 'cable', '12/side'],
+    ['Decline sit-up', 6, 'bench', '12'],
+    ['Toes-to-bar', 6, 'pullup', '8'],
+    ['Suitcase carry', 6, 'dumbbells', '30 sec/side'],
+    ['Landmine rotation', 6, 'landmine', '8/side'],
+    ['V-up', 6, '', '12'],
+    ['Flutter kicks', 6, '', '30 sec'],
+    ['Copenhagen plank', 6, 'bench', '20 sec/side'],
+    ['Stir the pot', 6, 'condition', '8/side'],
+    ['Weighted plank', 6, 'barbell', '30 sec'],
+    ['Power clean', 7, 'barbell', '3'],
+    ['Hang clean', 7, 'barbell', '4'],
+    ['Kettlebell snatch', 7, 'kettlebell', '8/side'],
+    ['Turkish get-up', 7, 'kettlebell', '3/side'],
+    ['Sled push', 7, 'sled', '20 m'],
+    ['Sled pull', 7, 'sled', '20 m'],
+    ['Battle ropes', 7, 'condition', '30 sec'],
+    ['Box jump', 7, 'condition', '5'],
+    ['Wall ball', 7, 'condition', '12'],
+    ['Medicine ball slam', 7, 'condition', '10'],
+    ['Air bike sprint', 8, 'condition', '20 sec'],
+    ['Ski erg', 8, 'condition', '1 min']
   ];
+  /* ---------- 5.56: more equipment choices in My Gym (the form lists equipmentNames) ---------- */
+  var NEWGEAR = { smith: 'Smith machine', machines: 'Other machines (press, row, hack squat, hip, calf)', ezbar: 'EZ-bar', trapbar: 'Trap bar', landmine: 'Landmine', dip: 'Dip bars', sled: 'Sled and turf', condition: 'Conditioning gear (box, ropes, med ball, ab wheel, air bike, ski erg)' };
+  try {
+    var OLD = Object.keys(equipmentNames).slice();
+    Object.keys(NEWGEAR).forEach(function (k) { if (!Object.hasOwn(equipmentNames, k)) equipmentNames[k] = NEWGEAR[k]; });
+    if (trainingLocations && trainingLocations.gym) Object.keys(NEWGEAR).forEach(function (k) { if (trainingLocations.gym[1].indexOf(k) < 0) trainingLocations.gym[1].push(k); });
+    /* someone who already ticked every piece of equipment at a full gym gets the new ones too, once */
+    if (typeof S !== 'undefined' && S && S.profile && !S.gear556) {
+      var te = S.profile.trainingEquipment;
+      if (te && te.location === 'gym' && Array.isArray(te.gear) && OLD.every(function (k) { return te.gear.indexOf(k) >= 0; })) Object.keys(NEWGEAR).forEach(function (k) { if (te.gear.indexOf(k) < 0) te.gear.push(k); });
+      S.gear556 = 1; try { save(); } catch (e) { }
+    }
+  } catch (e) { }
+
   var BY = {}; LIB.forEach(function (x) { BY[x[0].toLowerCase()] = x; });
+  // 5.56.1: every library move gets a "How to do it" line and a video link (YouTube search, opens only on tap).
+  try {
+    var TIP = ['Brace your core, keep your knees in line with your toes, and control the way down.',
+      'Hinge at the hips with a flat back and drive through your heels.',
+      'Keep your shoulder blades back and down, and lower the weight under control.',
+      'Lead with your elbows, squeeze your shoulder blades, and avoid swinging.',
+      'Keep your ribs down and press or raise without arching your lower back.',
+      'Keep your elbows still and move only at the joint you are training.',
+      'Brace as if about to be poked in the stomach and keep breathing.',
+      'Move fast but stay in control, and stop the set when your form slips.',
+      'Start easy for a few minutes, then build to a pace you can hold.'];
+    LIB.forEach(function (x) {
+      var n = x[0];
+      if (typeof exerciseExamples !== 'undefined' && !exerciseExamples.has(n)) exerciseExamples.set(n, TIP[x[1]] || TIP[6]);
+      if (typeof exerciseVideoGuides !== 'undefined' && !exerciseVideoGuides.has(n)) exerciseVideoGuides.set(n, ['YouTube search', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to do ' + n + ' exercise proper form')]);
+    });
+  } catch (e) { }
 
   /* ---------- day templates (sets|reps) ---------- */
   var DT = {
@@ -1592,7 +1723,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   }
   function gearLabel(req) {
     if (!req) return 'No equipment';
-    return req.split('+').map(function (k) { try { return equipmentNames[k] || k; } catch (e) { return k; } }).join(' + ');
+    var SH = { machines: 'Machine', condition: 'Conditioning gear', sled: 'Sled', bench: 'Bench' }; return req.split('+').map(function (k) { try { return SH[k] || equipmentNames[k] || k; } catch (e) { return k; } }).join(' + ');
   }
   /* swap a template move the gym cannot do for one it can, same muscle group */
   function fit(row, g, rs, used) {
