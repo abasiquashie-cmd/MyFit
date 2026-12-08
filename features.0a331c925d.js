@@ -1,4 +1,4 @@
-/* MyFit 5.56.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.56.1 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -1492,7 +1492,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 })();
 ;window.__myfitFeatures++;
 
-/* ===== selfserve.eea602df1e.js ===== */
+/* ===== selfserve.abb7c7f172.js ===== */
 /* MyFit 5.43.0: self-serve mode, part 1 (workouts).
    "How I use MyFit": Coached, Mix or Self-serve. In self-serve the user builds each weekday from MyFit's
    exercise list and templates (sets and reps), filtered by their gym equipment and movement limits.
@@ -1658,6 +1658,23 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   } catch (e) { }
 
   var BY = {}; LIB.forEach(function (x) { BY[x[0].toLowerCase()] = x; });
+  // 5.56.1: every library move gets a "How to do it" line and a video link (YouTube search, opens only on tap).
+  try {
+    var TIP = ['Brace your core, keep your knees in line with your toes, and control the way down.',
+      'Hinge at the hips with a flat back and drive through your heels.',
+      'Keep your shoulder blades back and down, and lower the weight under control.',
+      'Lead with your elbows, squeeze your shoulder blades, and avoid swinging.',
+      'Keep your ribs down and press or raise without arching your lower back.',
+      'Keep your elbows still and move only at the joint you are training.',
+      'Brace as if about to be poked in the stomach and keep breathing.',
+      'Move fast but stay in control, and stop the set when your form slips.',
+      'Start easy for a few minutes, then build to a pace you can hold.'];
+    LIB.forEach(function (x) {
+      var n = x[0];
+      if (typeof exerciseExamples !== 'undefined' && !exerciseExamples.has(n)) exerciseExamples.set(n, TIP[x[1]] || TIP[6]);
+      if (typeof exerciseVideoGuides !== 'undefined' && !exerciseVideoGuides.has(n)) exerciseVideoGuides.set(n, ['YouTube search', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to do ' + n + ' exercise proper form')]);
+    });
+  } catch (e) { }
 
   /* ---------- day templates (sets|reps) ---------- */
   var DT = {
