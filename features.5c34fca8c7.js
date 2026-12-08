@@ -1,4 +1,4 @@
-/* MyFit 5.57.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.57.1 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -3251,7 +3251,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 })();
 ;window.__myfitFeatures++;
 
-/* ===== meals.c84b4730d7.js ===== */
+/* ===== meals.008e1c32b2.js ===== */
 /* MyFit 5.57.0 meals: "I ate this" works for any of today's meals that have already started
    (late or forgotten meals are one tap). Meals still ahead stay plan-only, shown as a MyFit
    message instead of a browser popup. */
@@ -3281,6 +3281,27 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       autoMeal = function () { return meal; };
       try { return prev.apply(this, arguments); } finally { autoMeal = real; }
     } catch (e) { return prev.apply(this, arguments); }
+  };
+})();
+/* 5.57.1: dish photos use MyFit's own photo for the recipe (357 of 360 have one) instead of a
+   Wikimedia Commons search by name, which sometimes returned the wrong dish. The search is
+   only used for recipes without their own photo. */
+(function () {
+  if (typeof loadDishPhotos !== 'function') return;
+  var prev = loadDishPhotos;
+  loadDishPhotos = function () {
+    try {
+      document.querySelectorAll('[data-dish]').forEach(function (el) {
+        var r = recipes[+el.dataset.dish]; if (!r || !window.visualMealPhoto) return;
+        var u = window.visualMealPhoto(r[1], r[0] || '');
+        if (!u || /img\/meal-/.test(u)) return;
+        var img = document.createElement('img');
+        img.src = u; img.alt = r[1]; img.loading = 'lazy'; img.decoding = 'async';
+        img.style.cssText = 'width:100%;max-width:420px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;display:block;margin:0 auto';
+        el.removeAttribute('data-dish'); el.replaceChildren(img);
+      });
+    } catch (e) { }
+    return prev.apply(this, arguments);
   };
 })();
 ;window.__myfitFeatures++;
