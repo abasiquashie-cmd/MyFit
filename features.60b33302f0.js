@@ -1,4 +1,4 @@
-/* MyFit 5.57.1 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.57.2 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -3279,11 +3279,11 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       if (meal === autoMeal()) return prev.apply(this, arguments);
       var real = autoMeal;
       autoMeal = function () { return meal; };
-      try { return prev.apply(this, arguments); } finally { autoMeal = real; }
+    try { return prev.apply(this, arguments); } finally { autoMeal = real; }
     } catch (e) { return prev.apply(this, arguments); }
   };
 })();
-/* 5.57.1: dish photos use MyFit's own photo for the recipe (357 of 360 have one) instead of a
+/* 5.57.2: dish photos use MyFit's own photo for the recipe (357 of 360 have one) instead of a
    Wikimedia Commons search by name, which sometimes returned the wrong dish. The search is
    only used for recipes without their own photo. */
 (function () {
@@ -3304,5 +3304,57 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     return prev.apply(this, arguments);
   };
 })();
+/* 5.57.2 Describe your meal: foods named inside a compound dish are all counted.
+   "egg wrap" used to match only "wrap" (longest word wins), so the egg was dropped.
+   Now a wrapper (wrap, tortilla, toast, bread, bagel, bun, pita) plus any other foods named in the same
+   phrase become separate items: "steak, and egg wrap from Tim Hortons" -> steak, egg, tortilla. */
+(function () {
+  if (typeof parse !== 'function' || typeof foods === 'undefined') return;
+  var WRAP = /^(tortilla|bread|bagel|burger bun)$/;
+  function matches(seg) {
+    var out = [];
+    foods.forEach(function (f) {
+      String(f[7]).split('|').forEach(function (a) {
+        if (a && new RegExp('\\b' + a + 's?\\b').test(seg)) out.push({ f: f, a: a });
+      });
+    });
+    return out.sort(function (x, y) { return y.a.length - x.a.length; });
+  }
+  function expand(seg) {
+    var lead = (seg.match(/^\s*/) || [''])[0], r = expand0(seg);
+    return r === seg ? seg : lead + r + ' ';
+  }
+  function expand0(seg) {
+    var s = seg.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/-/g, ' ');
+    if (typeof namedMeal5335 === 'function' && namedMeal5335(s)) return seg;
+    var m = matches(s), used = s, parts = [], hasWrap = null;
+    m.forEach(function (x) {
+      var re = new RegExp('\\b' + x.a + 's?\\b');
+      if (!re.test(used)) return;
+      used = used.replace(re, ' ');
+      if (WRAP.test(x.f[0])) { if (!hasWrap) hasWrap = x; } else parts.push(x);
+    });
+    if (!hasWrap || !parts.length) return seg;
+    var q = s.match(/^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|one|two|three|four|five|six)\s*/);
+    var qty = q ? q[1] : '', rest = q ? s.slice(q[0].length) : s;
+    var unit = /^(?:g|grams?|kg|oz|ounces?|cups?|tbsp|tsp|tablespoons?|teaspoons?)\b/.test(rest);
+    var items = parts.map(function (x, i) { return ((!unit || i === 0) ? qty + ' ' : (unit && i === 0 ? '' : '')) + x.a; });
+    if (unit) items[0] = qty + ' ' + rest.match(/^\S+\s*/)[0].trim() + ' ' + parts[0].a;
+    items.push((unit ? '' : qty + ' ') + hasWrap.a);
+    return items.map(function (t) { return t.replace(/\s+/g, ' ').trim(); }).join(', ');
+  }
+  var prev = parse;
+  parse = function () {
+    var el = document.getElementById('mealtext'), orig = el && el.value;
+    try {
+      if (el) el.value = String(orig).split(/(,|;|\band\b|\bwith\b|\bplus\b|\n)/).map(function (p, i) { return i % 2 ? p : expand(p); }).join('');
+    } catch (e) { if (el) el.value = orig; }
+    var exp = el && el.value, back = function () { if (el && el.value === exp) el.value = orig; };
+    var r;
+    try { r = prev.apply(this, arguments); } catch (e) { back(); throw e; }
+    return Promise.resolve(r).then(function (v) { back(); return v; }, function (e) { back(); throw e; });
+  };
+})();
+
 ;window.__myfitFeatures++;
 window.__myfitFeaturesDone=1;
