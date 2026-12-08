@@ -1,4 +1,4 @@
-/* MyFit 5.52.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.53.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -2407,7 +2407,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 })();
 ;window.__myfitFeatures++;
 
-/* ===== intensity.65e7199715.js ===== */
+/* ===== intensity.61da34c14f.js ===== */
 /* MyFit 5.50.0 "intensity" layer: workouts that match training experience, and session length that is honest.
    - One question, asked once (Dashboard card) and changeable in Profile/Settings: "How long have you been training?"
      Brand new -> beginner, under 1 year -> some, 1 to 3 years -> exp, 3+ years -> exp + adv flag (S.train537.adv).
@@ -2518,8 +2518,28 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   }
   var last = null;
   var _el = exerciseList;
+  /* 5.53: coaches 1, 2, 5 and 6 swap gym days for short home circuits (incline push-ups, band rows, march in place).
+     Someone with training experience and a real gym gets the full gym plan instead; the coach's own flavour
+     (philosophy: exercise order and set bias) is kept. Beginners keep the coach's gentler start. */
+  function fullGym() {
+    try {
+      var t = trainingEquipment(), g = t.gear || [], n = 0;
+      if (t.location === 'home' || t.location === 'none') return false;
+      ['barbell', 'cable', 'pulldown', 'legPress', 'chestFly', 'legCurl', 'legExtension'].forEach(function (x) { if (g.indexOf(x) >= 0) n++; });
+      if (g.indexOf('dumbbells') >= 0 && g.indexOf('bench') >= 0) n++;
+      return n >= 3;
+    } catch (e) { return false; }
+  }
+  function circuitCoach() { try { return [1, 2, 5, 6].indexOf(activeCoach()) >= 0; } catch (e) { return false; } }
+  function callGym(self, args) {
+    var ac = activeCoach, cp = coachPhilosophy, ph = null;
+    try { ph = coachPhilosophy(); } catch (e) { }
+    activeCoach = function () { return 3; }; coachPhilosophy = function () { return ph; };
+    try { return _el.apply(self, args); } finally { activeCoach = ac; coachPhilosophy = cp; }
+  }
+  window.__gym553 = function (k) { return typeof k === 'string' && !/^ss\d$/.test(k) && k !== 'rest' && lvl() !== 'beginner' && circuitCoach() && fullGym(); };
   exerciseList = function (k) {
-    var l = _el.apply(this, arguments);
+    var l = window.__gym553(k) ? callGym(this, arguments) : _el.apply(this, arguments);
     if (typeof k !== 'string' || /^ss\d$/.test(k) || k === 'rest' || k === 'mobility' || !Array.isArray(l) || !l.length || typeof l[0] !== 'string') return l;
     try {
       var o = shape(k, l);
