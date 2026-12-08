@@ -1,4 +1,4 @@
-/* MyFit 5.54.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.55.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -2930,6 +2930,193 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function go() { setTimeout(restore, 300); }
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
   window.session552 = { restore: restore, _key: KEY };
+})();
+;window.__myfitFeatures++;
+
+/* ===== lasttime.f107fbdee2.js ===== */
+/* MyFit 5.55.0 "lasttime" layer: beat last time.
+   Live workout: a Last time card (every set from the last session of this exercise), Today's target
+   (double progression: all sets at the top of the rep range without a grind -> +5 lb, or +10 lb on big
+   lower-body lifts; otherwise the same weight and one more rep; hold after a grind or a poor recovery
+   check-in), weight and reps filled in with the target, a ▲ / = badge on each set compared with the same
+   set last time, and a 🏆 banner for a new best. Workout recap: "You beat last time on X of Y exercises",
+   a badge per exercise, and short notes for next time. Reads S.setDetails only. Nothing leaves the phone. */
+(function () {
+  "use strict";
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var BIG = /squat|deadlift|leg press|hip thrust|romanian|good morning/i;
+  function day0() { try { return today(); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function sets(date, name) { try { return (S.setDetails && S.setDetails[date + '|' + name] || []).filter(function (s) { return s && isFinite(s.reps) && s.reps > 0; }); } catch (e) { return []; } }
+  /* the most recent earlier session of this exercise that has detailed sets */
+  function lastSession(name, before) {
+    var best = null;
+    try {
+      Object.keys(S.setDetails || {}).forEach(function (k) {
+        var i = k.indexOf('|'), d = k.slice(0, i), n = k.slice(i + 1);
+        if (n !== name || d >= before) return;
+        var a = sets(d, n); if (!a.length) return;
+        if (!best || d > best.date) best = { date: d, a: a };
+      });
+    } catch (e) { }
+    return best;
+  }
+  function allBefore(name, before) {
+    var out = [];
+    try { Object.keys(S.setDetails || {}).forEach(function (k) { var i = k.indexOf('|'), d = k.slice(0, i); if (k.slice(i + 1) === name && d < before) out = out.concat(sets(d, name)); }); } catch (e) { }
+    return out;
+  }
+  function range(txt) {
+    var m = String(txt || '').match(/(\d+)\s*(?:[–-]\s*(\d+))?/);
+    if (!m || /sec|min/i.test(txt)) return null;
+    return { lo: +m[1], hi: +(m[2] || m[1]), side: /side/i.test(txt) };
+  }
+  function topLoad(a) { return a.reduce(function (m, s) { return Math.max(m, +s.load || 0); }, 0); }
+  function e1(s) { return (+s.load || 0) * (1 + (+s.reps || 0) / 30) + (+s.load ? 0 : (+s.reps || 0)); }
+  function bestSet(a) { return a.reduce(function (b, s) { return !b || e1(s) > e1(b) ? s : b; }, null); }
+  function lb(n) { return Math.round(n * 10) / 10; }
+  function rec() { try { return recoveryAdvice(S.recovery && S.recovery[day0()]); } catch (e) { return 'baseline'; } }
+  /* the target for a session that follows `last` */
+  function target(name, last, rng, recovery) {
+    var a = last.a, W = topLoad(a), top = rng ? rng.hi : Math.max.apply(null, a.map(function (s) { return +s.reps; }));
+    var atW = a.filter(function (s) { return (+s.load || 0) === W; });
+    var maxEff = a.reduce(function (m, s) { return Math.max(m, +s.effort || 0); }, 0);
+    var allTop = atW.length && atW.every(function (s) { return +s.reps >= top; }) && a.length >= Math.min(2, a.length);
+    var unit = rng && rng.side ? ' a side' : '';
+    var t = { W: W, kind: 'more', inc: 0, reps: rng ? (rng.lo === rng.hi ? rng.hi + '' : rng.lo + '–' + rng.hi) : top + '' };
+    if (recovery === 'stop' || recovery === 'recover') { t.kind = 'hold'; t.why = 'Your check-in says recover today. Keep ' + (W ? W + ' lb' : 'it easy') + ' and stop well short of failure.'; }
+    else if (maxEff >= 9) { t.kind = 'hold'; t.why = 'Last time was a grind (effort ' + maxEff + '). Same weight, cleaner reps.'; }
+    else if (allTop) {
+      if (W > 0) { t.inc = BIG.test(name) && /barbell|deadlift|leg press|squat/i.test(name) ? 10 : 5; t.kind = 'up'; t.why = '+' + t.inc + ' lb. You owned ' + W + ' lb last time: every set hit ' + top + ' reps' + unit + '.'; }
+      else { t.kind = 'reps'; t.reps = (top + 1) + ''; t.why = 'Every set hit ' + top + unit + ' last time. Aim for ' + (top + 1) + ' today.'; }
+    } else { t.why = 'Same weight. Aim for one more rep than last time on each set, up to ' + top + unit + '.'; }
+    t.load = W + t.inc;
+    return t;
+  }
+  function badge(now, then) {
+    if (!then) return '<span class="eq560">New set</span>';
+    var dl = (+now.load || 0) - (+then.load || 0), dr = (+now.reps || 0) - (+then.reps || 0);
+    if (dl > 0) return '<span class="up560">▲ +' + lb(dl) + ' lb</span>';
+    if (dl === 0 && dr > 0) return '<span class="up560">▲ +' + dr + ' rep' + (dr > 1 ? 's' : '') + '</span>';
+    if (dl === 0 && dr === 0) return '<span class="eq560">= Same</span>';
+    if (dl < 0 && e1(now) >= e1(then)) return '<span class="up560">▲ More reps</span>';
+    return '<span class="eq560">' + (dl < 0 ? 'Lighter' : 'Close') + '</span>';
+  }
+  var css = document.createElement('style');
+  css.textContent =
+    '.c560{background:#1b2721;border:1px solid #2d3d33;border-radius:18px;padding:14px;margin:12px 0;color:#eef5ef}.c560 h4{font-size:15px;letter-spacing:.6px;margin:0 0 8px;color:#c5d6c9;text-transform:uppercase}' +
+    '.c560 .sets{display:flex;gap:6px;flex-wrap:wrap}.c560 .sets span{background:#22302a;border-radius:10px;padding:8px 10px;font-size:17px;font-weight:800}.c560 p{margin:8px 0 0;font-size:16px;color:#c5d6c9}' +
+    '.t560{background:#142019;border:2px solid #a5ef91}.t560 .big{font-size:27px;font-weight:800;color:#a5ef91;line-height:1.2}.t560 p{color:#eef5ef}' +
+    '.r560{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#22302a;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:17px}.r560.wait{opacity:.6}' +
+    '.up560{background:#a5ef91;color:#101714;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:800;white-space:nowrap}.eq560{background:#304238;color:#eef5ef;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:800;white-space:nowrap}' +
+    '.pr560{background:linear-gradient(135deg,#a5ef91,#e6c35c);color:#101714;border-radius:16px;padding:14px;font-weight:800;font-size:19px;text-align:center;margin:12px 0}.pr560 small{display:block;font-size:15px;color:#101714!important;opacity:.85}' +
+    '.bd560{margin-left:6px;display:inline-block}.bd560 span{font-size:13px}.x560{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #2d3d33;font-size:17px}.x560:last-child{border:0}.x560 small{display:block;color:#c5d6c9;font-size:15px}';
+  document.head.appendChild(css);
+
+  /* ---------- live workout ---------- */
+  function liveRow() { try { return livePlan().find(function (r) { return r[0] === entryExercise; }) || null; } catch (e) { return null; } }
+  function live(app) {
+    var p = app.querySelector('#entryPanel'); if (!p || typeof entryExercise === 'undefined' || !entryExercise) return;
+    var row = liveRow(), rng = range(row ? row[2] : ''), name = entryExercise;
+    if (row && /sec|min/i.test(row[2])) return;
+    var d = day0(), now = sets(d, name), last = lastSession(name, d), host = p.querySelector('.wo-live') || p.querySelector('#entryLoad') && p.querySelector('#entryLoad').closest('label');
+    if (!host) return;
+    var old = p.querySelector('.box560'); var box = old || document.createElement('div'); box.className = 'box560';
+    var h = '';
+    if (!last) {
+      h = now.length ? '' : '<div class="c560"><h4>First time logging this</h4><p>Pick a weight you can lift for ' + (rng ? E(rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) + ' reps' : 'your reps') + ' with 1 or 2 reps left in the tank. Next time MyFit sets your target from today.</p></div>';
+    } else {
+      var t = target(name, last, rng, rec());
+      if (!now.length) {
+        h += '<div class="c560"><h4>Last time · ' + E(fmtDate(last.date)) + '</h4><div class="sets">' + last.a.map(function (s) { return '<span>' + (+s.load ? lb(s.load) : 'BW') + ' × ' + s.reps + '</span>'; }).join('') + '</div></div>';
+        h += '<div class="c560 t560"><h4>Today\'s target</h4><div class="big">' + (t.load ? lb(t.load) + ' lb' : 'Bodyweight') + ' × ' + E(t.reps) + '</div><p>' + E(t.why) + '</p></div>';
+      } else {
+        var rest = last.a.slice(now.length);
+        if (rest.length) h += '<div class="c560"><h4>Still to beat from last time</h4><div class="sets">' + rest.map(function (b, j) { return '<span>Set ' + (now.length + j + 1) + ': ' + (+b.load ? lb(b.load) : 'BW') + ' × ' + b.reps + '</span>'; }).join('') + '</div></div>';
+        /* a ▲ / = badge on each set the app lists */
+        setTimeout(function () {
+          var k = 0;
+          p.querySelectorAll('.line').forEach(function (ln) {
+            var sp = ln.querySelector('span'), m = sp && /^Set (\d+) ·/.exec(sp.textContent.trim()); if (!m) return;
+            var i = +m[1] - 1; if (!now[i] || ln.querySelector('.bd560')) return;
+            var w = document.createElement('span'); w.className = 'bd560'; w.innerHTML = badge(now[i], last.a[i]);
+            sp.appendChild(document.createTextNode(' ')); sp.appendChild(w); k++;
+          });
+        }, 0);
+      }
+      /* new best: heaviest load ever, or more reps at the heaviest load */
+      var prior = allBefore(name, d), pW = topLoad(prior), tW = topLoad(now);
+      if (now.length && prior.length) {
+        var pR = prior.filter(function (s) { return (+s.load || 0) === pW; }).reduce(function (m, s) { return Math.max(m, +s.reps); }, 0);
+        var tR = now.filter(function (s) { return (+s.load || 0) === tW; }).reduce(function (m, s) { return Math.max(m, +s.reps); }, 0);
+        if (tW > pW && tW > 0) h += '<div class="pr560">🏆 New best: ' + lb(tW) + ' lb × ' + tR + '<small>Heaviest ' + E(name.toLowerCase()) + ' you\'ve logged</small></div>';
+        else if (tW === pW && tR > pR) h += '<div class="pr560">🏆 Rep best: ' + (tW ? lb(tW) + ' lb' : 'bodyweight') + ' × ' + tR + '<small>Most reps you\'ve done at this weight</small></div>';
+      }
+      /* fill in the next set with the target */
+      var L = p.querySelector('#entryLoad'), R = p.querySelector('#entryReps');
+      if (L && !L.__p560) {
+        L.__p560 = 1;
+        var k = now.length, ref = last.a[Math.min(k, last.a.length - 1)];
+        var load = k ? (+now[k - 1].load || t.load) : t.load;
+        var reps = t.kind === 'up' ? (ref ? Math.min(+ref.reps, rng ? rng.hi : +ref.reps) : '') : ref ? Math.min((+ref.reps || 0) + (t.kind === 'hold' ? 0 : 1), rng ? rng.hi + (t.kind === 'reps' ? 1 : 0) : 99) : '';
+        if (document.activeElement !== L) L.value = load;
+        if (R && document.activeElement !== R && reps) R.value = reps;
+      }
+    }
+    if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
+    if (!h) { if (old) old.remove(); return; }
+    var at = p.querySelector('.wo-live .wo-sethead') || p.querySelector('.wo-live') || host;
+    if (box.nextElementSibling !== at) at.before(box);
+    /* the old one-line "Last session" note is now in the card */
+    p.querySelectorAll('small').forEach(function (s) { if (/^Last session · /.test(s.textContent)) s.hidden = true; });
+  }
+  function fmtDate(d) { try { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return d; } }
+
+  /* ---------- workout recap ---------- */
+  function recap(app) {
+    if (typeof finishedWorkout === 'undefined' || !finishedWorkout) return;
+    var sec = [].slice.call(app.querySelectorAll('section')).find(function (s) { var h = s.querySelector('h2'); return h && /Workout recap/.test(h.textContent); });
+    if (!sec || sec.querySelector('.rc560')) return;
+    var d = finishedWorkout.date, list = (finishedWorkout.plan || []).map(function (r) { return r[0]; }).concat(finishedWorkout.extras || []);
+    var seen = {}, rows = '', beat = 0, comp = 0, notes = [];
+    list.forEach(function (name) {
+      if (seen[name]) return; seen[name] = 1;
+      var now = sets(d, name); if (!now.length) return;
+      var last = lastSession(name, d), b = bestSet(now), tag;
+      var desc = (+now[0].load ? lb(now[0].load) : 'Bodyweight') + ' × ' + now.map(function (s) { return s.reps; }).join(', ');
+      if (!last) tag = '<span class="eq560">First time</span>';
+      else {
+        comp++;
+        var lb0 = bestSet(last.a), prior = allBefore(name, d), pb = bestSet(prior);
+        var dl = topLoad(now) - topLoad(last.a), totNow = now.filter(function (s) { return (+s.load || 0) === topLoad(now); }).reduce(function (m, s) { return m + (+s.reps); }, 0), totThen = last.a.filter(function (s) { return (+s.load || 0) === topLoad(last.a); }).reduce(function (m, s) { return m + (+s.reps); }, 0);
+        if (pb && e1(b) > e1(pb) + 0.01 && (topLoad(now) > topLoad(prior) || (+b.load === 0))) { tag = '<span class="up560">🏆 Best</span>'; beat++; }
+        else if (dl > 0) { tag = '<span class="up560">▲ +' + lb(dl) + ' lb</span>'; beat++; }
+        else if (dl === 0 && totNow > totThen) { tag = '<span class="up560">▲ +' + (totNow - totThen) + ' rep' + (totNow - totThen > 1 ? 's' : '') + '</span>'; beat++; }
+        else if (dl === 0 && totNow === totThen) tag = '<span class="eq560">= Same</span>';
+        else tag = '<span class="eq560">Lighter day</span>';
+      }
+      var row = (finishedWorkout.plan || []).find(function (r) { return r[0] === name; }), t = target(name, { date: d, a: now }, range(row ? row[2] : ''), 'normal');
+      if (notes.length < 3) notes.push(t.kind === 'up' ? E(name) + ': go up to ' + lb(t.load) + ' lb' : t.kind === 'reps' ? E(name) + ': aim for ' + E(t.reps) + ' reps' : E(name) + ': ' + (t.load ? lb(t.load) + ' lb again, ' : '') + 'one more rep');
+      rows += '<div class="x560"><span>' + E(name) + '<small>' + E(desc) + '</small></span>' + tag + '</div>';
+    });
+    if (!rows) return;
+    var h = (comp ? '<div class="pr560">You beat last time on ' + beat + ' of ' + comp + ' exercise' + (comp > 1 ? 's' : '') + '</div>' : '') +
+      '<div class="c560">' + rows + '</div>' + (notes.length ? '<div class="c560"><h4>Next time</h4><p style="color:#eef5ef">' + notes.join('<br>') + '</p></div>' : '');
+    var box = document.createElement('div'); box.className = 'rc560'; box.innerHTML = h;
+    var p = sec.querySelector('p'); if (p) p.after(box); else sec.querySelector('h2').after(box);
+  }
+
+  var app = document.getElementById('app'), busy = false, obs = null;
+  function run() {
+    if (busy || !app) return; busy = true;
+    try { if (typeof entryMode !== 'undefined' && entryMode === 'live') live(app); if (typeof tab !== 'undefined' && tab === 'WorkoutRecap') recap(app); }
+    catch (e) { if (window.console) console.warn('lasttime555', e); }
+    finally { if (obs) obs.takeRecords(); busy = false; }
+  }
+  /* the picture layout loads after this file and rebuilds the live panel: run again after it */
+  function decorate() { run(); setTimeout(run, 0); }
+  if (app) { obs = new MutationObserver(decorate); obs.observe(app, { childList: true }); }
+  window.lasttime555 = { _t: { target: target, lastSession: lastSession, range: range } };
+  decorate();
 })();
 ;window.__myfitFeatures++;
 window.__myfitFeaturesDone=1;
