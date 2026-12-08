@@ -1,4 +1,4 @@
-/* MyFit 5.56.1 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
+/* MyFit 5.57.0 features bundle: safety, legal, trainer (pro), cardio and stretch, fuller workouts, tidy layout, produce amounts, speed.
    Built by build540.py from the separate layer files, same order. */
 window.__myfitFeatures=0;
 /* ===== safety.7870a4bc7d.js ===== */
@@ -3248,6 +3248,40 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   if (app) { obs = new MutationObserver(decorate); obs.observe(app, { childList: true }); }
   window.lasttime555 = { _t: { target: target, lastSession: lastSession, range: range } };
   decorate();
+})();
+;window.__myfitFeatures++;
+
+/* ===== meals.c84b4730d7.js ===== */
+/* MyFit 5.57.0 meals: "I ate this" works for any of today's meals that have already started
+   (late or forgotten meals are one tap). Meals still ahead stay plan-only, shown as a MyFit
+   message instead of a browser popup. */
+(function () {
+  if (typeof plannedEat !== 'function' || typeof autoMeal !== 'function') return;
+  var IDX = { Breakfast: 0, Lunch: 2, Dinner: 4, Snack: 1 };
+  function note(msg) {
+    var d = document.getElementById('mt557');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'mt557'; d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:96px;z-index:9999;background:#1b2721;color:#eef5ef;border:2px solid #a5ef91;border-radius:16px;padding:16px 18px;font-size:18px;line-height:1.4;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+      document.body.appendChild(d);
+    }
+    d.textContent = msg; d.hidden = false;
+    clearTimeout(note.t); note.t = setTimeout(function () { d.hidden = true; }, 4000);
+  }
+  var prev = plannedEat;
+  plannedEat = function (meal) {
+    try {
+      var logged = (S.meals[day()] || []).some(function (m) { return m.planSlot === day() + '|' + meal; });
+      if (logged || day() !== today()) return prev.apply(this, arguments);
+      var cur = current58();
+      var started = cur >= (IDX[meal] != null ? IDX[meal] : 1);
+      if (!started) { note(meal + ' is still ahead. You can tap "I ate this" once its time starts.'); return; }
+      if (meal === autoMeal()) return prev.apply(this, arguments);
+      var real = autoMeal;
+      autoMeal = function () { return meal; };
+      try { return prev.apply(this, arguments); } finally { autoMeal = real; }
+    } catch (e) { return prev.apply(this, arguments); }
+  };
 })();
 ;window.__myfitFeatures++;
 window.__myfitFeaturesDone=1;
