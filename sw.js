@@ -5,7 +5,7 @@
 const CACHE = 'myfit-fresh-v5-60b33302f0';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["visuals.e58bc2b126.css", "visuals.983c980e79.js", "workout-ui.6f1b6dd79f.css", "workout-ui.0b310278fb.js", "layout-ui.c588287f82.css", "layout-ui.ce32e8420d.js", "canada.4dd1035e65.js", "snap.75b4b36d8f.js", "cal.7eb8ad61cd.js", "img/workout-banner.bae51ff36e.webp", "features.60b33302f0.js", "app.33d8053d67.css", "app.a9ae328e5b.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["visuals.e58bc2b126.css", "visuals.988a9fb79d.js", "workout-ui.6f1b6dd79f.css", "workout-ui.0b310278fb.js", "layout-ui.c588287f82.css", "layout-ui.ce32e8420d.js", "canada.f2dbcc57c2.js", "snap.75b4b36d8f.js", "cal.7eb8ad61cd.js", "img/workout-banner.bae51ff36e.webp", "features.60b33302f0.js", "app.33d8053d67.css", "app.a9ae328e5b.js", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./foods-world.1.json'].map(p => new URL(p, SCOPE).href);
 // The photo/label text scanner library: kept after first use.

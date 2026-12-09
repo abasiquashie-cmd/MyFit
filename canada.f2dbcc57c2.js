@@ -170,7 +170,8 @@
       t.style.cssText = 'font-size:17px;color:#fff;line-height:1.4';
       if (j >= 0) {
         var kc = function (x) { return Math.round(recipes[x][2].reduce(function (s, it) { var f = foods.find(function (q) { return q[0] === it[0]; }); return s + (f ? f[1] * it[1] / 100 : 0); }, 0)); };
-        t.textContent = 'Want a lighter version? About ' + kc(j) + ' kcal instead of ' + kc(detailIndex) + ' kcal.';
+        var coach = ''; try { coach = String(coachMessage()[0] || '').split(' ')[0]; } catch (e) {}
+        t.textContent = (coach ? coach + ': ' : '') + (HEAVY.has(r[1]) ? 'Enjoy this as your treat meal, or try the lighter version: about ' : 'Want a lighter version? About ') + kc(j) + ' kcal instead of ' + kc(detailIndex) + ' kcal.';
         b.textContent = 'See: ' + to;
         b.onclick = function () { openRecipeDetail(j); };
       } else {
@@ -188,6 +189,42 @@
     var r0 = render;
     render = function () { var out = r0.apply(this, arguments); addLighter(); return out; };
   }
+
+
+  // Treat meals: heavy classics are planned by the coach at most once a week (on one rotating treat slot).
+  // Anything the person picks themselves is never changed.
+  var HEAVY = new Set(['Big breakfast plate', 'Steak and eggs with home fries', 'Pancakes with maple syrup and bacon', 'Homemade poutine',
+    'Calgary ginger beef with rice', 'Halifax donair', 'Montreal smoked meat sandwich', 'Jiggs dinner', 'Fish and chips with coleslaw',
+    'Burger and fries', 'Wings and fries', 'Club sandwich', 'Chicken fingers and fries', 'Kraft Dinner with hot dogs', 'Butter chicken with rice']);
+  var TREAT_SLOTS = [[5, 'Dinner'], [6, 'Breakfast'], [6, 'Dinner'], [0, 'Breakfast']]; // Fri dinner, Sat breakfast, Sat dinner, Sun breakfast
+  function weekNo(d) { var t = new Date(d + 'T12:00:00'); return Math.floor((t.getTime() / 864e5 + 3) / 7); }
+  function isTreatSlot(d, slot) {
+    var ts = TREAT_SLOTS[((weekNo(d) % 4) + 4) % 4];
+    return new Date(d + 'T12:00:00').getDay() === ts[0] && slot === ts[1];
+  }
+  function userChose(d, slot, i) {
+    try {
+      var k = d + '|' + slot;
+      if (S.manualPlan && S.manualPlan[k] === i) return true;
+      if (S.self543 && S.self543.mp && S.self543.mp[k] === recipes[i][1]) return true;
+    } catch (e) {}
+    return false;
+  }
+  if (typeof planned === 'function' && typeof picks === 'function') {
+    var pl0 = planned;
+    planned = function (d, slot) {
+      var x = pl0.apply(this, arguments);
+      try {
+        if (!x || !x.r || !HEAVY.has(x.r[1]) || isTreatSlot(d, slot) || userChose(d, slot, x.i)) return x;
+        var lj = idxOf(LIGHTER[x.r[1]] || '');
+        if (lj >= 0 && recipes[lj][4].indexOf(slot) >= 0 && recipeAllowed(recipes[lj])) return { r: recipes[lj], i: lj };
+        var alt = picks(slot).filter(function (y) { return !HEAVY.has(y.r[1]); });
+        if (alt.length) { var n = alt.length, k = typeof dateSeed === 'function' ? dateSeed(d) : 0; return alt[((k % n) + n) % n]; }
+      } catch (e) {}
+      return x;
+    };
+  }
+  window.__treat559 = { HEAVY: HEAVY, isTreatSlot: isTreatSlot };
 
   // Detailed steps for the new recipes (shown when "detailed steps" is on).
   var S = window.recipeSteps548 = window.recipeSteps548 || {};
