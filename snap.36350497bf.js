@@ -1,4 +1,4 @@
-/* MyFit 5.58.0 - Snap meal accuracy layer.
+/* MyFit 5.58.0/5.59.0 - Snap meal accuracy layer (5.59.0: Canadian foods, common sides always checked, 4 photo areas, up to 5 foods pre-ticked).
    1) Scan chooses from the whole food list (core foods + USDA dishes), in two steps:
       broad kind of food first, then the specific dishes of that kind.
    2) Remembers foods you corrected or typed (boosted in later scans).
@@ -11,27 +11,29 @@
   var CATS = [
     ['fried fish', /\bfish\b|salmon|tilapia|cod\b|tuna|snapper|haddock|catfish|trout|sardine|herring|mackerel/],
     ['shrimp or seafood', /shrimp|crab|lobster|scallop|oyster|clam|seafood|prawn|squid|calamari/],
-    ['fried chicken pieces', /chicken|turkey|wing|drumstick|nugget/],
-    ['beef steak or roast', /\bbeef\b|steak|roast|brisket|ribs?\b|veal|lamb|pork|ham\b|sausage|bacon|meat ?loaf|meatball|liver/],
-    ['hamburger or sandwich', /burger|sandwich|sub\b|wrap|hot dog|gyro|sloppy|club|panini|quesadilla/],
+    ['fried chicken pieces', /chicken|turkey|wing|drumstick|nugget|chicken fingers/],
+    ['beef steak or roast', /\bbeef\b|steak|roast|brisket|ribs?\b|veal|lamb|pork|ham\b|sausage|bacon|meat ?loaf|meatball|liver|jiggs|salt beef|ginger beef|peameal/],
+    ['hamburger or sandwich', /burger|sandwich|sub\b|wrap|hot dog|gyro|sloppy|club|panini|quesadilla|donair|shawarma|blt|bagel/],
     ['pizza', /pizza/],
-    ['pasta or noodles', /pasta|spaghetti|macaroni|lasagna|noodle|lo mein|ravioli|fettuccine|penne|ramen|pad thai|mac and cheese/],
+    ['pasta or noodles', /pasta|spaghetti|macaroni|lasagna|noodle|lo mein|ravioli|fettuccine|penne|ramen|pad thai|mac and cheese|macaroni|kraft dinner|perog|pierog/],
     ['rice dish', /\brice\b|risotto|jollof|pilaf|fried rice|congee|sushi|biryani/],
-    ['stew or curry', /curry|stew|chili|goulash|casserole|stroganoff|tikka|korma|ragout/],
-    ['soup', /soup|broth|chowder|bisque|gumbo/],
+    ['stew or curry', /curry|stew|chili|goulash|casserole|stroganoff|tikka|korma|ragout|tourti|shepherd|meat pie|butter chicken/],
+    ['soup', /soup|broth|chowder|bisque|gumbo|pho\b/],
     ['salad', /salad|slaw|coleslaw/],
-    ['eggs or omelet', /\begg|omelet|scrambled|frittata|quiche/],
+    ['eggs or omelet', /\begg|omelet|scrambled|frittata|quiche|big breakfast|steak and eggs|breakfast hash|breakfast sandwich/],
     ['breakfast pancakes or toast', /pancake|waffle|french toast|toast|bagel|muffin|biscuit|croissant|cereal|oatmeal|granola|porridge/],
     ['bread or rolls', /bread|roll\b|bun\b|naan|roti|pita|tortilla|cracker|flatbread|dumpling/],
     ['tacos or burrito', /taco|burrito|enchilada|nacho|tamale|fajita|empanada/],
-    ['french fries or potatoes', /potato|fries|plantain|yam|cassava|sweet potato|hash brown/],
+    ['french fries or potatoes', /potato|fries|plantain|yam|cassava|sweet potato|hash brown|poutine|fish and chips/],
     ['cooked vegetables', /broccoli|spinach|carrot|cabbage|greens|callaloo|beans?\b|peas?\b|corn|squash|zucchini|cauliflower|asparagus|mushroom|okra|pepper|tomato|onion|kale|eggplant|lentil|chickpea|tofu|vegetable/],
     ['fresh fruit', /apple|banana|orange|grape|berry|berries|mango|melon|pineapple|peach|pear|plum|kiwi|cherry|fruit|avocado/],
-    ['dessert, cake or ice cream', /cake|cookie|pie\b|brownie|ice cream|pudding|donut|doughnut|candy|chocolate|dessert|cupcake|pastry/],
+    ['dessert, cake or ice cream', /cake|cookie|pie\b|brownie|ice cream|pudding|donut|doughnut|candy|chocolate|dessert|cupcake|pastry|timbit|beavertail|butter tart|nanaimo/],
     ['yogurt, cheese or dairy', /yogurt|cheese|milk|cottage|cream/],
     ['nuts, chips or snacks', /nut|chips|popcorn|pretzel|snack|bar\b|trail mix|peanut/]
   ];
-  var BAD = /\b(baby|infant|diet|nfs|ns as|dietetic|school|dry mix|powder|syrup|sauce|dressing|gravy|juice|nectar|coffee|tea|soft drink|beer|wine|liquor|cocktail|margarita|vodka|flavoring|extract|gelatin|salt|spice|seasoning|jam|jelly|oil|margarine|butter|lard)\b/;
+  var BAD = /\b(baby|infant|diet|nfs|ns as|dietetic|school|dry mix|powder|syrup|dressing|gravy|juice|nectar|coffee|tea|soft drink|beer|wine|liquor|cocktail|margarita|vodka|flavoring|extract|gelatin|spice|seasoning|jam|jelly|oil|margarine|lard)\b|sauce$|^(salt|butter|sugar|vinegar|honey|ketchup|mayonnaise)$/;
+  // Sides that are checked on every scan, so a busy plate never loses its eggs, potatoes or toast.
+  var SIDES = ['scrambled eggs', 'fried eggs', 'home fries', 'french fries', 'mashed potatoes', 'whole wheat toast', 'bread', 'bacon', 'peameal bacon', 'sausage', 'tomato', 'green salad', 'coleslaw', 'white rice', 'cooked vegetables', 'beef steak', 'pancake', 'baked beans'];
   var pool = null, poolWorld = false, quickCats = CATS.map(function (c) { return c[0]; });
 
   function learned() { try { return JSON.parse(readProfilePreference(LEARN_KEY) || '[]'); } catch (e) { return []; } }
@@ -71,6 +73,7 @@
     var res = [], seen = new Set();
     function push(n) { if (!seen.has(n)) { seen.add(n); res.push(n); } }
     learnedList.forEach(push);
+    SIDES.forEach(function (n) { if (pool.indexOf(n) >= 0) push(n); });
     catIdx.forEach(function (ci) {
       var re = CATS[ci][1], k = 0;
       for (var i = 0; i < pool.length && k < 70; i++) { if (re.test(pool[i])) { push(pool[i]); k++; } }
@@ -111,7 +114,8 @@
         }
         // Step 1: what kind of food is on the plate? (whole photo, then left and right halves)
         var score = new Array(CATS.length).fill(0);
-        var boxes = mode === 'quick' ? [[0, 0, 1, 1]] : [[0, 0, 1, 1], [0, 0, .6, 1], [.4, 0, .6, 1]];
+        var AREAS = [[0, 0, 1, 1], [0, 0, .6, 1], [.4, 0, .6, 1], [.2, .2, .6, .6]];
+        var boxes = mode === 'quick' ? [[0, 0, 1, 1]] : AREAS;
         for (var b = 0; b < boxes.length; b++) {
           var r1 = await ask(boxes[b], quickCats, 'Step 1: what kind of food is this…');
           if (!r1) return;
@@ -122,11 +126,11 @@
         // Step 2: which specific foods of those kinds?
         var L = learned(), labels = candidates(top, L);
         var found = new Map();
-        var regions = mode === 'quick' ? [[0, 0, 1, 1]] : [[0, 0, 1, 1], [0, 0, .6, 1], [.4, 0, .6, 1]];
+        var regions = boxes;
         for (var g = 0; g < regions.length; g++) {
           var r2 = await ask(regions[g], labels, 'Step 2: matching ' + labels.length + ' foods (' + (g + 1) + ' of ' + regions.length + ')…');
           if (!r2) return;
-          r2.slice(0, 6).forEach(function (x) {
+          r2.slice(0, 8).forEach(function (x) {
             var s = x.score * (L.indexOf(x.label) >= 0 ? 1.25 : 1);
             found.set(x.label, Math.max(found.get(x.label) || 0, s));
           });
@@ -138,7 +142,7 @@
           if (!groups.has(gk)) groups.set(gk, { g: gk, score: e[1], ns: [] });
           groups.get(gk).ns.push(e[0]);
         });
-        var res = Array.from(groups.values()).slice(0, 8);
+        var res = Array.from(groups.values()).slice(0, 10);
         cache.set(key, res); if (cache.size > 6) cache.delete(cache.keys().next().value);
         showPhotoResults(st, res, (performance.now() - t0) / 1000);
       } catch (err) {
@@ -153,6 +157,7 @@
   var showOld = showPhotoResults;
   showPhotoResults = function (el, res, secs) {
     showOld(el, res, secs);
+    try { tickMore(el, res); } catch (e) {}
     try {
       el.querySelectorAll('select').forEach(function (s) {
         if (s.options.length && !s.dataset.snapL) {
@@ -175,6 +180,20 @@
     } catch (e) {}
     extra();
   };
+
+  // Show and pre-tick up to 5 likely foods (the old screen ticked only 2).
+  function tickMore(el, res) {
+    var det = el.querySelector('details'); if (!det) return;
+    var rows = Array.prototype.filter.call(det.children, function (c) { return c.tagName === 'DIV'; });
+    for (var i = 0; i < rows.length && i < 3; i++) {
+      var sc = res[i + 2] && res[i + 2].score;
+      if (!(sc >= .05)) break;
+      det.parentNode.insertBefore(rows[i], det);
+      var cb = rows[i].querySelector('input[type=checkbox]');
+      if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change')); }
+    }
+    if (!det.querySelector('div')) det.remove();
+  }
 
   function extra() {
     var st = document.getElementById('photoStatus');
