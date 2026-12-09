@@ -25,7 +25,8 @@
     ['bread or rolls', /bread|roll\b|bun\b|naan|roti|pita|tortilla|cracker|flatbread|dumpling/],
     ['tacos or burrito', /taco|burrito|enchilada|nacho|tamale|fajita|empanada/],
     ['french fries or potatoes', /potato|fries|plantain|yam|cassava|sweet potato|hash brown|poutine|fish and chips/],
-    ['cooked vegetables', /broccoli|spinach|carrot|cabbage|greens|callaloo|beans?\b|peas?\b|corn|squash|zucchini|cauliflower|asparagus|mushroom|okra|pepper|tomato|onion|kale|eggplant|lentil|chickpea|tofu|vegetable/],
+    ['sliced cucumber or raw vegetables', /cucumber|carrot stick|celery|lettuce|tomato|radish|raw vegetable|crudit|bell pepper/],
+    ['cooked vegetables', /cucumber|broccoli|spinach|carrot|cabbage|greens|callaloo|beans?\b|peas?\b|corn|squash|zucchini|cauliflower|asparagus|mushroom|okra|pepper|tomato|onion|kale|eggplant|lentil|chickpea|tofu|vegetable/],
     ['fresh fruit', /apple|banana|orange|grape|berry|berries|mango|melon|pineapple|peach|pear|plum|kiwi|cherry|fruit|avocado/],
     ['dessert, cake or ice cream', /cake|cookie|pie\b|brownie|ice cream|pudding|donut|doughnut|candy|chocolate|dessert|cupcake|pastry|timbit|beavertail|butter tart|nanaimo/],
     ['yogurt, cheese or dairy', /yogurt|cheese|milk|cottage|cream/],
@@ -33,7 +34,7 @@
   ];
   var BAD = /\b(baby|infant|diet|nfs|ns as|dietetic|school|dry mix|powder|syrup|dressing|gravy|juice|nectar|coffee|tea|soft drink|beer|wine|liquor|cocktail|margarita|vodka|flavoring|extract|gelatin|spice|seasoning|jam|jelly|oil|margarine|lard)\b|sauce$|^(salt|butter|sugar|vinegar|honey|ketchup|mayonnaise)$/;
   // Sides that are checked on every scan, so a busy plate never loses its eggs, potatoes or toast.
-  var SIDES = ['scrambled eggs', 'fried eggs', 'home fries', 'french fries', 'mashed potatoes', 'whole wheat toast', 'bread', 'bacon', 'peameal bacon', 'sausage', 'tomato', 'green salad', 'coleslaw', 'white rice', 'cooked vegetables', 'beef steak', 'pancake', 'baked beans'];
+  var SIDES = ['scrambled eggs', 'fried eggs', 'home fries', 'french fries', 'mashed potatoes', 'whole wheat toast', 'bread', 'bacon', 'peameal bacon', 'sausage', 'tomato', 'cucumber', 'carrots', 'broccoli', 'green beans', 'corn', 'green salad', 'coleslaw', 'white rice', 'brown rice', 'chicken wings', 'cooked vegetables', 'beef steak', 'pancake', 'baked beans'];
   var pool = null, poolWorld = false, quickCats = CATS.map(function (c) { return c[0]; });
 
   function learned() { try { return JSON.parse(readProfilePreference(LEARN_KEY) || '[]'); } catch (e) { return []; } }
@@ -76,7 +77,7 @@
     SIDES.forEach(function (n) { if (pool.indexOf(n) >= 0) push(n); });
     catIdx.forEach(function (ci) {
       var re = CATS[ci][1], k = 0;
-      for (var i = 0; i < pool.length && k < 70; i++) { if (re.test(pool[i])) { push(pool[i]); k++; } }
+      for (var i = 0; i < pool.length && k < 45; i++) { if (re.test(pool[i])) { push(pool[i]); k++; } }
     });
     return res;
   }
@@ -89,6 +90,7 @@
     var run = ++photoRun, src = img.src, mode = (document.getElementById('photoMode') || {}).value || 'smart';
     var ok = function () { return run === photoRun && st.isConnected && img.src === src; };
     photoBusy = true;
+    try { extra(); watchMode(); } catch (e) {}
     var t0 = performance.now();
     st.textContent = 'Preparing AI scan…';
     photoQueue = photoQueue.catch(function () {}).then(async function () {
@@ -110,6 +112,8 @@
         async function ask(box, labels, msg) {
           if (!ok()) return null;
           st.textContent = msg;
+          await new Promise(function (res) { setTimeout(res, 40); }); // let taps and menus respond between passes
+          if (!ok()) return null;
           return clf(photoImage(img, box), labels, opt);
         }
         // Step 1: what kind of food is on the plate? (whole photo, then left and right halves)
@@ -174,7 +178,9 @@
             var sel = c.closest('div') && c.closest('div').querySelector('select');
             if (c.checked && sel) learn(sel.value);
           });
-          return oc && oc.apply(this, arguments);
+          var out = oc && oc.apply(this, arguments);
+          try { addPending(); } catch (e) {}
+          return out;
         };
       }
     } catch (e) {}
@@ -195,6 +201,31 @@
     if (!det.querySelector('div')) det.remove();
   }
 
+  // Changing Scan preference during a scan restarts the scan with the new choice instead of freezing.
+  function watchMode() {
+    var sel = document.getElementById('photoMode');
+    if (!sel || sel.dataset.w559) return;
+    sel.dataset.w559 = '1';
+    sel.addEventListener('change', function () {
+      if (!photoBusy) return;
+      photoRun++; photoBusy = false;
+      var st = document.getElementById('photoStatus'); if (st) st.textContent = 'Switching scan type…';
+      setTimeout(function () { identifyPhoto(); }, 60);
+    });
+  }
+
+  var pending = [];
+  function addToMeal(list) {
+    var mt = document.getElementById('mealtext'); if (!mt || !list.length) return;
+    mt.value = (mt.value.trim() ? mt.value.trim() + ', ' : '') + list.join(', ');
+    try { parse(); } catch (e) {}
+  }
+  function addPending() { if (pending.length) { addToMeal(pending); pending = []; } }
+  function hasResults() {
+    var st = document.getElementById('photoStatus');
+    return !!(st && Array.prototype.some.call(st.querySelectorAll('button'), function (b) { return /Review nutrition/.test(b.textContent); }));
+  }
+
   function extra() {
     var st = document.getElementById('photoStatus');
     if (!st || document.getElementById('snapExtra558')) return;
@@ -202,14 +233,14 @@
     box.id = 'snapExtra558';
     box.style.cssText = 'margin:14px 0;padding:14px;border:1px solid #64796b;border-radius:14px;display:grid;gap:10px';
     box.innerHTML =
-      '<b style="font-size:18px;color:#fff">Not right?</b>' +
-      '<small style="font-size:16px;color:#e4eee7;line-height:1.4">Check it with Google Lens, then type what it says here. MyFit remembers it for next time. The photo only leaves your phone if you tap one of the two buttons.</small>' +
+      '<b style="font-size:19px;color:#fff">Missing a food? Add it yourself</b>' +
+      '<input id="snapType558" placeholder="Type a food, e.g. 5 slices cucumber" style="font-size:18px;min-height:48px">' +
+      '<button type="button" class="wide" id="snapAdd558" style="font-size:17px;min-height:48px">Add to my meal</button>' +
+      '<small id="snapNote558" style="font-size:16px;color:#c5d6c9"></small>' +
+      '<small style="font-size:16px;color:#e4eee7;line-height:1.4;margin-top:6px">Not sure what it is? Check with Google Lens, then type what it says above. MyFit remembers it for next time. The photo only leaves your phone if you tap one of these buttons.</small>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-      '<button type="button" class="wide" id="snapShare558" style="font-size:17px;min-height:48px">Share photo to Lens</button>' +
-      '<button type="button" class="wide alt" id="snapLens558" style="font-size:17px;min-height:48px">Open Google Lens</button></div>' +
-      '<input id="snapType558" placeholder="Type the food, e.g. jollof rice" style="font-size:18px;min-height:48px">' +
-      '<button type="button" class="wide" id="snapAdd558" style="font-size:17px;min-height:48px">Add this food to my meal</button>' +
-      '<small id="snapNote558" style="font-size:16px;color:#c5d6c9"></small>';
+      '<button type="button" class="wide alt" id="snapShare558" style="font-size:17px;min-height:48px">Share photo to Lens</button>' +
+      '<button type="button" class="wide alt" id="snapLens558" style="font-size:17px;min-height:48px">Open Google Lens</button></div>';
     var anchor = st.parentNode && st.parentNode.querySelector('.scan-actions');
     (anchor || st).insertAdjacentElement('afterend', box);
     var note = box.querySelector('#snapNote558');
@@ -229,13 +260,16 @@
     box.querySelector('#snapAdd558').onclick = function () {
       var v = box.querySelector('#snapType558').value.trim();
       if (!v) { note.textContent = 'Type a food first.'; return; }
-      var mt = document.getElementById('mealtext');
-      if (!mt) return;
-      mt.value = (mt.value.trim() ? mt.value.trim() + ', ' : '') + 'medium ' + v;
+      var item = /^\s*(\d|a |an |one|two|three|small|medium|large|half)/i.test(v) ? v : 'medium ' + v;
       learn(v);
       box.querySelector('#snapType558').value = '';
-      note.textContent = 'Added "' + v + '" to your meal description. Review nutrition below.';
-      try { parse(); } catch (e) {}
+      if (hasResults()) {
+        pending.push(item);
+        note.textContent = 'Will add: ' + pending.join(', ') + '. Add another, or tap Review nutrition & log.';
+      } else {
+        addToMeal([item]);
+        note.textContent = 'Added "' + v + '" to your meal. Review it below.';
+      }
     };
   }
   window.__snap558 = { buildPool: buildPool, candidates: candidates, CATS: CATS, learn: learn };
