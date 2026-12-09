@@ -1,3 +1,4 @@
+/* 5.59.3: photos for the 36 Canadian recipes (by Abasi). */
 (() => {
   const app = document.getElementById('app');
   const nav = document.getElementById('nav');
@@ -176,6 +177,42 @@
   }
 
   const recipePhotos = new Map([
+    ["big breakfast plate", "img/011f9bb538.webp"],
+    ["lighter big breakfast", "img/09444a55db.webp"],
+    ["steak and eggs with home fries", "img/87f2bd1ee4.webp"],
+    ["lighter steak and eggs", "img/c10601c160.webp"],
+    ["peameal bacon on a bun", "img/559e496ee9.webp"],
+    ["peameal bacon on whole wheat toast", "img/abaa6ebe0a.webp"],
+    ["pancakes with maple syrup and bacon", "img/ecd2d94485.webp"],
+    ["lighter pancakes with yogurt and berries", "img/195a98967d.webp"],
+    ["montreal bagel with cream cheese", "img/45a4e90ad1.webp"],
+    ["cereal with milk and banana", "img/6e701ad99a.webp"],
+    ["homemade poutine", "img/bbdd8391ae.webp"],
+    ["lighter oven-fry poutine", "img/fed8cdcc98.webp"],
+    ["calgary ginger beef with rice", "img/40c6328e85.webp"],
+    ["halifax donair", "img/de3ce38581.webp"],
+    ["lighter donair bowl", "img/1c3686df88.webp"],
+    ["montreal smoked meat sandwich", "img/074f2d52c8.webp"],
+    ["smoked meat half-sandwich and salad", "img/29dea3d0d2.webp"],
+    ["jiggs dinner", "img/8dbe6f9e49.webp"],
+    ["lighter jiggs dinner", "img/87f2550718.webp"],
+    ["fish and chips with coleslaw", "img/e6d585e5d4.webp"],
+    ["lighter baked fish and oven fries", "img/d9a929ae1e.webp"],
+    ["burger and fries", "img/12fee636df.webp"],
+    ["wings and fries", "img/7359d6ce4a.webp"],
+    ["lighter baked wings with veggies", "img/d324180a7a.webp"],
+    ["club sandwich", "img/12eb143404.webp"],
+    ["blt sandwich", "img/eec5605993.webp"],
+    ["roast beef dinner", "img/9eb972f4a9.webp"],
+    ["lighter roast beef dinner", "img/6c11b0ac2b.webp"],
+    ["meatloaf, mashed potatoes and corn", "img/448e965342.webp"],
+    ["chicken fingers and fries", "img/b952cc3ebf.webp"],
+    ["lighter oven chicken strips", "img/ff06ca3571.webp"],
+    ["kraft dinner with hot dogs", "img/483eadb8f3.webp"],
+    ["lighter mac and cheese with tuna and peas", "img/d85b3c458f.webp"],
+    ["bannock with baked beans", "img/7eb6a0a6e0.webp"],
+    ["beef pho", "img/94b49ea79a.webp"],
+    ["butter chicken with rice", "img/d0caa3b869.webp"],
     ["peperonata", "img/21c6d74eb4.webp"],
     ["pollo alla pizzaiola", "img/8b85d67b6a.webp"],
     ["pasta con broccoli", "img/7951a1badd.webp"],
