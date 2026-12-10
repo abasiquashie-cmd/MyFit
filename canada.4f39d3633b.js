@@ -1,60 +1,61 @@
 /* MyFit 5.59.0 - Canadian table.
    Everyday Canadian / North American foods for typed entry and the photo scan,
    classic recipes, and a "Lighter version" link on each classic.
-   Food values are typical per-100 g estimates for these dishes (not lab values). */
+   Food values per 100 g: 29 of 40 (and poutine, donair, butter tart, bannock, pea soup, smoked meat) come from the Canadian Nutrient File, Health Canada, 2015;
+   fish and chips, big breakfast and steak and eggs are worked out from their parts; others use USDA FoodData Central (FNDDS); ginger beef and butter chicken with rice are typical estimates. */
 (function () {
   'use strict';
   if (typeof foods === 'undefined' || typeof recipes === 'undefined') return;
 
   // [name, kcal, protein, carbs, fat (per 100 g), one-piece grams, usual portion grams, aliases]
   var NEW_FOODS = [
-    ['home fries', 180, 2.5, 24, 8.5, 150, 150, 'home fries|hash browns|hash brown|breakfast potatoes|fried potatoes|pan fried potatoes|diced potatoes|potato cubes'],
-    ['scrambled eggs', 150, 10, 1.6, 11, 100, 120, 'scrambled eggs|scrambled egg'],
-    ['whole wheat toast', 250, 13, 41, 3.5, 30, 60, 'whole wheat toast|brown toast|whole wheat bread|brown bread|rye toast|rye bread|multigrain toast|multigrain bread'],
-    ['peameal bacon', 146, 21, 1.8, 6, 30, 30, 'peameal bacon|back bacon|canadian bacon|peameal'],
-    ['turkey bacon', 300, 30, 3, 19, 10, 30, 'turkey bacon'],
-    ['english muffin', 227, 8.9, 44, 1.7, 57, 57, 'english muffin|english muffins'],
-    ['breakfast sandwich', 250, 13, 24, 11, 150, 150, 'breakfast sandwich|egg sandwich|breakfast muffin|egg and cheese muffin'],
-    ['big breakfast', 190, 9, 13, 11, 450, 450, 'big breakfast|full breakfast|breakfast plate|lumberjack breakfast|bacon and eggs plate'],
-    ['steak and eggs', 200, 18, 1, 14, 300, 300, 'steak and eggs|steak & eggs'],
-    ['breakfast hash', 170, 9, 12, 9, 300, 300, 'breakfast hash|hash and eggs|corned beef hash'],
-    ['french toast', 230, 8, 26, 10, 65, 130, 'french toast|pain doré|pain dore'],
-    ['waffle', 290, 8, 33, 14, 75, 150, 'waffles|waffle'],
-    ['cereal', 380, 7, 84, 3, 40, 40, 'cereal|cheerios|corn flakes|bran flakes|raisin bran|shreddies|frosted flakes'],
-    ['tourtiere', 280, 10, 20, 18, 150, 150, 'tourtière|tourtiere|meat pie|pork pie'],
-    ['shepherds pie', 130, 7, 12, 6, 300, 300, "shepherd's pie|shepherds pie|pâté chinois|pate chinois|cottage pie"],
+    ['home fries', 265, 3, 35.1, 12.5, 150, 150, 'home fries|hash browns|hash brown|breakfast potatoes|fried potatoes|pan fried potatoes|diced potatoes|potato cubes'],
+    ['scrambled eggs', 153, 10.4, 3, 11.4, 100, 120, 'scrambled eggs|scrambled egg'],
+    ['whole wheat toast', 285, 11.8, 50.5, 3.4, 30, 60, 'whole wheat toast|brown toast|whole wheat bread|brown bread|rye toast|rye bread|multigrain toast|multigrain bread'],
+    ['peameal bacon', 146, 28, 1.9, 2.9, 30, 30, 'peameal bacon|back bacon|canadian bacon|peameal'],
+    ['turkey bacon', 368, 29.5, 4.2, 25.9, 10, 30, 'turkey bacon'],
+    ['english muffin', 227, 8.9, 44.2, 1.7, 57, 57, 'english muffin|english muffins'],
+    ['breakfast sandwich', 228, 13.6, 21.7, 9.7, 150, 150, 'breakfast sandwich|egg sandwich|breakfast muffin|egg and cheese muffin'],
+    ['big breakfast', 212, 7.7, 20.5, 11.1, 450, 450, 'big breakfast|full breakfast|breakfast plate|lumberjack breakfast|bacon and eggs plate'],
+    ['steak and eggs', 202, 12.9, 12.2, 11.3, 300, 300, 'steak and eggs|steak & eggs'],
+    ['breakfast hash', 164, 8.7, 9.3, 10.2, 300, 300, 'breakfast hash|hash and eggs|corned beef hash'],
+    ['french toast', 229, 7.7, 25, 10.8, 65, 130, 'french toast|pain doré|pain dore'],
+    ['waffle', 313, 7.2, 49.3, 9.6, 75, 150, 'waffles|waffle'],
+    ['cereal', 397, 12.9, 72.7, 6.3, 40, 40, 'cereal|cheerios|corn flakes|bran flakes|raisin bran|shreddies|frosted flakes'],
+    ['tourtiere', 272, 13.9, 19.4, 14.9, 150, 150, 'tourtière|tourtiere|meat pie|pork pie'],
+    ['shepherds pie', 144, 6.7, 15.4, 6.4, 300, 300, "shepherd's pie|shepherds pie|pâté chinois|pate chinois|cottage pie"],
     ['ginger beef', 260, 12, 30, 10, 250, 250, 'ginger beef|crispy ginger beef|calgary ginger beef'],
-    ['fish and chips', 220, 10, 20, 11, 350, 350, 'fish and chips|fish & chips|fish n chips'],
-    ['jiggs dinner', 120, 9, 10, 5, 450, 450, "jiggs dinner|jigg's dinner|jiggs|boiled dinner|cooked dinner"],
-    ['salt beef', 250, 18, 0.5, 19, 100, 120, 'salt beef|corned beef'],
-    ['caesar salad', 150, 4, 7, 12, 200, 200, 'caesar salad|caesar'],
-    ['chili', 110, 8, 10, 4, 300, 300, 'chili|chili con carne|beef chili|chilli'],
-    ['kraft dinner', 160, 5, 24, 5, 300, 300, 'kraft dinner|kd|boxed mac and cheese'],
-    ['pho', 75, 5, 9, 1.5, 600, 600, 'pho|beef pho|pho bo|chicken pho'],
-    ['timbits', 400, 5, 50, 20, 15, 15, 'timbits|timbit|donut holes|doughnut holes'],
-    ['beavertail', 400, 6, 50, 19, 150, 150, 'beavertail|beavertails|beaver tail|elephant ear'],
-    ['club sandwich', 230, 13, 18, 12, 300, 300, 'club sandwich|clubhouse sandwich|clubhouse'],
-    ['blt sandwich', 260, 10, 25, 14, 180, 180, 'blt|blt sandwich|bacon lettuce tomato sandwich'],
-    ['sub sandwich', 200, 11, 24, 6.5, 230, 230, 'sub sandwich|submarine sandwich|sub|hoagie'],
-    ['grilled cheese', 330, 12, 30, 18, 130, 130, 'grilled cheese|grilled cheese sandwich'],
-    ['meatloaf', 190, 14, 8, 11, 180, 180, 'meatloaf|meat loaf'],
-    ['roast beef', 210, 28, 0, 10, 100, 120, 'roast beef|pot roast|prime rib|beef roast'],
-    ['mashed potatoes', 113, 2, 16, 4.2, 200, 200, 'mashed potatoes|mashed potato|mash'],
-    ['gravy', 53, 1.7, 5, 2.5, 60, 60, 'gravy|brown gravy|poutine gravy'],
-    ['coleslaw', 150, 1, 13, 10, 100, 100, 'coleslaw|cole slaw|slaw'],
-    ['baked beans', 105, 5, 21, 0.4, 150, 150, 'baked beans|beans and wieners|pork and beans|beans on toast'],
-    ['chicken fingers', 296, 15, 16, 19, 30, 150, 'chicken fingers|chicken strips|chicken tenders|chicken nuggets|nuggets'],
-    ['cheese curds', 350, 25, 3, 27, 30, 60, 'cheese curds|curds'],
-    ['nachos', 340, 9, 36, 18, 250, 250, 'nachos|loaded nachos'],
+    ['fish and chips', 230, 10.5, 22.9, 10.9, 350, 350, 'fish and chips|fish & chips|fish n chips'],
+    ['jiggs dinner', 127, 4.8, 13.7, 6, 450, 450, "jiggs dinner|jigg's dinner|jiggs|boiled dinner|cooked dinner"],
+    ['salt beef', 251, 18.9, 1, 10.6, 100, 120, 'salt beef|corned beef'],
+    ['caesar salad', 157, 4.7, 6.1, 13.2, 200, 200, 'caesar salad|caesar'],
+    ['chili', 112, 5.7, 11.9, 5.5, 300, 300, 'chili|chili con carne|beef chili|chilli'],
+    ['kraft dinner', 164, 6.7, 23.1, 5, 300, 300, 'kraft dinner|kd|boxed mac and cheese'],
+    ['pho', 77, 5.8, 5.6, 3.3, 600, 600, 'pho|beef pho|pho bo|chicken pho'],
+    ['timbits', 426, 5.2, 50.8, 22.9, 15, 15, 'timbits|timbit|donut holes|doughnut holes'],
+    ['beavertail', 353, 7.9, 43.5, 16.6, 150, 150, 'beavertail|beavertails|beaver tail|elephant ear'],
+    ['club sandwich', 220, 17.2, 19.9, 8.1, 300, 300, 'club sandwich|clubhouse sandwich|clubhouse'],
+    ['blt sandwich', 231, 10.9, 29.7, 7.5, 180, 180, 'blt|blt sandwich|bacon lettuce tomato sandwich'],
+    ['sub sandwich', 213, 10.5, 20.4, 10, 230, 230, 'sub sandwich|submarine sandwich|sub|hoagie'],
+    ['grilled cheese', 368, 13.4, 26.4, 23.3, 130, 130, 'grilled cheese|grilled cheese sandwich'],
+    ['meatloaf', 199, 17.5, 7.2, 10.7, 180, 180, 'meatloaf|meat loaf'],
+    ['roast beef', 178, 32.9, 0, 3.8, 100, 120, 'roast beef|pot roast|prime rib|beef roast'],
+    ['mashed potatoes', 113, 2, 16.9, 4.2, 200, 200, 'mashed potatoes|mashed potato|mash'],
+    ['gravy', 53, 3.8, 4.8, 2.4, 60, 60, 'gravy|brown gravy|poutine gravy'],
+    ['coleslaw', 78, 1.3, 12.4, 2.6, 100, 100, 'coleslaw|cole slaw|slaw'],
+    ['baked beans', 94, 4.8, 21.1, 0.4, 150, 150, 'baked beans|beans and wieners|pork and beans|beans on toast'],
+    ['chicken fingers', 293, 15.8, 17, 17.7, 30, 150, 'chicken fingers|chicken strips|chicken tenders|chicken nuggets|nuggets'],
+    ['cheese curds', 406, 24, 1.3, 33.8, 30, 60, 'cheese curds|curds'],
+    ['nachos', 343, 4.3, 34.9, 21.5, 250, 250, 'nachos|loaded nachos'],
     ['butter chicken with rice', 160, 9, 17, 6, 400, 400, 'butter chicken with rice|butter chicken and rice'],
-    ['montreal bagel', 270, 10, 54, 1.5, 90, 90, 'montreal bagel|sesame bagel|st viateur bagel']
+    ['montreal bagel', 264, 10.6, 52.4, 1.3, 90, 90, 'montreal bagel|sesame bagel|st viateur bagel']
   ];
   // Dish names that contain "and" are kept whole instead of being split into two foods.
   try {
     if (typeof wholeMealProfiles5335 !== 'undefined' && Array.isArray(wholeMealProfiles5335)) {
       wholeMealProfiles5335.push(
-        [/\bfish (?:and|&|n) chips\b/, 'Fish and chips (typical estimate)', [220, 10, 20, 11], 350, 350],
-        [/\b(?:beans (?:and|&) wieners|pork (?:and|&) beans|beans (?:and|&) franks)\b/, 'Beans and wieners (typical estimate)', [140, 7, 15, 6], 250, 250],
+        [/\bfish (?:and|&|n) chips\b/, 'Fish and chips (Canadian Nutrient File: battered fish + fries)', [230, 10.5, 22.9, 10.9], 350, 350],
+        [/\b(?:beans (?:and|&) wieners|pork (?:and|&) beans|beans (?:and|&) franks)\b/, 'Beans and wieners (Canadian Nutrient File)', [143, 6.8, 15.4, 6.6], 250, 250],
         [/\b(?:mac|macaroni) & cheese\b/, 'Macaroni and cheese (typical estimate)', [190, 7, 23, 8], 220, 220],
         [/\b(?:bacon and eggs|bacon & eggs) breakfast\b/, 'Bacon and eggs breakfast (typical estimate)', [190, 9, 13, 11], 450, 450]
       );
@@ -78,6 +79,10 @@
       return Promise.resolve(r).then(function (x) { back(); return x; }, function (e) { back(); throw e; });
     };
   }
+
+  // Health Canada values for Canadian foods MyFit already had (Canadian Nutrient File, Health Canada, 2015).
+  var CNF_EXISTING = {"poutine": [226.0, 7.5, 15.2, 15.3], "donair": [171.0, 12.8, 19.1, 4.4], "butter tart": [459.0, 4.5, 52.9, 26.4], "bannock": [340.0, 5.6, 33.5, 20.1], "pea soup": [71.0, 5.0, 11.6, 0.7], "montreal smoked meat": [113.0, 19.2, 3.2, 2.1]};
+  foods.forEach(function (f) { var x = CNF_EXISTING[f[0]]; if (x) { f[1] = x[0]; f[2] = x[1]; f[3] = x[2]; f[4] = x[3]; } });
   var have = new Set(foods.map(function (f) { return f[0]; }));
   NEW_FOODS.forEach(function (f) { if (!have.has(f[0])) foods.push(f); });
 

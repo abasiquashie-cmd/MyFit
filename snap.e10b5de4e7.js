@@ -272,5 +272,43 @@
       }
     };
   }
+
+  // 5.60.2: the "Manual" button opened the same "Describe your meal" page you were already on, so nothing seemed to happen.
+  // Now it is called "Type it", the current way of logging is highlighted, and tapping it jumps to the text box and opens the keyboard.
+  function markMethods() {
+    try {
+      var app = document.getElementById('app'); if (!app) return;
+      app.querySelectorAll('button[onclick*="foodOpen(\'Log\'"], button[onclick*="foodStart("]').forEach(function (b) {
+        var oc = b.getAttribute('onclick') || '';
+        if (/foodOpen\('Log','text'\)/.test(oc)) {
+          var t = Array.prototype.filter.call(b.childNodes, function (n) { return n.nodeType === 3 && /Manual/.test(n.textContent); })[0];
+          if (t) t.textContent = 'Type it';
+          if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Type what you ate');
+        }
+        var m = (oc.match(/foodOpen\('Log','(\w+)'\)|foodStart\('(\w+)'\)/) || []);
+        var meth = m[1] || m[2];
+        var on = typeof foodPage !== 'undefined' && foodPage === 'Log' && typeof foodMethod !== 'undefined' && meth === foodMethod && meth !== 'camera' && meth !== 'gallery' ? true : (foodPage === 'Log' && (meth === 'camera' || meth === 'gallery') && (foodMethod === 'camera' || foodMethod === 'gallery') && meth === foodMethod);
+        b.classList.toggle('meth-on560', !!on);
+        if (on) b.setAttribute('aria-pressed', 'true'); else b.removeAttribute('aria-pressed');
+      });
+    } catch (e) {}
+  }
+  if (typeof render === 'function') { var rr = render; render = function () { var o = rr.apply(this, arguments); markMethods(); return o; }; }
+  if (typeof foodOpen === 'function') {
+    var fo = foodOpen;
+    foodOpen = function (pg, meth) {
+      var out = fo.apply(this, arguments);
+      if (pg === 'Log' && (meth === undefined || meth === 'text')) {
+        setTimeout(function () {
+          var t = document.getElementById('mealtext');
+          if (t && t.offsetParent !== null) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { t.focus({ preventScroll: true }); } catch (e) {} }
+        }, 80);
+      }
+      return out;
+    };
+  }
+  var st560 = document.createElement('style');
+  st560.textContent = '#app button.meth-on560{outline:3px solid #a5ef91;outline-offset:-3px;color:#fff}';
+  document.head.appendChild(st560);
   window.__snap558 = { buildPool: buildPool, candidates: candidates, CATS: CATS, learn: learn };
 })();
