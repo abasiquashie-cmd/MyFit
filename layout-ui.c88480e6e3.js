@@ -420,7 +420,7 @@
 
   // Recipes (5.48.0): fuller step-by-step methods, loaded only when a recipe's method is
   // on screen, and a Watch someone cook it button (YouTube search, tap only).
-  const STEPS_SRC = 'recipe-steps.e7b67084c1.js';
+  const STEPS_SRC = 'recipe-steps.d336977225.js';
   let stepsState = 0; // 0 not loaded, 1 loading, 2 ready, 3 failed
   if (typeof cookSteps === 'function') {
     const baseSteps = cookSteps;
