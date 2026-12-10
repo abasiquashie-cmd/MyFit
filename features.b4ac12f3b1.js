@@ -3356,5 +3356,40 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   };
 })();
 
+
+/* ===== autoadvance.js: MyFit 5.60.4 =====
+   After the LAST planned round of a timed/round exercise is marked complete, the live workout moves on to the
+   next unfinished exercise by itself. Mid-exercise rounds stay put (rest, then the next round). */
+(function () {
+  "use strict";
+  var prev = window.logTimedRound;
+  if (typeof prev !== "function" || prev.__adv) return;
+  function wrapped(n) {
+    var before = 0, ex = null, plan = null;
+    try {
+      ex = entryExercise;
+      plan = livePlan && livePlan().find(function (r) { return r[0] === ex; });
+      before = loggedSetCount(S, today() + "|" + ex);
+    } catch (e) { }
+    var r = prev.apply(this, arguments);
+    try {
+      if (n > 0 && ex && plan && entryMode === "live") {
+        var now = loggedSetCount(S, today() + "|" + ex);
+        if (now > before && now >= Number(plan[1])) {
+          var nxt = livePlan().find(function (r2) { return r2[0] !== ex && loggedSetCount(S, today() + "|" + r2[0]) < Number(r2[1]); });
+          if (nxt) {
+            entryExercise = nxt[0];
+            entryNotice = "\u2713 " + ex + " done. Next: " + nxt[0];
+            render();
+            try { window.scrollTo({ top: 0 }); } catch (e) { }
+          }
+        }
+      }
+    } catch (e) { if (window.console) console.warn("autoadvance", e); }
+    return r;
+  }
+  wrapped.__adv = 1;
+  window.logTimedRound = wrapped;
+})();
 ;window.__myfitFeatures++;
 window.__myfitFeaturesDone=1;
