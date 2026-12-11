@@ -1,4 +1,4 @@
-/* MyFit 5.63.0 — coordinated coaching. No new persisted state or calorie adjustments.
+/* MyFit 5.63.1 — coordinated coaching. No new persisted state or calorie adjustments.
    Existing plans, logged meals, dietary filters, budget fitting and self-serve remain authoritative. */
 (function () {
   'use strict';
@@ -163,9 +163,9 @@
     const app=document.getElementById('app');
     if(!app)return;
     const old=app.querySelector('.sync563');
-    if(!['Home','Planner','Food'].includes(tab)||entryMode||S.self543?.food||!rules.who()||app.querySelector('.orientation-shell')||!S.setup596?.completed){old?.remove();return;}
+    if(tab!=='Food'||entryMode||S.self543?.food||!rules.who()||app.querySelector('.orientation-shell')||!S.setup596?.completed){old?.remove();return;}
     if(tab==='Food'&&typeof foodPage!=='undefined'&&foodPage!=='Today'){old?.remove();return;}
-    const d=tab==='Home'?today():day(),c=context(d),txt=explanation(c);
+    const d=day(),c=context(d),txt=explanation(c);
     let el=old;
     if(!el){
       el=document.createElement('details');el.className='sync563';
