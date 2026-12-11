@@ -288,7 +288,10 @@ var GOALS=[
 ["age","🌅","Stay active as you age","Balance and independence",2,150,5,10,"easy","balance"]];
 var GMAP={cut:"fat",bulk:"muscle",recomp:"recomp",strong:"strong",skill:"strong",run:"endure",mobility:"flex",habit:"heart",feel:"heart"};
 function G(id){for(var i=0;i<GOALS.length;i++)if(GOALS[i][0]===id)return GOALS[i];return GOALS[5]}
-function mainGoal(){var t=T();if(t.main)return t.main;var d="";try{d=goal518().dir}catch(e){}return GMAP[d]||"heart"}
+function goalList(){var t=T(),l=Array.isArray(t.goals)?t.goals.filter(function(x,i,a){return G(x)[0]===x&&a.indexOf(x)===i}).slice(0,3):[];if(!l.length){var m=mainGoal0();l=[m];if(t.second&&t.second!==m&&G(t.second)[0]===t.second)l.push(t.second)}return l}
+function goalNames(){return goalList().map(function(x){return G(x)[2]}).join(" + ")}
+function mainGoal0(){var t=T();if(t.main)return t.main;var d="";try{d=goal518().dir}catch(e){}return GMAP[d]||"heart"}
+function mainGoal(){var t=T();if(Array.isArray(t.goals)&&t.goals.length)return goalList()[0];if(t.main)return t.main;var d="";try{d=goal518().dir}catch(e){}return GMAP[d]||"heart"}
 var MIX={balanced:["Balanced","Even mix for your goal"],strength:["More strength","One more lift day, less cardio"],cardio:["More cardio","Extra cardio, one less lift"],mobility:["More mobility","Stretch nearly every day"],coach:["Coach decides","Your coach picks the mix"],classic:["Keep my current plan","Leave my workout days as they are"]};
 var BIAS={Marcus:[1,.75,0],Rosa:[1,.95,0],Mason:[0,1.05,0],Adrian:[0,1.05,0],Simone:[0,1.05,1],Priya:[0,1.1,0],Carlos:[-1,1.2,1],Jasmine:[-1,1.25,0],Kenji:[-1,1,2],Leah:[-1,1,2]};
 var FLAV={Marcus:"Heavy lifts first, short cardio finishers, a 5 minute cool-down.",Rosa:"Strength first, with sprints and rowing to keep you sharp.",Mason:"Grit work: rowing, hills and long steady efforts, one stretch flow.",Adrian:"Athletic: intervals and agility, mobility after training.",Simone:"Tempo cardio, dynamic warm-ups and two stretch flows.",Priya:"Evidence-based: easy zone 2 base plus one interval day.",Carlos:"Joint-friendly cardio (bike, swim, walks) and physio-style stretching.",Jasmine:"Fun cardio: dance, skipping and circuits, with a cheer.",Kenji:"Walking, tai chi and yoga with daily mobility.",Leah:"Gentle flows, walks and a bedtime wind-down."};
@@ -480,8 +483,8 @@ function weekStats(ws){var we=addDays518(ws,6),end=we<TD()?we:TD(),c=0,i,cn=0;ac
 function level(){var t=T();if(t.level)return t.level;return(+S.profile.activity>=1.55)?"some":"beginner"}
 function weeksIn(){var t=T(),s=t.start||TD();return Math.max(0,Math.floor(dayDiff518(wkStart(TD()),wkStart(s))/7))}
 function targets(){
- var t=T(),g1=G(mainGoal()),g2=t.second&&t.second!==g1[0]?G(t.second):null,w=g2?.7:1;
- function bl(i){return g2?g1[i]*w+g2[i]*(1-w):g1[i]}
+ var t=T(),gl=goalList().map(G),g1=gl[0],g2=gl[1]||null,WT=[[1],[.6,.4],[.5,.3,.2]][gl.length-1];
+ function bl(i){var v=0;gl.forEach(function(g,k){v+=g[i]*WT[k]});return v}
  var mix=t.mix||"balanced",b=BIAS[cfirst()]||[0,1,0];
  var s=bl(4),c=bl(5),m=bl(6),mm=bl(7);
  if(mix==="classic"){return{off:true}}
@@ -493,7 +496,7 @@ function targets(){
  var f=r*(deload?.75:1)*(ease?.8:1);
  var cm=Math.max(40,Math.min(300,Math.round(c*f/5)*5+(t.bump||0)));
  var sm=Math.max(5,Math.min(15,Math.round(mm*(deload?.8:1))));
- return{strength:s,cardio:cm,cardioFull:Math.round(c/5)*5,stretchDays:m,stretchMin:sm,ramp:r,week:wk+1,deload:deload,ease:ease,lv:lv,goal:g1,second:g2}}
+ return{strength:s,cardio:cm,cardioFull:Math.round(c/5)*5,stretchDays:m,stretchMin:sm,ramp:r,week:wk+1,deload:deload,ease:ease,lv:lv,goal:g1,second:g2,goals:gl}}
 function activeLikes(){var t=T(),l=(t.likes||[]).filter(function(i){return CMAP[i]&&okCardio(CMAP[i])});if(!l.length)l=(CDEF[cfirst()]||["walk","bike"]).filter(function(i){return okCardio(CMAP[i])});if(!l.length)l=["walk"];return l}
 function coolFor(base){return base==="lower"||base==="posterior"?"cool_lower":base==="upper"||base==="push"||base==="pull"?"cool_upper":"cool_full"}
 function restFlow(){var k=cfirst(),g=mainGoal(),t=G(g)[9];if(k==="Kenji"||k==="Leah")return"yoga_beg";if(!routineOk(SRM[t]))t="gentle";return t}
@@ -591,7 +594,7 @@ function weekSection(){var wp=weekPlan(),tg=wp.tg,ti=dow(TD());
  var rows=wp.plan.map(function(d){var tags=d.main==="R"?(d.st?tag("M"):""):tag(d.main);if(d.main==="S"&&d.fin)tags+=tag("C");if(d.cool)tags+=tag("M");
   var sub=d.main==="S"?(d.min?d.min+" min":"")+(d.fin?" + "+d.fin+" min "+CMAP[d.finAct][1].toLowerCase():""):d.main==="C"?d.min+" min":d.main==="M"?d.min+" min":d.st?routineMin(SRM[d.st.id])+" min gentle":"Full rest";
   return'<div class="d537'+(d.i===ti?" now":"")+'"><span class="n">'+DN[d.i]+'</span><div><b>'+E(d.title)+'</b><small>'+tags+E(sub)+'</small></div></div>'}).join("");
- return'<section class="c537 c537inj"><div class="r sb"><h3>This week · '+E(G(mainGoal())[2])+'</h3><small>Week '+tg.week+(tg.deload?" · easy week":tg.ease?" · eased":"")+'</small></div>'+rows+todayItem(wp)+'<div class="row537"><button class="b537 alt" onclick="c537.cardio()">Cardio ideas</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div><div class="row537"><button class="b537 alt" onclick="c537.plan()">My training plan</button></div>'+sugBlock()+'</section>'}
+ return'<section class="c537 c537inj"><div class="r sb"><h3>This week · '+E(goalNames())+'</h3><small>Week '+tg.week+(tg.deload?" · easy week":tg.ease?" · eased":"")+'</small></div>'+rows+todayItem(wp)+'<div class="row537"><button class="b537 alt" onclick="c537.cardio()">Cardio ideas</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div><div class="row537"><button class="b537 alt" onclick="c537.plan()">My training plan</button></div>'+sugBlock()+'</section>'}
 function inject(){
  css();var app=document.getElementById("app");if(!app)return;
  [].forEach.call(app.querySelectorAll(".c537inj"),function(n){n.remove()});
@@ -665,12 +668,18 @@ function finishStretch(){clearInterval(iv);var r=SRM[sr.id],mins=Math.max(1,Math
  if(wu){sheet517('<div class="c537"><h2>Warm-up done ✓</h2><p>Now do your ramp-up sets, then your lifts.</p><div class="row537"><button class="b537" onclick="closeSheet517();render()">Start lifting</button></div></div>');render();return}
  sheet517('<div class="c537"><h2>Done ✓</h2><p>'+E(r[1])+' · '+mins+' min logged.</p><p><small>'+E(say("done","Stretch days build the base for everything else."))+'</small></p><div class="row537"><button class="b537" onclick="closeSheet517();render()">Done</button></div></div>');render()}
 /* ---------- PLAN SHEET ---------- */
+function goalNote(){var l=goalList(),h="",sh=[[ "endure","strong"],["endure","muscle"]];
+ var bad=sh.some(function(p){return l.indexOf(p[0])>=0&&l.indexOf(p[1])>=0});
+ if(l.length>1)h+='<p class="s"><small>'+l.length+' of 3 chosen. Plan share: '+[[100],[60,40],[50,30,20]][l.length-1].map(function(w,k){return G(l[k])[2]+" "+w+"%"}).join(", ")+'.</small></p>';
+ if(bad)h+='<p style="background:#2b2a17;color:#f3e7a0;border-radius:12px;padding:10px;font-size:16px">Endurance and strength pull in different directions. Your coach leans to your first goal and keeps at least 2 lift days.</p>';
+ var d=l[0]==="fat"||l[0]==="recomp"?"losing weight slowly":l[0]==="muscle"?"building muscle with a small calorie surplus":"";
+ if(d)h+='<p class="s"><small>Your goals point to <b>'+d+'</b>. Your calories do not change by themselves. </small><button class="p537" onclick="closeSheet517();tab=\'Goals\';render()">Review</button></p>';
+ return h}
 function openPlan(){var t=T(),tg=targets(),main=mainGoal(),lv=level();
  var tgBox=tg.off?'<small>You kept your current plan.</small>':'<div class="r sb"><span>'+tag("S")+'Strength</span><b>'+tg.strength+' days</b></div><div class="r sb"><span>'+tag("C")+'Cardio</span><b>'+tg.cardio+' min'+(tg.cardio<tg.cardioFull?' → '+tg.cardioFull:'')+'</b></div><div class="bar537"><i style="width:'+Math.min(100,tg.cardio/tg.cardioFull*100)+'%;background:#f5a742"></i></div><div class="r sb"><span>'+tag("M")+'Stretch</span><b>'+tg.stretchDays+' days × '+tg.stretchMin+' min</b></div><p><small>'+E(cfirst())+': '+E(FLAV[cfirst()]||"Your coach builds the mix around your goal.")+'</small></p><p><small>Week '+tg.week+'. '+(tg.lv==="beginner"?"Starting at about 60% and building about 10% a week.":tg.lv==="some"?"Starting at about 80% and building.":"Full targets from week 1.")+' Every fourth week is easier.</small></p>';
- var why=[];if(!tg.off){why.push("Goal: "+G(main)[2]+(tg.second?" and "+tg.second[2]:""));why.push("Experience: "+(lv==="exp"?"experienced":lv==="some"?"some":"new to training"));var l=lim();if(l.length)why.push("My Gym limits apply ("+l.length+" saved)");try{var st=goalStatus518();if(st.kind==="weight")why.push("Weight trend: "+(st.tag||""))}catch(e){}}
+ var why=[];if(!tg.off){why.push("Goals: "+goalNames());why.push("Experience: "+(lv==="exp"?"experienced":lv==="some"?"some":"new to training"));var l=lim();if(l.length)why.push("My Gym limits apply ("+l.length+" saved)");try{var st=goalStatus518();if(st.kind==="weight")why.push("Weight trend: "+(st.tag||""))}catch(e){}}
  sheet517('<div class="c537"><h2>My training plan</h2><small>Built from your goal, weight, measurements and check-ins. Everything stays on your phone.</small>'+
- '<h3 style="margin-top:12px">Main goal</h3><div class="g537">'+GOALS.map(function(g){return'<button class="t537" style="'+(main===g[0]?"outline:2px solid #a4f52b":"")+'" onclick="c537.set(\'main\',\''+g[0]+'\')">'+g[1]+' <b>'+g[2]+'</b><small>'+g[3]+'</small></button>'}).join("")+'</div>'+
- '<h3 style="margin-top:12px">Second goal (optional)</h3><div><button class="p537'+(!t.second?" on":"")+'" onclick="c537.set(\'second\',\'\')">None</button>'+GOALS.filter(function(g){return g[0]!==main}).map(function(g){return'<button class="p537'+(t.second===g[0]?" on":"")+'" onclick="c537.set(\'second\',\''+g[0]+'\')">'+g[2]+'</button>'}).join("")+'</div>'+
+ '<h3 style="margin-top:12px">My goals (pick up to 3)</h3><small>Tap in order of importance. Goal 1 counts most. Tap again to remove.</small><div class="g537">'+GOALS.map(function(g){var p=goalList().indexOf(g[0]);return'<button class="t537" style="'+(p>=0?"outline:2px solid #a4f52b":"")+'" onclick="c537.set(\'goal\',\''+g[0]+'\')">'+(p>=0?'<span style="float:right;background:#a5ef91;color:#101714;border-radius:50%;width:26px;height:26px;text-align:center;font-weight:800;line-height:26px">'+(p+1)+'</span>':'')+g[1]+' <b>'+g[2]+'</b><small>'+g[3]+'</small></button>'}).join("")+'</div>'+goalNote()+
  '<div class="row537"><button class="b537 alt" onclick="closeSheet517();tab=\'Goals\';render()">Set target weight and date</button></div>'+
  '<h3 style="margin-top:12px">Weekly mix</h3><div>'+Object.keys(MIX).map(function(k){return'<button class="p537'+((t.mix||"balanced")===k?" on":"")+'" onclick="c537.set(\'mix\',\''+k+'\')">'+MIX[k][0]+'</button>'}).join("")+'</div><small>'+E(MIX[t.mix||"balanced"][1])+'</small>'+
  '<h3 style="margin-top:12px">Experience</h3><div>'+[["beginner","New to training"],["some","Some experience"],["exp","Experienced"]].map(function(x){return'<button class="p537'+(lv===x[0]?" on":"")+'" onclick="c537.set(\'level\',\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'+
@@ -695,11 +704,12 @@ window.c537={
  finish:finishSession,manual:manualLog,
  saveManual:function(){var id=document.getElementById("ma537").value,m=+document.getElementById("mm537").value,e=document.getElementById("me537").value;if(!(m>=1))return;logCardio(id,m,e);closeSheet517();render()},
  stretch:startStretch,preview:previewRoutine,snext:stNext,sprev:stPrev,spause:stPause,
- set:function(k,v){var t=T();if(!t.start)t.start=TD();if(k==="main"&&t.second===v)t.second="";t[k]=v||"";if(k==="main")t.second=t.second===v?"":t.second;sv();openPlan();render()},
+ set:function(k,v){var t=T();if(!t.start)t.start=TD();
+  if(k==="goal"){var l=goalList().slice(),p=l.indexOf(v);if(p>=0){if(l.length>1)l.splice(p,1)}else if(l.length<3)l.push(v);else{toast("Up to 3 goals. Tap one to remove it first.");return}t.goals=l;t.main=l[0];t.second=l[1]||"";sv();openPlan();render();return}if(k==="main"&&t.second===v)t.second="";t[k]=v||"";if(k==="main")t.second=t.second===v?"":t.second;sv();openPlan();render()},
  like:function(i){var t=T(),l=t.likes=t.likes||[],p=l.indexOf(i);if(p>=0)l.splice(p,1);else l.push(i);sv();openPlan()},
  nudge:function(k){var t=T(),n=t.nudge=t.nudge||{};n[k]=!n[k];sv();openPlan();render()},
  look:function(k){var t=T();(t.look=t.look||[]).push({d:TD(),t:k});t.look=t.look.slice(-30);sv();toast("Noted. Thanks.");openPlan()},
- confirmPlan:function(){var t=T();if(!t.start)t.start=TD();t.main=mainGoal();sv();closeSheet517();render()},
+ confirmPlan:function(){var t=T();if(!t.start)t.start=TD();t.main=mainGoal();t.goals=goalList();sv();closeSheet517();render()},
  apply:applySug,dismiss:dismissSug,
  photos:showPhotos,
  demo:function(){var b=document.getElementById("dm537");if(!b)return;b.hidden=!b.hidden;if(sr&&sr.run&&!b.hidden)stPause()},
