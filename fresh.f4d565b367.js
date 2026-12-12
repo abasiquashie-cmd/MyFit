@@ -1,4 +1,4 @@
-// MyFit 5.67.0: a brand-new profile has no coach nudges and no plan until setup is done or skipped.
+// MyFit 5.68.0: a brand-new profile has no coach nudges and no plan until setup is done (or a starter plan is chosen).
 (function () {
   'use strict';
   function hasActivity() {
@@ -14,7 +14,7 @@
   function inSetup() {
     try {
       const s = S.setup596;
-      return !!s && s.completed !== true && !s.skipped && !hasActivity();
+      return !!s && s.completed !== true && !S.starter67 && !hasActivity();
     } catch (x) { return false; }
   }
   window.inSetup67 = inSetup;
@@ -24,8 +24,11 @@
   }
   const st = document.createElement('style');
   st.textContent = 'body.fresh67 .wo-today,body.fresh67 .lu-today,body.fresh67 .meals517,body.fresh67 .visual-meal-ideas,body.fresh67 .hint517{display:none!important}' +
+    '.fresh67-hide{display:none!important}.fresh67-note .btns{display:grid;gap:8px;margin-top:10px}' +
     '.fresh67-note{background:#1b2721;border:1px solid #365044;border-radius:16px;padding:16px;margin:12px 0;font-size:17px;line-height:1.45}.fresh67-note b{display:block;font-size:19px;margin-bottom:4px}';
   document.head.appendChild(st);
+  window.starter67 = function () { try { S.starter67 = true; save(); render(); } catch (x) { /* ignore */ } };
+  const HIDE = /^(Live workout|Plan next week|Workout queue)/;
   let busy = false;
   function sync() {
     if (busy) return; busy = true;
@@ -34,16 +37,22 @@
       document.body.classList.toggle('fresh67', on);
       const app = document.getElementById('app');
       if (!app) return;
+      [...app.children].forEach((c) => {
+        const hide = on && (c.matches('.dash,.lu-dash') || HIDE.test((c.innerText || '').trim()));
+        if (c.classList.contains('fresh67-hide') !== hide) c.classList.toggle('fresh67-hide', hide);
+      });
       const note = app.querySelector(':scope > .fresh67-note');
-      const wants = on && app.querySelector('.wo-today,.lu-today,.meals517,.visual-meal-ideas');
+      const inShell = app.querySelector(':scope > .orientation-shell');
+      const wants = on && !inShell && app.querySelector('.dash,.wo-today,.lu-today,.meals517,.visual-meal-ideas,.fresh67-hide');
       if (wants && !note) {
         const d = document.createElement('div'); d.className = 'fresh67-note';
-        d.innerHTML = '<b>Your plan comes after setup</b>Finish the short setup first, and your coach will build your workouts and meals from your answers.';
+        d.innerHTML = '<b>Your plan comes after setup</b>Finish the short setup first, and your coach will build your workouts and meals from your answers.' +
+          '<div class="btns"><button onclick="setupOpen596()">Finish setup</button><button class="alt" onclick="starter67()">Use a starter plan instead</button></div>';
         app.insertBefore(d, app.firstElementChild && app.firstElementChild.tagName === 'HEADER' ? app.firstElementChild.nextSibling : app.firstChild);
       } else if (!wants && note) note.remove();
     } finally { busy = false; }
   }
-  const app = document.getElementById('app');
-  if (app) new MutationObserver(sync).observe(app, { childList: true, subtree: true });
+  const root = document.getElementById('app');
+  if (root) new MutationObserver(sync).observe(root, { childList: true, subtree: true });
   sync();
 })();
