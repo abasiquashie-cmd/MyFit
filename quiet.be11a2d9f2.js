@@ -15,7 +15,7 @@ if(typeof needs522==='function'){
  needs522=function(){return quiet()?null:n.apply(this,arguments)};
 }
 const css=document.createElement('style');
-css.textContent='body.quiet574 .ask543{display:none!important}'+'body.focus574 #nav,body.focus574 #ask517,body.focus574 #hint522,body.focus574 #pro1fab,body.focus574 #activeProfileButton,body.focus574 .chip541,body.focus574 #voiceNotice,body.focus574 #app>:not(.orientation-shell){display:none!important}'+'body.focus574 main{padding-bottom:110px!important}';
+css.textContent='body.quiet574 .ask543{display:none!important}'+'body.focus574 #nav,body.focus574 #ask517,body.focus574 #hint522,body.focus574 #pro1fab,body.focus574 #activeProfileButton,body.focus574 .chip541,body.focus574 #voiceNotice,body.focus574 #app>:not(.orientation-shell){display:none!important}'+'body.focus574 main{padding-bottom:110px!important}'+'body.focus574 #hearMaya574{bottom:16px!important}'+'body.focus574 .secretary-buttons{display:grid!important;gap:12px;margin-top:16px}'+'body.focus574 .secretary-buttons button:first-child{width:100%;min-height:64px;font-size:21px;font-weight:800;background:#a5ef91!important;color:#101714!important;border:0;border-radius:16px}'+'body.focus574 .secretary-buttons button:not(:first-child){width:100%;min-height:52px;font-size:18px}';
 document.head.appendChild(css);
 function tidy(){
  try{
