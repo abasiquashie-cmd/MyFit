@@ -676,7 +676,7 @@
     if(active.querySelector('.dash-ring'))ringFill(active,key);
     const token=generation;
     function illustrate(fn,delay=1150){
-      setTimeout(()=>{if(generation===token&&!run.paused)fn();},delay);
+      setTimeout(()=>{if(generation===token&&current()[0]===key&&!run.paused)fn();},delay);
     }
     if(key==='portion')illustrate(()=>{if($('mt-serving'))$('mt-serving').textContent='½ cup';});
     if(key==='item'&&!run.waiting)illustrate(()=>{const x=active.querySelector('input');if(x)x.checked=true;});
@@ -726,11 +726,17 @@
     $('mt-menu').onclick=()=>{run.open=!run.open;bar();position();};
     $('mt-chapters').onclick=()=>choose(true);
   }
+  const benefits={
+    home:'Dashboard · See your day at a glance', food:'Food · Log lunch on the go',
+    planner:'Planner · Get dinner sorted', groceries:'Groceries · Shop from your plan',
+    workout:'Workout · Follow each set', coach:'Coach · Get help on busy days',
+    profile:'Progress · See what’s changing', myplan:'My plan · Adjust as life changes'
+  };
   function bar(){
     const [title,,steps]=chapters[run.chapter];
     const key=current()[0];
     $('mt-status').textContent=(run.coach?coachName():'Maya')+' · '+(run.chapter+1)+'/8 · '+title;
-    $('mt-name').textContent=run.coach?'Your coach':actions[key];
+    $('mt-name').textContent=run.coach?'Your coach':benefits[key]||actions[key];
     $('mt-face').innerHTML=run.coach?avatarArt(activeCoach(),avatarChoice(coachPrefs(),activeCoach())):'';
     $('mt-face').classList.toggle('mt-coach',!!run.coach);
     $('mt-words').hidden=!run.captions&&run.voice;
@@ -789,12 +795,18 @@
     }
     box.querySelector('button').focus({preventScroll:true});
   }
-  function go(c,t){
+  function go(c,t,continuing=false){
     if(c>=chapters.length){try{localStorage.removeItem(storage());}catch{}return stopSecretaryTour(true);}
-    halt();
+    if(continuing){
+      cancelAnimationFrame(raf);
+      clearFocus();
+      $('mt-spot').classList.remove('mt-wait');
+      $('mt-task').hidden=true;
+    }
+    else halt();
     const token=generation;
     const changed=c!==run.chapter||!$('mt-choice').hidden;
-    Object.assign(run,{chapter:c,tip:t,waiting:false,coach:null,ready:false,held:false,done:false});
+    Object.assign(run,{chapter:c,tip:t,waiting:false,coach:null,ready:continuing,held:false,done:false});
     secretaryTour.index=c;
     $('mt-choice').hidden=true;
     remember();
@@ -810,7 +822,7 @@
     const prompt=run.mode==='practice'&&prompts[key];
     if(prompt){run.waiting=true;bar();}
     retry=setTimeout(()=>highlight(key,prepared),100);
-    if(run.voice) narrate(token);
+    if(run.voice&&!continuing) narrate(token);
   }
   function move(delta){
     let c=run.chapter,t=run.tip;
@@ -882,6 +894,16 @@
     player513.src=run.url;
     if(Number.isFinite(end))clock=setInterval(()=>{
       if(run?.ready&&!run.paused&&player513.currentTime>=end){
+        // Keep the chapter playing when only the spotlight needs to move.
+        const steps=chapters[run.chapter][2];
+        const next=steps[run.tip+1];
+        if(next && !run.waiting && !coachParts[current()[0]] &&
+           (run.mode!=='quick'||quick.has(next[0]))){
+          end=steps[run.tip+2]?.[2]??Infinity;
+          go(run.chapter,run.tip+1,true);
+          if(!Number.isFinite(end))clearInterval(clock);
+          return;
+        }
         player513.pause();clearInterval(clock);completed(token);
       }
     },25);
@@ -892,7 +914,7 @@
       const blob=await clipBlob514('voice/tour2/'+chapter+'.mp3');
       if(token!==generation)return;
       const steps=chapters[chapter][2];
-      play(blob,token,steps[tip][2]||0,steps[tip+1]?.[2]??Infinity,run.mode==='quick'?1:.94);
+      play(blob,token,steps[tip][2]||0,steps[tip+1]?.[2]??Infinity,1);
     }catch{fail(token);}
   }
   pauseSecretaryTour=function(){
