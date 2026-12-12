@@ -7,7 +7,7 @@ window.MYFIT_VOICES = {
   recorded: {
     host: 'Maya-Secretary',          // Maya's folder (front desk)
     coaches: ['Marcus Steele', 'Leah Rivers', 'Adrian Ace Cole'],
-    version: 1                       // add 1 after re-recording files, so phones fetch the new ones
+    version: 2                       // add 1 after re-recording files, so phones fetch the new ones
   },
 
   // Coach reminders (optional, needs the free reminder server): see push-server/PUSH-SETUP.md
