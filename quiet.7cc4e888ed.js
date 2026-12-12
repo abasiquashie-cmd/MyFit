@@ -24,4 +24,21 @@ function tidy(){
 }
 new MutationObserver(tidy).observe(document.body,{childList:true,subtree:true});
 tidy();
+/* the front-desk doors and welcome animate once: replay them when they are actually visible (not behind the terms or safety sheet) */
+function replay(){
+ try{
+  const sc=document.querySelector('#app .lobby-scene');
+  if(!sc||sc.dataset.played574==='1'||!sc.offsetParent)return;
+  const gate=document.querySelector('#lgGate1:not([hidden])');
+  if(gate&&gate.offsetParent!==null)return;
+  if(document.querySelector('.sheet517:not([hidden]),#sheet517:not([hidden]),[role=dialog]:not([hidden])'))return;
+  sc.dataset.played574='1';
+  const parts=sc.querySelectorAll('.lobby-photo,.lobby-door,.lobby-welcome');
+  parts.forEach(e=>{e.style.animation='none'});
+  void sc.offsetWidth;
+  parts.forEach(e=>{e.style.animation=''});
+ }catch(_){}
+}
+new MutationObserver(()=>setTimeout(replay,50)).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+setTimeout(replay,400);
 })();
