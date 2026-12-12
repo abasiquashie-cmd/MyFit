@@ -1,6 +1,6 @@
 # Maya’s guided tour
 
-Recording draft. Each paragraph follows one spotlight cue.
+Recorded narration. Each paragraph follows one spotlight cue.
 
 ## Dashboard
 
