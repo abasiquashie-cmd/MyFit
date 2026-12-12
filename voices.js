@@ -6,8 +6,8 @@ window.MYFIT_VOICES = {
   // Folder names use dashes for spaces, e.g. voice/Marcus-Steele/introduction.mp3
   recorded: {
     host: 'Maya-Secretary',          // Maya's folder (front desk)
-    coaches: ['Marcus Steele', 'Leah Rivers', 'Adrian Ace Cole'],
-    version: 2                       // add 1 after re-recording files, so phones fetch the new ones
+    coaches: ['Marcus Steele', 'Rosa Vega', 'Mason MacLeod', 'Adrian Ace Cole', 'Simone Blake', 'Priya Shah', 'Carlos Reyes', 'Jasmine Jazz Carter', 'Kenji Tanaka', 'Leah Rivers'],
+    version: 3                       // add 1 after re-recording files, so phones fetch the new ones
   },
 
   // Coach reminders (optional, needs the free reminder server): see push-server/PUSH-SETUP.md
