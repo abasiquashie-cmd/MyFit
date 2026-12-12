@@ -34,11 +34,11 @@
       [11, q519('.seg517 button:nth-child(2)'), {do: () => openPlannerSection517('Workouts')}],
       [16, firstVisible(q519('.total517'), q519('.seg517 button:nth-child(3)')), {do: () => openPlannerSection517('Groceries')}]
     ]],
-    ['Workout', 'Workout', null, 22, [
+    ['Workout', 'Workout', 'tour-workout', 22, [
       [0.7, button(/start workout|live workout/i)],
-      [6, firstVisible(button(/how to do it|watch demo/i), q519('details.workout-example'))],
+      [6, firstVisible(button(/how to do it|watch demo/i), q519('details.workout-example'), section(/today|exercise|workout/i))],
       [12, button(/workout log|personal records|my gym/i)]
-    ], 'Start your planned workout here. During a session, open an exercise demonstration, record your weight and reps, and use the rest timer. Swap a movement if you need an alternative. Your workout log and personal records help you see what is changing.'],
+    ]],
     ['Coach', 'Coach', 'tour-19-understanding-coach', 23, [
       [0.7, firstVisible(button(/talk to|manage coach|customize coach/i), section(/coach/i))],
       [10, firstVisible(section(/program|daily briefing/i), button(/program|today/i))]
@@ -49,17 +49,17 @@
     ]],
     ['Progress', 'Progress', 'tour-13-progress', 24, [
       [0.7, firstVisible(section(/weight|progress/i), q519('#app h2'))],
-      [11, button(/progress report/i)]
+      [11, firstVisible(button(/progress report|how progress is measured/i), section(/strength trends|strength progression/i))]
     ]],
     ['Profile', 'Profile and help', 'tour-14-profile-help', 23, [
       [0.7, button(/my plan|goals|my gym/i)],
       [8, button(/^app$|settings|data and backup/i)],
-      [14, button(/help and tours|safety guide/i)]
+      [14, button(/help (?:and|&) tours|safety guide/i)]
     ]]
   ];
 
   secretaryTabs.splice(0, secretaryTabs.length, ...tourSteps.map(
-    ([page, title, clip, , , words]) => [page, title, clip ? hostLine514[clip] : words]
+    ([page, title, clip]) => [page, title, hostLine514[clip]]
   ));
   tourDesign519.splice(0, tourDesign519.length, ...tourSteps.map((step) => step[3]));
   tourCues519.splice(0, tourCues519.length, ...tourSteps.map((step) => step[4]));
@@ -90,6 +90,7 @@
     cancelSecretaryAudio();
     const tour = secretaryTour;
     if (!tour) return;
+    tour.paused = false;
     const step = secretaryTabs[tour.index];
     if (!step) {
       stopSecretaryTour(true);
