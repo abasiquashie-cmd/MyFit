@@ -216,6 +216,7 @@
     active=target;
     target.classList.add('maya-focus');
     if (!reduced519()) target.animate?.([{outlineOffset:'10px'},{outlineOffset:'3px'}],{duration:320});
+    sizePanel($('secretaryOverlay'));
     const box=target.getBoundingClientRect();
     if (target.closest('#nav')) return;
     const bottom=$('secretaryOverlay').getBoundingClientRect().top;
@@ -264,6 +265,13 @@
     const b=document.createElement('button');
     b.className='alt';b.textContent=text;b.type='button';b.onclick=action;return b;
   }
+  let expanded=false;
+  function sizePanel(overlay) {
+    const height=overlay.offsetHeight;
+    document.body.style.setProperty('--maya-clearance',height+115+'px');
+    const reportPanel=$('ov560');
+    if(reportPanel) reportPanel.style.bottom=height+80+'px';
+  }
   renderSecretaryTour=function() {
     drawTour();
     const overlay=$('secretaryOverlay');
@@ -286,6 +294,33 @@
       const hide=controls.querySelector('[onclick*="tourWords"]');
       hide?.remove();
     }
+    const toggle=button(expanded?'Collapse':'More',()=>{
+      expanded=!expanded;
+      renderSecretaryTour();
+      $('maya-expand')?.focus({preventScroll:true});
+    });
+    toggle.id='maya-expand';
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.setAttribute('aria-label',expanded?'Collapse tour controls':'Show tour controls and captions');
+    overlay.classList.toggle('maya-mini',!expanded);
+    if(expanded) overlay.querySelector('.dockhead5171').insertBefore(toggle,overlay.querySelector('.dockx5171'));
+    else {
+      const bar=document.createElement('div');
+      bar.className='maya-mini-bar';
+      const info=document.createElement('div');
+      const title=document.createElement('small');
+      title.textContent='Maya · '+(secretaryTour.index+1)+' / '+chapters.length;
+      info.append(title,route);
+      bar.append(info);
+      if(run.audio) {
+        pause.textContent=secretaryTour.paused?'Resume':'Pause';
+        bar.append(pause);
+        row.hidden=true;
+      } else overlay.querySelector('.dockwords5171').classList.add('open');
+      bar.append(toggle,overlay.querySelector('.dockx5171'));
+      overlay.prepend(bar);
+      overlay.classList.toggle('maya-speaking',run.audio);
+    }
     clearTimeout(retry);
     retry=setTimeout(paint,0);
   };
@@ -303,6 +338,8 @@
   const stop=stopSecretaryTour;
   stopSecretaryTour=function() {
     reset();
+    expanded=false;
+    document.body.style.removeProperty('--maya-clearance');
     if (saved) {
       $('date').value=saved.date;
       foodPage=saved.food;
@@ -383,7 +420,19 @@
     #secretaryOverlay.dock5171{z-index:2010;max-height:55dvh;overflow:auto}
     #secretaryOverlay .dockbtns5171 button{font-size:13px;padding:5px;min-width:0}
     #secretaryOverlay .dockwords5171.open{max-height:10vh;margin:5px 0}
-    body.touring5171 #app,body.touring5171 #ov560{padding-bottom:65vh}
+    body.touring5171 #app{padding-bottom:var(--maya-clearance,320px)}
+    body.touring5171 #ov560{padding-bottom:60px}
+    #secretaryOverlay.dock5171.maya-mini{padding:5px 8px;border-radius:15px}
+    #secretaryOverlay.maya-mini :is(.dockhead5171,.dockbtns5171,.dockbar5171),
+    #secretaryOverlay.maya-speaking :is(.maya-controls,.dockwords5171){display:none!important}
+    .maya-mini-bar{display:flex;align-items:center;gap:5px}
+    .maya-mini-bar>div{flex:1;min-width:0}
+    .maya-mini-bar small{display:block;color:#afc0b2;font-size:11px;line-height:14px}
+    .maya-mini-bar #maya-route{font-size:13px;line-height:16px;margin:0;overflow-wrap:anywhere}
+    #secretaryOverlay .maya-mini-bar button,#secretaryOverlay #maya-expand{flex:none;width:auto;min-width:36px;min-height:40px;margin:0;padding:4px 8px;font-size:13px}
+    #secretaryOverlay .maya-mini-bar .dockx5171{height:40px}
+    #secretaryOverlay.maya-mini .maya-controls{margin-bottom:0}
+    @media(max-height:500px){#secretaryOverlay.dock5171.maya-mini{max-height:44dvh}}
     @media(prefers-reduced-motion:reduce){#nav button.tour572{animation:none!important}}
   </style>`);
   setupFinish596 = function () {
