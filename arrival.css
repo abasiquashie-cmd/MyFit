@@ -1,0 +1,44 @@
+body:has(#app .orientation-shell) main>section[role=status],
+body:has(.arrival) main>header,
+.orientation-shell:has(.arrival)>:not(.arrival){display:none!important}
+body:has(.arrival) main,body:has(.arrival) #app,body.fresh67 main #app .orientation-shell:has(.arrival),#app .orientation-shell:has(.arrival){
+  margin:0 auto!important;padding:0!important;border:none!important;width:100%;max-width:850px
+}
+.arrival{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;min-height:100dvh;overflow:hidden;background:#081510;color:white;padding: max(18px,env(safe-area-inset-top)) 6% max(14px,env(safe-area-inset-bottom));box-sizing:border-box}
+.entry-art,.entry-doors,.entry-doors:before,.entry-doors:after{position:absolute;inset:0;pointer-events:none}
+.entry-art{z-index:-2;background:linear-gradient(#04100db0,transparent 24%,transparent 41%,#081510e8 68%,#081510 87%),var(--myfit-lobby) 83% top/auto 81% no-repeat}
+.entry-doors{z-index:-1}
+.entry-doors:before,.entry-doors:after{content:"";width:50%;background:linear-gradient(115deg,#0e231c,#294639 48%,#13271f 49%,#081510);box-shadow:inset -2px 0 #a5ef91}
+.rolling .entry-doors:before,.rolling .entry-doors:after{animation:openStudio 1.55s .24s cubic-bezier(.65,0,.2,1) both}
+.entry-doors:after{left:50%;--direction:101%;box-shadow:inset 2px 0 #a5ef91}
+@keyframes openStudio{to{transform:translateX(var(--direction,-101%))}}
+.entry-bar,.entry-tools{display:flex;align-items:center;justify-content:space-between}
+.entry-bar{position:relative;z-index:2}
+.entry-bar strong{font-size:27px;letter-spacing:-1.6px}
+.arrival span,.entry-copy small{color:#adf697}
+.arrival .entry-bar>details{position:absolute;right:0;top:0;background:#071610df;border-radius:21px;padding:0 15px;margin:0;max-width:85%}
+.arrival summary,.arrival button{display:block;margin:0;border:0;background:transparent;color:white;font:600 14px system-ui;padding:12px 3px;min-height:44px;width:auto;cursor:pointer}
+.arrival summary:after{display:none}
+.entry-copy{max-width:510px}
+.entry-copy small{font:700 11px system-ui;letter-spacing:1.6px}
+.entry-copy h1{font-size:clamp(30px,8.7vw,48px);line-height:1.08;letter-spacing:-1.5px;color:white;margin:10px 0}
+.entry-copy p{font-size:16px;line-height:1.4;color:#edf6ef;margin:0 0 18px}
+.arrival .begin{background:#a5ef91;color:#071610;width:100%;border-radius:16px;font-size:18px;min-height:54px}
+.entry-tools{margin-top:6px}
+@keyframes enterStudio{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:no-preference){
+.rolling .entry-copy>*{animation:enterStudio .65s .65s both}
+.rolling .entry-copy p{animation-delay:.95s}
+.rolling .entry-copy button.begin,.rolling .entry-tools{animation-delay:1.16s}
+}
+@media(prefers-reduced-motion:reduce){.entry-doors{display:none}}
+@media(min-aspect-ratio:3/4){
+.entry-art{background:linear-gradient(90deg,#081510 5%,#081510ce 39%,transparent 77%),var(--myfit-lobby) 78% center/cover}
+.entry-copy{width:55%}
+}
+@media(max-height:480px){
+.arrival{padding-block:8px}
+.entry-copy h1{font-size:28px;margin:4px 0}
+.entry-copy p{font-size:14px;margin-bottom:8px}
+}
+.arrival:not(.rolling) .entry-doors{display:none}
