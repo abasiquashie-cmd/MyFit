@@ -3018,7 +3018,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   }
 
   /* ---------- 2 + 3. live workout: screen awake, resume after sleep ---------- */
-  var KEY = 'myfit-live-session-v1', lock = null, want = false;
+  var KEY = 'myfit-live-session-v1:' + (typeof activeProfileId !== 'undefined' ? activeProfileId : 'original'), lock = null, want = false;
+  try { localStorage.removeItem('myfit-live-session-v1'); } catch (e) { }
   function live() { try { return entryMode === 'live'; } catch (e) { return false; } }
   function wake(on) {
     want = on;
