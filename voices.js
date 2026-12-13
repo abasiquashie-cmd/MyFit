@@ -16,6 +16,9 @@ window.MYFIT_VOICES = {
   // MyFit Pro (trainer connection). Leave empty to keep the feature hidden. Paste your MyFit Pro server address (ends in .workers.dev).
   pro: {server: 'https://myfit-pro.abasi-quashie.workers.dev'},
 
+  // Smart coach chat (optional). Paste your myfit-ai Worker address (ends in .workers.dev). Empty = hidden, simple answers only. See ai/SETUP.md
+  ai: {server: ''},
+
   // Live voices (optional, needs your voice server): see voice-server/SETUP-VOICES.md
   server: '',
 
