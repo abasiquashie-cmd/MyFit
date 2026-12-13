@@ -23,17 +23,42 @@
     }
     return recent.get(key);
   }
+  // Shared wording in the recorded scripts. Untranscribed live clips are
+  // untagged: a source bank alone doesn't tell us which words were spoken.
+  const phrases={
+    marcus:{
+      'm:personal-best':'hold up','p:personal-best':'hold up',
+      'halfway-1':'stay on it','halfway-2':'stay on it',
+      'last-reps-1':'last few','last-reps-3':'last few'
+    },
+    adrian:{
+      'p:last-set':'mate','p:return-after-break':'mate','p:ten':'mate',
+      'm:workout-start':'alright','halfway-2':'alright'
+    },
+    simone:{
+      'm:last-set':'last set now','p:last-set':'last set now',
+      'halfway-3':'rhythm','last-reps-2':'rhythm'
+    },
+    leah:{
+      'm:personal-best':'lovely','m:return-after-break':'lovely','halfway-3':'lovely'
+    },
+    mason:{'halfway-1':'check your','last-reps-1':'check your'},
+    priya:{'halfway-3':'take a moment','m:full-finish':'take a moment'},
+    carlos:{'p:personal-best':'look at','halfway-3':'look at'},
+    jasmine:{'p:return-after-break':'groove','last-reps-2':'groove'},
+    kenji:{'m:workout-start':'moment','halfway-1':'moment'},
+    rosa:{'p:last-set':'one set','last-reps-2':'one set'}
+  };
   function select(coach, event, choices) {
     const h=historyFor(coach);
     const log=h.order[event]||[];
-    // Keep distinctive forms of address apart, even across different events.
-    const tag = key => coach==='adrian' && ['p:last-set','p:return-after-break','p:ten'].includes(key)
-      ? 'mate' : coach==='marcus' && key.startsWith('l:') ? 'brooklyn' :
-        coach==='simone' && key.startsWith('l:') ? 'island' : '';
+    const tag=key=>phrases[coach]?.[key]||'';
+    // Avoid the previous clip first, then favour the least recently heard
+    // phrase. A two-clip group must still rotate if both contain a tag.
     const free=choices.filter(k=>k!==log.at(-1));
-    const fresh=free.filter(k=>!tag(k)||!h.last.includes(tag(k)));
-    const pool=fresh.length?fresh:free.length?free:choices;
-    const key=pool.slice().sort((a,b)=>log.indexOf(a)-log.indexOf(b))[0];
+    const pool=free.length?free:choices;
+    const recency=k=>tag(k)?h.last.lastIndexOf(tag(k)):-1;
+    const key=pool.slice().sort((a,b)=>recency(a)-recency(b)||log.indexOf(a)-log.indexOf(b))[0];
     return {key, played(){
       h.order[event]=log.filter(k=>k!==key).concat(key).slice(-10);
       h.last=h.last.concat(tag(key)).slice(-3);
@@ -54,7 +79,7 @@
   function chooseLive(coach,cue){
     const group=cue.replace(/-(a|b)$/,'');
     let options=liveGroups[group];
-    if(group==='ten' && coach==='marcus')options=['m:ten','p:ten'];
+    if(group==='ten')options=coach==='marcus'?['m:ten','p:ten']:['p:ten'];
     if(!options)return null;
     if(coach==='marcus' && group==='last-set')options=options.concat('m:last-set-2','m:last-set-3','m:last-set-4');
     if(coach==='marcus' && group==='personal-best')options=options.concat('m:personal-best-2','m:personal-best-3');
