@@ -1,0 +1,26 @@
+/* MyFit 5.88.0 polish */
+/* setup: one big card (Dashboard), one slim bar elsewhere, no third repeat */
+body.pl-setup-note #app > .slim538 { display: none !important; }
+#app > .fresh67-note.pl-mini { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 0; line-height: 0; }
+#app > .fresh67-note.pl-mini b { font-size: 18px; line-height: 1.25; flex: 1; margin: 0; }
+#app > .fresh67-note.pl-mini .btns { margin: 0; display: flex; }
+#app > .fresh67-note.pl-mini .btns button.alt { display: none; }
+#app > .fresh67-note.pl-mini .btns button { min-height: 48px; font-size: 17px; padding: 0 18px; }
+/* "About this tab" as a ? in the header */
+details.tip538.pl-tip:not([open]) { display: none !important; }
+#plHelp { min-width: 48px; min-height: 48px; border-radius: 50%; border: 2px solid #a5ef91; background: #1b2721; color: #a5ef91; font-size: 24px; font-weight: 800; padding: 0; margin: 0 8px 0 auto; cursor: pointer; }
+header #plHelp + #activeProfileButton { margin-left: 0; }
+header { display: flex; align-items: center; }
+header > div:first-child { flex: 1; min-width: 0; }
+/* coach tab */
+#coach-followup > div:empty { display: none; }
+details.pl-voice { margin-top: 12px; border: 1px solid #2c3a32; border-radius: 16px; background: #1b2721; }
+details.pl-voice > summary { min-height: 52px; display: flex; align-items: center; padding: 0 16px; font-size: 18px; font-weight: 700; cursor: pointer; }
+details.pl-voice > :not(summary) { margin-left: 16px; margin-right: 16px; }
+details.pl-voice > :last-child { margin-bottom: 16px; }
+details.pl-voice > button { margin-top: 8px; margin-right: 8px; min-height: 48px; }
+/* one button size */
+#app button.alt, #app .tools517 button { min-height: 48px; border-radius: 14px; }
+/* coach bubble stays out of the way */
+#ask517 { transition: opacity .25s; }
+body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
