@@ -10,6 +10,7 @@
   let session = null;
   let lastSpeech = 0;
   let alternate = 0;
+  const lastAutomatic = new Map();
   const varied = new Set([
     'warmup', 'last-set', 'exercise-swap', 'milestone', 'effort-high',
     'workday-checkin', 'short-start', 'short-finish', 'full-finish', 'return-after-break'
@@ -133,18 +134,32 @@
     if (!coach || (!manual && !coachPrefs().voice) || document.hidden ||
         secretaryTour || pending || !player513.paused || window.speechSynthesis?.speaking) return false;
     if (!manual && Date.now() - lastSpeech < 5500) return false;
+    const eventKey=JSON.stringify([activeProfileId,coach,cue]);
+    if(!manual && Date.now()-(lastAutomatic.get(eventKey)||0)<120000 &&
+       ['rest','humour','effort-high','personal-best','last-set','exercise-swap'].includes(cue))return false;
     pending = true;
     const profile = activeProfileId;
     const turn = voiceTurn513;
     const clip = varied.has(cue) ? cue + '-' + intensityBand() : cue;
     const replacement=['personal-best','effort-high','last-set','return-after-break','ten','humour'].includes(cue);
     const fallback=cue==='ten'?'milestone':cue==='humour'?'rest':clip;
-    (replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip)).then((mp3) => {
+    const choice=window.coachMoments?.chooseLive(coach,cue);
+    const original=()=>replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip);
+    const source=choice?.key.slice(2);
+    const request=!choice?original():choice.key.startsWith('m:')?coachMoments.clip(coach,source):
+      choice.key.startsWith('p:')?pilotClip(coach,source):getClip(coach,source==='band'?clip:source);
+    let used=choice;
+    request.catch(()=>null).then(mp3=>{
+      if(mp3||!choice)return mp3;
+      used=null;
+      return original();
+    }).then((mp3) => {
       if (!mp3 || profile !== activeProfileId || coach !== coachKey() ||
           voiceTurn513 !== turn || !player513.paused || document.hidden || secretaryTour ||
           (!manual && !coachPrefs().voice)) return;
       lastSpeech = Date.now();
-      playClip513(mp3, turn).catch(() => {});
+      if(!manual)lastAutomatic.set(eventKey,lastSpeech);
+      playClip513(mp3, turn).then(()=>used?.played()).catch(() => {});
     }).catch(() => {}).finally(() => { pending = false; });
     return true;
   }
@@ -236,7 +251,9 @@
         strengthSets(row).length || Number(row.r.sets) > 0).map((row) => row.date));
       const milestones = S.coachAudioMilestones || [];
       const count = days.size;
+      const owner=activeProfileId, trainer=coachKey();
       const oldWay = () => {
+        if(owner!==activeProfileId || trainer!==coachKey() || tab!=='WorkoutRecap')return;
         if (days.has(today()) && [10, 25, 50, 100].includes(count) &&
             !milestones.includes(count) && speak(count===10?'ten':'milestone')) {
           S.coachAudioMilestones = [...milestones, count];
