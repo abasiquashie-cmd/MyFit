@@ -1,4 +1,4 @@
-// MyFit 5.83.0: shop on your own cycle (every week, every 2 weeks, twice a month or monthly).
+// MyFit 5.83.0 (5.84.0: topupBag for My kitchen): shop on your own cycle (every week, every 2 weeks, twice a month or monthly).
 // - "How often do you shop?" card (new profiles), and a Shopping chip in Groceries to change it any time.
 // - Groceries gets a "2 weeks" (or "Half month") tab that covers the whole cycle.
 // - Fresh top-up: fragile food needed in the second week is listed for a quick shop halfway.
@@ -200,6 +200,7 @@
       if (on) m[n] = 1; else delete m[n];
       S.topup582[k] = m; save(); render();
     },
+    topupBag: function () { return lastTopup; },
     freeze: function () { sheet517(freezeHtml()); },
     thawed: function (k) { S.thaw582 = S.thaw582 || {}; S.thaw582[k] = 1; save(); render(); }
   };
