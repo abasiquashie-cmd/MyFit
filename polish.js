@@ -1,4 +1,4 @@
-/* MyFit 5.88.1 polish layer: removes duplicate prompts/controls found in the Dec 13 design review.
+/* MyFit 5.88.2 polish layer: removes duplicate prompts/controls found in the Dec 13 design review.
    Every feature stays reachable; this only hides repeats, regroups, and renames. */
 (function () {
   'use strict';
@@ -148,19 +148,52 @@
     clearTimeout(st); st = setTimeout(function () { document.body.classList.remove('pl-scrolling'); }, 700);
   }, { passive: true });
 
-  /* 9. Eggs show as whole eggs next to the grams (a large egg is about 50 g). */
+  /* 9. Eggs and meat show as pieces next to the grams (a large egg is about 50 g). */
+  var CHK = [170, 'chicken breast', 'chicken breasts'], THI = [100, 'chicken thigh', 'chicken thighs'],
+      CHP = [150, 'pork chop', 'pork chops'], STK = [170, 'steak', 'steaks'], FSH = [150, 'fish fillet', 'fish fillets'];
+  var MEAT = {
+    'chicken breast': CHK, 'grilled chicken breast': CHK, 'fried chicken breast': CHK,
+    'chicken thighs skin on': THI, 'chicken thighs skinless': THI, 'breaded fried chicken thighs': THI, 'unbreaded fried chicken thighs': THI,
+    'chicken wings': [40, 'chicken wing', 'chicken wings'], 'chicken drumsticks': [110, 'chicken drumstick', 'chicken drumsticks'],
+    'pork chop': CHP, 'fried pork chop': CHP, 'steak': STK, 'beef steak': STK,
+    'salmon': [150, 'salmon fillet', 'salmon fillets'], 'cod': [150, 'cod fillet', 'cod fillets'],
+    'cooked fish': FSH, 'grilled fish': FSH, 'fried fish': FSH, 'breaded fried fish': FSH,
+    'smoked salmon': [30, 'slice of smoked salmon', 'slices of smoked salmon'],
+    'sausage': [75, 'sausage', 'sausages'], 'hot dog': [50, 'hot dog', 'hot dogs'], 'beef patty': [115, 'beef patty', 'beef patties'],
+    'shrimp': [15, 'shrimp', 'shrimp'], 'fried shrimp': [15, 'shrimp', 'shrimp'],
+    'bacon': [8, 'slice of bacon', 'slices of bacon'], 'turkey bacon': [10, 'slice of turkey bacon', 'slices of turkey bacon'],
+    'peameal bacon': [30, 'slice of peameal bacon', 'slices of peameal bacon'], 'sliced ham': [28, 'slice of ham', 'slices of ham'],
+    'sardines': [90, 'can of sardines', 'cans of sardines'], 'tuna': [110, 'can of tuna', 'cans of tuna']
+  };
+  var LB = { 'lean ground beef': 1, 'ground pork': 1, 'ground turkey': 1, 'lamb': 1, 'pork tenderloin': 1, 'cooked goat meat': 1 };
+  var QF = [[0, ''], [1 / 8, '⅛'], [1 / 4, '¼'], [1 / 3, '⅓'], [1 / 2, '½'], [2 / 3, '⅔'], [3 / 4, '¾'], [1, '']];
+  function lbText(g) {
+    var q = g / 454, w = Math.floor(q), f = q - w;
+    var best = QF.reduce(function (a, b) { return Math.abs(f - b[0]) < Math.abs(f - a[0]) ? b : a; });
+    if (best[0] === 1) { w += 1; best = QF[0]; }
+    var t = [w || '', best[1]].filter(Boolean).join(' ');
+    return t ? 'about ' + t + ' lb' : null;
+  }
+  function pieceText(name, g) {
+    var k = String(name).trim().toLowerCase();
+    if (/^(large |medium |extra large )?(fried |scrambled |poached |boiled |hard[- ]boiled |soft[- ]boiled )?eggs?$/.test(k)) {
+      var e = Math.max(1, Math.round(g / 50)); return e + (e === 1 ? ' egg' : ' eggs');
+    }
+    var m = MEAT[k];
+    if (m) { var n = Math.max(1, Math.round(g / m[0])); return 'about ' + n + ' ' + (n === 1 ? m[1] : m[2]); }
+    if (LB[k]) return lbText(g);
+    return null;
+  }
   if (typeof recipeMeasure === 'function') {
-    var eggBase = recipeMeasure;
+    var pieceBase = recipeMeasure;
     recipeMeasure = function (name, grams, mode) {
-      var out = eggBase.apply(this, arguments);
+      var out = pieceBase.apply(this, arguments);
       try {
-        var g = +grams;
-        if (/^(large |medium |extra large )?(fried |scrambled |poached |boiled |hard[- ]boiled |soft[- ]boiled )?eggs?$/i.test(String(name).trim()) && g > 0) {
-          var n = Math.max(1, Math.round(g / 50)), t = n + (n === 1 ? ' egg' : ' eggs');
-          return mode === 'kitchen' ? t : out + '\n' + t;
-        }
+        var g = +grams, t = g > 0 ? pieceText(name, g) : null;
+        if (t) return mode === 'kitchen' ? t : out + '\n' + t;
       } catch (e) { /* keep the grams */ }
       return out;
     };
   }
+  window.pieces588 = { text: pieceText };
 })();
