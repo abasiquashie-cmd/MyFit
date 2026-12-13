@@ -2,7 +2,7 @@
    - Workout cues: last reps (before the final set of a move), halfway, rest 10 seconds left, hold 10 seconds left.
    - Sunday recap: extra wins, one focus and a closing line, added to the pilot's recap (plays only when you tap Play).
    - Milestones: first month, 25/50/100/250 workouts, 4 and 12 weeks in a row, and goal weight reached.
-   Clips live in voice/moments/ as three small packed files per coach (cues, recap, milestones), each downloaded
+   Clips live in voice/moments/ as a single indexed file per coach, each downloaded
    only when first needed. If a clip is missing the feature stays silent, so this is safe to ship before recording. */
 (function () {
   'use strict';
@@ -12,7 +12,55 @@
   var indexP = null;
   var banks = {};
   var lastPlay = 0;
-  var lastVariant = {};
+  // Local listening history, independent for each profile and coach. Advance only on playback.
+  const recent = new Map();
+  function historyFor(coach) {
+    const key = profileStorageKey('myfit-voice-rotation-v1') + ':' + coach;
+    if (!recent.has(key)) {
+      let state;
+      try { state = JSON.parse(localStorage.getItem(key)); } catch {}
+      recent.set(key, {key, order:state?.order||{}, last:state?.last||[]});
+    }
+    return recent.get(key);
+  }
+  function select(coach, event, choices) {
+    const h=historyFor(coach);
+    const log=h.order[event]||[];
+    // Keep distinctive forms of address apart, even across different events.
+    const tag = key => coach==='adrian' && ['p:last-set','p:return-after-break','p:ten'].includes(key)
+      ? 'mate' : coach==='marcus' && key.startsWith('l:') ? 'brooklyn' :
+        coach==='simone' && key.startsWith('l:') ? 'island' : '';
+    const free=choices.filter(k=>k!==log.at(-1));
+    const fresh=free.filter(k=>!tag(k)||!h.last.includes(tag(k)));
+    const pool=fresh.length?fresh:free.length?free:choices;
+    const key=pool.slice().sort((a,b)=>log.indexOf(a)-log.indexOf(b))[0];
+    return {key, played(){
+      h.order[event]=log.filter(k=>k!==key).concat(key).slice(-10);
+      h.last=h.last.concat(tag(key)).slice(-3);
+      try { localStorage.setItem(h.key,JSON.stringify({order:h.order,last:h.last})); } catch {}
+    }};
+  }
+
+  const liveGroups={
+    'workout-start':['m:workout-start','l:workout-start-a','l:workout-start-b'],
+    'resume':['l:resume-a','l:resume-b'],
+    'rest':['m:rest','l:rest'],
+    'personal-best':['m:personal-best','p:personal-best','l:personal-best'],
+    'last-set':['m:last-set','p:last-set','l:band'],
+    'effort-high':['m:effort-high','p:effort-high','l:band'],
+    'full-finish':['m:full-finish','l:band'],
+    'return-after-break':['m:return-after-break','p:return-after-break','l:band']
+  };
+  function chooseLive(coach,cue){
+    const group=cue.replace(/-(a|b)$/,'');
+    let options=liveGroups[group];
+    if(group==='ten' && coach==='marcus')options=['m:ten','p:ten'];
+    if(!options)return null;
+    if(coach==='marcus' && group==='last-set')options=options.concat('m:last-set-2','m:last-set-3','m:last-set-4');
+    if(coach==='marcus' && group==='personal-best')options=options.concat('m:personal-best-2','m:personal-best-3');
+    return select(coach,group,options);
+  }
+
 
   /* Remember when any coach audio last started, so moments never stack on top of other cues. */
   var rawPlay = playClip513;
@@ -23,15 +71,15 @@
   function freq() { return coachPrefs().frequency || 'regular'; }
 
   function bankOf(id) {
-    if (/^(last-reps|halfway|rest-10|hold-10)/.test(id)) return 'cues';
+    if (/^(workouts-|weeks-|month-|goal-weight)/.test(id)) return 'mile';
     if (/^(win-|focus-|closing)/.test(id)) return 'recap';
-    return 'mile';
+    return 'cues';
   }
 
   function getIndex() {
     if (!indexP) indexP = clipBlob514(new URL('index.json', base).href)
       .then(function (b) { return b.text(); }).then(JSON.parse)
-      .catch(function () { return {}; });
+      .catch(function () { indexP = null; return {}; });
     return indexP;
   }
 
@@ -40,7 +88,7 @@
   async function clip(coach, id) {
     var idx = await getIndex();
     if (!has(idx, coach, id)) return null;
-    var bank = bankOf(id), key = coach + '-' + bank;
+    var bank = bankOf(id), key = coach;
     if (!banks[key]) {
       banks[key] = clipBlob514(new URL(key + '.bin', base).href).catch(function () { delete banks[key]; return null; });
     }
@@ -65,17 +113,18 @@
     if (!coach || !calm()) return false;
     if (Date.now() - lastPlay < (opts.gap || 0) * 1000) return false;
     var profile = activeProfileId, turn = voiceTurn513;
-    var blob = await clip(coach, id);
+    var choice = typeof id==='string'?null:id;
+    var blob = await clip(coach, choice?choice.key:id);
     if (!blob || profile !== activeProfileId || coach !== coachKey() || turn !== voiceTurn513 || !calm()) return false;
-    playClip513(blob, turn).catch(function () {});
+    if (Date.now()-lastPlay<(opts.gap||0)*1000 || (opts.valid && !opts.valid()))return false;
+    try { await playClip513(blob,turn); } catch { return false; }
+    if(profile!==activeProfileId || turn!==voiceTurn513 || coach!==coachKey())return false;
+    if(choice)choice.played();
     return true;
   }
 
-  function variant(base, n) {
-    var k = Math.floor(Math.random() * n) + 1;
-    if (n > 1 && k === lastVariant[base]) k = (k % n) + 1;
-    lastVariant[base] = k;
-    return base + '-' + k;
+  function variant(base,n) {
+    return select(coachKey(),base,Array.from({length:n},(_,i)=>base+'-'+(i+1)));
   }
 
   /* ---------- Workout cues ---------- */
@@ -117,7 +166,7 @@
       var left = restUntil - Date.now();
       if (freq() === 'full' && left <= 10500 && left > 8500 && session.restTen !== restUntil) {
         session.restTen = restUntil;
-        play('rest-10', { gap: 8 });
+        const end=restUntil; play('rest-10', {gap:8,valid:()=>entryMode==='live' && restUntil===end && end-Date.now()>8400});
       }
       if (left <= 0 && left > -4000 && session.restCued !== restUntil) {
         session.restCued = restUntil;
@@ -199,17 +248,18 @@
     var need = week.total > 0 ? week.total : 2;
     var done = weekDays(week.end) >= need && week.total > 0;
     var wins = [];
-    if (week.cues.indexOf('sessions') >= 0) wins.push('sessions');
+    if (week.cues.indexOf('sessions') >= 0) wins.push(coach==='marcus' && ab===2?'m:sessions-2':'sessions');
     if (done && weekDays(addDays518(week.end, -7)) >= need) wins.push(m('win-streak'));
     if (beatBest(week.end)) wins.push(m('win-best'));
     if (stretchDays(week.end) > 0) wins.push(m('win-cardio'));
     if (week.food >= 6) wins.push(m('win-food'));
     wins = wins.filter(Boolean).slice(0, 2);
-    var keys = ['sunday'].concat(wins);
+    const opens=coach==='marcus'?['sunday','m:sunday','m:sunday-2','m:sunday-3']:['sunday','m:sunday'];
+    var keys = [opens[Math.floor(Date.parse(week.end)/6048e5)%opens.length]].concat(wins);
     var focus;
-    if (week.cues.indexOf('meals') >= 0) focus = 'meals';
+    if (week.cues.indexOf('meals') >= 0) focus = ab===2?'m:meals':'meals';
     else if (week.total > 0 && week.food === 0) focus = m('focus-meals');
-    else if (week.total === 0) focus = 'plan';
+    else if (week.total === 0) focus = ab===2?'m:plan':'plan';
     else if (!done) focus = m('focus-repeat');
     else if (stretchDays(week.end) === 0) focus = m('focus-cardio');
     else focus = m(Math.floor(Date.parse(week.end) / 6048e5) % 4 < 2 ? 'focus-session' : 'focus-sleep');
@@ -241,7 +291,7 @@
   /* Which milestone (if any) was just earned and not yet heard. Marked done only after it really plays. */
   function pick(count, days) {
     var done = mem().done, d = workoutDays();
-    if ([250, 100, 50, 25].indexOf(count) >= 0 && !done['w' + count]) return 'workouts-' + count;
+    if ([250,100,50,25].includes(count) && !done['w'+count] && !(S.coachAudioMilestones||[]).includes(count)) return 'workouts-' + count;
     if (streakWeeks() >= 12 && !done.w12) return 'weeks-12';
     if (streakWeeks() >= 4 && !done.w4) return 'weeks-4';
     if (d.length >= 8 && d[0] <= addDays518(today(), -30) && !done.m1) return 'month-1';
@@ -253,8 +303,10 @@
   }
 
   async function playMilestone(id) {
+    const profile=activeProfileId;
     var ok = await play(id, { gap: 0 });
-    if (ok) { mem().done[doneKey(id)] = 1; save(); }
+    if(profile!==activeProfileId)return true;
+    if (ok) { mem().done[doneKey(id)] = 1; if(id==='weeks-12')mem().done.w4=1; save(); }
     return ok;
   }
 
@@ -287,5 +339,5 @@
     return result;
   };
 
-  window.coachMoments = { clip: clip, play: play, recapKeys: recapKeys, pick: pick, playMilestone: playMilestone };
+  window.coachMoments = { chooseLive:chooseLive, clip: clip, play: play, recapKeys: recapKeys, pick: pick, playMilestone: playMilestone };
 })();
