@@ -8,8 +8,8 @@
   if (window.__keto580 || typeof foods === 'undefined' || typeof recipes === 'undefined') return;
   window.__keto580 = 1;
   // [name, kcal, protein, carbs, fat (per 100 g), one-piece grams, usual portion grams, aliases]
-  var NEW_FOODS = [["cauliflower", 25, 1.9, 5, 0.3, 500, 100, "cauliflower|cauliflower rice|riced cauliflower"], ["asparagus", 20, 2.2, 3.9, 0.1, 16, 100, "asparagus"], ["brussels sprouts", 43, 3.4, 9, 0.3, 15, 100, "brussels sprouts|brussel sprouts"], ["kale", 35, 2.9, 4.4, 1.5, 30, 60, "kale"], ["ground turkey", 213, 27.1, 0, 11.6, 100, 120, "ground turkey|turkey mince"], ["pork tenderloin", 143, 26, 0, 3.5, 100, 130, "pork tenderloin|pork loin"], ["lamb", 230, 27, 0, 13, 100, 120, "lamb|lamb chops|leg of lamb|ground lamb"], ["sardines", 208, 24.6, 0, 11.5, 25, 90, "sardines|canned sardines"], ["heavy cream", 340, 2.8, 2.7, 36, 15, 30, "heavy cream|whipping cream|35% cream"], ["swiss cheese", 393, 27, 1.4, 31, 20, 30, "swiss cheese|swiss|emmental|jarlsberg"], ["pork rinds", 544, 61, 0, 31, 14, 28, "pork rinds|chicharrones|pork crackling"], ["pumpkin seeds", 559, 30, 10.7, 49, 10, 30, "pumpkin seeds|pepitas"], ["hemp seeds", 553, 31.6, 8.7, 48.8, 10, 30, "hemp seeds|hemp hearts"], ["pecans", 691, 9.2, 13.9, 72, 5, 30, "pecans|pecan"], ["chicken drumsticks", 216, 27, 0, 11.2, 75, 150, "chicken drumsticks|drumsticks|chicken legs"], ["mustard", 60, 3.7, 5.8, 3.3, 5, 10, "mustard|dijon|dijon mustard"], ["hot sauce", 11, 0.5, 1.8, 0.4, 5, 5, "hot sauce|franks|tabasco"], ["bok choy", 13, 1.5, 2.2, 0.2, 60, 100, "bok choy|baby bok choy|pak choi"], ["arugula", 25, 2.6, 3.7, 0.7, 20, 40, "arugula|rocket"], ["tempeh", 192, 20.3, 7.6, 10.8, 100, 100, "tempeh"], ["skyr", 63, 11, 3.9, 0.2, 150, 175, "skyr|icelandic yogurt"], ["avocado oil", 884, 0, 0, 100, 14, 10, "avocado oil"], ["sauerkraut", 19, 0.9, 4.3, 0.1, 30, 60, "sauerkraut"]];
-  var PRICES = {"cauliflower": 5.5, "asparagus": 9.9, "brussels sprouts": 7.7, "kale": 8.8, "ground turkey": 13.2, "pork tenderloin": 11, "lamb": 24.2, "sardines": 15.4, "heavy cream": 6.6, "swiss cheese": 24.2, "pork rinds": 38.5, "pumpkin seeds": 24.2, "hemp seeds": 33, "pecans": 33, "chicken drumsticks": 7.7, "mustard": 6.6, "hot sauce": 11, "bok choy": 6.6, "arugula": 22, "tempeh": 19.8, "skyr": 9.9, "avocado oil": 19.8, "sauerkraut": 7.7};
+  var NEW_FOODS = [["cauliflower", 25, 1.9, 5, 0.3, 500, 100, "cauliflower|cauliflower rice|riced cauliflower"], ["asparagus", 20, 2.2, 3.9, 0.1, 16, 100, "asparagus"], ["brussels sprouts", 43, 3.4, 9, 0.3, 15, 100, "brussels sprouts|brussel sprouts"], ["kale", 35, 2.9, 4.4, 1.5, 30, 60, "kale"], ["ground turkey", 213, 27.1, 0, 11.6, 100, 120, "ground turkey|turkey mince"], ["pork tenderloin", 143, 26, 0, 3.5, 100, 130, "pork tenderloin|pork loin"], ["lamb", 230, 27, 0, 13, 100, 120, "lamb|lamb chops|leg of lamb|ground lamb"], ["sardines", 208, 24.6, 0, 11.5, 25, 90, "sardines|canned sardines"], ["heavy cream", 340, 2.8, 2.7, 36, 15, 30, "heavy cream|whipping cream|35% cream"], ["swiss cheese", 393, 27, 1.4, 31, 20, 30, "swiss cheese|swiss|emmental|jarlsberg"], ["pork rinds", 544, 61, 0, 31, 14, 28, "pork rinds|chicharrones|pork crackling"], ["pumpkin seeds", 559, 30, 10.7, 49, 10, 30, "pumpkin seeds|pepitas"], ["hemp seeds", 553, 31.6, 8.7, 48.8, 10, 30, "hemp seeds|hemp hearts"], ["pecans", 691, 9.2, 13.9, 72, 5, 30, "pecans|pecan"], ["chicken drumsticks", 216, 27, 0, 11.2, 75, 150, "chicken drumsticks|drumsticks|chicken legs"], ["mustard", 60, 3.7, 5.8, 3.3, 5, 10, "mustard|dijon|dijon mustard"], ["hot sauce", 11, 0.5, 1.8, 0.4, 5, 5, "hot sauce|franks|tabasco"], ["bok choy", 13, 1.5, 2.2, 0.2, 60, 100, "bok choy|baby bok choy|pak choi"], ["arugula", 25, 2.6, 3.7, 0.7, 20, 40, "arugula|rocket"], ["tempeh", 192, 20.3, 7.6, 10.8, 100, 100, "tempeh"], ["skyr", 63, 11, 3.9, 0.2, 150, 175, "skyr|icelandic yogurt"], ["avocado oil", 884, 0, 0, 100, 14, 10, "avocado oil"], ["sauerkraut", 19, 0.9, 4.3, 0.1, 30, 60, "sauerkraut"], ["strawberries", 32, 0.7, 7.7, 0.3, 12, 150, "strawberries|strawberry"], ["raspberries", 52, 1.2, 11.9, 0.7, 4, 125, "raspberries|raspberry"]];
+  var PRICES = {"cauliflower": 5.5, "asparagus": 9.9, "brussels sprouts": 7.7, "kale": 8.8, "ground turkey": 13.2, "pork tenderloin": 11, "lamb": 24.2, "sardines": 15.4, "heavy cream": 6.6, "swiss cheese": 24.2, "pork rinds": 38.5, "pumpkin seeds": 24.2, "hemp seeds": 33, "pecans": 33, "chicken drumsticks": 7.7, "mustard": 6.6, "hot sauce": 11, "bok choy": 6.6, "arugula": 22, "tempeh": 19.8, "skyr": 9.9, "avocado oil": 19.8, "sauerkraut": 7.7, "strawberries": 8.8, "raspberries": 17.6};
   var haveF = new Set(foods.map(function (f) { return f[0]; }));
   NEW_FOODS.forEach(function (f) { if (!haveF.has(f[0])) { foods.push(f); haveF.add(f[0]); } });
   try { if (typeof prices516 === 'object') Object.keys(PRICES).forEach(function (k) { if (prices516[k] == null) prices516[k] = PRICES[k]; }); } catch (e) { /* prices optional */ }
@@ -93,11 +93,23 @@
     15
    ],
    [
+    "strawberries",
+    30
+   ],
+   [
+    "raspberries",
+    25
+   ],
+   [
+    "blueberries",
+    15
+   ],
+   [
     "cinnamon",
     1
    ]
   ],
-  "Spoon the thick yogurt into a bowl. Toast the pecans in a dry pan for 2 to 3 minutes until fragrant, then chop. Top the yogurt with hemp hearts, pecans and a dusting of cinnamon. No sugar needed: the toasted nuts bring the sweetness.",
+  "Spoon the thick yogurt into a bowl. Toast the pecans in a dry pan for 2 to 3 minutes until fragrant, then chop. Top the yogurt with a small handful of sliced strawberries, raspberries and blueberries, then the hemp hearts, pecans and a dusting of cinnamon. No sugar needed: the berries and toasted nuts bring the sweetness.",
   [
    "Breakfast",
    "Snack"
