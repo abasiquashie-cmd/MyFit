@@ -101,6 +101,31 @@
     if(offset+size>bank.size)throw Error('Incomplete coach audio');
     return bank.slice(offset,offset+size,'audio/mpeg');
   }
+  function nextReply(pref,key){
+    return pref.replyHistory?.[key]===1?2:1;
+  }
+  // One voluntary commitment per profile. A missing entry says nothing about eating.
+  function mealFollowup(goal,date,meals,coach){
+    if(!goal || goal<addDays518(date,-6) || goal>addDays518(date,1))return null;
+    if(goal>date)return {text:'Tomorrow’s plan · Log one meal on '+goal+'.'};
+    const logged=!!meals?.[goal]?.length;
+    const lines={
+      marcus:['One in the books. That’s how you back it up.','What’s the move? Pick the easiest meal to log.'],
+      adrian:['You called it and followed through. Nicely done.','Fancy a quick one? Snap your next plate.'],
+      simone:['You kept your word. Give yourself some credit.','One plate at a time. Which one works for you?'],
+      mason:['Target met. One meal was enough.','Keep the target small. One entry will do.'],
+      rosa:['You made time for yourself. I love that.','Which meal would be easiest to remember?'],
+      priya:['You found a moment that worked. What helped?','Could you pair logging with a routine you already have?'],
+      carlos:['You came through! Let’s build on that.','Let’s make it easy. What’s a meal you know by heart?'],
+      jasmine:['There it is! You showed up for yourself.','Quick win up for grabs. Which meal gets the spotlight?'],
+      kenji:['One small promise kept. Take a moment to notice it.','Choose a familiar meal. Begin there.'],
+      leah:['I’m glad you made a little space for that.','Would a photo feel easier today?']
+    };
+    const pair=lines[coach]||['Goal met.','Try one meal.'];
+    if(logged)return {text:goal+' · Meal logged. '+pair[0],done:true};
+    if(goal<date)return {text:goal+' · No entry found. Want to try again tomorrow?'};
+    return {text:'Today · No meal logged yet. '+pair[1],prompt:true};
+  }
   function conversation(area,week) {
     const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
     const section=document.createElement('section');
@@ -131,13 +156,16 @@
         stop();
         if(pending||!player513.paused||!coachPrefs().voice||window.speechSynthesis?.speaking)return;
         const key=coach+'-'+topic;
-        const next=pref.replyHistory?.[key]===1?2:1;
+        const next=nextReply(pref,key);
         const request={turn:voiceTurn513,btn};
         playing=request;btn.textContent='Stop';
         try{
-          const audio=await responseClip(coach,topic+next);
+          const audio=topic==='focus-meals'
+            ? await window.coachMoments?.clip(coach,topic+'-'+next)
+            : await responseClip(coach,topic+next);
+          if(!audio)throw Error('Missing reply');
           if(playing!==request||!valid()||voiceTurn513!==request.turn||!player513.paused||
-             !coachPrefs().voice||S.checkin518?.[date]?.ache==='Pain')return;
+             !coachPrefs().voice||S.recovery?.[date]?.pain||S.checkin518?.[date]?.ache==='Pain')return;
           const remember=()=>{
             if(valid()&&playing===request&&voiceTurn513===request.turn){
               (coachPrefs().replyHistory??={})[key]=next;save();
@@ -187,9 +215,10 @@
     const advice=el(section,'div','');advice.style.cssText='display:grid;gap:8px';
     function change(value){
       stop();
-      const previous=pref.mealFeedback;
+      const previous=pref.mealFeedback,goal=pref.mealGoal;
+      delete pref.mealGoal;
       pref.mealFeedback=value?{...previous,[week.end]:value}:{};
-      if(!save()){pref.mealFeedback=previous;select.value=previous?.[remembered]||'Choose a reason';return;}
+      if(!save()){pref.mealGoal=goal;pref.mealFeedback=previous;select.value=previous?.[week.end]||previous?.[remembered]||'Choose a reason';return;}
       drawAdvice(value?week.end:null);
     }
     function drawAdvice(day){
@@ -199,9 +228,28 @@
       if(!value)return;
       const [topic,tip,link,page,part]=types[value];
       el(advice,'small','From your check-in · week ending '+day);
-      el(advice,'p',tip);
-      listen(advice,topic);
+      const tracking=topic==='busy'||topic==='forgot';
+      const follow=tracking&&mealFollowup(pref.mealGoal,date,S.meals,coach);
+      function setGoal(goal){
+        stop();
+        const old=pref.mealGoal,previous=pref.mealFeedback;
+        if(goal)pref.mealFeedback={...previous,[week.end]:value};
+        pref.mealGoal=goal;
+        if(!save()){
+          pref.mealGoal=old;pref.mealFeedback=previous;
+          el(advice,'small','Couldn’t save that change. Please try again.');
+          return;
+        }
+        drawAdvice(goal?week.end:day);
+      }
+      el(advice,'p',follow?follow.text:tip);
+      if(!follow)listen(advice,topic);
+      else if(follow.prompt)listen(advice,'focus-meals');
       action(advice,link,()=>go(page,part));
+      if(tracking&&(!follow||pref.mealGoal<date||follow.done)){
+        action(advice,'Log one meal tomorrow',()=>setGoal(addDays518(date,1)));
+      }
+      if(follow)action(advice,follow.done?'Close goal':'Clear goal',()=>setGoal(null));
       action(advice,'Forget meal feedback',()=>change(null));
     }
     select.onchange=()=>{if(valid())change(select.selectedIndex?select.value:null);};
@@ -247,11 +295,24 @@
         const keys=window.coachMoments?await coachMoments.recapKeys(week,coach).catch(()=>week.cues):week.cues;
         for(const key of keys){
           const isM=String(key).startsWith('m:');
-          const audio=await (isM?coachMoments.clip(coach,key.slice(2)):pilotClip(coach,key));
+          // Share rotation with the next-day check-in, including across reloads.
+          const focus=/^m:focus-meals-[12]$/.test(key);
+          const historyKey=coach+'-focus-meals';
+          const variant=focus?nextReply(pref,historyKey):null;
+          const id=focus?'focus-meals-'+variant:key.slice(2);
+          const audio=await (isM?coachMoments.clip(coach,id):pilotClip(coach,key));
           if(turn!==voiceTurn513||!button.isConnected||profile!==activeProfileId||coach!==coachKey()||
               !coachPrefs().voice||secretaryTour||document.hidden||!player513.paused)return;
           if(!audio){if(isM)continue;throw Error();}
-          await playClip513(audio,turn);
+          const rememberFocus=()=>{
+            if(profile===activeProfileId&&coach===coachKey()&&turn===voiceTurn513){
+              (coachPrefs().replyHistory??={})[historyKey]=variant;
+              save();
+            }
+          };
+          if(focus)player513.addEventListener('playing',rememberFocus,{once:true});
+          try{await playClip513(audio,turn);}
+          finally{if(focus)player513.removeEventListener('playing',rememberFocus);}
         }
       }catch{status.textContent='Audio unavailable. Your recap is shown above.';}
       finally{if(turn===voiceTurn513){button.dataset.playing='';button.textContent='Play Sunday recap';}}
