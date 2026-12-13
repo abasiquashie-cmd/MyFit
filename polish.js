@@ -1,4 +1,4 @@
-/* MyFit 5.88.0 polish layer: removes duplicate prompts/controls found in the Dec 13 design review.
+/* MyFit 5.88.1 polish layer: removes duplicate prompts/controls found in the Dec 13 design review.
    Every feature stays reachable; this only hides repeats, regroups, and renames. */
 (function () {
   'use strict';
@@ -147,4 +147,20 @@
     document.body.classList.add('pl-scrolling');
     clearTimeout(st); st = setTimeout(function () { document.body.classList.remove('pl-scrolling'); }, 700);
   }, { passive: true });
+
+  /* 9. Eggs show as whole eggs next to the grams (a large egg is about 50 g). */
+  if (typeof recipeMeasure === 'function') {
+    var eggBase = recipeMeasure;
+    recipeMeasure = function (name, grams, mode) {
+      var out = eggBase.apply(this, arguments);
+      try {
+        var g = +grams;
+        if (/^(large |medium |extra large )?(fried |scrambled |poached |boiled |hard[- ]boiled |soft[- ]boiled )?eggs?$/i.test(String(name).trim()) && g > 0) {
+          var n = Math.max(1, Math.round(g / 50)), t = n + (n === 1 ? ' egg' : ' eggs');
+          return mode === 'kitchen' ? t : out + '\n' + t;
+        }
+      } catch (e) { /* keep the grams */ }
+      return out;
+    };
+  }
 })();
