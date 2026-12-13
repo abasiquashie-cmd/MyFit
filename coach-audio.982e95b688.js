@@ -3,6 +3,12 @@
   'use strict';
 
   const originalSay = coachSay514;
+  // Scheduled prompts must not interrupt a check-in or a Sunday recap.
+  const scheduledCheck = runCheckins514;
+  runCheckins514 = function(){
+    if(tab==='Coach'||secretaryTour||!player513.paused||document.querySelector('.orientation-shell'))return;
+    return scheduledCheck.apply(this,arguments);
+  };
   const base = new URL('voice/live/', document.baseURI);
   const banks = new Map();
   let indexPromise;
@@ -79,6 +85,145 @@
     else cues.push('plan');
     return {end,completed:completed.length,total:planned.length,food:logged.length,cues};
   }
+  // Answers live in the active profile. Only static coach assets are fetched.
+  let checkIndex;
+  const checkBanks=new Map();
+  async function responseClip(coach,key) {
+    const path='voice/checkins/';
+    if(!checkIndex)checkIndex=clipBlob514(path+'index.json').then(b=>b.text()).then(JSON.parse)
+      .catch(e=>{checkIndex=null;throw e;});
+    const [offset,size]=(await checkIndex)[coach][key];
+    if(!checkBanks.has(coach)){
+      checkBanks.clear();
+      checkBanks.set(coach,clipBlob514(path+coach+'.bin').catch(e=>{checkBanks.delete(coach);throw e;}));
+    }
+    const bank=await checkBanks.get(coach);
+    if(offset+size>bank.size)throw Error('Incomplete coach audio');
+    return bank.slice(offset,offset+size,'audio/mpeg');
+  }
+  function conversation(area,week) {
+    const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
+    const section=document.createElement('section');
+    section.id='coach-followup';
+    section.style.cssText='display:grid;gap:10px;margin:0 0 18px';
+
+    const el=(parent,tag,text)=>{
+      const node=document.createElement(tag);
+      node.textContent=text;parent.append(node);return node;
+    };
+    const valid=()=>section.isConnected && tab==='Coach' && profile===activeProfileId &&
+      coachKey()===coach && !secretaryTour && !document.hidden && today()===date;
+    const action=(parent,label,fn)=>{
+      const btn=el(parent,'button',label);btn.type='button';btn.className='alt';
+      btn.onclick=()=>{if(valid())fn();};return btn;
+    };
+    const check=S.checkin518?.[date], pain=check?.ache==='Pain'||S.recovery?.[date]?.pain;
+    let playing=null;
+    function stop(){
+      if(!playing)return;
+      if(playing.turn===voiceTurn513)stopVoice513();
+      playing.btn.textContent='Hear coach';playing=null;
+    }
+    function listen(parent,topic){
+      if(!pref.voice||pain)return;
+      const btn=action(parent,'Hear coach',async()=>{
+        if(playing?.btn===btn){stop();return;}
+        stop();
+        if(pending||!player513.paused||!coachPrefs().voice||window.speechSynthesis?.speaking)return;
+        const key=coach+'-'+topic;
+        const next=pref.replyHistory?.[key]===1?2:1;
+        const request={turn:voiceTurn513,btn};
+        playing=request;btn.textContent='Stop';
+        try{
+          const audio=await responseClip(coach,topic+next);
+          if(playing!==request||!valid()||voiceTurn513!==request.turn||!player513.paused||
+             !coachPrefs().voice||S.checkin518?.[date]?.ache==='Pain')return;
+          const remember=()=>{
+            if(valid()&&playing===request&&voiceTurn513===request.turn){
+              (coachPrefs().replyHistory??={})[key]=next;save();
+            }
+          };
+          player513.addEventListener('playing',remember,{once:true});
+          try{await playClip513(audio,request.turn);}
+          finally{player513.removeEventListener('playing',remember);}
+        }catch{if(valid())el(parent,'small','Audio unavailable. You can still use the options below.');}
+        finally{if(playing===request){playing=null;btn.textContent='Hear coach';}}
+      });
+    }
+    function go(page,part){
+      stop();tab=page;
+      if(page==='Planner'&&part==='Meals'){
+        plannerArea='Meals';plannerTab='Settings517';plannerSettingsOpen=true;render();
+      }else if(page==='Planner')openPlannerSection517(part);
+      else {if(page==='Food')foodPage='Today';render();window.scrollTo(0,0);}
+      if(part==='Meals'){
+        const target=document.querySelector('#app .meal-pref');
+        if(target){const details=target.closest('details');if(details)details.open=true;target.scrollIntoView({block:'center'});}
+      }
+    }
+    el(section,'h3','Check in with '+first522());
+    if(pain){
+      el(section,'p','You reported pain today. Workout prompts are paused here.');
+      action(section,'Review check-in',()=>go('Home'));
+      area.prepend(section);return;
+    }
+    if(check && ((check.energy!=null && Number(check.energy)<=2) || (check.sleep!=null&&check.sleep<6))){
+      const low=check.energy!=null&&Number(check.energy)<=2;
+      el(section,'p',low?'You reported low energy today. Want to review your schedule?':'You logged under six hours of sleep. How are you feeling now?');
+      if(low)listen(section,'tired');
+      action(section,'Review workouts',()=>go('Planner','Workouts'));
+    }
+    const types={
+      'Too busy':['busy','Take a photo of your next meal, then review the portions.','Open Food','Food'],
+      'Meal choices':['menu','Choose the dishes you like and review this week’s plan.','Edit meal preferences','Planner','Meals'],
+      'Grocery cost':['cost','Check the estimated total and look for an expensive item to swap.','Review groceries','Planner','Groceries'],
+      'Forgot to log':['forgot','Add the meal you remember. Check the date first.','Open food log','Food']
+    };
+    const remembered=Object.keys(pref.mealFeedback||{}).sort().reverse().find(d=>
+      d<=week.end && d>=addDays518(week.end,-28) && Object.hasOwn(types,pref.mealFeedback[d]));
+    const label=el(section,'label','Need help with meals?');
+    const select=el(label,'select','');
+    for(const item of ['Choose a reason',...Object.keys(types)])select.add(new Option(item,item));
+    const advice=el(section,'div','');advice.style.cssText='display:grid;gap:8px';
+    function change(value){
+      stop();
+      const previous=pref.mealFeedback;
+      pref.mealFeedback=value?{...previous,[week.end]:value}:{};
+      if(!save()){pref.mealFeedback=previous;select.value=previous?.[remembered]||'Choose a reason';return;}
+      drawAdvice(value?week.end:null);
+    }
+    function drawAdvice(day){
+      advice.replaceChildren();
+      const value=day&&pref.mealFeedback[day];
+      select.value=value||'Choose a reason';
+      if(!value)return;
+      const [topic,tip,link,page,part]=types[value];
+      el(advice,'small','From your check-in · week ending '+day);
+      el(advice,'p',tip);
+      listen(advice,topic);
+      action(advice,link,()=>go(page,part));
+      action(advice,'Forget meal feedback',()=>change(null));
+    }
+    select.onchange=()=>{if(valid())change(select.selectedIndex?select.value:null);};
+    drawAdvice(remembered);
+    const history=new Set(workoutHistory(S).map(row=>row.date));
+    const missing=Array.from({length:7},(_,i)=>addDays518(week.end,-i)).find(day=>{
+      const kind=schedule()[(new Date(day+'T12:00:00').getDay()+6)%7];
+      return day<date && day>=S.setup596?.approved && kind && !['rest','mobility'].includes(kind) &&
+        !history.has(day)&&!pref.reviewedDays?.includes(day);
+    });
+    if(missing){
+      const box=el(section,'div','');box.style.cssText='display:grid;gap:8px';
+      el(box,'p','Your current schedule includes '+missing+', but there’s no workout entry. Did plans change?');
+      listen(box,'missed');
+      action(box,'Log that workout',()=>{stop();$('date').value=missing;tab='Workout';entryStart('past');});
+      action(box,'Plans changed',()=>{
+        stop();const old=pref.reviewedDays;pref.reviewedDays=[...(old||[]).slice(-27),missing];
+        if(save())box.textContent='Got it. No workout was added.';else pref.reviewedDays=old;
+      });
+    }
+    area.prepend(section);
+  }
   function pilotControls(area) {
     const pref=coachPrefs(), week=summary();
     const block=document.createElement('div');
@@ -112,17 +257,7 @@
       finally{if(turn===voiceTurn513){button.dataset.playing='';button.textContent='Play Sunday recap';}}
     };
     block.append(button,status);
-    if(week.cues.includes('meals')){
-      const label=document.createElement('label');
-      label.textContent='What got in the way?';
-      const answer=document.createElement('select');
-      for(const item of ['Choose a reason','Too busy','Meal choices','Grocery cost','Forgot to log'])answer.add(new Option(item,item));
-      answer.value=pref.mealFeedback?.[week.end]||'Choose a reason';
-      const advice=document.createElement('p');
-      const show=()=>{advice.textContent=['','Try Snap meal on a busy day.','In Planner, update your favourite dishes.','Review your grocery estimate before shopping.','Choose a meal reminder under Profile.'][answer.selectedIndex];};
-      answer.onchange=()=>{const old=pref.mealFeedback;pref.mealFeedback={...old,[week.end]:answer.value};if(!save()){pref.mealFeedback=old;answer.value=old?.[week.end]||'Choose a reason';}show();};
-      show();label.append(answer);block.append(label,advice);
-    }
+    conversation(area,week);
     area.append(block);
   }
 
@@ -130,7 +265,7 @@
     const coach = coachKey();
     const frequency=coachPrefs().frequency||'regular';
     if(!manual && frequency==='essential' && ['rest','last-set','exercise-swap','warmup','humour'].includes(cue))return false;
-    if(!manual && (document.querySelector('.orientation-shell')||S.checkin518?.[today()]?.ache==='Pain'))return false;
+    if(!manual && (S.recovery?.[today()]?.pain||document.querySelector('.orientation-shell')||S.checkin518?.[today()]?.ache==='Pain'))return false;
     if (!coach || (!manual && !coachPrefs().voice) || document.hidden ||
         secretaryTour || pending || !player513.paused || window.speechSynthesis?.speaking) return false;
     if (!manual && Date.now() - lastSpeech < 5500) return false;
@@ -179,6 +314,8 @@
 
   // Preserve the safety intro and existing reminder calls. Replace only the live session cues.
   coachSay514 = function (kind, options) {
+    if (['meal-check-in','workout-check-in','morning-greeting'].includes(kind) &&
+        (tab==='Coach'||secretaryTour||!player513.paused||document.querySelector('.orientation-shell')))return;
     if (kind === 'opener' && entryMode === 'live') {
       speak(newSession());
       return;
