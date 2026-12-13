@@ -233,7 +233,7 @@
       var j = JERK[r && r[1]];
       if (!j || r.jerk588) return;
       r.jerk588 = true;
-      if (Array.isArray(r[2])) r[2] = r[2].map(function (x) { return x[0] === 'jerk chicken' ? ['chicken thighs skinless', j.amt] : x; });
+      if (Array.isArray(r[2])) r[2] = r[2].map(function (x) { return x[0] === 'jerk chicken' ? ['chicken thighs skinless', j.amt] : x; }).concat([['soy sauce', 5]]);
       r[3] = j.base;
     });
   }
