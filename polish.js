@@ -1,4 +1,4 @@
-/* MyFit 5.88.2 polish layer: removes duplicate prompts/controls found in the Dec 13 design review.
+/* MyFit 5.88.3 polish layer: removes duplicate prompts/controls found in the Dec 13 design review.
    Every feature stays reachable; this only hides repeats, regroups, and renames. */
 (function () {
   'use strict';
@@ -196,4 +196,59 @@
     };
   }
   window.pieces588 = { text: pieceText };
+
+  /* 10. Jerk recipes: raw chicken thighs and a real jerk marinade (scotch bonnet + allspice),
+     not a ready-seasoned "jerk chicken" food with a rub added on top. */
+  var JERK_Z = [
+    ['Scotch bonnet pepper', '½ pepper, seeded and finely chopped (a whole one for real Jamaican heat; wash your hands after)'],
+    ['Allspice', 0.5], ['Dried thyme', 0.5], ['Ground ginger', 0.25], ['Garlic powder', 0.25],
+    ['Brown sugar', 0.25], ['Salt', 0.25], ['Black pepper', 0.125],
+    ['Finish', 'green onion, soy sauce and lime juice in the marinade; a pinch of nutmeg and cinnamon']
+  ];
+  var JERK_MARINADE = 'Make the jerk marinade for each serving: finely chop ½ scotch bonnet pepper (wear gloves, remove the seeds for less heat, and keep your hands away from your eyes), then stir it with 1 chopped green onion, 1 minced garlic clove, ½ tsp allspice, ½ tsp thyme, ¼ tsp ginger, ¼ tsp brown sugar, 1 tsp soy sauce, a squeeze of lime, a pinch of nutmeg and cinnamon, and the salt and pepper. Score the chicken, rub the marinade in well and let it sit at least 30 minutes (overnight in the fridge gives the deepest flavour).';
+  var JERK_COOK = 'Bake at 200°C / 400°F for 25 to 30 minutes, or pan-cook over medium heat 6 to 7 minutes a side, until the outside is dark and sticky and it reaches 74°C / 165°F in the thickest part. Rest 5 minutes, then slice.';
+  var JERK = {
+    'Jerk chicken rice bowl': {
+      amt: 150, wrap: false,
+      base: 'Marinate the chicken in a jerk marinade of scotch bonnet pepper, allspice, thyme, green onion, garlic, ginger, soy sauce and lime, then bake until cooked through. Serve with warmed rice and peas and steamed broccoli.',
+      m: [JERK_MARINADE, JERK_COOK,
+        'Cut the broccoli into bite-size florets. Steam over boiling water 4 to 5 minutes until bright green and a knife slides in with a little bite.',
+        'Warm the rice and peas covered, with a splash of water, until hot all the way through, about 2 minutes in the microwave.',
+        'Pile the sliced chicken over the rice and peas with the broccoli on the side.',
+        'Flavour finish: a squeeze of lime over everything and a little more chopped green onion.']
+    },
+    'Jerk chicken wrap': {
+      amt: 120,
+      base: 'Marinate the chicken in a jerk marinade of scotch bonnet pepper, allspice, thyme, green onion, garlic, ginger, soy sauce and lime, cook it through, slice it and roll it in a warm tortilla with spinach.',
+      m: [JERK_MARINADE, JERK_COOK,
+        'Warm the tortilla in a dry pan 20 to 30 seconds a side.',
+        'Layer the spinach and the sliced chicken down the middle.',
+        'Fold in the sides, roll tightly and toast seam side down 1 minute to seal. Cut it in half on an angle.',
+        'Flavour finish: a squeeze of lime inside before you roll.']
+    }
+  };
+  function jerkRecipes() {
+    if (typeof recipes === 'undefined') return;
+    recipes.forEach(function (r) {
+      var j = JERK[r && r[1]];
+      if (!j || r.jerk588) return;
+      r.jerk588 = true;
+      if (Array.isArray(r[2])) r[2] = r[2].map(function (x) { return x[0] === 'jerk chicken' ? ['chicken thighs skinless', j.amt] : x; }).concat([['soy sauce', 5]]);
+      r[3] = j.base;
+    });
+  }
+  function jerkSteps(v) {
+    if (!v) return;
+    Object.keys(JERK).forEach(function (k) { if (v[k]) { v[k].m = JERK[k].m.slice(); v[k].z = JERK_Z.map(function (z) { return z.slice(); }); } });
+  }
+  jerkRecipes();
+  (function () {
+    var cur = window.recipeSteps548;
+    jerkSteps(cur);
+    Object.defineProperty(window, 'recipeSteps548', {
+      configurable: true,
+      get: function () { return cur; },
+      set: function (v) { cur = v; try { jerkSteps(v); } catch (e) { /* keep original steps */ } }
+    });
+  })();
 })();
