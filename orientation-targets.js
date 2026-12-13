@@ -5,6 +5,34 @@ const orientationTargets = (() => {
   const title = g => dirInfo518(g.dir)[2];
   const list = d => d.goal518?.dir ? [d.goal518, ...(d.otherTargets || [])] : [];
   const inSetup = () => tab !== 'Goals' && !setup596().completed && setup596().step === 2;
+  const specific = dir => dir==='skill'||dir==='run';
+  function reveal(dir) {
+    const panel=document.querySelector('[data-target="'+dir+'"]');
+    if(panel){panel.open=true;panel.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+  }
+  function measure(i,key,value) {
+    const g=list(setup596().draft)[i];
+    g.unit ??= g.dir==='run'?'km':'reps';
+    if(key==='move')g.move=value.trim();
+    else if(key==='unit')g.unit=value;
+    else if(value==='')delete g[key];
+    else g[key]=Number(value);
+    g.label=g.dir==='run'?'Run '+(g.target||0)+' km':(g.move||'')+' · '+(g.target||0)+' '+(g.unit||'reps');
+    save();
+  }
+  function fields(g,i) {
+    const run=g.dir==='run';
+    const unit=run?'km':g.unit||'reps';
+    const input=(name,key,step,min)=>`<label>${name}<input type="number" min="${min}" step="${step}" inputmode="${run?'decimal':'numeric'}" value="${esc(String(g[key]??''))}" oninput="orientationTargets.measure(${i},'${key}',this.value)"></label>`;
+    const options=run?['5 km','10 km','Half marathon','Custom distance']:['Pull-ups','Push-ups','Plank','Custom move'];
+    return `<p>${run?'How far would you like to run?':'Which move do you want to master?'}</p>
+      <div class="chips518">${options.map((x,j)=>`<button type="button" onclick="orientationTargets.update(${i},'preset',${j})">${x}</button>`).join('')}</div>
+      ${run?'':`<label>Move<input maxlength="24" placeholder="e.g. Chin-ups" value="${esc(g.move||'')}" oninput="orientationTargets.measure(${i},'move',this.value)"></label>
+      <label>Measure in<select onchange="orientationTargets.measure(${i},'unit',this.value)"><option value="reps">Repetitions</option><option value="sec" ${unit==='sec'?'selected':''}>Seconds</option></select></label>`}
+      <div class="two518">${input(run?'Longest run (km)':'Current best','now',run?'any':1,0)}${input(run?'Goal (km)':'Goal','target',run?'any':1,0)}</div>
+      <small>Starting from scratch? Enter 0 for your current best.</small>
+      ${input('Time frame (weeks)','weeks',1,2)}`;
+  }
   function commit(rows, open) {
     const d = setup596().draft;
     d.goal518 = rows[0] || {};
@@ -24,7 +52,9 @@ const orientationTargets = (() => {
       if (rows.length === 3) return voiceNotice59('Choose up to three goals. Tap a selected goal to remove it.');
       rows.push({dir, weeks:defaultWeeks518(dir)});
     }
-    commit(rows, first ? dir : d.openTarget);
+    const focus = specific(dir) && (first || at<0);
+    commit(rows, focus || first ? dir : d.openTarget);
+    if(focus)reveal(dir);
   }
   const pick = goalPick518;
   goalPick518 = dir => inSetup() ? select(dir) : pick(dir);
@@ -33,7 +63,13 @@ const orientationTargets = (() => {
     const rows = list(setup596().draft), g = rows[index];
     if (key === 'preset') {
       const [label,target,unit] = aims518[g.dir].presets[value];
+      const oldUnit=g.unit||'reps';
       Object.assign(g,{label:target === null ? '' : label,unit});
+      if(specific(g.dir)){
+        if(g.unit!==oldUnit)delete g.now;
+        if(g.dir==='skill')g.move=['Pull-ups','Push-ups','Plank',''][value];
+        measure(index,'target',target??'');
+      }
       if (target === null) delete g.target;
       else g.target = target;
     } else if (key === 'target' || key === 'now') {
@@ -50,14 +86,14 @@ const orientationTargets = (() => {
   function details(g,i,w,h,open) {
     // Only the primary goal can prescribe a change in body weight.
     const secondaryBody = i && isWeightDir518(g.dir);
-    let body = secondaryBody
+    let body = specific(g.dir) ? fields(g,i) : secondaryBody
       ? '<p>Make this your main goal to set a goal weight. Your workouts include this goal either way.</p>'
       : (i ? baseGoalEditor5322 : editor)({...g,changing:false},w,h)
           .replace(/^<div class="line">.*?<\/div>/,'')
           .replaceAll('onchange="goalSet518(', 'onchange="orientationTargets.update('+i+',')
           .replaceAll('onclick="goalSet518(', 'onclick="orientationTargets.update('+i+',')
           .replaceAll('onclick="goalPreset518(', 'onclick="orientationTargets.update('+i+',\'preset\',');
-    return '<details class="daily-disclosure" '+(open?'open':'')+'><summary>'+
+    return '<details data-target="'+g.dir+'" class="daily-disclosure" '+(open||specific(g.dir)?'open':'')+'><summary>'+
       (i ? 'Goal '+(i+1) : 'Main goal')+' · '+title(g)+'</summary>'+
       (i ? '<button type="button" class="alt" onclick="orientationTargets.select(\''+g.dir+'\',true)">Make main goal</button>' : '')+
       body+'</details>';
@@ -83,9 +119,14 @@ const orientationTargets = (() => {
       if (!rows.length) { voiceNotice59('Choose at least one goal to continue.'); return false; }
       for (const [i,g] of rows.entries()) {
         if (i && isWeightDir518(g.dir)) continue;
-        const issue = goalIssue518(g,+d.weight,+d.height);
+        const issue = specific(g.dir) && (
+          (g.dir==='skill'&&!g.move?.trim() && 'Name the move you want to master.') ||
+          (!(g.target>0) && 'Enter a positive target.') ||
+          (g.dir==='skill'&&(!Number.isInteger(g.target)||(g.now!=null&&!Number.isInteger(g.now))) && 'Use whole repetitions or seconds.') ||
+          ((!Number.isInteger(g.weeks)||g.weeks<2||g.weeks>104) && 'Choose 2 to 104 weeks.')
+        ) || goalIssue518(g,+d.weight,+d.height);
         if (issue) {
-          commit(rows,g.dir);
+          if(specific(g.dir))reveal(g.dir);else commit(rows,g.dir);
           alert(title(g)+' — '+issue);
           return false;
         }
@@ -149,7 +190,7 @@ const orientationTargets = (() => {
       more.map(g=>summary(g,S.otherTargets.indexOf(g))).join('')+'</details></section>');
   };
   document.head.insertAdjacentHTML('beforeend','<style>.goal518 .gc518{position:relative}.goal518 .target-rank{position:absolute;right:4px;top:4px;border-radius:50%;background:#acf13a;color:#14210d;font-weight:800;width:22px;line-height:22px}.target-row{padding:12px 0}</style>');
-  return {select,update,log};
+  return {select,update,log,measure};
 })();
 
 // The core script draws the initial page before extensions are loaded.

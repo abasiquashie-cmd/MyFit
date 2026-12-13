@@ -19,7 +19,7 @@ const mealPreferences = (() => {
   const groups = {
     Cuisines: Object.fromEntries(cuisines.map(c=>[c.replace('-inspired',''),c])),
     Breakfast: {
-      'Eggs & omelettes': /egg|omelet|frittata|shakshuka/,
+      'Eggs & omelettes': /\beggs?\b|omelet|frittata|shakshuka/,
       'Oats & porridge': /oat|porridge/,
       'Toast & bagels': /toast|bagel/,
       'Pancakes & waffles': /pancake|waffle/,
@@ -34,7 +34,7 @@ const mealPreferences = (() => {
       'Nuts & nut butters': /peanut|almond|walnut|cashew/,
       'Veggies & dips': /carrot|hummus|cucumber|guacamole|tzatziki/,
       'Protein shakes': /shake|smoothie/,
-      'Eggs': /egg/,
+      'Eggs': /\beggs?\b/,
       'Toast & crackers': /toast|cracker|bagel/
     }
   };
@@ -44,13 +44,14 @@ const mealPreferences = (() => {
     Object.keys(groups[key]).filter(label=>data[key].includes(label)) : [];
   const format = (data,key) => chosen(data,key).join(', ') || 'Any';
   function controls(data,setup) {
-    return '<div class="meal-pref"><h3>What do you like to eat?</h3><small>Choose as many as you like. Skip any section for more variety. Diet and allergy filters come first.</small>'+
+    return '<div class="meal-pref"><h3>What do you like to eat?</h3><small>Choose as many as you like. Mixed plans favour your meal choices first, then cuisine. If nothing fits, your coach uses another eligible dish. Diet and allergy filters come first.</small>'+
       keys.map((key,i)=>'<details '+(setup && !i ? 'open':'')+'><summary>'+ (names[key] || key) +
         '<span>'+esc(format(data,key))+'</span></summary><div>'+
         Object.keys(groups[key]).map((label,j)=>'<label><input type="checkbox" '+
           (chosen(data,key).includes(label)?'checked ':'')+'onchange="mealPreferences.toggle(this,'+setup+','+i+','+j+')">'+esc(label)+'</label>').join('')+
       '</div></details>').join('')+
-      (setup?'':'<small>Applies to new plans and suggestions. Your saved meals stay in place.</small>')+'</div>';
+      (setup?'':'<small>Applies to new mixed plans. Matching dishes may exceed your grocery budget.</small>'+
+        (S.self543?.food?'':'<button type="button" class="alt wide" onclick="mealPreferences.applyWeek()">Update this week’s coach meals</button>'))+'</div>';
   }
   function toggle(input,setup,i,j) {
     const key = keys[i], label = Object.keys(groups[key])[j];
@@ -95,8 +96,53 @@ const mealPreferences = (() => {
   prefs = function() {
     const p = preferences();
     if (pending) p.likes = pending;
-    if (poolMode521 && !p.pool521 && chosen(p.likes,"Cuisines").some(c=>!["Everyday","Canadian"].includes(c))) p.pool521 = "mix";
+    if (poolMode521 && !p.pool521 && (matching || chosen(p.likes,"Cuisines").some(c=>!["Everyday","Canadian"].includes(c)))) p.pool521 = "mix";
     return p;
+  };
+  // Restrict automatic mixed plans only. Keep the full catalogue for manual swaps.
+  let matching=false;
+  const catalog=picks;
+  picks=function(slot,theme='All cuisines'){
+    const rows=catalog.apply(this,arguments);
+    const data=pending??S.prep?.likes;
+    if(!matching||theme!=='All cuisines'||!data||!mealTypes.includes(slot))return rows;
+    const dishes=chosen(data,slot), styles=chosen(data,'Cuisines');
+    const dish=rows.filter(x=>dishes.some(label=>groups[slot][label].test(x.r[1].toLowerCase())));
+    const preferred=dish.length?dish:rows;
+    const both=preferred.filter(x=>styles.some(label=>groups.Cuisines[label]===x.r[0]));
+    return both.length?both:preferred;
+  };
+  function automatic(fn,args,context){
+    const previous=matching;
+    matching=!S.self543?.food && keys.some(k=>chosen(pending??S.prep?.likes,k).length);
+    try{return fn.apply(context,args);}
+    finally{matching=previous;}
+  }
+  const build=buildThemedWeekSlots;
+  buildThemedWeekSlots=function(dates,theme){
+    if(theme!=='Mixed cuisines'||!(pending??S.prep?.likes))return build.apply(this,arguments);
+    const result=automatic(build,arguments,this);
+    for(const d of dates)for(const slot of mealTypes){
+      const key=d+'|'+slot,manual=S.manualPlan?.[key];
+      if(manual!=null&&recipes[manual]?.[4].includes(slot)&&recipeAllowed(recipes[manual]))result[key]=manual;
+    }
+    return result;
+  };
+  const fit=fitWeekToBudget516;
+  fitWeekToBudget516=function(dates=plannerPeriod(day(),'Week')){
+    const theme=S.weekPlans?.[dates[0]]?.theme;
+    if(theme && theme!=='Mixed cuisines')return fit.apply(this,arguments);
+    return automatic(fit,arguments,this);
+  };
+  const regenerate=regenerateWeek;
+  regenerateWeek=function(){return automatic(regenerate,arguments,this);};
+  const lookup=planned;
+  planned=function(d,slot){
+    const key=d+'|'+slot,week=S.weekPlans?.[plannerPeriod(d,'Week')[0]];
+    if(!S.prep?.likes||d<today()||S.mealSlots?.[key]||week?.slots?.[key]!=null||
+       S.manualPlan?.[key]!=null||S.coachPlans?.[coachPlanKey(d,slot)]!=null||
+       S.meals?.[d]?.some(m=>m.planSlot===key))return lookup.apply(this,arguments);
+    return automatic(lookup,arguments,this);
   };
   const score = nutritionScore;
   nutritionScore = function(recipe,totals,slot) {
@@ -117,6 +163,23 @@ const mealPreferences = (() => {
     .meal-pref details input[type=checkbox]{width:16px;height:16px;flex:none;margin:0}
     .meal-review{font-size:14px;line-height:1.55}
   </style>`);
-  return {toggle};
+  function applyWeek(){
+    const dates=plannerPeriod(today(),'Week'),start=dates[0];
+    if(S.self543?.food || !confirm('Rebuild the remaining coach meals this week using your preferences? Past meals, logged meals and manual swaps will stay.'))return;
+    const before=JSON.stringify(S);
+    const slots={...S.weekPlans?.[start]?.slots};
+    const next=buildThemedWeekSlots(dates,'Mixed cuisines');
+    for(const d of dates)for(const slot of mealTypes){
+      const key=d+'|'+slot;
+      if(d<today()||S.mealSlots?.[key]||S.manualPlan?.[key]!=null||S.meals?.[d]?.some(m=>m.planSlot===key)||next[key]==null)continue;
+      slots[key]=next[key];
+    }
+    (S.weekPlans??={})[start]={...S.weekPlans[start],theme:'Mixed cuisines',slots};
+    const result=fitWeekToBudget516(dates,true);
+    if(!save()){S=JSON.parse(before);return;}
+    render();
+    voiceNotice59(result && result.after>result.budget?'Meals updated. Your preferred dishes are above budget. Review the grocery estimate.':'This week’s coach meals are updated.');
+  }
+  return {toggle,applyWeek};
 })();
 if (!S.setup596?.completed && [4,6].includes(S.setup596?.step)) render();
