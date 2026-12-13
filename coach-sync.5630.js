@@ -1,4 +1,4 @@
-/* MyFit 5.63.1 — coordinated coaching. No new persisted state or calorie adjustments.
+/* MyFit 5.75.2 — coordinated coaching. No new persisted state or calorie adjustments.
    Existing plans, logged meals, dietary filters, budget fitting and self-serve remain authoritative. */
 (function () {
   'use strict';
@@ -66,7 +66,10 @@
   function choose(original,d,slot,c) {
     if(!original || !rules.who() || !slots.includes(slot)) return original;
     if(['Strict','Meal prep'].includes(prefs().style))return original;
-    const candidates=picks(slot,original.r[0]).filter(x=>recipeAllowed(x.r)&&heavy.has(x.r[1])===heavy.has(original.r[1])&&costProxy(x.r)<=costProxy(original.r)+.0001);
+    // Meal preferences from orientation come first: never swap to a dish that fits them less.
+    const liked=typeof mealPreferences!=='undefined'&&mealPreferences.rank?r=>mealPreferences.rank(r,slot):()=>0;
+    const need=liked(original.r);
+    const candidates=picks(slot,original.r[0]).filter(x=>recipeAllowed(x.r)&&liked(x.r)>=need&&heavy.has(x.r[1])===heavy.has(original.r[1])&&costProxy(x.r)<=costProxy(original.r)+.0001);
     if(!candidates.length)return original;
     const current=totals(recipeItems(original.r,slot,true));
     const originalScore=nutritionScore(original.r,current,slot);
@@ -156,7 +159,7 @@
     if(c.tired)parts.push('Your recovery check suggests easing the effort; do not train through pain.');
     if(c.deload)parts.push('This is a lighter training week; keep nourishing recovery.');
     if(c.done)parts.push('A workout is logged today. Continue regular meals and recovery.');
-    parts.push('Saved meals, food restrictions, cuisine and budget take priority. No change to your calorie target.');
+    parts.push('Saved meals, food restrictions, your meal preferences and budget take priority. No change to your calorie target.');
     return parts.join(' ');
   }
   function show(){
