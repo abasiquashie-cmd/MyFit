@@ -964,3 +964,37 @@
     return result;
   };
 })();
+
+// Keep nudges pending until the user is back in the app.
+(() => {
+  const needs = needs522;
+  needs522 = function() {
+    if (secretaryTour || document.querySelector('.orientation-shell,#mt-root')) return null;
+    return needs.apply(this, arguments);
+  };
+  const refresh = updateFab522;
+  let button;
+  function side() {
+    const hint = button?.querySelector('#hint522');
+    if (!hint) return;
+    const box = button.getBoundingClientRect();
+    hint.classList.toggle('to-right', box.left + box.width / 2 < innerWidth / 2);
+  }
+  const observer = new MutationObserver(side);
+  updateFab522 = function() {
+    refresh.apply(this, arguments);
+    const icon = document.getElementById('ask517');
+    if (button !== icon) {
+      observer.disconnect();
+      button = icon;
+      if (button) observer.observe(button, {attributes:true,attributeFilter:['style','class','hidden']});
+    }
+    const hint = document.getElementById('hint522');
+    if (hint && button) {
+      button.append(hint);
+      side();
+    }
+  };
+  window.addEventListener('resize',side);
+  updateFab522();
+})();
