@@ -1,0 +1,81 @@
+/* MyFit 5.87.0 - the budget counts the food you will eat, not whole packages.
+   A $35 tub of protein powder or a bottle of olive oil lasts many shops, so the
+   weekly budget is checked against "food this week" (what the meals use). The list
+   still shows "this shop" (what you pay at the till) and how long each package lasts.
+   While the budget planner swaps meals, it only picks dishes that keep the protein
+   goal (calories are already scaled to each meal by recipeItems). */
+(function () {
+  var FOOD = 0, FIT = 0;
+  function food(fn) { return function () { FOOD++; try { return fn.apply(this, arguments); } finally { FOOD--; } }; }
+
+  var bp = basketPricing5328;
+  basketPricing5328 = function (e, t) {
+    var r = bp(e, t);
+    if (!FOOD) return r;
+    var line = function (n, g) { var l = r.line(n, g); return Object.assign({}, l, { left: l.usedLeft }); };
+    return { bag: r.bag, line: line, checkout: function () { return Object.entries(r.bag).reduce(function (s, x) { return s + line(x[0], x[1]).left; }, 0); } };
+  };
+
+  // Protein guard while the budget planner looks for cheaper meals.
+  var share = new Map();
+  function pShare(c, meal) {
+    var k = meal + '|' + c.i;
+    if (!share.has(k)) { var t = totals(recipeItems(c.r, meal, true)); share.set(k, t[0] > 0 ? t[1] * 4 / t[0] : 0); }
+    return share.get(k);
+  }
+  var basePicks = picks;
+  picks = function (meal) {
+    var list = basePicks.apply(this, arguments);
+    if (!FIT || !Array.isArray(list)) return list;
+    try {
+      var tg = targets(), T = tg[0] > 0 ? tg[1] * 4 / tg[0] : 0.2;
+      var min = (meal === 'Snack' ? 0.7 : 0.95) * T;
+      var ok = list.filter(function (c) { return pShare(c, meal) >= min; });
+      if (ok.length >= 4) return ok;
+      return list.slice().sort(function (a, b) { return pShare(b, meal) - pShare(a, meal); }).slice(0, Math.min(8, list.length));
+    } catch (x) { return list; }
+  };
+
+  var fit = fitWeekToBudget516;
+  fitWeekToBudget516 = function () { FOOD++; FIT++; share = new Map(); try { return fit.apply(this, arguments); } finally { FOOD--; FIT--; } };
+  bagCost516 = food(bagCost516);
+  if (typeof checkoutComparison5328 === 'function') checkoutComparison5328 = food(checkoutComparison5328);
+
+  function shopTotal(range) { return listTotal517(range, myStore517()).left; }
+  function note(shop, foodAmt) {
+    return shop - foodAmt >= 1 ? '<small class="fd587">This shop: <b>' + money516(shop) + '</b> at the till. Oil, spices, protein powder and other packages last more than one shop, so only the part you use counts toward your budget.</small>' : '';
+  }
+
+  var bs = budgetSummary516;
+  budgetSummary516 = function (e) {
+    var shop = shopTotal(e), html, f;
+    FOOD++; try { html = bs.apply(this, arguments); f = listTotal517(e, myStore517()).left; } finally { FOOD--; }
+    html = html.replace('<b>Estimated checkout ', '<b>Food this week ');
+    var at = html.indexOf('<p class="variety516">');
+    return at > 0 ? html.slice(0, at) + note(shop, f) + html.slice(at) : html;
+  };
+
+  function lasts(html, days) {
+    var U = { g: 1, kg: 1000, mL: 1, L: 1000 };
+    return html.replace(/<span>([^<]*? · (\d+) × ([\d.]+) (g|kg|mL|L)\b[^<]*?\(need ([\d.]+) (g|kg|mL|L)\))<\/span>/g, function (m, txt, n, size, u, need, u2) {
+      var have = Number(n) * Number(size) * U[u], use = Number(need) * U[u2];
+      if (!(use > 0)) return m;
+      var w = have / use * days / 7;
+      if (w < 2) return m;
+      return '<span>' + txt + '<em class="ls587">lasts ' + (w >= 10 ? '10+ weeks' : 'about ' + Math.floor(w) + ' weeks') + '</em></span>';
+    });
+  }
+
+  var sv = shoppingView;
+  window.shoppingView = shoppingView = function () {
+    var range = plannerPeriod(day(), groceryRange), shop = shopTotal(range), html, f;
+    FOOD++; try { html = sv.apply(this, arguments); f = listTotal517(range, myStore517()).left; } finally { FOOD--; }
+    var unit = range.length > 7 ? (range.length > 20 ? 'this month' : 'until your next shop') : 'this week';
+    html = html.replace(/<b>Estimated checkout ([^<]*?) (this week|this month)<\/b>/, '<b>Food ' + unit + ' $1</b>');
+    html = html.replace(/<small>Recipe quantities still to buy: [^<]*?<\/small>/, note(shop, f) || '');
+    try { html = lasts(html, range.length); } catch (x) { }
+    return html;
+  };
+
+  document.head.insertAdjacentHTML('beforeend', '<style>.fd587{display:block;color:#c9d6cc;margin:4px 0 6px;font-size:14px;line-height:1.35}.fd587 b{color:#e6efe8}.ls587{display:block;font-style:normal;color:#a5ef91;font-size:13px;font-weight:600}</style>');
+})();
