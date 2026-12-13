@@ -15,58 +15,58 @@
   [
    [
     "home",
-    "Welcome to your dashboard! Follow the green light as we look around.",
+    "Here we are! This is your dashboard. When you've only got a minute, the rings show you how your day's going. Follow the green light.",
     0
    ],
    [
     "cal",
-    "Let's tap the Calories ring.",
-    3.98
+    "Let's say you're wondering how much protein you've had. Tap Calories.",
+    7.83
    ],
    [
     "macros",
-    "Here's your protein, carbs and fat for today.",
-    6.02
+    "There it is, right alongside your carbs and fat.",
+    12.36
    ],
    [
     "training",
-    "The Training ring shows your planned strength sets.",
-    9.3
+    "See that Training ring? Those are the strength sets you've got planned.",
+    15.62
    ],
    [
     "sets",
-    "Open it to see how many you've saved.",
-    12.2
+    "Open it and you'll see how many you've already saved.",
+    19.43
    ],
    [
     "water",
-    "Now find the blue Hydration ring.",
-    14.45
+    "And the blue one? That's Hydration.",
+    22.54
    ],
    [
     "add",
-    "Tap plus to add a glass of water.",
-    16.92
+    "Just finished a glass of water? Tap the plus sign.",
+    24.99
    ],
    [
     "filled",
-    "See the ring fill? That's just a preview.",
-    19.33
+    "See how it fills up? We're just practising, so nothing's been saved.",
+    28.14
    ],
    [
     "plan",
-    "Scroll down to today's plan.",
-    22.08
+    "A little further down, here's today's plan.",
+    32.26
    ],
    [
     "ate",
-    "Use I ate this to log a planned meal.",
-    24.19
+    "Had the lunch your coach suggested? Tap I ate this. No need to enter each ingredient.",
+    35.17
    ],
    [
     "swap",
-    "Want something different? Tap Swap to see other options.",
-    27.3
+    "And if you're really not feeling that lunch today, tap Swap and see what else looks good.",
+    40.59
    ]
   ]
  ],
@@ -76,48 +76,48 @@
   [
    [
     "food",
-    "Open Food from the bottom of the screen.",
+    "Now, what if you grab lunch while you're out? That's where Food comes in, down here at the bottom.",
     0
    ],
    [
     "snap",
-    "Snap meal lets you take a photo of your plate.",
-    2.32
+    "With Snap meal, you can take a picture of your plate.",
+    5.62
    ],
    [
     "portion",
-    "Check each food and adjust the portion before you save.",
-    5.09
+    "Give the foods a quick look and adjust the portions before you save. You know how much you actually ate.",
+    8.59
    ],
    [
     "search",
-    "You can also search for a food by name.",
-    8.74
+    "If it's just an apple, you might find it quicker to search by name.",
+    14.83
    ],
    [
     "more",
-    "Open More ways to log.",
-    11.25
+    "There are a few shortcuts under More ways to log.",
+    18.75
    ],
    [
     "barcode",
-    "Choose Barcode for packaged food.",
-    13.27
+    "For something packaged, try Barcode.",
+    21.96
    ],
    [
     "gallery",
-    "Gallery lets you use a photo you've already taken.",
-    15.73
+    "Already took a picture? Grab it from your Gallery.",
+    24.57
    ],
    [
     "label",
-    "Or scan the nutrition label and check the numbers.",
-    18.82
+    "You can scan the nutrition label too. Just double-check those numbers.",
+    27.48
    ],
    [
     "hungry",
-    "Stuck for ideas? Tap I'm hungry for suggestions that fit your preferences.",
-    21.97
+    "And on those days when you open the fridge and nothing comes to mind, tap I'm hungry. You'll get ideas that fit your preferences.",
+    31.59
    ]
   ]
  ],
@@ -127,43 +127,43 @@
   [
    [
     "planner",
-    "Let's open Planner, then choose Meals.",
+    "Let's make dinner a little easier. In Planner, start with Meals.",
     0
    ],
    [
     "date",
-    "Pick a day to see what's on the menu.",
-    3.06
+    "Pick a day. What's for dinner tomorrow?",
+    4.59
    ],
    [
     "meal",
-    "Open a meal to see your options.",
-    5.3
+    "Let's open a meal and take a look.",
+    7.21
    ],
    [
     "recipe",
-    "Tap View recipe to see how to make it.",
-    7.54
+    "Tap View recipe.",
+    9.28
    ],
    [
     "steps",
-    "Here you'll find the ingredients and cooking instructions.",
-    10.4
+    "You've got the ingredients and the steps together, so you can check what's in the kitchen before you start.",
+    11.26
    ],
    [
     "change",
-    "If it doesn't appeal to you, choose Change recipe.",
-    13.75
+    "Too much work for a Tuesday? Change recipe lets you pick something else.",
+    16.52
    ],
    [
     "mealsettings",
-    "In Planner settings, you can update your favourite meals and cuisines.",
-    17.15
+    "In Planner settings, tell us which meals and cuisines you love so your plan feels more like you.",
+    21.02
    ],
    [
     "mealcoach",
-    "Here's how your coach thinks about meals.",
-    21.27
+    "I'll let your coach explain how those meals fit together.",
+    27.02
    ]
   ]
  ],
@@ -173,33 +173,33 @@
   [
    [
     "groceries",
-    "Stay in Planner and switch to Groceries.",
+    "Here's a little time saver. In Planner, switch to Groceries. Your meals become your shopping list.",
     0
    ],
    [
     "week",
-    "Check which week you're shopping for.",
-    2.74
+    "First, make sure you've got the right week.",
+    6.67
    ],
    [
     "aisle",
-    "Open an aisle to see what you need.",
-    4.88
+    "Open an aisle to see what you'll need in that part of the store.",
+    9.37
    ],
    [
     "item",
-    "Check the quantities, then tick off items as you shop.",
-    7.14
+    "Check how much you need, then tick things off as they go into your cart.",
+    12.85
    ],
    [
     "budget",
-    "Budget details help you review estimated costs. Actual store prices can vary.",
-    10.51
+    "Budget details give you a rough total before you head out. Prices at the store can vary.",
+    16.99
    ],
    [
     "schedule",
-    "And under Workouts, you'll see training and recovery days on your schedule.",
-    16.2
+    "While we're here, Workouts shows your training and recovery days, so you can plan the rest of your week around them.",
+    22.61
    ]
   ]
  ],
@@ -209,48 +209,48 @@
   [
    [
     "workout",
-    "Open Workout. Let's have your coach introduce a session.",
+    "Ready to see what a session looks like? Open Workout. Your coach will get us started.",
     0
    ],
    [
     "start",
-    "Tap Start workout when you're ready. We'll use a practice example.",
-    3.54
+    "Tap Start workout. We'll practise together so you know what to do when you get to the gym.",
+    5.22
    ],
    [
     "how",
-    "Open How to do it for form notes and a demonstration.",
-    7.91
+    "New to a movement? How to do it gives you a demonstration and a few pointers on form.",
+    10.92
    ],
    [
     "exercise",
-    "If equipment is busy, look for Swap exercise.",
-    11.92
+    "Someone using the machine you need? Try Swap exercise instead of waiting around.",
+    16.52
    ],
    [
     "reps",
-    "For a strength set, enter the weight and repetitions.",
-    15.61
+    "After a strength set, pop in the weight and how many reps you did.",
+    21.66
    ],
    [
     "log",
-    "Tap Log set to record it.",
-    18.96
+    "Tap Log set. Next time, you'll have a number to build on.",
+    25.43
    ],
    [
     "rest",
-    "The rest timer helps you keep track between sets.",
-    21.23
+    "Now you can catch your breath. The rest timer keeps an eye on the clock for you.",
+    29.75
    ],
    [
     "finish",
-    "Finish workout brings your session to a close.",
-    24.37
+    "When you're done, tap Finish workout to wrap up the session.",
+    34.55
    ],
    [
     "past",
-    "Forgot to record a workout? Find Log past workout under your workout log.",
-    27.37
+    "And if you left your phone at home, you can still add it later. Look for Log past workout in your workout log.",
+    38.49
    ]
   ]
  ],
@@ -260,33 +260,33 @@
   [
    [
     "coach",
-    "Now open Coach to meet your training partner.",
+    "Some days, the plan looks great on paper and life gets in the way. That's when I'd open Coach.",
     0
    ],
    [
     "talk",
-    "Tap Talk to your coach to ask a question.",
-    2.63
+    "Tap Talk to your coach and ask something like, “I've only got twenty minutes. What should I focus on?”",
+    6.79
    ],
    [
     "manage",
-    "Manage coach is where you can explore coaching options.",
-    5.54
+    "If you'd like a different coaching style, take a look at Manage coach.",
+    12.73
    ],
    [
     "program",
-    "Open Program to review the approach behind your plan.",
-    8.93
+    "Curious why you're training this way? Program walks you through the thinking behind your plan.",
+    17.02
    ],
    [
     "review",
-    "This week gives you a quick look at your consistency.",
-    12.45
+    "This week shows how consistently you've been showing up.",
+    22.43
    ],
    [
     "checkin",
-    "Back on the dashboard, open How are you today to check in on sleep, energy and recovery.",
-    15.61
+    "And back on your dashboard, How are you today is where you can check in about sleep, energy and recovery.",
+    25.67
    ]
   ]
  ],
@@ -296,48 +296,48 @@
   [
    [
     "profile",
-    "You'll find Progress inside Profile.",
+    "It can be hard to see a change from one day to the next. That's why I like Progress, inside Profile.",
     0
    ],
    [
     "report",
-    "Open Progress report to choose what you want to review.",
-    2.55
+    "Open Progress report and choose what matters to you.",
+    6.49
    ],
    [
     "strength",
-    "Strength shows how your lifts are changing.",
-    5.86
+    "Under Strength, you might notice a weight that used to be a challenge is now your starting point.",
+    9.9
    ],
    [
     "body",
-    "Body covers weight and measurements.",
-    8.71
+    "Body lets you compare your measurements and weight over time.",
+    15.53
    ],
    [
     "nutrition",
-    "Food lets you review your eating habits.",
-    11.37
+    "Food helps you spot patterns in how you've been eating.",
+    19.32
    ],
    [
     "endurance",
-    "Endurance tracks your cardio activity.",
-    13.91
+    "Endurance brings your cardio sessions together.",
+    22.55
    ],
    [
     "flexibility",
-    "And Flexibility follows your mobility work.",
-    16.48
+    "And Flexibility tracks the mobility work you've put in.",
+    25.5
    ],
    [
     "preview",
-    "Preview your report before printing, saving a PDF, or sharing it.",
-    19.41
+    "Preview the report, then print it, save a PDF or share it if you like.",
+    28.83
    ],
    [
     "photos",
-    "Your progress photos stay separate. You decide what to share.",
-    24
+    "Your progress photos stay separate. What you share is up to you.",
+    33.75
    ]
   ]
  ],
@@ -347,53 +347,53 @@
   [
    [
     "myplan",
-    "In Profile, open My plan.",
+    "One last thing. When life changes, you don't have to start over. In Profile, open My plan.",
     0
    ],
    [
     "goals",
     "You can revisit your goals here.",
-    2.67
+    7.53
    ],
    [
     "gym",
-    "Update My Gym whenever your equipment changes.",
-    4.73
+    "Switched gyms? Update My Gym so your equipment list matches what's available.",
+    9.62
    ],
    [
     "app",
-    "Switch to App to find your settings.",
-    7.77
+    "For everyday settings, head over to App.",
+    14.88
    ],
    [
     "reminders",
-    "Choose whether you'd like reminders.",
-    10.23
+    "You can decide whether a reminder would help.",
+    17.77
    ],
    [
     "switch",
-    "Switch profile keeps each person's records separate.",
-    12.33
+    "Sharing a device? Switch profile keeps everyone's records separate.",
+    20.3
    ],
    [
     "backup",
-    "Use Data and backup before changing devices.",
-    15.73
+    "Getting a new phone? Visit Data and backup first so you can take your history with you.",
+    24.98
    ],
    [
     "help",
-    "To take this tour again, open Help and tours.",
-    19.13
+    "If you ever want me to walk you through this again, you'll find me in Help and tours.",
+    30.35
    ],
    [
     "safety",
-    "You can also find the Safety guide here.",
-    22.86
+    "That's also where you'll find the Safety guide.",
+    35.2
    ],
    [
     "return",
-    "You're all set! Let's return to your dashboard. Your coach has one last message.",
-    25.16
+    "You're all set. Let's head back to your dashboard. I'll leave you with your coach.",
+    37.59
    ]
   ]
  ]
@@ -676,7 +676,7 @@
     if(active.querySelector('.dash-ring'))ringFill(active,key);
     const token=generation;
     function illustrate(fn,delay=1150){
-      setTimeout(()=>{if(generation===token&&!run.paused)fn();},delay);
+      setTimeout(()=>{if(generation===token&&current()[0]===key&&!run.paused)fn();},delay);
     }
     if(key==='portion')illustrate(()=>{if($('mt-serving'))$('mt-serving').textContent='½ cup';});
     if(key==='item'&&!run.waiting)illustrate(()=>{const x=active.querySelector('input');if(x)x.checked=true;});
@@ -726,11 +726,17 @@
     $('mt-menu').onclick=()=>{run.open=!run.open;bar();position();};
     $('mt-chapters').onclick=()=>choose(true);
   }
+  const benefits={
+    home:'Dashboard · See your day at a glance', food:'Food · Log lunch on the go',
+    planner:'Planner · Get dinner sorted', groceries:'Groceries · Shop from your plan',
+    workout:'Workout · Follow each set', coach:'Coach · Get help on busy days',
+    profile:'Progress · See what’s changing', myplan:'My plan · Adjust as life changes'
+  };
   function bar(){
     const [title,,steps]=chapters[run.chapter];
     const key=current()[0];
     $('mt-status').textContent=(run.coach?coachName():'Maya')+' · '+(run.chapter+1)+'/8 · '+title;
-    $('mt-name').textContent=run.coach?'Your coach':actions[key];
+    $('mt-name').textContent=run.coach?'Your coach':benefits[key]||actions[key];
     $('mt-face').innerHTML=run.coach?avatarArt(activeCoach(),avatarChoice(coachPrefs(),activeCoach())):'';
     $('mt-face').classList.toggle('mt-coach',!!run.coach);
     $('mt-words').hidden=!run.captions&&run.voice;
@@ -781,20 +787,26 @@
       option('Change tour style','',()=>choose());
     } else {
       if(resume&&chapters[resume[1]]?.[2][resume[2]])option('Resume · '+chapters[resume[1]][0],actions[chapters[resume[1]][2][resume[2]][0]],()=>begin(...resume));
-      option('Quick tour · 2–3 min','See the essentials across all eight chapters.',()=>begin('quick'));
-      option('Guided tour · 5 min','Follow the spotlight while Maya and your coach explain.',()=>begin('guided'));
+      option('Quick tour · About 4 min','See the essentials across all eight chapters.',()=>begin('quick'));
+      option('Guided tour · About 6 min','Follow the spotlight while Maya and your coach explain.',()=>begin('guided'));
       option('Interactive training · self-paced','Try the highlighted buttons. Nothing is logged.',()=>begin('practice'));
       option(run.voice?'Voice on · switch to text':'Text only · turn on voice','',()=>{run.voice=!run.voice;choose();});
       option('Skip tour','You can replay it from Profile → Help & tours.',()=>stopSecretaryTour(true));
     }
     box.querySelector('button').focus({preventScroll:true});
   }
-  function go(c,t){
+  function go(c,t,continuing=false){
     if(c>=chapters.length){try{localStorage.removeItem(storage());}catch{}return stopSecretaryTour(true);}
-    halt();
+    if(continuing){
+      cancelAnimationFrame(raf);
+      clearFocus();
+      $('mt-spot').classList.remove('mt-wait');
+      $('mt-task').hidden=true;
+    }
+    else halt();
     const token=generation;
     const changed=c!==run.chapter||!$('mt-choice').hidden;
-    Object.assign(run,{chapter:c,tip:t,waiting:false,coach:null,ready:false,held:false,done:false});
+    Object.assign(run,{chapter:c,tip:t,waiting:false,coach:null,ready:continuing,held:false,done:false});
     secretaryTour.index=c;
     $('mt-choice').hidden=true;
     remember();
@@ -810,7 +822,7 @@
     const prompt=run.mode==='practice'&&prompts[key];
     if(prompt){run.waiting=true;bar();}
     retry=setTimeout(()=>highlight(key,prepared),100);
-    if(run.voice) narrate(token);
+    if(run.voice&&!continuing) narrate(token);
   }
   function move(delta){
     let c=run.chapter,t=run.tip;
@@ -882,6 +894,16 @@
     player513.src=run.url;
     if(Number.isFinite(end))clock=setInterval(()=>{
       if(run?.ready&&!run.paused&&player513.currentTime>=end){
+        // Keep the chapter playing when only the spotlight needs to move.
+        const steps=chapters[run.chapter][2];
+        const next=steps[run.tip+1];
+        if(next && !run.waiting && !coachParts[current()[0]] &&
+           (run.mode!=='quick'||quick.has(next[0]))){
+          end=steps[run.tip+2]?.[2]??Infinity;
+          go(run.chapter,run.tip+1,true);
+          if(!Number.isFinite(end))clearInterval(clock);
+          return;
+        }
         player513.pause();clearInterval(clock);completed(token);
       }
     },25);
@@ -889,10 +911,10 @@
   async function narrate(token){
     const chapter=run.chapter, tip=run.tip;
     try{
-      const blob=await clipBlob514('voice/tour2/'+chapter+'.mp3');
+      const blob=await clipBlob514('voice/tour3/'+chapter+'.mp3');
       if(token!==generation)return;
       const steps=chapters[chapter][2];
-      play(blob,token,steps[tip][2]||0,steps[tip+1]?.[2]??Infinity,run.mode==='quick'?1:.94);
+      play(blob,token,steps[tip][2]||0,steps[tip+1]?.[2]??Infinity,1);
     }catch{fail(token);}
   }
   pauseSecretaryTour=function(){
