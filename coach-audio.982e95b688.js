@@ -3,6 +3,12 @@
   'use strict';
 
   const originalSay = coachSay514;
+  // Scheduled prompts must not interrupt a check-in or a Sunday recap.
+  const scheduledCheck = runCheckins514;
+  runCheckins514 = function(){
+    if(tab==='Coach'||secretaryTour||!player513.paused||document.querySelector('.orientation-shell'))return;
+    return scheduledCheck.apply(this,arguments);
+  };
   const base = new URL('voice/live/', document.baseURI);
   const banks = new Map();
   let indexPromise;
@@ -10,6 +16,7 @@
   let session = null;
   let lastSpeech = 0;
   let alternate = 0;
+  const lastAutomatic = new Map();
   const varied = new Set([
     'warmup', 'last-set', 'exercise-swap', 'milestone', 'effort-high',
     'workday-checkin', 'short-start', 'short-finish', 'full-finish', 'return-after-break'
@@ -78,6 +85,254 @@
     else cues.push('plan');
     return {end,completed:completed.length,total:planned.length,food:logged.length,cues};
   }
+  // Answers live in the active profile. Only static coach assets are fetched.
+  let checkIndex;
+  const checkBanks=new Map();
+  async function responseClip(coach,key) {
+    const path='voice/checkins/';
+    if(!checkIndex)checkIndex=clipBlob514(path+'index.json').then(b=>b.text()).then(JSON.parse)
+      .catch(e=>{checkIndex=null;throw e;});
+    const [offset,size]=(await checkIndex)[coach][key];
+    if(!checkBanks.has(coach)){
+      checkBanks.clear();
+      checkBanks.set(coach,clipBlob514(path+coach+'.bin').catch(e=>{checkBanks.delete(coach);throw e;}));
+    }
+    const bank=await checkBanks.get(coach);
+    if(offset+size>bank.size)throw Error('Incomplete coach audio');
+    return bank.slice(offset,offset+size,'audio/mpeg');
+  }
+  function nextReply(pref,key){
+    return pref.replyHistory?.[key]===1?2:1;
+  }
+  // One voluntary commitment per profile. A missing entry says nothing about eating.
+  function mealFollowup(goal,date,meals,coach){
+    if(!goal || goal<addDays518(date,-6) || goal>addDays518(date,1))return null;
+    if(goal>date)return {text:'Tomorrow’s plan · Log one meal on '+goal+'.'};
+    const logged=!!meals?.[goal]?.length;
+    const lines={
+      marcus:['One in the books. That’s how you back it up.','What’s the move? Pick the easiest meal to log.'],
+      adrian:['You called it and followed through. Nicely done.','Fancy a quick one? Snap your next plate.'],
+      simone:['You kept your word. Give yourself some credit.','One plate at a time. Which one works for you?'],
+      mason:['Target met. One meal was enough.','Keep the target small. One entry will do.'],
+      rosa:['You made time for yourself. I love that.','Which meal would be easiest to remember?'],
+      priya:['You found a moment that worked. What helped?','Could you pair logging with a routine you already have?'],
+      carlos:['You came through! Let’s build on that.','Let’s make it easy. What’s a meal you know by heart?'],
+      jasmine:['There it is! You showed up for yourself.','Quick win up for grabs. Which meal gets the spotlight?'],
+      kenji:['One small promise kept. Take a moment to notice it.','Choose a familiar meal. Begin there.'],
+      leah:['I’m glad you made a little space for that.','Would a photo feel easier today?']
+    };
+    const pair=lines[coach]||['Goal met.','Try one meal.'];
+    if(logged)return {text:goal+' · Meal logged. '+pair[0],done:true};
+    if(goal<date)return {text:goal+' · No entry found. Want to try again tomorrow?'};
+    return {text:'Today · No meal logged yet. '+pair[1],prompt:true};
+  }
+  // workoutHistory is newest first. Compare recorded sets only, never prescribed targets.
+  function workoutMemory(rows,date){
+    const count=row=>row.a.length||Number(row.r.sets)||0;
+    const latest=rows.find(row=>row.date<=date&&count(row)>0);
+    if(!latest)return '';
+    const describe=row=>row.date+' · '+count(row)+' set'+(count(row)===1?'':'s');
+    const previous=rows.find(row=>row.date<latest.date&&row.name===latest.name&&count(row)>0);
+    return latest.name+' · '+describe(latest)+(previous?' · Previous '+describe(previous):'');
+  }
+  function workoutReply(goal,date,history,coach){
+    if(!goal||goal<addDays518(date,-6)||goal>addDays518(date,7))return null;
+    if(goal>date)return {text:'Next workout · '+goal};
+    if(!history.has(goal))return {text:goal+' · No workout entry yet.',past:goal<date};
+    const replies={
+      marcus:['You called your shot and showed up.','That’s follow-through. Respect.'],
+      adrian:['Right on cue. Nicely played.','You put it in the diary and showed up.'],
+      simone:['You made the time and came through.','Steady now, you kept your word.'],
+      mason:['Training logged on the planned day.','Date matched. Session entry recorded.'],
+      rosa:['You kept that promise to yourself.','You made room for yourself.'],
+      priya:['What helped you make time for this one?','Which part of that plan worked best?'],
+      carlos:['You showed up! Let’s remember what worked.','That spot on the calendar paid off!'],
+      jasmine:['Look who came through!','You put a date on it and showed up!'],
+      kenji:['Intention became action.','You followed the plan, one step at a time.'],
+      leah:['You found time for yourself.','I’m glad that day worked for you.']
+    };
+    const index=Array.from(history).filter(d=>d<=goal).length%2;
+    return {text:goal+' · Workout entry found. '+(replies[coach]?.[index]||''),logged:true};
+  }
+  function conversation(area,week) {
+    const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
+    const section=document.createElement('section');
+    section.id='coach-followup';
+    section.style.cssText='display:grid;gap:10px;margin:0 0 18px';
+
+    const el=(parent,tag,text)=>{
+      const node=document.createElement(tag);
+      node.textContent=text;parent.append(node);return node;
+    };
+    const valid=()=>section.isConnected && tab==='Coach' && profile===activeProfileId &&
+      coachKey()===coach && !secretaryTour && !document.hidden && today()===date;
+    const action=(parent,label,fn)=>{
+      const btn=el(parent,'button',label);btn.type='button';btn.className='alt';
+      btn.onclick=()=>{if(valid())fn();};return btn;
+    };
+    const check=S.checkin518?.[date], pain=check?.ache==='Pain'||S.recovery?.[date]?.pain;
+    let playing=null;
+    function stop(){
+      if(!playing)return;
+      if(playing.turn===voiceTurn513)stopVoice513();
+      playing.btn.textContent='Hear coach';playing=null;
+    }
+    function listen(parent,topic){
+      if(!pref.voice||pain)return;
+      const btn=action(parent,'Hear coach',async()=>{
+        if(playing?.btn===btn){stop();return;}
+        stop();
+        if(pending||!player513.paused||!coachPrefs().voice||window.speechSynthesis?.speaking)return;
+        const key=coach+'-'+topic;
+        const next=nextReply(pref,key);
+        const request={turn:voiceTurn513,btn};
+        playing=request;btn.textContent='Stop';
+        try{
+          const audio=topic.startsWith('focus-')
+            ? await window.coachMoments?.clip(coach,topic+'-'+next)
+            : await responseClip(coach,topic+next);
+          if(!audio)throw Error('Missing reply');
+          if(playing!==request||!valid()||voiceTurn513!==request.turn||!player513.paused||
+             !coachPrefs().voice||S.recovery?.[date]?.pain||S.checkin518?.[date]?.ache==='Pain')return;
+          const remember=()=>{
+            if(valid()&&playing===request&&voiceTurn513===request.turn){
+              (coachPrefs().replyHistory??={})[key]=next;save();
+            }
+          };
+          player513.addEventListener('playing',remember,{once:true});
+          try{await playClip513(audio,request.turn);}
+          finally{player513.removeEventListener('playing',remember);}
+        }catch{if(valid())el(parent,'small','Audio unavailable. You can still use the options below.');}
+        finally{if(playing===request){playing=null;btn.textContent='Hear coach';}}
+      });
+    }
+    function go(page,part){
+      stop();tab=page;
+      if(page==='Planner'&&part==='Meals'){
+        plannerArea='Meals';plannerTab='Settings517';plannerSettingsOpen=true;render();
+      }else if(page==='Planner')openPlannerSection517(part);
+      else {if(page==='Food')foodPage='Today';render();window.scrollTo(0,0);}
+      if(part==='Meals'){
+        const target=document.querySelector('#app .meal-pref');
+        if(target){const details=target.closest('details');if(details)details.open=true;target.scrollIntoView({block:'center'});}
+      }
+    }
+    el(section,'h3','Check in with '+first522());
+    if(pain){
+      el(section,'p','You reported pain today. Workout prompts are paused here.');
+      action(section,'Review check-in',()=>go('Home'));
+      area.prepend(section);return;
+    }
+    if(check && ((check.energy!=null && Number(check.energy)<=2) || (check.sleep!=null&&check.sleep<6))){
+      const low=check.energy!=null&&Number(check.energy)<=2;
+      el(section,'p',low?'You reported low energy today. Want to review your schedule?':'You logged under six hours of sleep. How are you feeling now?');
+      if(low)listen(section,'tired');
+      action(section,'Review workouts',()=>go('Planner','Workouts'));
+    }
+    const types={
+      'Too busy':['busy','Take a photo of your next meal, then review the portions.','Open Food','Food'],
+      'Meal choices':['menu','Choose the dishes you like and review this week’s plan.','Edit meal preferences','Planner','Meals'],
+      'Grocery cost':['cost','Check the estimated total and look for an expensive item to swap.','Review groceries','Planner','Groceries'],
+      'Forgot to log':['forgot','Add the meal you remember. Check the date first.','Open food log','Food']
+    };
+    const remembered=Object.keys(pref.mealFeedback||{}).sort().reverse().find(d=>
+      d<=week.end && d>=addDays518(week.end,-28) && Object.hasOwn(types,pref.mealFeedback[d]));
+    const label=el(section,'label','Need help with meals?');
+    const select=el(label,'select','');
+    for(const item of ['Choose a reason',...Object.keys(types)])select.add(new Option(item,item));
+    const advice=el(section,'div','');advice.style.cssText='display:grid;gap:8px';
+    function change(value){
+      stop();
+      const previous=pref.mealFeedback,goal=pref.mealGoal;
+      delete pref.mealGoal;
+      pref.mealFeedback=value?{...previous,[week.end]:value}:{};
+      if(!save()){pref.mealGoal=goal;pref.mealFeedback=previous;select.value=previous?.[week.end]||previous?.[remembered]||'Choose a reason';return;}
+      drawAdvice(value?week.end:null);
+    }
+    function drawAdvice(day){
+      advice.replaceChildren();
+      const value=day&&pref.mealFeedback[day];
+      select.value=value||'Choose a reason';
+      if(!value)return;
+      const [topic,tip,link,page,part]=types[value];
+      el(advice,'small','From your check-in · week ending '+day);
+      const tracking=topic==='busy'||topic==='forgot';
+      const follow=tracking&&mealFollowup(pref.mealGoal,date,S.meals,coach);
+      function setGoal(goal){
+        stop();
+        const old=pref.mealGoal,previous=pref.mealFeedback;
+        if(goal)pref.mealFeedback={...previous,[week.end]:value};
+        pref.mealGoal=goal;
+        if(!save()){
+          pref.mealGoal=old;pref.mealFeedback=previous;
+          el(advice,'small','Couldn’t save that change. Please try again.');
+          return;
+        }
+        drawAdvice(goal?week.end:day);
+      }
+      el(advice,'p',follow?follow.text:tip);
+      if(!follow)listen(advice,topic);
+      else if(follow.prompt)listen(advice,'focus-meals');
+      action(advice,link,()=>go(page,part));
+      if(tracking&&(!follow||pref.mealGoal<date||follow.done)){
+        action(advice,'Log one meal tomorrow',()=>setGoal(addDays518(date,1)));
+      }
+      if(follow)action(advice,follow.done?'Close goal':'Clear goal',()=>setGoal(null));
+      action(advice,'Forget meal feedback',()=>change(null));
+    }
+    select.onchange=()=>{if(valid())change(select.selectedIndex?select.value:null);};
+    drawAdvice(remembered);
+    const rows=workoutHistory(S),history=new Set(rows.map(row=>row.date));
+    const card=el(section,'details','');
+    const goal=pref.workoutGoal;
+    const reply=workoutReply(goal,date,history,coach);
+    el(card,'summary',reply?reply.text:'Plan my next workout');
+    card.open=!!reply;
+    const memory=workoutMemory(rows,date);
+    if(memory)el(card,'p','Last recorded sets · '+memory);
+    function commitDate(value){
+      stop();
+      const old=pref.workoutGoal;
+      pref.workoutGoal=value;
+      if(!save()){
+        pref.workoutGoal=old;
+        el(card,'small','Couldn’t save that change. Try again.');
+        return;
+      }
+      render();
+    }
+    if(reply?.past){
+      listen(card,'missed');
+      action(card,'Log that workout',()=>{stop();$('date').value=goal;tab='Workout';entryStart('past');});
+    }
+    if(!reply)listen(card,'focus-session');
+    const dayLabel=el(card,'label','Choose a day for your next workout');
+    const days=el(dayLabel,'select','');
+    for(let i=1;i<=7;i++){
+      const day=addDays518(date,i);
+      days.add(new Option(new Date(day+'T12:00:00').toLocaleDateString(undefined,
+        {weekday:'long',month:'short',day:'numeric'}),day));
+    }
+    if(goal>date&&reply)days.value=goal;
+    action(card,reply?'Update workout date':'Remember this date',()=>commitDate(days.value));
+    if(reply)action(card,'Clear workout date',()=>commitDate(null));
+    const missing=Array.from({length:7},(_,i)=>addDays518(week.end,-i)).find(day=>{
+      const kind=schedule()[(new Date(day+'T12:00:00').getDay()+6)%7];
+      return day<date && day>=S.setup596?.approved && kind && !['rest','mobility'].includes(kind) &&
+        !history.has(day)&&!pref.reviewedDays?.includes(day);
+    });
+    if(missing&&!reply?.past){
+      const box=el(section,'div','');box.style.cssText='display:grid;gap:8px';
+      el(box,'p','Your current schedule includes '+missing+', but there’s no workout entry. Did plans change?');
+      listen(box,'missed');
+      action(box,'Log that workout',()=>{stop();$('date').value=missing;tab='Workout';entryStart('past');});
+      action(box,'Plans changed',()=>{
+        stop();const old=pref.reviewedDays;pref.reviewedDays=[...(old||[]).slice(-27),missing];
+        if(save())box.textContent='Got it. No workout was added.';else pref.reviewedDays=old;
+      });
+    }
+    area.prepend(section);
+  }
   function pilotControls(area) {
     const pref=coachPrefs(), week=summary();
     const block=document.createElement('div');
@@ -98,28 +353,33 @@
       const profile=activeProfileId,coach=coachKey(),turn=voiceTurn513;
       button.dataset.playing='1';button.textContent='Stop recap';
       try{
-        for(const key of week.cues){
-          const audio=await pilotClip(coach,key);
+        const keys=window.coachMoments?await coachMoments.recapKeys(week,coach).catch(()=>week.cues):week.cues;
+        for(const key of keys){
+          const isM=String(key).startsWith('m:');
+          // Share rotation with the next-day check-in, including across reloads.
+          const focus=/^m:(focus-(?:meals|session))-[12]$/.exec(key)?.[1];
+          const historyKey=coach+'-'+focus;
+          const variant=focus?nextReply(pref,historyKey):null;
+          const id=focus?focus+'-'+variant:key.slice(2);
+          const audio=await (isM?coachMoments.clip(coach,id):pilotClip(coach,key));
           if(turn!==voiceTurn513||!button.isConnected||profile!==activeProfileId||coach!==coachKey()||
               !coachPrefs().voice||secretaryTour||document.hidden||!player513.paused)return;
-          if(!audio)throw Error();
-          await playClip513(audio,turn);
+          if(!audio){if(isM)continue;throw Error();}
+          const rememberFocus=()=>{
+            if(profile===activeProfileId&&coach===coachKey()&&turn===voiceTurn513){
+              (coachPrefs().replyHistory??={})[historyKey]=variant;
+              save();
+            }
+          };
+          if(focus)player513.addEventListener('playing',rememberFocus,{once:true});
+          try{await playClip513(audio,turn);}
+          finally{if(focus)player513.removeEventListener('playing',rememberFocus);}
         }
       }catch{status.textContent='Audio unavailable. Your recap is shown above.';}
       finally{if(turn===voiceTurn513){button.dataset.playing='';button.textContent='Play Sunday recap';}}
     };
     block.append(button,status);
-    if(week.cues.includes('meals')){
-      const label=document.createElement('label');
-      label.textContent='What got in the way?';
-      const answer=document.createElement('select');
-      for(const item of ['Choose a reason','Too busy','Meal choices','Grocery cost','Forgot to log'])answer.add(new Option(item,item));
-      answer.value=pref.mealFeedback?.[week.end]||'Choose a reason';
-      const advice=document.createElement('p');
-      const show=()=>{advice.textContent=['','Try Snap meal on a busy day.','In Planner, update your favourite dishes.','Review your grocery estimate before shopping.','Choose a meal reminder under Profile.'][answer.selectedIndex];};
-      answer.onchange=()=>{const old=pref.mealFeedback;pref.mealFeedback={...old,[week.end]:answer.value};if(!save()){pref.mealFeedback=old;answer.value=old?.[week.end]||'Choose a reason';}show();};
-      show();label.append(answer);block.append(label,advice);
-    }
+    conversation(area,week);
     area.append(block);
   }
 
@@ -127,22 +387,36 @@
     const coach = coachKey();
     const frequency=coachPrefs().frequency||'regular';
     if(!manual && frequency==='essential' && ['rest','last-set','exercise-swap','warmup','humour'].includes(cue))return false;
-    if(!manual && (document.querySelector('.orientation-shell')||S.checkin518?.[today()]?.ache==='Pain'))return false;
+    if(!manual && (S.recovery?.[today()]?.pain||document.querySelector('.orientation-shell')||S.checkin518?.[today()]?.ache==='Pain'))return false;
     if (!coach || (!manual && !coachPrefs().voice) || document.hidden ||
         secretaryTour || pending || !player513.paused || window.speechSynthesis?.speaking) return false;
     if (!manual && Date.now() - lastSpeech < 5500) return false;
+    const eventKey=JSON.stringify([activeProfileId,coach,cue]);
+    if(!manual && Date.now()-(lastAutomatic.get(eventKey)||0)<120000 &&
+       ['rest','humour','effort-high','personal-best','last-set','exercise-swap'].includes(cue))return false;
     pending = true;
     const profile = activeProfileId;
     const turn = voiceTurn513;
     const clip = varied.has(cue) ? cue + '-' + intensityBand() : cue;
     const replacement=['personal-best','effort-high','last-set','return-after-break','ten','humour'].includes(cue);
     const fallback=cue==='ten'?'milestone':cue==='humour'?'rest':clip;
-    (replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip)).then((mp3) => {
+    const choice=window.coachMoments?.chooseLive(coach,cue);
+    const original=()=>replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip);
+    const source=choice?.key.slice(2);
+    const request=!choice?original():choice.key.startsWith('m:')?coachMoments.clip(coach,source):
+      choice.key.startsWith('p:')?pilotClip(coach,source):getClip(coach,source==='band'?clip:source);
+    let used=choice;
+    request.catch(()=>null).then(mp3=>{
+      if(mp3||!choice)return mp3;
+      used=null;
+      return original();
+    }).then((mp3) => {
       if (!mp3 || profile !== activeProfileId || coach !== coachKey() ||
           voiceTurn513 !== turn || !player513.paused || document.hidden || secretaryTour ||
           (!manual && !coachPrefs().voice)) return;
       lastSpeech = Date.now();
-      playClip513(mp3, turn).catch(() => {});
+      if(!manual)lastAutomatic.set(eventKey,lastSpeech);
+      playClip513(mp3, turn).then(()=>used?.played()).catch(() => {});
     }).catch(() => {}).finally(() => { pending = false; });
     return true;
   }
@@ -162,6 +436,8 @@
 
   // Preserve the safety intro and existing reminder calls. Replace only the live session cues.
   coachSay514 = function (kind, options) {
+    if (['meal-check-in','workout-check-in','morning-greeting'].includes(kind) &&
+        (tab==='Coach'||secretaryTour||!player513.paused||document.querySelector('.orientation-shell')))return;
     if (kind === 'opener' && entryMode === 'live') {
       speak(newSession());
       return;
@@ -234,13 +510,21 @@
         strengthSets(row).length || Number(row.r.sets) > 0).map((row) => row.date));
       const milestones = S.coachAudioMilestones || [];
       const count = days.size;
-      if (days.has(today()) && [10, 25, 50, 100].includes(count) &&
-          !milestones.includes(count) && speak(count===10?'ten':'milestone')) {
-        S.coachAudioMilestones = [...milestones, count];
-        save();
-      } else {
-        speak(short ? 'short-finish' : 'full-finish');
-      }
+      const owner=activeProfileId, trainer=coachKey();
+      const oldWay = () => {
+        if(owner!==activeProfileId || trainer!==coachKey() || tab!=='WorkoutRecap')return;
+        if (days.has(today()) && [10, 25, 50, 100].includes(count) &&
+            !milestones.includes(count) && speak(count===10?'ten':'milestone')) {
+          S.coachAudioMilestones = [...milestones, count];
+          save();
+        } else {
+          speak(short ? 'short-finish' : 'full-finish');
+        }
+      };
+      // New coach moments (25/50/100/250 workouts, streaks, first month) take over when their clip exists.
+      const moment = days.has(today()) && window.coachMoments ? coachMoments.pick(count, days) : null;
+      if (moment) coachMoments.playMilestone(moment).then((ok) => { if (!ok) oldWay(); });
+      else oldWay();
     }
     return result;
   };
