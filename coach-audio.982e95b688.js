@@ -98,11 +98,13 @@
       const profile=activeProfileId,coach=coachKey(),turn=voiceTurn513;
       button.dataset.playing='1';button.textContent='Stop recap';
       try{
-        for(const key of week.cues){
-          const audio=await pilotClip(coach,key);
+        const keys=window.coachMoments?await coachMoments.recapKeys(week,coach).catch(()=>week.cues):week.cues;
+        for(const key of keys){
+          const isM=String(key).startsWith('m:');
+          const audio=await (isM?coachMoments.clip(coach,key.slice(2)):pilotClip(coach,key));
           if(turn!==voiceTurn513||!button.isConnected||profile!==activeProfileId||coach!==coachKey()||
               !coachPrefs().voice||secretaryTour||document.hidden||!player513.paused)return;
-          if(!audio)throw Error();
+          if(!audio){if(isM)continue;throw Error();}
           await playClip513(audio,turn);
         }
       }catch{status.textContent='Audio unavailable. Your recap is shown above.';}
@@ -234,13 +236,19 @@
         strengthSets(row).length || Number(row.r.sets) > 0).map((row) => row.date));
       const milestones = S.coachAudioMilestones || [];
       const count = days.size;
-      if (days.has(today()) && [10, 25, 50, 100].includes(count) &&
-          !milestones.includes(count) && speak(count===10?'ten':'milestone')) {
-        S.coachAudioMilestones = [...milestones, count];
-        save();
-      } else {
-        speak(short ? 'short-finish' : 'full-finish');
-      }
+      const oldWay = () => {
+        if (days.has(today()) && [10, 25, 50, 100].includes(count) &&
+            !milestones.includes(count) && speak(count===10?'ten':'milestone')) {
+          S.coachAudioMilestones = [...milestones, count];
+          save();
+        } else {
+          speak(short ? 'short-finish' : 'full-finish');
+        }
+      };
+      // New coach moments (25/50/100/250 workouts, streaks, first month) take over when their clip exists.
+      const moment = days.has(today()) && window.coachMoments ? coachMoments.pick(count, days) : null;
+      if (moment) coachMoments.playMilestone(moment).then((ok) => { if (!ok) oldWay(); });
+      else oldWay();
     }
     return result;
   };
