@@ -9,6 +9,10 @@
     'Chicken biryani adaptation', 'Chicken pepper fry', 'Chicken teriyaki', 'Japanese oyakodon', 'Turkish chicken kebab', 'Chicken saag',
     'Nigerian jollof rice adaptation', 'West African peanut stew', 'Chicken souvlaki'];
   var ADD = { 'Pad kra pao chicken': ['fish sauce', 6], 'Tom kha gai': ['fish sauce', 10], 'Som tam adaptation': ['fish sauce', 10] };
+  var REPL = {
+    'Chilaquiles verdes': [['cheddar cheese', 'feta']], 'Esquites': [['cheddar cheese', 'feta']],
+    'Chicken quesadilla': [['cheddar cheese', 'mozzarella']], 'Calabacitas': [['cheddar cheese', 'mozzarella']], 'Molletes': [['cheddar cheese', 'mozzarella']]
+  };
   var DATA = {
     'Jamaican brown stew chicken': {
       m: { 0: 'Make a quick green seasoning: chop 2 green onions, the garlic and a few sprigs of thyme. Toss the chicken pieces with it, the salt, pepper, allspice, garlic powder and the soy sauce. Marinate at least 30 minutes (overnight in the fridge is better).',
@@ -56,6 +60,46 @@
     'West African peanut stew': {
       zadd: [['Scotch bonnet pepper', '½, left whole in the stew and removed before serving']]
     }
+    ,
+    'Frijoles de la olla': {
+      m: { 1: 'Put the beans with their liquid (or rinsed, plus 1 cup of water) in a pot with the onion, garlic, a sprig of epazote (or a few cilantro stems) and salt.' },
+      zset: [['Salt', 0.25], ['Epazote', '1 sprig, simmered with the beans (cilantro stems if you cannot find it)'], ['Finish', 'lime, raw onion, hot sauce']]
+    },
+    'Chilaquiles verdes': {
+      m: { 4: 'Top the chilaquiles with the eggs and crumbled feta (it stands in for cotija) and serve right away. Flavour finish: sliced raw onion, chopped cilantro and a squeeze of lime.' },
+      zadd: [['Cheese', 'feta crumbles like cotija; queso fresco or cotija are traditional']]
+    },
+    'Esquites': {
+      m: { 3: 'Top with crumbled feta (it stands in for cotija). Flavour finish: an extra pinch of chili powder, chopped cilantro and a lime wedge.' },
+      zadd: [['Cheese', 'feta stands in for cotija']]
+    },
+    'Chicken quesadilla': { zadd: [['Cheese', 'mozzarella melts like Oaxaca cheese, the traditional filling']] },
+    'Calabacitas': { zadd: [['Poblano or green chile', '1, roasted, peeled and chopped, if you can find one (traditional)'], ['Cheese', 'mozzarella stands in for queso fresco or Chihuahua']] },
+    'Molletes': { zadd: [['Cheese', 'mozzarella stands in for Chihuahua or Oaxaca cheese']] },
+    'Huevos rancheros': { zadd: [['Tortillas', 'corn tortillas, lightly fried in the oil first, are traditional']] },
+    'Sopa de tortilla': { zadd: [['Dried chile', '1 toasted guajillo or pasilla, blended in (the chipotle is the stand-in)']] },
+    'Caprese toast': {
+      m: { 4: 'Flavour finish: a pinch of chili flakes and your best olive oil.' },
+      zset: [['Salt', 'a pinch on the tomato'], ['Black pepper', 0.0625], ['Finish', 'good olive oil, fresh basil']]
+    },
+    'Insalata caprese': {
+      m: { 3: 'Tuck in the basil leaves and drizzle with your best olive oil just before serving. Flavour finish: flaky salt and a little more basil.' },
+      zset: [['Salt', 0.125], ['Black pepper', 0.0625], ['Finish', 'good olive oil, fresh basil']]
+    },
+    'Bruschetta al pomodoro': {
+      m: { 4: 'Spoon the tomatoes on top and drizzle with the rest of the oil. Flavour finish: a little more fresh basil.' },
+      zset: [['Salt', 0.125], ['Black pepper', 0.0625], ['Dried oregano', 'a pinch, optional'], ['Finish', 'fresh basil']]
+    },
+    'Pasta aglio e olio': {
+      m: { 4: 'Season with salt and pepper and toss in the parsley. Flavour finish: a little more chopped parsley.' },
+      zset: [['Salt', 0.25], ['Black pepper', 0.0625], ['Note', 'chili is in the ingredients'], ['Finish', 'fresh parsley']]
+    },
+    'Pasta alla Norma': { zadd: [['Ricotta salata', 'a firm, salty ricotta shaved on top is traditional; feta is a close stand-in']] },
+    'Pasta e ceci': {
+      m: { 1: 'Heat the oil in a pot over medium. Add the drained chickpeas with a sprig of rosemary, the oregano, garlic powder and chili flakes and stir 1 minute until the spices smell toasty. Take the rosemary out before serving.' },
+      zadd: [['Rosemary', '1 sprig, simmered with the chickpeas (traditional)']]
+    },
+    'Pasta puttanesca': { zadd: [['Anchovy fillets (contains fish)', 'optional: 2 fillets melted into the oil with the garlic, as in the traditional version']] }
   };
 
   function swapRecipes() {
@@ -63,9 +107,10 @@
     recipes.forEach(function (r) {
       if (!r || r.auth589 || !Array.isArray(r[2])) return;
       var sw = SWAP.indexOf(r[1]) >= 0, add = ADD[r[1]];
-      if (!sw && !add) return;
+      if (!sw && !add && !REPL[r[1]]) return;
       r.auth589 = true;
       if (sw) r[2] = r[2].map(function (x) { return x[0] === 'chicken breast' ? [THIGH, x[1]] : x; });
+      if (REPL[r[1]]) r[2] = r[2].map(function (x) { var t = REPL[r[1]].filter(function (p) { return p[0] === x[0]; })[0]; return t ? [t[1], x[1]] : x; });
       if (add && !r[2].some(function (x) { return x[0] === add[0]; })) r[2].push(add.slice());
     });
   }
