@@ -180,6 +180,16 @@ const mealPreferences = (() => {
     render();
     voiceNotice59(result && result.after>result.budget?'Meals updated. Your preferred dishes are above budget. Review the grocery estimate.':'This week’s coach meals are updated.');
   }
-  return {toggle,applyWeek};
+  // How well a dish matches what the user picked: 0 = neither, 1 = cuisine, 2 = dish type, 3 = both.
+  // Other coach layers use this so they never trade a liked dish for a less-liked one.
+  function rank(recipe,slot){
+    const data=pending??S.prep?.likes;
+    if(!data||!recipe||!mealTypes.includes(slot))return 0;
+    const styles=chosen(data,'Cuisines'),dishes=chosen(data,slot);
+    const style=!styles.length||styles.some(label=>groups.Cuisines[label]===recipe[0]);
+    const dish=!dishes.length||dishes.some(label=>groups[slot][label].test(String(recipe[1]).toLowerCase()));
+    return (style?1:0)+(dish?2:0);
+  }
+  return {toggle,applyWeek,rank};
 })();
 if (!S.setup596?.completed && [4,6].includes(S.setup596?.step)) render();
