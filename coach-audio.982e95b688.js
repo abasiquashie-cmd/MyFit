@@ -154,6 +154,19 @@
     const index=Array.from(history).filter(d=>d<=goal).length%2;
     return {text:goal+' · Workout entry found. '+(replies[coach]?.[index]||''),logged:true};
   }
+  // Anchor the two periods to the chosen day. Later entries cannot retroactively
+  // earn a win. Multiple exercises or meals on one date count once.
+  function hasTrainingSet(row){return Number(row.r?.sets)>0||row.a.some(set=>Number(set.reps)>0);}
+  function goalWin(topic,goal,date,logged,need){
+    if(!goal||goal>date||!logged(goal)||!(need>=1&&need<=7))return '';
+    const count=start=>Array.from({length:7},(_,i)=>addDays518(goal,-start-i)).filter(logged).length;
+    if(topic==='win-food'&&count(0)===7)return 'Meal entries on all 7 days through '+goal+'.';
+    if(topic==='win-streak'){
+      const recent=count(0),prior=count(7);
+      if(recent>=need&&prior>=need)return 'Training days in consecutive 7-day periods through '+goal+' · '+prior+' then '+recent+'.';
+    }
+    return '';
+  }
   function conversation(area,week) {
     const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
     const section=document.createElement('section');
@@ -188,7 +201,7 @@
         const request={turn:voiceTurn513,btn};
         playing=request;btn.textContent='Stop';
         try{
-          const audio=topic.startsWith('focus-')
+          const audio=/^(focus|win)-/.test(topic)
             ? await window.coachMoments?.clip(coach,topic+'-'+next)
             : await responseClip(coach,topic+next);
           if(!audio)throw Error('Missing reply');
@@ -273,6 +286,10 @@
       el(advice,'p',follow?follow.text:tip);
       if(!follow)listen(advice,topic);
       else if(follow.prompt)listen(advice,'focus-meals');
+      else if(follow.done){
+        const win=goalWin('win-food',pref.mealGoal,date,d=>!!S.meals?.[d]?.length,7);
+        if(win){el(advice,'small',win);listen(advice,'win-food');}
+      }
       action(advice,link,()=>go(page,part));
       if(tracking&&(!follow||pref.mealGoal<date||follow.done)){
         action(advice,'Log one meal tomorrow',()=>setGoal(addDays518(date,1)));
@@ -304,6 +321,11 @@
     if(reply?.past){
       listen(card,'missed');
       action(card,'Log that workout',()=>{stop();$('date').value=goal;tab='Workout';entryStart('past');});
+    }
+    if(reply?.logged){
+      const daysWithSets=new Set(rows.filter(row=>hasTrainingSet(row)).map(row=>row.date));
+      const win=goalWin('win-streak',goal,date,d=>daysWithSets.has(d),week.total);
+      if(win){el(card,'small',win);listen(card,'win-streak');}
     }
     if(!reply)listen(card,'focus-session');
     const dayLabel=el(card,'label','Choose a day for your next workout');
@@ -357,23 +379,23 @@
         for(const key of keys){
           const isM=String(key).startsWith('m:');
           // Share rotation with the next-day check-in, including across reloads.
-          const focus=/^m:(focus-(?:meals|session))-[12]$/.exec(key)?.[1];
-          const historyKey=coach+'-'+focus;
-          const variant=focus?nextReply(pref,historyKey):null;
-          const id=focus?focus+'-'+variant:key.slice(2);
+          const shared=/^m:(focus-meals|focus-session|win-food|win-streak)-[12]$/.exec(key)?.[1];
+          const historyKey=coach+'-'+shared;
+          const variant=shared?nextReply(pref,historyKey):null;
+          const id=shared?shared+'-'+variant:key.slice(2);
           const audio=await (isM?coachMoments.clip(coach,id):pilotClip(coach,key));
           if(turn!==voiceTurn513||!button.isConnected||profile!==activeProfileId||coach!==coachKey()||
               !coachPrefs().voice||secretaryTour||document.hidden||!player513.paused)return;
           if(!audio){if(isM)continue;throw Error();}
-          const rememberFocus=()=>{
+          const rememberShared=()=>{
             if(profile===activeProfileId&&coach===coachKey()&&turn===voiceTurn513){
               (coachPrefs().replyHistory??={})[historyKey]=variant;
               save();
             }
           };
-          if(focus)player513.addEventListener('playing',rememberFocus,{once:true});
+          if(shared)player513.addEventListener('playing',rememberShared,{once:true});
           try{await playClip513(audio,turn);}
-          finally{if(focus)player513.removeEventListener('playing',rememberFocus);}
+          finally{if(shared)player513.removeEventListener('playing',rememberShared);}
         }
       }catch{status.textContent='Audio unavailable. Your recap is shown above.';}
       finally{if(turn===voiceTurn513){button.dataset.playing='';button.textContent='Play Sunday recap';}}
