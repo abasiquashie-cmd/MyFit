@@ -126,6 +126,34 @@
     if(goal<date)return {text:goal+' · No entry found. Want to try again tomorrow?'};
     return {text:'Today · No meal logged yet. '+pair[1],prompt:true};
   }
+  // workoutHistory is newest first. Compare recorded sets only, never prescribed targets.
+  function workoutMemory(rows,date){
+    const count=row=>row.a.length||Number(row.r.sets)||0;
+    const latest=rows.find(row=>row.date<=date&&count(row)>0);
+    if(!latest)return '';
+    const describe=row=>row.date+' · '+count(row)+' set'+(count(row)===1?'':'s');
+    const previous=rows.find(row=>row.date<latest.date&&row.name===latest.name&&count(row)>0);
+    return latest.name+' · '+describe(latest)+(previous?' · Previous '+describe(previous):'');
+  }
+  function workoutReply(goal,date,history,coach){
+    if(!goal||goal<addDays518(date,-6)||goal>addDays518(date,7))return null;
+    if(goal>date)return {text:'Next workout · '+goal};
+    if(!history.has(goal))return {text:goal+' · No workout entry yet.',past:goal<date};
+    const replies={
+      marcus:['You called your shot and showed up.','That’s follow-through. Respect.'],
+      adrian:['Right on cue. Nicely played.','You put it in the diary and showed up.'],
+      simone:['You made the time and came through.','Steady now, you kept your word.'],
+      mason:['Training logged on the planned day.','Date matched. Session entry recorded.'],
+      rosa:['You kept that promise to yourself.','You made room for yourself.'],
+      priya:['What helped you make time for this one?','Which part of that plan worked best?'],
+      carlos:['You showed up! Let’s remember what worked.','That spot on the calendar paid off!'],
+      jasmine:['Look who came through!','You put a date on it and showed up!'],
+      kenji:['Intention became action.','You followed the plan, one step at a time.'],
+      leah:['You found time for yourself.','I’m glad that day worked for you.']
+    };
+    const index=Array.from(history).filter(d=>d<=goal).length%2;
+    return {text:goal+' · Workout entry found. '+(replies[coach]?.[index]||''),logged:true};
+  }
   function conversation(area,week) {
     const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
     const section=document.createElement('section');
@@ -160,7 +188,7 @@
         const request={turn:voiceTurn513,btn};
         playing=request;btn.textContent='Stop';
         try{
-          const audio=topic==='focus-meals'
+          const audio=topic.startsWith('focus-')
             ? await window.coachMoments?.clip(coach,topic+'-'+next)
             : await responseClip(coach,topic+next);
           if(!audio)throw Error('Missing reply');
@@ -254,13 +282,46 @@
     }
     select.onchange=()=>{if(valid())change(select.selectedIndex?select.value:null);};
     drawAdvice(remembered);
-    const history=new Set(workoutHistory(S).map(row=>row.date));
+    const rows=workoutHistory(S),history=new Set(rows.map(row=>row.date));
+    const card=el(section,'details','');
+    const goal=pref.workoutGoal;
+    const reply=workoutReply(goal,date,history,coach);
+    el(card,'summary',reply?reply.text:'Plan my next workout');
+    card.open=!!reply;
+    const memory=workoutMemory(rows,date);
+    if(memory)el(card,'p','Last recorded sets · '+memory);
+    function commitDate(value){
+      stop();
+      const old=pref.workoutGoal;
+      pref.workoutGoal=value;
+      if(!save()){
+        pref.workoutGoal=old;
+        el(card,'small','Couldn’t save that change. Try again.');
+        return;
+      }
+      render();
+    }
+    if(reply?.past){
+      listen(card,'missed');
+      action(card,'Log that workout',()=>{stop();$('date').value=goal;tab='Workout';entryStart('past');});
+    }
+    if(!reply)listen(card,'focus-session');
+    const dayLabel=el(card,'label','Choose a day for your next workout');
+    const days=el(dayLabel,'select','');
+    for(let i=1;i<=7;i++){
+      const day=addDays518(date,i);
+      days.add(new Option(new Date(day+'T12:00:00').toLocaleDateString(undefined,
+        {weekday:'long',month:'short',day:'numeric'}),day));
+    }
+    if(goal>date&&reply)days.value=goal;
+    action(card,reply?'Update workout date':'Remember this date',()=>commitDate(days.value));
+    if(reply)action(card,'Clear workout date',()=>commitDate(null));
     const missing=Array.from({length:7},(_,i)=>addDays518(week.end,-i)).find(day=>{
       const kind=schedule()[(new Date(day+'T12:00:00').getDay()+6)%7];
       return day<date && day>=S.setup596?.approved && kind && !['rest','mobility'].includes(kind) &&
         !history.has(day)&&!pref.reviewedDays?.includes(day);
     });
-    if(missing){
+    if(missing&&!reply?.past){
       const box=el(section,'div','');box.style.cssText='display:grid;gap:8px';
       el(box,'p','Your current schedule includes '+missing+', but there’s no workout entry. Did plans change?');
       listen(box,'missed');
@@ -296,10 +357,10 @@
         for(const key of keys){
           const isM=String(key).startsWith('m:');
           // Share rotation with the next-day check-in, including across reloads.
-          const focus=/^m:focus-meals-[12]$/.test(key);
-          const historyKey=coach+'-focus-meals';
+          const focus=/^m:(focus-(?:meals|session))-[12]$/.exec(key)?.[1];
+          const historyKey=coach+'-'+focus;
           const variant=focus?nextReply(pref,historyKey):null;
-          const id=focus?'focus-meals-'+variant:key.slice(2);
+          const id=focus?focus+'-'+variant:key.slice(2);
           const audio=await (isM?coachMoments.clip(coach,id):pilotClip(coach,key));
           if(turn!==voiceTurn513||!button.isConnected||profile!==activeProfileId||coach!==coachKey()||
               !coachPrefs().voice||secretaryTour||document.hidden||!player513.paused)return;
