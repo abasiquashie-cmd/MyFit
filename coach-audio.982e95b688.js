@@ -46,8 +46,88 @@
     return bank.slice(start, start + length, 'audio/mpeg');
   }
 
+  const pilotRoot = new URL('voice/pilot/', document.baseURI);
+  let manifest;
+  const pilotBanks = new Map();
+  async function pilotClip(coach, key) {
+    if (!manifest) manifest = clipBlob514(new URL('index.json',pilotRoot).href)
+      .then(blob=>blob.text()).then(JSON.parse).catch(e=>{ manifest=null; throw e; });
+    const range = (await manifest)[coach]?.[key];
+    if (!range) return null;
+    if (!pilotBanks.has(coach)) {
+      pilotBanks.clear();
+      pilotBanks.set(coach, clipBlob514(new URL(coach+'.bin',pilotRoot).href)
+        .catch(e=>{ pilotBanks.delete(coach); throw e; }));
+    }
+    const data=await pilotBanks.get(coach);
+    const [start,length]=range;
+    return start+length<=data.size ? data.slice(start,start+length,'audio/mpeg') : null;
+  }
+  function summary() {
+    const end=addDays518(today(),-new Date(today()+'T12:00:00').getDay());
+    const dates=Array.from({length:7},(_,i)=>addDays518(end,i-6));
+    const planned=dates.filter((d,i)=>!['rest','mobility'].includes(schedule()[i]));
+    const completed=planned.filter((d)=>{
+      const type=schedule()[dates.indexOf(d)];
+      return trainingStatus(S,d,exerciseList(type)).kind==='complete';
+    });
+    const logged=dates.filter(d=>S.meals?.[d]?.length);
+    const cues=['sunday'];
+    if(planned.length && completed.length===planned.length)cues.push('sessions');
+    if(logged.length>0 && logged.length<=5 && !S.self543?.food)cues.push('meals');
+    else cues.push('plan');
+    return {end,completed:completed.length,total:planned.length,food:logged.length,cues};
+  }
+  function pilotControls(area) {
+    const pref=coachPrefs(), week=summary();
+    const block=document.createElement('div');
+    block.innerHTML='<h3>Sunday recap · '+esc(week.end)+'</h3><p>'+week.completed+' of '+week.total+
+      ' strength days complete against your current schedule · '+week.food+' days with food logged</p>'+
+      '<label>Workout voice frequency<select><option value="essential">Essential</option><option value="regular">Regular</option><option value="full">Full</option></select></label>';
+    const select=block.querySelector('select');
+    select.value=pref.frequency||'regular';
+    select.onchange=()=>{const old=pref.frequency;pref.frequency=select.value;if(!save()){pref.frequency=old;select.value=old||'regular';}};
+    const status=document.createElement('small');
+    status.setAttribute('role','status');
+    const button=document.createElement('button');
+    button.textContent=pref.voice?'Play Sunday recap':'Enable coach voice to hear recap';
+    button.disabled=!pref.voice;
+    button.onclick=async()=>{
+      if(button.dataset.playing){stopVoice513();button.dataset.playing='';button.textContent='Play Sunday recap';return;}
+      if(pending||!player513.paused||secretaryTour||!coachPrefs().voice)return;
+      const profile=activeProfileId,coach=coachKey(),turn=voiceTurn513;
+      button.dataset.playing='1';button.textContent='Stop recap';
+      try{
+        for(const key of week.cues){
+          const audio=await pilotClip(coach,key);
+          if(turn!==voiceTurn513||!button.isConnected||profile!==activeProfileId||coach!==coachKey()||
+              !coachPrefs().voice||secretaryTour||document.hidden||!player513.paused)return;
+          if(!audio)throw Error();
+          await playClip513(audio,turn);
+        }
+      }catch{status.textContent='Audio unavailable. Your recap is shown above.';}
+      finally{if(turn===voiceTurn513){button.dataset.playing='';button.textContent='Play Sunday recap';}}
+    };
+    block.append(button,status);
+    if(week.cues.includes('meals')){
+      const label=document.createElement('label');
+      label.textContent='What got in the way?';
+      const answer=document.createElement('select');
+      for(const item of ['Choose a reason','Too busy','Meal choices','Grocery cost','Forgot to log'])answer.add(new Option(item,item));
+      answer.value=pref.mealFeedback?.[week.end]||'Choose a reason';
+      const advice=document.createElement('p');
+      const show=()=>{advice.textContent=['','Try Snap meal on a busy day.','In Planner, update your favourite dishes.','Review your grocery estimate before shopping.','Choose a meal reminder under Profile.'][answer.selectedIndex];};
+      answer.onchange=()=>{const old=pref.mealFeedback;pref.mealFeedback={...old,[week.end]:answer.value};if(!save()){pref.mealFeedback=old;answer.value=old?.[week.end]||'Choose a reason';}show();};
+      show();label.append(answer);block.append(label,advice);
+    }
+    area.append(block);
+  }
+
   function speak(cue, manual = false) {
     const coach = coachKey();
+    const frequency=coachPrefs().frequency||'regular';
+    if(!manual && frequency==='essential' && ['rest','last-set','exercise-swap','warmup','humour'].includes(cue))return false;
+    if(!manual && (document.querySelector('.orientation-shell')||S.checkin518?.[today()]?.ache==='Pain'))return false;
     if (!coach || (!manual && !coachPrefs().voice) || document.hidden ||
         secretaryTour || pending || !player513.paused || window.speechSynthesis?.speaking) return false;
     if (!manual && Date.now() - lastSpeech < 5500) return false;
@@ -55,7 +135,9 @@
     const profile = activeProfileId;
     const turn = voiceTurn513;
     const clip = varied.has(cue) ? cue + '-' + intensityBand() : cue;
-    getClip(coach, clip).then((mp3) => {
+    const replacement=['personal-best','effort-high','last-set','return-after-break','ten','humour'].includes(cue);
+    const fallback=cue==='ten'?'milestone':cue==='humour'?'rest':clip;
+    (replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip)).then((mp3) => {
       if (!mp3 || profile !== activeProfileId || coach !== coachKey() ||
           voiceTurn513 !== turn || !player513.paused || document.hidden || secretaryTour ||
           (!manual && !coachPrefs().voice)) return;
@@ -113,6 +195,7 @@
     if (!cue && remaining === 1) cue = 'last-set';
     const current = activeSession();
     if (!cue && current && current.rests++ % 3 === 0 && remaining > 1) cue = 'rest';
+    if(cue==='rest' && coachPrefs().frequency==='full' && current.rests===4)cue='humour';
     if (cue) speak(cue);
     return result;
   };
@@ -152,7 +235,7 @@
       const milestones = S.coachAudioMilestones || [];
       const count = days.size;
       if (days.has(today()) && [10, 25, 50, 100].includes(count) &&
-          !milestones.includes(count) && speak('milestone')) {
+          !milestones.includes(count) && speak(count===10?'ten':'milestone')) {
         S.coachAudioMilestones = [...milestones, count];
         save();
       } else {
@@ -206,6 +289,7 @@
       area.append(title,
         listenButton('coach-audio-workout', 'Training approach', 'why-workout'),
         listenButton('coach-audio-meals', 'Meal planning approach', 'why-meals'));
+      pilotControls(area);
       app.append(area);
     }
     if (wasLive && !activeSession()) {
