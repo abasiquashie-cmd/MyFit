@@ -12,7 +12,7 @@ window.MYFIT_VOICES = {
 
   // Coach reminders (optional, needs the free reminder server): see push-server/PUSH-SETUP.md
   // server: your reminder Worker address (ends in .workers.dev). key: the PUBLIC key from make-keys.html.
-  push: {server: '', key: ''},
+  push: {server: 'https://myfit-reminders.abasi-quashie.workers.dev', key: 'BP2zFR4jwwOe_xB43JM5fiisOWHn8DBGmcJ-dZ04IX8mAHLjMpc-XgmKICovH7qDvulMRhxn2j8ZC7z8XwWSHbo'},
   // MyFit Pro (trainer connection). Leave empty to keep the feature hidden. Paste your MyFit Pro server address (ends in .workers.dev).
   pro: {server: 'https://myfit-pro.abasi-quashie.workers.dev'},
 
