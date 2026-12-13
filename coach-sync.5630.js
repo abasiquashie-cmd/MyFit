@@ -1,4 +1,4 @@
-/* MyFit 5.75.2 — coordinated coaching. No new persisted state or calorie adjustments.
+/* MyFit 5.76.0 — coordinated coaching. No new persisted state or calorie adjustments.
    Existing plans, logged meals, dietary filters, budget fitting and self-serve remain authoritative. */
 (function () {
   'use strict';
@@ -63,13 +63,13 @@
     const w=S.weekPlans?.[plannerPeriod(d,'Week')[0]];
     return [S.manualPlan?.[k],w?.slots?.[k],S.coachPlans?.[coachPlanKey(d,slot)]].some(i=>i!=null&&recipes[i]&&recipeAllowed(recipes[i]));
   }
-  function choose(original,d,slot,c) {
+  function choose(original,d,slot,c,avoid) {
     if(!original || !rules.who() || !slots.includes(slot)) return original;
     if(['Strict','Meal prep'].includes(prefs().style))return original;
     // Meal preferences from orientation come first: never swap to a dish that fits them less.
     const liked=typeof mealPreferences!=='undefined'&&mealPreferences.rank?r=>mealPreferences.rank(r,slot):()=>0;
     const need=liked(original.r);
-    const candidates=picks(slot,original.r[0]).filter(x=>recipeAllowed(x.r)&&liked(x.r)>=need&&heavy.has(x.r[1])===heavy.has(original.r[1])&&costProxy(x.r)<=costProxy(original.r)+.0001);
+    const candidates=picks(slot,original.r[0]).filter(x=>!(avoid&&avoid.has(x.i)&&x.i!==original.i)&&recipeAllowed(x.r)&&liked(x.r)>=need&&heavy.has(x.r[1])===heavy.has(original.r[1])&&costProxy(x.r)<=costProxy(original.r)+.0001);
     if(!candidates.length)return original;
     const current=totals(recipeItems(original.r,slot,true));
     const originalScore=nutritionScore(original.r,current,slot);
@@ -84,9 +84,37 @@
     if(!top.length)return original;
     return top[((dateSeed(d)%top.length)+top.length)%top.length].x;
   }
+  // Variety: a training swap never brings in a dish already planned on another day of the week
+  // (before, the single "best fuel" dish could win every day, e.g. the same lunch all week).
+  // Days are worked out in order from the start of the week; results are remembered until data changes.
+  let memo=new Map();
+  function weekPick(d,slot){
+    const days=plannerPeriod(d,'Week');
+    let likes='';try{likes=JSON.stringify(S.prep?.likes||null)+(typeof mealPreferences!=='undefined'&&mealPreferences?.rank?1:0);}catch(_){}
+    const key=[days[0],slot,today(),rules.who()?.n,prefs().style,!!S.self543?.food,likes].join('|');
+    let week=memo.get(key);
+    if(!week){
+      if(!memo.size)setTimeout(()=>{memo=new Map();},0);
+      week={};
+      const originals=days.map(x=>base(x,slot));
+      const used=new Set(originals.filter(Boolean).map(o=>o.i));
+      days.forEach((x,n)=>{
+        const original=originals[n];
+        if(!original||locked(x,slot)){week[x]=original;return;}
+        let pick=original;
+        try{pick=choose(original,x,slot,context(x),used)||original;}catch(_){}
+        used.add(pick.i);week[x]=pick;
+      });
+      memo.set(key,week);
+    }
+    return d in week?week[d]:base(d,slot);
+  }
+  const save0=save;
+  save=function(){memo=new Map();return save0.apply(this,arguments);};
+  function forget(){memo=new Map();}
   planned=function(d,slot){
     const original=base.apply(this,arguments);
-    try{if(locked(d,slot))return original;const x=choose(original,d,slot,context(d));
+    try{if(locked(d,slot))return original;const x=weekPick(d,slot)||original;
       if(slot==='Dinner' && x?.i===planned(d,'Lunch')?.i)return original;
       return x;}catch(_){return original;}
   };
@@ -99,13 +127,16 @@
       try{
         if(S.self543?.food||['Strict','Meal prep'].includes(prefs().style))return result;
         const out={...result};
+        const usedBy={};
+        for(const slot of slots)usedBy[slot]=new Set(dates.map(d=>result[d+'|'+slot]).filter(i=>i!=null));
         for(const d of dates){
           if(d<today())continue;
           const c=context(d);
           for(const slot of slots){
             const k=d+'|'+slot,i=result[k];
             if(i==null||!recipes[i]||S.manualPlan?.[k]!=null||(S.meals?.[d]||[]).some(m=>m.planSlot===k)||S.mealSlots?.[k])continue;
-            const x=choose({i,r:recipes[i]},d,slot,c);
+            const x=choose({i,r:recipes[i]},d,slot,c,usedBy[slot]);
+            if(x)usedBy[slot].add(x.i);
             // Do not create a duplicate lunch and dinner, or alter recipe theme.
             if(x&&!(slot==='Lunch'&&x.i===out[d+'|Dinner'])&&!(slot==='Dinner'&&x.i===out[d+'|Lunch']))out[k]=x.i;
           }
@@ -129,6 +160,8 @@
           const before=S.coachPlans;
           try{
             const out={...before};
+            const usedBy={};
+            for(const slot of slots)usedBy[slot]=new Set(dates.map(d=>out[coachPlanKey(d,slot)]).filter(i=>i!=null));
             for(const d of dates){
               if(d<today())continue;
               const c=context(d);
@@ -136,7 +169,8 @@
                 const k=d+'|'+slot, ck=coachPlanKey(d,slot), i=out[ck];
                 const w=S.weekPlans?.[plannerPeriod(d,'Week')[0]];
                 if(i==null||!recipes[i]||S.manualPlan?.[k]!=null||w?.slots?.[k]!=null||S.mealSlots?.[k]||(S.meals?.[d]||[]).some(m=>m.planSlot===k))continue;
-                const x=choose({i,r:recipes[i]},d,slot,c);
+                const x=choose({i,r:recipes[i]},d,slot,c,usedBy[slot]);
+                if(x)usedBy[slot].add(x.i);
                 if(x&&!(slot==='Lunch'&&x.i===out[coachPlanKey(d,'Dinner')])&&!(slot==='Dinner'&&x.i===out[coachPlanKey(d,'Lunch')]))out[ck]=x.i;
               }
             }
@@ -181,7 +215,7 @@
     if(el.lastChild.textContent!==txt)el.lastChild.textContent=txt;
   }
   const render0=render;
-  render=function(){const v=render0.apply(this,arguments);try{show();}catch(_){}return v;};
-  window.myfitSync563={context,timing,bonus,explanation};
+  render=function(){memo=new Map();const v=render0.apply(this,arguments);try{show();}catch(_){}return v;};
+  window.myfitSync563={context,timing,bonus,explanation,forget};
   try{show();}catch(_){}
 })();
