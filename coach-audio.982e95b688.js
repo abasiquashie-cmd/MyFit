@@ -305,6 +305,64 @@
     kenji:['Pause here. Notice what changed.','Where is there room for practice this week?'],
     leah:['I hope you give yourself a moment to enjoy that.','Would a different day feel a little more manageable?']
   };
+  // Each user and coach gets an independent rotation. Mark clips only when
+  // playback starts. Explicit clean mode takes precedence over the checkbox.
+  const mildIds={"marcus": ["last5", "finish5", "shop5", "gymJoke5", "foodJoke5", "chat5", "five3"], "adrian": ["last5", "finish5", "shop5", "gymJoke5", "foodJoke5", "chat5", "five3"], "simone": [], "rosa": ["finish5", "gymJoke5", "chat5"], "mason": [], "priya": [], "carlos": ["shop5", "foodJoke5", "chat5"], "jasmine": ["last5", "gymJoke5", "chat5", "five3"], "kenji": [], "leah": []};
+  const sizes={am:4,pm:4,warm:5,rest:5,last:5,finish:5,meal:5,shop:5,prep:5,gymJoke:5,foodJoke:5,chat:5,five:3,ten:3};
+  function dailyAllowed(coach,id,pref){
+    if(!mildIds[coach]?.includes(id))return true;
+    return pref.profanity===true&&(!['marcus','rosa'].includes(coach)||Number(pref.language??2)>1);
+  }
+  function dailyChoice(coach,topic,pref){
+    const count=topic==='chat'&&coach==='marcus'?6:sizes[topic];
+    const options=(count?Array.from({length:count},(_,i)=>topic+(i+1)):[topic])
+      .filter(id=>dailyAllowed(coach,id,pref));
+    const key=coach+'-'+topic;
+    const id=options[(options.indexOf(pref.dailyPlayed?.[key])+1)%options.length];
+    return {id,played(){
+      (pref.dailyPlayed??={})[key]=id;save();
+    }};
+  }
+  let dailyManifest,dailyBank;
+  async function dailyClip(coach,id){
+    const path='voice/daily/';
+    dailyManifest??=clipBlob514(path+'index.json').then(b=>b.text()).then(JSON.parse)
+      .catch(e=>{dailyManifest=null;throw e;});
+    const range=(await dailyManifest)[coach]?.[id];
+    if(!range)return null;
+    if(dailyBank?.coach!==coach){
+      const bank={coach,data:clipBlob514(path+coach+'.bin')};
+      dailyBank=bank;
+      bank.data.catch(()=>{if(dailyBank===bank)dailyBank=null;});
+    }
+    const data=await dailyBank.data;
+    const [offset,size]=range;
+    if(offset+size>data.size)return null;
+    return data.slice(offset,offset+size,'audio/mpeg');
+  }
+  function dailyTopics(rows,meals,date){
+    const training=new Set(rows.filter(r=>r.date<=date&&hasTrainingSet(r)).map(r=>r.date));
+    const food=Object.keys(meals||{}).filter(d=>d<=date&&meals[d]?.some(m=>m&&!m.drink5326));
+    const last=[...training].sort().at(-1);
+    const gap=last&&[30,14,7,3].find(n=>last<=addDays518(date,-n));
+    const topics=[];
+    if(gap)topics.push(['gap'+gap,'Last training log · '+last]);
+    if(training.has(addDays518(date,-1)))topics.push(['yesterday','Yesterday’s workout']);
+    const t=training.has(date),f=food.includes(date);
+    if(t)topics.push(['train','Training logged today']);
+    if(f)topics.push(['food','Meal logged today']);
+    if(t&&f)topics.push(['both','Both logs updated']);
+    if(training.size>=5)topics.push(['five','Milestone · 5 training days']);
+    if(food.length>=10)topics.push(['ten','Milestone · 10 days logging meals']);
+    return topics;
+  }
+  const moods={exhausted:'Exhausted',stressed:'Stressed',low:'Unmotivated',ready:'Ready to go'};
+  function moodTopic(memory,date){
+    if(!memory||!Object.hasOwn(moods,memory.value)||memory.date>date||memory.date<addDays518(date,-7))return null;
+    const value=memory.value;
+    return memory.date===date?value:'after'+value[0].toUpperCase()+value.slice(1);
+  }
+
   function conversation(area,week) {
     const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
     const section=document.createElement('section');
@@ -326,11 +384,11 @@
     function stop(){
       if(!playing)return;
       if(playing.turn===voiceTurn513)stopVoice513();
-      playing.btn.textContent='Hear coach';playing=null;
+      playing.btn.textContent=playing.label;playing=null;
     }
-    function listen(parent,topic,recurring=false){
+    function listen(parent,topic,recurring=false,label='Hear coach'){
       if(!pref.voice||pain)return;
-      const btn=action(parent,'Hear coach',async()=>{
+      const btn=action(parent,label,async()=>{
         if(playing?.btn===btn){stop();return;}
         stop();
         if(pending||!player513.paused||!coachPrefs().voice||window.speechSynthesis?.speaking)return;
@@ -339,26 +397,27 @@
         const previous=pref.replyHistory?.[key];
         const last=typeof previous==='number'?'old'+previous:previous;
         const next=choices.length?choices[(choices.indexOf(last)+1)%choices.length]:nextReply(pref,key);
-        const request={turn:voiceTurn513,btn};
+        const daily=topic.startsWith('daily:')?dailyChoice(coach,topic.slice(6),pref):null;
+        const request={turn:voiceTurn513,btn,label};
         playing=request;btn.textContent='Stop';
         try{
-          const audio=/^(focus|win)-/.test(topic)
+          const audio=daily?await dailyClip(coach,daily.id):/^(focus|win)-/.test(topic)
             ? await window.coachMoments?.clip(coach,topic+'-'+next)
             : next.startsWith('new')?await newReply(coach,topic+next.slice(3))
             : await responseClip(coach,topic+next.slice(3));
           if(!audio)throw Error('Missing reply');
-          if(playing!==request||!valid()||voiceTurn513!==request.turn||!player513.paused||
+          if((daily&&!dailyAllowed(coach,daily.id,coachPrefs()))||playing!==request||!valid()||voiceTurn513!==request.turn||!player513.paused||
              !coachPrefs().voice||S.recovery?.[date]?.pain||S.checkin518?.[date]?.ache==='Pain')return;
           const remember=()=>{
             if(valid()&&playing===request&&voiceTurn513===request.turn){
-              (coachPrefs().replyHistory??={})[key]=next;save();
+              if(daily)daily.played();else {(coachPrefs().replyHistory??={})[key]=next;save();}
             }
           };
           player513.addEventListener('playing',remember,{once:true});
           try{await playClip513(audio,request.turn);}
           finally{player513.removeEventListener('playing',remember);}
         }catch{if(valid())el(parent,'small','Audio unavailable. You can still use the options below.');}
-        finally{if(playing===request){playing=null;btn.textContent='Hear coach';}}
+        finally{if(playing===request){playing=null;btn.textContent=label;}}
       });
     }
     function go(page,part){
@@ -378,6 +437,65 @@
       action(section,'Review check-in',()=>go('Home'));
       area.prepend(section);return;
     }
+    function dailyCard(){
+      const panel=el(section,'details','');
+      panel.id='coach-daily-checkin';
+      el(panel,'summary','Daily check-in with '+first522());
+      const body=el(panel,'div','');body.style.cssText='display:grid;gap:8px;padding-top:10px';
+      const hear=(topic,label)=>listen(body,'daily:'+topic,false,label);
+      const draw=()=>{
+        body.replaceChildren();
+        const hour=new Date().getHours();
+        if(!pref.voice)el(body,'small','Enable coach voice to hear these check-ins.');
+        if(hour<12)hear('am','Morning check-in');
+        if(hour>=17)hear('pm','Evening check-in');
+        const memory=pref.moodByCoach?.[coach];
+        const topic=moodTopic(memory,date);
+        if(topic){
+          const label=moods[memory.value];
+          el(body,'small',memory.date===date?'Today · '+label:'Last check-in · '+label+' · '+memory.date);
+          if(memory.date!==date){
+            el(body,'p','How are you feeling since then?');
+            hear(topic,'Hear follow-up');
+          }else{
+            el(body,'p',({exhausted:'Would you like time to rest?',stressed:'What could you take off your plate?',low:'What feels manageable today?',ready:'What would you like to tackle first?'})[topic]);
+            hear(topic,'Hear response');
+          }
+        }
+        el(body,'label','How are you feeling now?');
+        const group=el(body,'div','');group.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+        function update(value){
+          stop();
+          const old=pref.moodByCoach;
+          pref.moodByCoach={...old};
+          if(value)pref.moodByCoach[coach]={value,date};
+          else delete pref.moodByCoach[coach];
+          if(!save()){pref.moodByCoach=old;el(body,'small','Couldn’t save your check-in.');return;}
+          draw();
+        }
+        for(const [id,label] of Object.entries(moods))action(group,label,()=>update(id));
+        if(memory)action(body,'Forget this check-in',()=>update(null));
+        el(body,'small','Only your latest answer for this coach is saved in this profile. Follow-ups last up to a week.');
+        if(!pref.voice)return;
+        for(const [id,label] of dailyTopics(workoutHistory(S),S.meals,date))hear(id,label);
+        const options=el(body,'select','');
+        options.setAttribute?.('aria-label','Coach conversation topic');
+        const topics={meal:'Meal ideas',shop:'Grocery shopping',prep:'Kitchen prep',gymJoke:'Gym humour',foodJoke:'Kitchen humour',chat:'Coach banter'};
+        for(const [id,label] of Object.entries(topics))options.add(new Option(label,id));
+        options.value='meal';
+        const slot=el(body,'div','');
+        function choose(){
+          slot.replaceChildren();
+          listen(slot,'daily:'+options.value,false,'Hear '+first522());
+        }
+        choose();
+        options.onchange=()=>{if(valid()){stop();choose();}};
+      };
+      draw();
+      if(pref.moodByCoach?.[coach]?.date!==date&&moodTopic(pref.moodByCoach?.[coach],date))panel.open=true;
+    }
+    if(Object.hasOwn(mildIds,coach))dailyCard();
+
     if(check && ((check.energy!=null && Number(check.energy)<=2) || (check.sleep!=null&&check.sleep<6))){
       const low=check.energy!=null&&Number(check.energy)<=2;
       el(section,'p',low?'You reported low energy today. Want to review your schedule?':'You logged under six hours of sleep. How are you feeling now?');
@@ -604,7 +722,11 @@
     const fallback=cue==='ten'?'milestone':cue==='humour'?'rest':clip;
     const jokeKey=coach+'-humour';
     const joke=((coachPrefs().replyHistory?.[jokeKey]||0)%3)+1;
-    const choice=cue==='humour'?{
+    const group=({warmup:'warm',rest:'rest','last-set':'last','full-finish':'finish',humour:'gymJoke'})[cue];
+    const pref=coachPrefs();
+    const turnKey=coach+'-'+cue;
+    const fresh=group&&Object.hasOwn(mildIds,coach)&&!pref.alternateBank?.[turnKey]?dailyChoice(coach,group,pref):null;
+    const choice=fresh?{key:'d:'+fresh.id,played:fresh.played}:cue==='humour'?{
       key:joke===3?'p:humour':'r:humour'+joke,
       played(){
         if(activeProfileId===profile&&coach===coachKey()){
@@ -614,7 +736,7 @@
     }:window.coachMoments?.chooseLive(coach,cue);
     const original=()=>replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip);
     const source=choice?.key.slice(2);
-    const request=!choice?original():choice.key.startsWith('r:')?newReply(coach,source):choice.key.startsWith('m:')?coachMoments.clip(coach,source):
+    const request=!choice?original():fresh?dailyClip(coach,source):choice.key.startsWith('r:')?newReply(coach,source):choice.key.startsWith('m:')?coachMoments.clip(coach,source):
       choice.key.startsWith('p:')?pilotClip(coach,source):getClip(coach,source==='band'?clip:source);
     let used=choice;
     request.catch(()=>null).then(mp3=>{
@@ -622,12 +744,21 @@
       used=null;
       return original();
     }).then((mp3) => {
-      if (!mp3 || profile !== activeProfileId || coach !== coachKey() ||
+      if (!mp3 || (fresh&&used&&!dailyAllowed(coach,fresh.id,coachPrefs())) ||
+          (!manual&&(S.recovery?.[today()]?.pain||S.checkin518?.[today()]?.ache==='Pain')) ||
+          profile !== activeProfileId || coach !== coachKey() ||
           voiceTurn513 !== turn || !player513.paused || document.hidden || secretaryTour ||
           (!manual && !coachPrefs().voice)) return;
       lastSpeech = Date.now();
       if(!manual)lastAutomatic.set(eventKey,lastSpeech);
-      playClip513(mp3, turn).then(()=>used?.played()).catch(() => {});
+      const started=()=>{
+        if(profile!==activeProfileId||turn!==voiceTurn513||coach!==coachKey())return;
+        if(group)(pref.alternateBank??={})[turnKey]=!!(fresh&&used);
+        used?.played();
+        if(group&&!fresh)save();
+      };
+      player513.addEventListener('playing',started,{once:true});
+      playClip513(mp3, turn).catch(()=>{}).finally(()=>player513.removeEventListener('playing',started));
     }).catch(() => {}).finally(() => { pending = false; });
     return true;
   }
