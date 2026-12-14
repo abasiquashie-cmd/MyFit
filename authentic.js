@@ -7,7 +7,8 @@
   var THIGH = 'chicken thighs skinless';
   var SWAP = ['Jamaican brown stew chicken', 'Trinidad curry chicken', 'Pad kra pao chicken', 'Tom kha gai', 'Chicken cacciatore',
     'Chicken biryani adaptation', 'Chicken pepper fry', 'Chicken teriyaki', 'Japanese oyakodon', 'Turkish chicken kebab', 'Chicken saag',
-    'Nigerian jollof rice adaptation', 'West African peanut stew', 'Chicken souvlaki'];
+    'Nigerian jollof rice adaptation', 'West African peanut stew', 'Chicken souvlaki',
+    'Chicken and cashew stir fry', 'Japanese curry rice adaptation', 'Chicken tikka masala with rice'];
   var ADD = { 'Pad kra pao chicken': ['fish sauce', 6], 'Tom kha gai': ['fish sauce', 10], 'Som tam adaptation': ['fish sauce', 10] };
   var REPL = {
     'Chilaquiles verdes': [['cheddar cheese', 'feta']], 'Esquites': [['cheddar cheese', 'feta']],
@@ -99,6 +100,21 @@
       m: { 1: 'Heat the oil in a pot over medium. Add the drained chickpeas with a sprig of rosemary, the oregano, garlic powder and chili flakes and stir 1 minute until the spices smell toasty. Take the rosemary out before serving.' },
       zadd: [['Rosemary', '1 sprig, simmered with the chickpeas (traditional)']]
     },
+    'Mapo tofu adaptation': {
+      m: { 5: 'Flavour finish: sliced green onion and a generous pinch of freshly toasted, ground Sichuan pepper. The numbing tingle (m\u00e1l\u00e0) is what makes mapo tofu.' },
+      zset: [['Sichuan pepper', '\u00bd tsp, toasted and freshly ground: the numbing tingle that defines mapo tofu'], ['Sugar', 0.25], ['Note', 'chili bean paste (doubanjiang) is salty; no extra salt']]
+    },
+    'Chinese smashed cucumber': { zadd: [['Black vinegar', 'Chinkiang black vinegar is traditional; rice vinegar works too']] },
+    'Miso soup with tofu': {
+      m: { 1: 'Put 2 cups of water in a pot with a 5 cm piece of kombu if you have it (the classic vegetarian dashi). Bring to a gentle simmer and take the kombu out just before it boils. Add the tofu and nori and simmer 2 minutes.' },
+      zadd: [['Seaweed', 'wakame is traditional in miso soup; nori stands in here']]
+    },
+    'Japanese oyakodon': { zadd: [['Mirin', '1 tablespoon in place of the sugar, if you have it (sweet rice seasoning)']] },
+    'Chicken tikka masala with rice': { zadd: [['Kasuri methi', '1 tsp dried fenugreek leaves, crushed in at the end (traditional)']] },
+    'Lemon rice': { zadd: [['Curry leaves', '1 sprig, fried with the cumin (traditional)']] },
+    'Cabbage poriyal': { zadd: [['Curry leaves', '1 sprig, fried with the cumin (traditional)']] },
+    'Rava upma \u00b7 savoury semolina': { zadd: [['Curry leaves', '1 sprig, fried with the cashews (traditional)']] },
+    'Poha': { zadd: [['Curry leaves', '1 sprig, fried with the peanuts (traditional)']] },
     'Pasta puttanesca': { zadd: [['Anchovy fillets (contains fish)', 'optional: 2 fillets melted into the oil with the garlic, as in the traditional version']] }
   };
 
