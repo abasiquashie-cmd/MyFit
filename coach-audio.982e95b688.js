@@ -167,6 +167,72 @@
     }
     return '';
   }
+  // Only direct answers count. Carrying a goal into a new week isn't an answer.
+  function reportMeal(reports,date,value){
+    if(!value)return {};
+    const cutoff=addDays518(date,-27);
+    return {...Object.fromEntries(Object.entries(reports||{}).filter(([d])=>d>=cutoff&&d<date)),[date]:value};
+  }
+  function repeatedMeal(reports,date,value){
+    const cutoff=addDays518(date,-27);
+    return Object.keys(reports||{}).filter(d=>d>=cutoff&&d<=date&&reports[d]===value).length>=2;
+  }
+  // Columns follow the four meal check-in topics. Keep these lines usable as recording scripts.
+  const repeatTips={
+    marcus:[
+      'Day’s packed again? Catch the plate before you pick up the fork.',
+      'That dish keeps riding the bench. What would you actually cook tonight?',
+      'Let’s talk dollars. Which item’s doing the most damage to the bill?',
+      'Real talk, what’s the one meal you never forget to eat? Start the log there.'],
+    rosa:[
+      'Let’s steal ten seconds while the coffee brews. Snap breakfast then.',
+      'What’s a dinner you’d happily go back for seconds of? Put that in the rotation.',
+      'Check the freezer with me. What can come off the shopping list?',
+      'Try keeping the food log open while you plate up. One less thing to remember.'],
+    mason:[
+      'Busy stretch again. Pick one meal break and take the photo then.',
+      'Which dish takes the most work for the least payoff? Swap that one first.',
+      'Check the unit price on the two biggest items. Start there.',
+      'Tie the entry to clearing your plate. Same cue every time.'],
+    adrian:[
+      'Flat out again? Grab a quick snap while you’re sitting down.',
+      'Which dish would you happily give another run? Bring that one back.',
+      'Let’s give the big-ticket stuff a look. Anything on special you’d actually use?',
+      'Give this a crack. Log lunch as soon as you put the lid back on.'],
+    simone:[
+      'Another full day? Catch a quick photo before you get moving again.',
+      'Tell me which meal you look forward to. Let’s build some variety around that one.',
+      'Before you head to market, what’s already in the cupboard that could stretch into dinner?',
+      'Easy now. When you put down the fork, pick up the phone and log that meal.'],
+    priya:[
+      'Which meal has the least time pressure? Try one photo there today.',
+      'Is it the flavour or the prep time? Change one and see what improves.',
+      'Compare the cost per serving. Which swap would make the biggest difference this week?',
+      'Try a small experiment. Log one meal at the same point in your routine tomorrow.'],
+    carlos:[
+      'Got a minute between jobs? Snap lunch and check the portions later.',
+      'What’s the weeknight favourite at your place? Let’s get it back on the menu.',
+      'Let’s make that grocery money stretch. Can two dinners share one main ingredient?',
+      'Try this one with me. Put the leftovers away, then log what you ate.'],
+    jasmine:[
+      'Calendar’s full again? Give breakfast a quick close-up before the day takes off.',
+      'Which dinner deserves an encore? Let’s give it another night this week.',
+      'Time for a pantry check. What can we cross off that list right now?',
+      'Let’s give lunch a little reminder on your phone. What time would actually work?'],
+    kenji:[
+      'Choose one quiet moment before the first bite. Take the photo there.',
+      'Which meal felt simple to prepare and satisfying to eat? Return to that one.',
+      'Begin with what you have. Which ingredient can you leave off the list?',
+      'Use the empty plate as a reminder. Pause and record the meal.'],
+    leah:[
+      'Could a quick photo at your least rushed meal make today a little easier?',
+      'What’s one familiar dish you’d feel good about making again?',
+      'Would it help to plan one dinner around something you already have?',
+      'Would a gentle reminder after breakfast fit your morning?']
+  };
+  function repeatTip(coach,topic){
+    return repeatTips[coach]?.[['busy','menu','cost','forgot'].indexOf(topic)];
+  }
   function conversation(area,week) {
     const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
     const section=document.createElement('section');
@@ -254,12 +320,14 @@
     const select=el(label,'select','');
     for(const item of ['Choose a reason',...Object.keys(types)])select.add(new Option(item,item));
     const advice=el(section,'div','');advice.style.cssText='display:grid;gap:8px';
-    function change(value){
+    function change(value,confirm=false){
       stop();
       const previous=pref.mealFeedback,goal=pref.mealGoal;
-      delete pref.mealGoal;
+      const reports=pref.mealReports;
+      pref.mealReports=reportMeal(reports,date,value);
+      if(!confirm)delete pref.mealGoal;
       pref.mealFeedback=value?{...previous,[week.end]:value}:{};
-      if(!save()){pref.mealGoal=goal;pref.mealFeedback=previous;select.value=previous?.[week.end]||previous?.[remembered]||'Choose a reason';return;}
+      if(!save()){pref.mealReports=reports;pref.mealGoal=goal;pref.mealFeedback=previous;select.value=previous?.[week.end]||previous?.[remembered]||'Choose a reason';return;}
       drawAdvice(value?week.end:null);
     }
     function drawAdvice(day){
@@ -283,7 +351,11 @@
         }
         drawAdvice(goal?week.end:day);
       }
-      el(advice,'p',follow?follow.text:tip);
+      const again=repeatedMeal(pref.mealReports,date,value)&&repeatTip(coach,topic);
+      el(advice,'p',follow?follow.text:again||tip);
+      if(!follow&&pref.mealReports?.[date]!==value){
+        action(advice,'Still an issue today',()=>change(value,true));
+      }
       if(!follow)listen(advice,topic);
       else if(follow.prompt)listen(advice,'focus-meals');
       else if(follow.done){
