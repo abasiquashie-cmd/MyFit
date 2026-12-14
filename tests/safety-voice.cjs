@@ -26,7 +26,7 @@ function setup(){
   let coach='Carlos',date='2026-12-01',button,status,observer,html,plays=0,starts=0,blocked=false;
   const sheet={hidden:false,querySelector:()=>({isConnected:true,querySelector:()=>({after(){}})})};
   document.getElementById=()=>sheet;
-  document.createElement=()=>({style:{},setAttribute(){},append(b,s){button=b;status=s;}});
+  document.createElement=()=>({style:{},remove(){},setAttribute(){},append(b,s){button=b;status=s;}});
   player.play=async()=>{
     if(blocked)throw Object.assign(Error('gesture'),{name:'NotAllowedError'});
     plays++;player.dispatchEvent(new Event('playing'));
@@ -64,7 +64,7 @@ function setup(){
   t.date('2026-12-31');t.open();assert.match(t.html,/Safety first/);
   t.ctx.safetyOk534();t.coach('Leah');t.open();assert.match(t.html,/Safety first/);
   t.ctx.closeSheet517();await tick();assert(!t.player.src);
-  const m=setup();m.pref.voice=false;m.open();assert(!m.button);assert.equal(m.plays,0);
+  const m=setup();m.pref.voice=false;m.open();assert.equal(m.button.textContent,'Enable coach voice');assert.equal(m.plays,0);m.click();await tick();assert(m.pref.voice);assert.equal(m.plays,1);assert.equal(m.starts,0);
   const b=setup();b.block(true);b.open();await tick();assert.match(b.note,/Tap Play/);
   b.block(false);await b.click();assert.equal(b.plays,1);
   b.ctx.closeSheet517();assert(!b.player.src);

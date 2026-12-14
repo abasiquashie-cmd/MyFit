@@ -120,7 +120,8 @@ function narrate(w,slot,auto){
   disposeSafety();
   const key=w.key.toLowerCase(),sheet=document.getElementById('sheet517');
   const root=sheet?.querySelector('.sf534');
-  if(!root||!quickLines[key]||!coachPrefs().voice)return;
+  window.stopWorkoutOverview?.();
+  if(!root||!quickLines[key])return;
   const profile=activeProfileId;
   const controls=document.createElement('div');
   controls.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0';
@@ -130,6 +131,19 @@ function narrate(w,slot,auto){
   status.setAttribute('role','status');
   controls.append(button,status);
   root.querySelector('.hd').after(controls);
+  if(!coachPrefs().voice){
+    button.textContent='Enable coach voice';
+    status.textContent='Voice is off';
+    button.onclick=()=>{
+      if(!root.isConnected||sheet.hidden||profile!==activeProfileId||who().name!==w.name)return;
+      const pref=coachPrefs(),old=pref.voice;
+      pref.voice=true;
+      if(!save()){pref.voice=old;status.textContent='Unable to save voice setting.';return;}
+      if(root.querySelector('.rd'))brief(w);
+      else {controls.remove();narrate(w,0,true);}
+    };
+    return;
+  }
   let src='',attempt=0,busy=false,started=false,disposed=false;
   const valid=()=>!disposed&&root.isConnected&&!sheet.hidden&&!document.hidden&&
     profile===activeProfileId&&coachPrefs().voice&&who().name===w.name;

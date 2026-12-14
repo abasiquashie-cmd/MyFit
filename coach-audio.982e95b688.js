@@ -902,12 +902,83 @@
     return button;
   }
 
+  // The Workout overview is separate from the safety dialog and live session.
+  let overviewOpen=false, cancelOverview=null;
+  window.stopWorkoutOverview=()=>cancelOverview?.();
+  function workoutOverview(app){
+    const coach=coachKey(),profile=activeProfileId;
+    if(!Object.hasOwn(mildIds,coach))return;
+    const row=document.createElement('div'),button=document.createElement('button'),status=document.createElement('small');
+    row.id='workout-voice';
+    row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0';
+    button.type='button';button.className='alt';button.style.width='auto';
+    status.setAttribute('role','status');
+    row.append(button,status);app.prepend(row);
+    const label='Hear '+first522();
+    const valid=()=>row.isConnected&&profile===activeProfileId&&coach===coachKey()&&tab==='Workout'&&
+      !entryMode&&!document.hidden&&!secretaryTour&&!document.querySelector('#sheet517:not([hidden]) .sf534');
+    let url='',token=0,busy=false;
+    function reset(note=''){
+      ++token;busy=false;
+      player513.removeEventListener('ended',ended);
+      player513.removeEventListener('error',failed);
+      if(url&&player513.src===url){stopVoice513();player513.removeAttribute('src');}
+      button.textContent=coachPrefs().voice?label:'Enable coach voice';
+      status.textContent=note;
+    }
+    function ended(){reset();}
+    function failed(){reset('Audio unavailable. Tap to retry.');}
+    function stop(){
+      reset();
+      if(url)URL.revokeObjectURL(url);
+      url='';
+    }
+    cancelOverview=stop;
+    async function play(){
+      if(!valid())return;
+      if(busy){reset('Stopped');return;}
+      const pref=coachPrefs();
+      if(!pref.voice){
+        const before=pref.voice;pref.voice=true;
+        if(!save()){pref.voice=before;reset('Unable to save voice setting.');return;}
+      }
+      if(!player513.paused||pending||window.speechSynthesis?.speaking){reset('Another cue is playing. Tap again shortly.');return;}
+      const request=++token,turn=voiceTurn513;
+      busy=true;button.textContent='Stop';status.textContent='Loading…';
+      try{
+        if(!url){
+          const clip=await getClip(coach,'why-workout');
+          if(request!==token)return;
+          if(!clip)throw Error('Missing workout introduction');
+          url=URL.createObjectURL(clip);
+        }
+        if(!valid()||!coachPrefs().voice||turn!==voiceTurn513||!player513.paused){reset();return;}
+        stopVoice513();
+        player513.addEventListener('ended',ended);
+        player513.addEventListener('error',failed);
+        player513.src=url;
+        await player513.play();
+        if(token===request)status.textContent='Playing';
+      }catch(err){
+        if(token===request)reset(err.name==='NotAllowedError'?'Tap to play the introduction.':'Audio unavailable. Tap to retry.');
+      }
+    }
+    button.onclick=play;
+    reset(coachPrefs().voice?'Training approach':'Voice is off');
+    if(!overviewOpen&&coachPrefs().voice&&!S.recovery?.[today()]?.pain&&S.checkin518?.[today()]?.ache!=='Pain')play();
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelOverview?.();});
+
   const draw = render;
   render = function () {
+    cancelOverview?.();cancelOverview=null;
     const wasLive = entryMode === 'live';
     const result = draw.apply(this, arguments);
     const app = document.getElementById('app');
     if (!app || secretaryTour || app.querySelector('.orientation-shell')) return result;
+    const overview=tab==='Workout'&&!entryMode;
+    if(overview)workoutOverview(app);
+    overviewOpen=overview;
     if (tab === 'Coach' && !wasLive) {
       const area = document.createElement('section');
       const title = document.createElement('h3');
