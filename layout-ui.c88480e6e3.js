@@ -190,14 +190,24 @@
         const listen = el('button', 'lu-listen');
         listen.type = 'button';
         listen.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON.hear + '"><span>Listen</span>';
-        listen.addEventListener('click', (e) => { e.stopPropagation(); hear && hear.click(); });
+        const status = el('small', 'lu-listen-status');
+        status.setAttribute('role', 'status');
+        left.append(status);
+        const playBriefing = (event) => {
+          event.stopPropagation();
+          if (!coachUi.today) toggle();
+          if (typeof window.playCoachToday === 'function') window.playCoachToday(listen, status);
+          else status.textContent = 'Coach audio unavailable. Reopen MyFit to update.';
+        };
+        listen.addEventListener('click', playBriefing);
+        if (hear) hear.onclick = playBriefing;
         const chev = el('span', 'lu-chev', '›');
         th.append(left);
         if (hear) { th.append(listen); brief.classList.add('lu-haslisten'); }
         th.append(chev);
         const toggle = () => { coachUi.today = !coachUi.today; brief.classList.toggle('lu-closed', !coachUi.today); };
         th.addEventListener('click', toggle);
-        th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        th.addEventListener('keydown', (e) => { if (e.target !== th) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
         brief.prepend(th);
       }
     }
