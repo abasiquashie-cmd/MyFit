@@ -233,6 +233,55 @@
   function repeatTip(coach,topic){
     return repeatTips[coach]?.[['busy','menu','cost','forgot'].indexOf(topic)];
   }
+  // Compare the best matching sets on the latest training day with the
+  // closest earlier day at that load or rep count. Recompute after edits.
+  function performance(rows,date){
+    const sets=r=>(r.a.length?r.a:[{load:r.r?.weight,reps:r.r?.reps}])
+      .filter(s=>Number(s.load)>0&&Number.isFinite(+s.load)&&Number.isInteger(+s.reps)&&+s.reps>0);
+    const latest=rows.find(r=>r.date<=date&&hasTrainingSet(r))?.date;
+    if(!latest)return null;
+    let best=null;
+    for(const row of rows.filter(r=>r.date===latest)){
+      const now=sets(row);
+      if(!now.length)continue;
+      const prior=rows.filter(r=>r.date<latest&&r.name===row.name).map(r=>({date:r.date,sets:sets(r)}));
+      const top=prior.reduce((max,r)=>r.sets.reduce((m,s)=>Math.max(m,+s.load),max),0);
+      for(const metric of ['load','reps']){
+        const fixed=metric==='load'?'reps':'load';
+        for(const match of new Set(now.map(s=>+s[fixed]))){
+          const values=list=>list.filter(s=>+s[fixed]===match).map(s=>+s[metric]);
+          const prev=prior.find(r=>values(r.sets).length);
+          if(!prev)continue;
+          const current=Math.max(...values(now)),before=Math.max(...values(prev.sets));
+          const high=prior.reduce((m,r)=>Math.max(m,...values(r.sets)),0);
+          const record=current>high;
+          const absolute=metric==='load'&&current>top&&current===Math.max(...now.map(s=>+s.load));
+          const rank=absolute?4:record?3:current>before?2:1;
+          if(best&&best.rank>=rank)continue;
+          const unit=metric==='load'?' lb':' reps';
+          const at=metric==='load'?match+' reps':match+' lb';
+          best={rank,metric,record,absolute,date:latest,
+            text:row.name+' at '+at+' · '+before+unit+' ('+prev.date+') → '+current+unit+' ('+latest+')'};
+        }
+      }
+    }
+    return best;
+  }
+  function recentChanges(reviewed,history,date){
+    return [...new Set(reviewed||[])].filter(d=>d<date&&d>=addDays518(date,-14)&&!history.has(d)).sort();
+  }
+  const workoutLines={
+    marcus:['That’s a new mark in your book. Own it.','Level with me. What keeps bumping training off the calendar?'],
+    adrian:['That’s a tidy little breakthrough.','Bit of a squeeze lately? Which day’s got some breathing room?'],
+    simone:['Look at you moving past your best. Well done!','How’s the week treating you? Let’s find a day that fits your rhythm.'],
+    rosa:['You just raised your own bar!','What would make it easier to keep that time for yourself?'],
+    mason:['New benchmark recorded.','Which training slot is most likely to hold?'],
+    priya:['That’s your highest recorded result for this comparison.','Is timing or session length the bigger obstacle?'],
+    carlos:['Hey, that’s a first for your log!','What’s getting shuffled around lately? Could a different day work?'],
+    jasmine:['Can we take a second for that new best?','Calendar doing backflips? Which day can we save for you?'],
+    kenji:['Pause here. Notice what changed.','Where is there room for practice this week?'],
+    leah:['I hope you give yourself a moment to enjoy that.','Would a different day feel a little more manageable?']
+  };
   function conversation(area,week) {
     const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
     const section=document.createElement('section');
@@ -376,7 +425,31 @@
     const goal=pref.workoutGoal;
     const reply=workoutReply(goal,date,history,coach);
     el(card,'summary',reply?reply.text:'Plan my next workout');
-    card.open=!!reply;
+    const progress=performance(rows,date);
+    const changes=recentChanges(pref.reviewedDays,history,date);
+    const recurring=changes.length>=2&&changes.some(d=>!pref.dismissedChanges?.includes(d));
+    card.open=!!reply||recurring||!!progress?.record;
+    if(progress){
+      el(card,'p',progress.text);
+      if(progress.record){
+        el(card,'small',progress.absolute?'Heaviest logged lift':progress.metric==='reps'?'Most reps at this weight':'Heaviest weight at this rep count');
+        el(card,'strong',workoutLines[coach]?.[0]||'New logged best for this comparison.');
+      }
+      const monday=addDays518(date,-((new Date(date+'T12:00:00').getDay()+6)%7));
+      if(progress.absolute&&progress.date>=monday)listen(card,'win-best');
+    }
+    if(recurring){
+      el(card,'small',changes.length+' workout dates marked “Plans changed” in the past 14 days.');
+      el(card,'p',workoutLines[coach]?.[1]||'Would another day work better?');
+      action(card,'Review schedule',()=>go('Planner','Workouts'));
+      action(card,'Dismiss for now',()=>{
+        stop();
+        const old=pref.dismissedChanges;
+        pref.dismissedChanges=changes;
+        if(save())render();
+        else {pref.dismissedChanges=old;el(card,'small','Couldn’t save. Try again.');}
+      });
+    }
     const memory=workoutMemory(rows,date);
     if(memory)el(card,'p','Last recorded sets · '+memory);
     function commitDate(value){
@@ -410,7 +483,8 @@
     if(goal>date&&reply)days.value=goal;
     action(card,reply?'Update workout date':'Remember this date',()=>commitDate(days.value));
     if(reply)action(card,'Clear workout date',()=>commitDate(null));
-    const missing=Array.from({length:7},(_,i)=>addDays518(week.end,-i)).find(day=>{
+    // A scheduled date without an entry is a question, never a skipped session.
+    const missing=Array.from({length:14},(_,i)=>addDays518(date,-1-i)).find(day=>{
       const kind=schedule()[(new Date(day+'T12:00:00').getDay()+6)%7];
       return day<date && day>=S.setup596?.approved && kind && !['rest','mobility'].includes(kind) &&
         !history.has(day)&&!pref.reviewedDays?.includes(day);
@@ -422,7 +496,10 @@
       action(box,'Log that workout',()=>{stop();$('date').value=missing;tab='Workout';entryStart('past');});
       action(box,'Plans changed',()=>{
         stop();const old=pref.reviewedDays;pref.reviewedDays=[...(old||[]).slice(-27),missing];
-        if(save())box.textContent='Got it. No workout was added.';else pref.reviewedDays=old;
+        if(save()){
+          if(recentChanges(pref.reviewedDays,history,date).length>=2)render();
+          else box.textContent='Got it. No workout was added.';
+        }else {pref.reviewedDays=old;el(box,'small','Couldn’t save. Try again.');}
       });
     }
     area.prepend(section);
@@ -451,7 +528,7 @@
         for(const key of keys){
           const isM=String(key).startsWith('m:');
           // Share rotation with the next-day check-in, including across reloads.
-          const shared=/^m:(focus-meals|focus-session|win-food|win-streak)-[12]$/.exec(key)?.[1];
+          const shared=/^m:(focus-meals|focus-session|win-food|win-streak|win-best)-[12]$/.exec(key)?.[1];
           const historyKey=coach+'-'+shared;
           const variant=shared?nextReply(pref,historyKey):null;
           const id=shared?shared+'-'+variant:key.slice(2);
@@ -556,7 +633,7 @@
     let cue;
     if (set) {
       const comparable = workoutHistory(S)
-        .filter((row) => row.name === exercise)
+        .filter((row) => row.name === exercise && row.date <= today())
         .flatMap((row) => row.date === today() ? row.a.slice(0, -1) : strengthSets(row))
         .filter((past) => past.reps === set.reps && Number.isFinite(past.load));
       if (comparable.length && comparable.every((past) => set.load > past.load)) cue = 'personal-best';

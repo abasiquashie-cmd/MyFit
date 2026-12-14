@@ -58,6 +58,22 @@ function buttons(){
       }
     }
   }
+  rows[0].a=[{load:85,reps:8}];
+  rows[1].a=[{load:80,reps:8}];
+  for(coach of Object.keys(index)){
+    const controls=buttons();
+    assert.equal(controls.length,3);
+    const bank=read('voice/moments/'+coach+'.bin');
+    for(const n of [1,2]){
+      played=null;
+      controls[1].onclick();
+      await new Promise(resolve=>setImmediate(resolve));
+      const [start,size]=index[coach].recap['win-best-'+n];
+      assert.deepEqual(played,bank.subarray(start,start+size));
+    }
+  }
+  rows[0].a=[{load:80,reps:10}];
+  assert.equal(buttons().length,2);
   fail=true;
   buttons()[0].onclick();
   await new Promise(resolve=>setImmediate(resolve));
