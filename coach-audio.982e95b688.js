@@ -969,8 +969,73 @@
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelOverview?.();});
 
+  // Coach > Today is an explicit request, even if automatic cues are muted.
+  // Keep the generated stats on screen. Never send these to device speech.
+  let stopBriefing=null;
+  function briefingSource(coach,date){
+    const recovery=recoveryAdvice(S.recovery?.[date]);
+    if(recovery==='stop'||S.checkin518?.[date]?.ache==='Pain')return null;
+    const kind=schedule()[(new Date(date+'T12:00:00').getDay()+6)%7];
+    const food=S.meals?.[date]?.some(m=>m&&!m.drink5326);
+    const trained=workoutHistory(S).some(r=>r.date===date&&hasTrainingSet(r));
+    if(recovery==='recover'||recovery==='light'||S.checkin518?.[date]?.energy<=2)
+      return {title:'Recovery check-in',clip:()=>getClip(coach,'checkin-low-energy')};
+    if(trained)return {title:'Training check-in',clip:()=>dailyClip(coach,food?'both':'train')};
+    if(!kind||kind==='rest'||kind==='mobility')
+      return {title:'Nutrition check-in',clip:()=>food?dailyClip(coach,'food'):getClip(coach,'why-meals')};
+    return {title:'Training approach',clip:()=>getClip(coach,'why-workout')};
+  }
+
+  window.playCoachToday=async function(button,status){
+    if(stopBriefing){stopBriefing();return;}
+    const coach=coachKey(),profile=activeProfileId,date=today();
+    const label=button.querySelector('span');
+    const valid=()=>button.isConnected&&tab==='Coach'&&!secretaryTour&&!document.hidden&&
+      profile===activeProfileId&&coach===coachKey()&&date===today();
+    if(!valid())return;
+    const source=briefingSource(coach,date);
+    if(!source){status.textContent='Voice paused for pain. Review your check-in.';return;}
+    if(!Object.hasOwn(mildIds,coach)){status.textContent='No recording for this coach.';return;}
+    const title=first522()+' · '+source.title;
+    let url='';
+    function finish(message=''){
+      if(stopBriefing!==finish)return;
+      stopBriefing=null;
+      player513.removeEventListener('ended',ended);
+      player513.removeEventListener('error',failed);
+      document.removeEventListener('visibilitychange',hidden);
+      if(url){
+        if(player513.src===url){stopVoice513();player513.removeAttribute('src');}
+        URL.revokeObjectURL(url);
+      }
+      label.textContent='Listen';status.textContent=message;
+    }
+    function ended(){finish();}
+    function hidden(){if(document.hidden)finish();}
+    function failed(){finish('Audio unavailable. Tap Listen to retry.');}
+    stopBriefing=finish;
+    label.textContent='Stop';status.textContent='Loading '+first522()+'…';
+    document.addEventListener('visibilitychange',hidden);
+    window.speechSynthesis?.cancel();
+    stopVoice513();
+    const turn=voiceTurn513;
+    try{
+      const audio=await source.clip();
+      if(stopBriefing!==finish)return;
+      if(!valid()||turn!==voiceTurn513||!player513.paused){finish();return;}
+      if(!audio){failed();return;}
+      url=URL.createObjectURL(audio);
+      player513.addEventListener('ended',ended);
+      player513.addEventListener('error',failed);
+      player513.src=url;
+      await player513.play();
+      if(stopBriefing===finish)status.textContent=title;
+    }catch(err){finish(err.name==='NotAllowedError'?'Playback blocked. Tap Listen again.':'Audio unavailable. Tap Listen to retry.');}
+  };
+
   const draw = render;
   render = function () {
+    stopBriefing?.();
     cancelOverview?.();cancelOverview=null;
     const wasLive = entryMode === 'live';
     const result = draw.apply(this, arguments);
