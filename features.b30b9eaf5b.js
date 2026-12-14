@@ -22,16 +22,202 @@ const GEN=["Before we start, a quick safety check.",T.Carlos[1],"Train safe, and
 const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function who(){try{const c=character58(),n=String(c&&c[0]||"Your coach");const k=n.split(" ")[0];return{name:n,key:k,t:T[k]||GEN,art:(function(){try{return avatarArt(activeCoach(),avatarChoice(coachPrefs(),activeCoach()))}catch(x){return""}})()}}catch(x){return{name:"Your coach",key:"",t:GEN,art:""}}}
 function rst(){try{return JSON.stringify(effectiveGymRestrictions(trainingEquipment()))}catch(x){return""}}
-function days(a,b){return Math.abs(new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5}
+function days(a,b){return Math.abs(Date.parse(a)-Date.parse(b))/864e5}
 function needFull(w){const a=S.safety534;if(!a||!a.date||a.coach!==w.name||a.rst!==rst())return true;try{return days(a.date,today())>=30}catch(x){return true}}
 const css='<style>.sf534 p,.sf534 ul{margin:0}.sf534 ul{padding:0;list-style:none}.sf534 li{font-size:14px;line-height:1.4;margin:0 0 9px}.sf534 li b{color:var(--accent,#ffb347)}.sf534 .hd{display:flex;gap:10px;align-items:center;margin-bottom:8px}.sf534 .hd span.f{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}.sf534 .hd small{display:block;opacity:.7}.sf534 .op{font-style:italic;margin:6px 0 12px}.sf534 .go{display:block;width:100%;margin-top:10px;padding:14px;font-weight:700;border-radius:12px}.sf534 .ft{font-size:11.5px;opacity:.75;line-height:1.35;margin-top:10px}.sf534 .ft b{display:block;margin-bottom:4px}.sf534 .rd{background:none;border:0;color:inherit;text-decoration:underline;width:100%;margin-top:8px;font-size:13px;padding:6px}</style>';
 function head(w,title){return'<div class="hd"><span class="f">'+w.art+'</span><span><b style="font-size:18px">'+title+'</b><small>from '+e(w.name)+'</small></span></div>'}
 const FT='<div class="ft"><b>'+e(COM)+'</b>'+e(LEGAL)+'</div>';
-function full(w,mode){const t=w.t;sheet517(css+'<div class="sf534">'+head(w,"Safety first")+'<p class="op">'+e(t[0])+'</p><ul>'+t[1].map(l=>{const p=l.split("|");return"<li><b>"+e(p[0])+"</b> "+e(p[1])+"</li>"}).join("")+'</ul><p class="op" style="margin:6px 0 0">'+e(t[2])+'</p>'+(mode==="start"?'<button class="go" onclick="safetyOk534()">I understand and accept · Start workout</button>':'<button class="go" onclick="closeSheet517()">Close</button>')+FT+'</div>')}
-function brief(w){sheet517(css+'<div class="sf534">'+head(w,"Quick safety check")+'<p class="op">'+e(w.t[3])+'</p><button class="go" onclick="safetyOk534()">Start workout</button><button class="rd" onclick="safetyFull534()">Read full safety guide</button><div class="ft">'+e(LEGAL.split(". ")[0])+'. Exercise carries a risk of injury; train at your own risk.</div></div>')}
+// Safety audio is optional. Nothing in this controller can accept the guide.
+const quickLines={
+  "marcus": [
+    "Clean form, honest weight, spotter on heavy sets. Stop if it hurts.",
+    "Leave the ego outside. Keep the weight under control, get a spotter for heavy sets, and stop if it hurts.",
+    "Check your form before you add plates. Use the safety bars on heavy lifts. Pain means stop.",
+    "Warm up first, boss. Control every rep, get a spotter for heavy lifts, and stop for pain."
+  ],
+  "rosa": [
+    "Precision first. Spotter on heavy sets. Pain means stop.",
+    "Control the weight all the way. Set the safety pins for heavy sets and stop if you feel pain.",
+    "Strong people ask for help. Grab a spotter when it's heavy, keep your form, and stop if it hurts.",
+    "Vamos, start light. Stay in control, use a spotter on heavy lifts, and stop for pain."
+  ],
+  "mason": [
+    "Form, sensible weight, spotter for heavy sets. Stop if there is pain.",
+    "Quick equipment check. Set the safety bars for heavy lifts. Control the load. Stop at any pain.",
+    "Warm up first. Keep every rep controlled, use a spotter for heavy sets, and stop if anything hurts.",
+    "Before you begin, confirm your setup. Good form, spotter for heavy loads, stop for pain."
+  ],
+  "adrian": [
+    "Clean form, right weight, spotter on heavy sets. Pain means stop.",
+    "Quick one, mate. Stay in control, get a spotter for heavy sets, and stop if it hurts.",
+    "Keep it tidy. Pick a manageable weight, set the safety bars for heavy lifts, and stop for pain.",
+    "Warm up and check your technique. Going heavy? Get a spotter. If there's pain, stop there."
+  ],
+  "simone": [
+    "Good form, honest weight, spotter on heavy lifts. Pain? Stop.",
+    "Easy does it. Keep control of the weight, have a spotter for heavy sets, and stop if it hurts.",
+    "Find your rhythm with a lighter weight first. Use a spotter going heavy. Pain means stop.",
+    "Take your time, keep your form, and set the safety bars for heavy lifts. If you feel pain, stop."
+  ],
+  "priya": [
+    "Technique before load. Spotter for heavy sets. Stop on pain.",
+    "Start with a load you can control. Use a spotter on heavy sets. If you feel pain, stop.",
+    "Check your range and technique. Set safety bars for heavy lifts, and stop if anything hurts.",
+    "Warm up gradually. Maintain control, use a spotter for heavier lifts, and stop for pain."
+  ],
+  "carlos": [
+    "Right form, right weight, spotter on heavy sets. Hurts? Stop.",
+    "Take it easy, amigo. Keep the weight manageable, ask a buddy to spot heavy sets, and stop if it hurts.",
+    "Let's check the basics. Good form, safety bars for heavy lifts, and stop right away if you feel pain.",
+    "Start light and stay in control. Going heavy? Get a spotter. Something hurts? Stop there."
+  ],
+  "jasmine": [
+    "Nice form, smart weight, spotter on heavy! Pain means stop.",
+    "Team check! Good form, a spotter for heavy lifts, and if you feel pain, stop right there.",
+    "Start with a weight you can control. Bring in a spotter when it's heavy. If it hurts, stop!",
+    "Warm up first, superstar. Keep it smooth, set your safety bars for heavy lifts, and stop for pain."
+  ],
+  "kenji": [
+    "Control before force. Spotter for heavy lifts. Pain means stop.",
+    "Begin with a steady breath. Control the load, use a spotter for heavy lifts, and stop if you feel pain.",
+    "Move with care. Keep the weight manageable. Set safety bars when lifting heavy. Stop if it hurts.",
+    "Notice your form as you move. Ask for a spotter on heavy sets. At the first sign of pain, stop."
+  ],
+  "leah": [
+    "Easy form, manageable weight, spotter on heavy. Pain? Stop and rest.",
+    "Take a moment to settle. Pick a comfortable weight, have a spotter for heavy sets, and stop if it hurts.",
+    "There's no rush. Move with control, use safety bars on heavy lifts, and stop if you feel pain.",
+    "Start gently. Keep your form steady, ask for help spotting heavy lifts, and stop for any pain."
+  ]
+};
+let safetySession=null, safetyIndex, safetyBank;
+async function safetyBlob(key,slot){
+  const path='voice/safety/';
+  safetyIndex??=clipBlob514(path+'index.json').then(b=>b.text()).then(JSON.parse)
+    .catch(err=>{safetyIndex=null;throw err;});
+  const range=(await safetyIndex)[key]?.[slot];
+  if(!range)throw Error('No recording');
+  if(safetyBank?.key!==key){
+    const bank={key,data:clipBlob514(path+key+'.bin')};
+    safetyBank=bank;
+    bank.data.catch(()=>{if(safetyBank===bank)safetyBank=null;});
+  }
+  const data=await safetyBank.data;
+  const [start,length]=range;
+  if(start+length>data.size)throw Error('Incomplete audio');
+  return data.slice(start,start+length,'audio/mpeg');
+}
+function disposeSafety(){
+  if(safetySession)safetySession();
+}
+function safetySlot(w){
+  const key=w.key.toLowerCase();
+  if(!quickLines[key]||!coachPrefs().voice)return 0;
+  const last=coachPrefs().safetyLast?.[key];
+  return Number.isInteger(last)&&last>=1&&last<=4?last%4+1:1;
+}
+function narrate(w,slot,auto){
+  disposeSafety();
+  const key=w.key.toLowerCase(),sheet=document.getElementById('sheet517');
+  const root=sheet?.querySelector('.sf534');
+  if(!root||!quickLines[key]||!coachPrefs().voice)return;
+  const profile=activeProfileId;
+  const controls=document.createElement('div');
+  controls.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0';
+  const button=document.createElement('button'),status=document.createElement('small');
+  button.type='button';button.className='alt';button.style.width='auto';
+  button.textContent='Play safety guide';
+  status.setAttribute('role','status');
+  controls.append(button,status);
+  root.querySelector('.hd').after(controls);
+  let src='',attempt=0,busy=false,started=false,disposed=false;
+  const valid=()=>!disposed&&root.isConnected&&!sheet.hidden&&!document.hidden&&
+    profile===activeProfileId&&coachPrefs().voice&&who().name===w.name;
+  function reset(note=''){
+    attempt++;
+    busy=false;
+    player513.removeEventListener('playing',onStart);
+    player513.removeEventListener('ended',onEnd);
+    player513.removeEventListener('error',onError);
+    if(src&&player513.src===src){stopVoice513();player513.removeAttribute('src');}
+    status.textContent=note;
+    button.textContent=started?'Replay safety guide':'Play safety guide';
+  }
+  function onStart(){
+    if(!valid()||player513.src!==src){reset();return;}
+    status.textContent='Playing';
+    if(slot&&!started){
+      const pref=coachPrefs(),old=pref.safetyLast;
+      pref.safetyLast={...old,[key]:slot};
+      if(!save())pref.safetyLast=old;
+    }
+    started=true;
+  }
+  function onEnd(){reset('Finished');}
+  function onError(){reset('Audio unavailable. You can still read the guide.');}
+  function visibility(){if(document.hidden)reset();}
+  const observer=new MutationObserver(()=>{if(!root.isConnected||sheet.hidden)dispose();});
+  observer.observe(sheet,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',visibility);
+  function dispose(){
+    if(disposed)return;
+    disposed=true;observer.disconnect();
+    document.removeEventListener('visibilitychange',visibility);
+    reset();
+    if(src)URL.revokeObjectURL(src);
+    button.onclick=null;
+    if(safetySession===dispose)safetySession=null;
+  }
+  safetySession=dispose;
+  async function play(){
+    if(!valid())return;
+    if(busy){reset('Stopped');return;}
+    const token=++attempt;
+    busy=true;button.textContent='Stop narration';status.textContent='Loading…';
+    try{
+      if(!src){
+        const blob=await safetyBlob(key,slot);
+        if(token!==attempt)return;
+        if(!valid()){reset();return;}
+        src=URL.createObjectURL(blob);
+      }
+      stopVoice513();
+      window.speechSynthesis?.cancel();
+      player513.addEventListener('playing',onStart);
+      player513.addEventListener('ended',onEnd);
+      player513.addEventListener('error',onError);
+      player513.src=src;
+      await player513.play();
+    }catch(err){
+      if(token===attempt)reset(err.name==='NotAllowedError'?'Tap Play to listen.':'Audio unavailable. You can still read the guide.');
+    }
+  }
+  button.onclick=play;
+  if(auto)play();
+}
+
+
+let fullPresented=false;
+function full(w,mode){fullPresented=mode==="start";disposeSafety();const t=w.t;sheet517(css+'<div class="sf534">'+head(w,"Safety first")+'<p class="op">'+e(t[0])+'</p><ul>'+t[1].map(l=>{const p=l.split("|");return"<li><b>"+e(p[0])+"</b> "+e(p[1])+"</li>"}).join("")+'</ul><p class="op" style="margin:6px 0 0">'+e(t[2])+'</p>'+(mode==="start"?'<button class="go" onclick="safetyOk534()">I understand and accept · Start workout</button>':'<button class="go" onclick="closeSheet517()">Close</button>')+FT+'</div>');narrate(w,0,mode==='start')}
+function brief(w){
+  fullPresented=false;
+  disposeSafety();
+  const slot=safetySlot(w);
+  const text=slot?quickLines[w.key.toLowerCase()][slot-1]:w.t[3];
+  sheet517(css+'<div class="sf534">'+head(w,"Quick safety check")+'<p class="op">'+e(text)+'</p><button class="go" onclick="safetyOk534()">Start workout</button><button class="rd" onclick="safetyFull534()">Read full safety guide</button><div class="ft">'+e(LEGAL.split(". ")[0])+'. Exercise carries a risk of injury; train at your own risk.</div></div>');narrate(w,slot,true)}
 window.safetyFull534=function(){full(who(),"start")};
 window.safetyGuide534=function(){full(who(),"read")};
-window.safetyOk534=function(){const w=who();S.safety534={date:today(),coach:w.name,rst:rst(),v:1};try{save()}catch(x){}closeSheet517();pend=false;orig("live")};
+window.safetyOk534=function(){
+  disposeSafety();
+  const w=who();
+  // A brief acknowledgement must never postpone the next full safety guide.
+  if(!fullPresented&&needFull(w)){full(w,"start");return;}
+  if(fullPresented){
+    S.safety534={date:today(),coach:w.name,rst:rst(),v:1};
+    try{save()}catch(x){}
+  }
+  closeSheet517();pend=false;orig("live");
+};
 let pend=false,orig=entryStart;
 entryStart=function(m){if(m!=="live"||pend&&false)return orig.apply(this,arguments);const w=who();pend=true;needFull(w)?full(w,"start"):brief(w)};
 const r0=render;render=function(){const x=r0.apply(this,arguments);try{const u=document.querySelector(".upd524");if(u&&!u.querySelector(".sf534l")){const a=document.createElement("a");a.className="sf534l";a.textContent="Safety guide";a.style.marginRight="14px";a.onclick=safetyGuide534;u.insertBefore(a,u.lastElementChild)}}catch(x){}return x};
