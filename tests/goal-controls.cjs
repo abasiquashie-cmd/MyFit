@@ -22,7 +22,7 @@ const ctx=vm.createContext({
   coachPrefs:()=>pref,activeProfileId:'a',character58:()=>[coach],first522:()=>coach,
   today:()=>date,addDays518:add,S:state,tab:'Coach',secretaryTour:null,player513:player,
   voiceTurn513:0,pending:false,save:()=>true,schedule:()=>Array(7).fill('work'),
-  workoutHistory:()=>rows,window:{},clipBlob514:async url=>new Blob([read(new URL(url).pathname.slice(1))]),
+  workoutHistory:()=>rows,window:{},clipBlob514:async url=>new Blob([read(new URL(url,'https://example.org/').pathname.slice(1))]),
   playClip513:async blob=>{
     if(fail)throw Error('blocked');
     played=Buffer.from(await blob.arrayBuffer());
@@ -34,7 +34,7 @@ vm.runInContext(m.slice(m.indexOf('var base ='),m.indexOf('var lastPlay'))+
  m.slice(m.indexOf('function bankOf'),m.indexOf('function calm'))+
  'window.coachMoments={clip};',ctx);
 vm.runInContext(c.slice(c.indexOf('function coachKey'),c.indexOf('function intensityBand'))+
- c.slice(c.indexOf('function nextReply'),c.indexOf('function pilotControls')),ctx);
+ c.slice(c.indexOf('let repliesIndex'),c.indexOf('function pilotControls')),ctx);
 function buttons(){
   const root=new Element();
   ctx.conversation(root,{end:date,total:3});
@@ -58,6 +58,38 @@ function buttons(){
       }
     }
   }
+  rows[0].a=[{load:85,reps:8}];
+  rows[1].a=[{load:80,reps:8}];
+  for(coach of Object.keys(index)){
+    const controls=buttons();
+    assert.equal(controls.length,3);
+    const bank=read('voice/moments/'+coach+'.bin');
+    for(const n of [1,2]){
+      played=null;
+      controls[1].onclick();
+      await new Promise(resolve=>setImmediate(resolve));
+      const [start,size]=index[coach].recap['win-best-'+n];
+      assert.deepEqual(played,bank.subarray(start,start+size));
+    }
+  }
+  rows[0].a=[{load:80,reps:10}];
+  assert.equal(buttons().length,3);
+  const extra=require('../voice/replies/index.json');
+  for(coach of Object.keys(index)){
+    const bank=read('voice/replies/'+coach+'.bin');
+    for(const key of Object.keys(extra[coach])){
+      const [start,size]=extra[coach][key];
+      const audio=await ctx.newReply(coach,key);
+      assert.deepEqual(Buffer.from(await audio.arrayBuffer()),bank.subarray(start,start+size));
+    }
+    for(const id of ['reps1','reps2']){
+      played=null;
+      buttons()[1].onclick();
+      await new Promise(resolve=>setImmediate(resolve));
+      const [start,size]=extra[coach][id];
+      assert.deepEqual(played,bank.subarray(start,start+size),coach+' '+id);
+    }
+  }
   fail=true;
   buttons()[0].onclick();
   await new Promise(resolve=>setImmediate(resolve));
@@ -65,5 +97,5 @@ function buttons(){
   pref.voice=false;assert.equal(buttons().length,0);
   pref.voice=true;state.recovery={[date]:{pain:true}};assert.equal(buttons().length,0);
   state.recovery={};delete state.meals[add(date,-3)];rows=rows.slice(0,7);
-  assert.equal(buttons().length,0);
+  assert.equal(buttons().length,3);
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -101,6 +101,29 @@
     if(offset+size>bank.size)throw Error('Incomplete coach audio');
     return bank.slice(offset,offset+size,'audio/mpeg');
   }
+  // One small bank per coach. Cache only the latest coach in memory.
+  let repliesIndex,replyBank;
+  async function newReply(coach,id){
+    const basePath='voice/replies/';
+    repliesIndex??=clipBlob514(basePath+'index.json').then(b=>b.text()).then(JSON.parse)
+      .catch(e=>{repliesIndex=null;throw e;});
+    const range=(await repliesIndex)[coach]?.[id];
+    if(!range)return null;
+    if(replyBank?.coach!==coach){
+      const bank={coach,data:clipBlob514(basePath+coach+'.bin')};
+      replyBank=bank;
+      bank.data.catch(()=>{if(replyBank===bank)replyBank=null;});
+    }
+    const data=await replyBank.data;
+    const [start,size]=range;
+    return start+size<=data.size?data.slice(start,start+size,'audio/mpeg'):null;
+  }
+  function replyOptions(topic){
+    if(['change','reps','load','meal','trained'].includes(topic))return ['new1','new2'];
+    if(['tired','missed'].includes(topic))return ['new1','old1','new2','old2'];
+    if(['busy','cost','menu','forgot'].includes(topic))return ['new','old1','old2'];
+    return [];
+  }
   function nextReply(pref,key){
     return pref.replyHistory?.[key]===1?2:1;
   }
@@ -233,6 +256,55 @@
   function repeatTip(coach,topic){
     return repeatTips[coach]?.[['busy','menu','cost','forgot'].indexOf(topic)];
   }
+  // Compare the best matching sets on the latest training day with the
+  // closest earlier day at that load or rep count. Recompute after edits.
+  function performance(rows,date){
+    const sets=r=>(r.a.length?r.a:[{load:r.r?.weight,reps:r.r?.reps}])
+      .filter(s=>Number(s.load)>0&&Number.isFinite(+s.load)&&Number.isInteger(+s.reps)&&+s.reps>0);
+    const latest=rows.find(r=>r.date<=date&&hasTrainingSet(r))?.date;
+    if(!latest)return null;
+    let best=null;
+    for(const row of rows.filter(r=>r.date===latest)){
+      const now=sets(row);
+      if(!now.length)continue;
+      const prior=rows.filter(r=>r.date<latest&&r.name===row.name).map(r=>({date:r.date,sets:sets(r)}));
+      const top=prior.reduce((max,r)=>r.sets.reduce((m,s)=>Math.max(m,+s.load),max),0);
+      for(const metric of ['load','reps']){
+        const fixed=metric==='load'?'reps':'load';
+        for(const match of new Set(now.map(s=>+s[fixed]))){
+          const values=list=>list.filter(s=>+s[fixed]===match).map(s=>+s[metric]);
+          const prev=prior.find(r=>values(r.sets).length);
+          if(!prev)continue;
+          const current=Math.max(...values(now)),before=Math.max(...values(prev.sets));
+          const high=prior.reduce((m,r)=>Math.max(m,...values(r.sets)),0);
+          const record=current>high;
+          const absolute=metric==='load'&&current>top&&current===Math.max(...now.map(s=>+s.load));
+          const rank=absolute?4:record?3:current>before?2:1;
+          if(best&&best.rank>=rank)continue;
+          const unit=metric==='load'?' lb':' reps';
+          const at=metric==='load'?match+' reps':match+' lb';
+          best={rank,metric,record,absolute,date:latest,
+            text:row.name+' at '+at+' · '+before+unit+' ('+prev.date+') → '+current+unit+' ('+latest+')'};
+        }
+      }
+    }
+    return best;
+  }
+  function recentChanges(reviewed,history,date){
+    return [...new Set(reviewed||[])].filter(d=>d<date&&d>=addDays518(date,-14)&&!history.has(d)).sort();
+  }
+  const workoutLines={
+    marcus:['That’s a new mark in your book. Own it.','Level with me. What keeps bumping training off the calendar?'],
+    adrian:['That’s a tidy little breakthrough.','Bit of a squeeze lately? Which day’s got some breathing room?'],
+    simone:['Look at you moving past your best. Well done!','How’s the week treating you? Let’s find a day that fits your rhythm.'],
+    rosa:['You just raised your own bar!','What would make it easier to keep that time for yourself?'],
+    mason:['New benchmark recorded.','Which training slot is most likely to hold?'],
+    priya:['That’s your highest recorded result for this comparison.','Is timing or session length the bigger obstacle?'],
+    carlos:['Hey, that’s a first for your log!','What’s getting shuffled around lately? Could a different day work?'],
+    jasmine:['Can we take a second for that new best?','Calendar doing backflips? Which day can we save for you?'],
+    kenji:['Pause here. Notice what changed.','Where is there room for practice this week?'],
+    leah:['I hope you give yourself a moment to enjoy that.','Would a different day feel a little more manageable?']
+  };
   function conversation(area,week) {
     const pref=coachPrefs(),profile=activeProfileId,coach=coachKey(),date=today();
     const section=document.createElement('section');
@@ -256,20 +328,24 @@
       if(playing.turn===voiceTurn513)stopVoice513();
       playing.btn.textContent='Hear coach';playing=null;
     }
-    function listen(parent,topic){
+    function listen(parent,topic,recurring=false){
       if(!pref.voice||pain)return;
       const btn=action(parent,'Hear coach',async()=>{
         if(playing?.btn===btn){stop();return;}
         stop();
         if(pending||!player513.paused||!coachPrefs().voice||window.speechSynthesis?.speaking)return;
         const key=coach+'-'+topic;
-        const next=nextReply(pref,key);
+        const choices=replyOptions(topic).filter(x=>x!=='new'||recurring);
+        const previous=pref.replyHistory?.[key];
+        const last=typeof previous==='number'?'old'+previous:previous;
+        const next=choices.length?choices[(choices.indexOf(last)+1)%choices.length]:nextReply(pref,key);
         const request={turn:voiceTurn513,btn};
         playing=request;btn.textContent='Stop';
         try{
           const audio=/^(focus|win)-/.test(topic)
             ? await window.coachMoments?.clip(coach,topic+'-'+next)
-            : await responseClip(coach,topic+next);
+            : next.startsWith('new')?await newReply(coach,topic+next.slice(3))
+            : await responseClip(coach,topic+next.slice(3));
           if(!audio)throw Error('Missing reply');
           if(playing!==request||!valid()||voiceTurn513!==request.turn||!player513.paused||
              !coachPrefs().voice||S.recovery?.[date]?.pain||S.checkin518?.[date]?.ache==='Pain')return;
@@ -356,11 +432,12 @@
       if(!follow&&pref.mealReports?.[date]!==value){
         action(advice,'Still an issue today',()=>change(value,true));
       }
-      if(!follow)listen(advice,topic);
+      if(!follow)listen(advice,topic,!!again);
       else if(follow.prompt)listen(advice,'focus-meals');
       else if(follow.done){
         const win=goalWin('win-food',pref.mealGoal,date,d=>!!S.meals?.[d]?.length,7);
         if(win){el(advice,'small',win);listen(advice,'win-food');}
+        else listen(advice,'meal');
       }
       action(advice,link,()=>go(page,part));
       if(tracking&&(!follow||pref.mealGoal<date||follow.done)){
@@ -376,7 +453,33 @@
     const goal=pref.workoutGoal;
     const reply=workoutReply(goal,date,history,coach);
     el(card,'summary',reply?reply.text:'Plan my next workout');
-    card.open=!!reply;
+    const progress=performance(rows,date);
+    const changes=recentChanges(pref.reviewedDays,history,date);
+    const recurring=changes.length>=2&&changes.some(d=>!pref.dismissedChanges?.includes(d));
+    card.open=!!reply||recurring||!!progress?.record;
+    if(progress){
+      el(card,'p',progress.text);
+      if(progress.record){
+        el(card,'small',progress.absolute?'Heaviest logged lift':progress.metric==='reps'?'Most reps at this weight':'Heaviest weight at this rep count');
+        el(card,'strong',workoutLines[coach]?.[0]||'New logged best for this comparison.');
+      }
+      const monday=addDays518(date,-((new Date(date+'T12:00:00').getDay()+6)%7));
+      if(progress.absolute&&progress.date>=monday)listen(card,'win-best');
+      else if(progress.rank>=2)listen(card,progress.metric);
+    }
+    if(recurring){
+      el(card,'small',changes.length+' workout dates marked “Plans changed” in the past 14 days.');
+      el(card,'p',workoutLines[coach]?.[1]||'Would another day work better?');
+      listen(card,'change');
+      action(card,'Review schedule',()=>go('Planner','Workouts'));
+      action(card,'Dismiss for now',()=>{
+        stop();
+        const old=pref.dismissedChanges;
+        pref.dismissedChanges=changes;
+        if(save())render();
+        else {pref.dismissedChanges=old;el(card,'small','Couldn’t save. Try again.');}
+      });
+    }
     const memory=workoutMemory(rows,date);
     if(memory)el(card,'p','Last recorded sets · '+memory);
     function commitDate(value){
@@ -398,6 +501,7 @@
       const daysWithSets=new Set(rows.filter(row=>hasTrainingSet(row)).map(row=>row.date));
       const win=goalWin('win-streak',goal,date,d=>daysWithSets.has(d),week.total);
       if(win){el(card,'small',win);listen(card,'win-streak');}
+      else if(rows.some(row=>row.date===goal&&hasTrainingSet(row)))listen(card,'trained');
     }
     if(!reply)listen(card,'focus-session');
     const dayLabel=el(card,'label','Choose a day for your next workout');
@@ -410,7 +514,8 @@
     if(goal>date&&reply)days.value=goal;
     action(card,reply?'Update workout date':'Remember this date',()=>commitDate(days.value));
     if(reply)action(card,'Clear workout date',()=>commitDate(null));
-    const missing=Array.from({length:7},(_,i)=>addDays518(week.end,-i)).find(day=>{
+    // A scheduled date without an entry is a question, never a skipped session.
+    const missing=Array.from({length:14},(_,i)=>addDays518(date,-1-i)).find(day=>{
       const kind=schedule()[(new Date(day+'T12:00:00').getDay()+6)%7];
       return day<date && day>=S.setup596?.approved && kind && !['rest','mobility'].includes(kind) &&
         !history.has(day)&&!pref.reviewedDays?.includes(day);
@@ -422,7 +527,10 @@
       action(box,'Log that workout',()=>{stop();$('date').value=missing;tab='Workout';entryStart('past');});
       action(box,'Plans changed',()=>{
         stop();const old=pref.reviewedDays;pref.reviewedDays=[...(old||[]).slice(-27),missing];
-        if(save())box.textContent='Got it. No workout was added.';else pref.reviewedDays=old;
+        if(save()){
+          if(recentChanges(pref.reviewedDays,history,date).length>=2)render();
+          else box.textContent='Got it. No workout was added.';
+        }else {pref.reviewedDays=old;el(box,'small','Couldn’t save. Try again.');}
       });
     }
     area.prepend(section);
@@ -451,7 +559,7 @@
         for(const key of keys){
           const isM=String(key).startsWith('m:');
           // Share rotation with the next-day check-in, including across reloads.
-          const shared=/^m:(focus-meals|focus-session|win-food|win-streak)-[12]$/.exec(key)?.[1];
+          const shared=/^m:(focus-meals|focus-session|win-food|win-streak|win-best)-[12]$/.exec(key)?.[1];
           const historyKey=coach+'-'+shared;
           const variant=shared?nextReply(pref,historyKey):null;
           const id=shared?shared+'-'+variant:key.slice(2);
@@ -494,10 +602,19 @@
     const clip = varied.has(cue) ? cue + '-' + intensityBand() : cue;
     const replacement=['personal-best','effort-high','last-set','return-after-break','ten','humour'].includes(cue);
     const fallback=cue==='ten'?'milestone':cue==='humour'?'rest':clip;
-    const choice=window.coachMoments?.chooseLive(coach,cue);
+    const jokeKey=coach+'-humour';
+    const joke=((coachPrefs().replyHistory?.[jokeKey]||0)%3)+1;
+    const choice=cue==='humour'?{
+      key:joke===3?'p:humour':'r:humour'+joke,
+      played(){
+        if(activeProfileId===profile&&coach===coachKey()){
+          (coachPrefs().replyHistory??={})[jokeKey]=joke;save();
+        }
+      }
+    }:window.coachMoments?.chooseLive(coach,cue);
     const original=()=>replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip);
     const source=choice?.key.slice(2);
-    const request=!choice?original():choice.key.startsWith('m:')?coachMoments.clip(coach,source):
+    const request=!choice?original():choice.key.startsWith('r:')?newReply(coach,source):choice.key.startsWith('m:')?coachMoments.clip(coach,source):
       choice.key.startsWith('p:')?pilotClip(coach,source):getClip(coach,source==='band'?clip:source);
     let used=choice;
     request.catch(()=>null).then(mp3=>{
@@ -556,7 +673,7 @@
     let cue;
     if (set) {
       const comparable = workoutHistory(S)
-        .filter((row) => row.name === exercise)
+        .filter((row) => row.name === exercise && row.date <= today())
         .flatMap((row) => row.date === today() ? row.a.slice(0, -1) : strengthSets(row))
         .filter((past) => past.reps === set.reps && Number.isFinite(past.load));
       if (comparable.length && comparable.every((past) => set.load > past.load)) cue = 'personal-best';
