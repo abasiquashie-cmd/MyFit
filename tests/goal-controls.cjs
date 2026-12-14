@@ -90,6 +90,35 @@ function buttons(){
       assert.deepEqual(played,bank.subarray(start,start+size),coach+' '+id);
     }
   }
+  // Exercise the same click path the profile check-in uses.
+  const screen=()=>{
+    const root=new Element();
+    ctx.conversation(root,{end:date,total:3});
+    return label=>root.all().find(x=>x.textContent===label);
+  };
+  coach='marcus';
+  const screenA=screen();
+  screenA('Stressed').onclick();
+  assert.equal(pref.moodByCoach.marcus.value,'stressed');
+  await screenA('Hear response').onclick();
+  await new Promise(resolve=>setImmediate(resolve));
+  const daily=require('../voice/daily/index.json');
+  const verifyClip=id=>{
+    const [offset,size]=daily.marcus[id];
+    assert.deepEqual(played,read('voice/daily/marcus.bin').subarray(offset,offset+size));
+  };
+  verifyClip('stressed');
+  coach='leah';
+  assert(!screen()('Hear response'));
+  coach='marcus';
+  pref.moodByCoach.marcus.date=add(date,-2);
+  const follow=screen();
+  follow('Hear follow-up').onclick();
+  await new Promise(resolve=>setImmediate(resolve));
+  verifyClip('afterStressed');
+  follow('Forget this check-in').onclick();
+  assert(!pref.moodByCoach.marcus);
+  assert(!follow('Hear follow-up'));
   fail=true;
   buttons()[0].onclick();
   await new Promise(resolve=>setImmediate(resolve));
