@@ -101,6 +101,29 @@
     if(offset+size>bank.size)throw Error('Incomplete coach audio');
     return bank.slice(offset,offset+size,'audio/mpeg');
   }
+  // One small bank per coach. Cache only the latest coach in memory.
+  let repliesIndex,replyBank;
+  async function newReply(coach,id){
+    const basePath='voice/replies/';
+    repliesIndex??=clipBlob514(basePath+'index.json').then(b=>b.text()).then(JSON.parse)
+      .catch(e=>{repliesIndex=null;throw e;});
+    const range=(await repliesIndex)[coach]?.[id];
+    if(!range)return null;
+    if(replyBank?.coach!==coach){
+      const bank={coach,data:clipBlob514(basePath+coach+'.bin')};
+      replyBank=bank;
+      bank.data.catch(()=>{if(replyBank===bank)replyBank=null;});
+    }
+    const data=await replyBank.data;
+    const [start,size]=range;
+    return start+size<=data.size?data.slice(start,start+size,'audio/mpeg'):null;
+  }
+  function replyOptions(topic){
+    if(['change','reps','load','meal','trained'].includes(topic))return ['new1','new2'];
+    if(['tired','missed'].includes(topic))return ['new1','old1','new2','old2'];
+    if(['busy','cost','menu','forgot'].includes(topic))return ['new','old1','old2'];
+    return [];
+  }
   function nextReply(pref,key){
     return pref.replyHistory?.[key]===1?2:1;
   }
@@ -305,20 +328,24 @@
       if(playing.turn===voiceTurn513)stopVoice513();
       playing.btn.textContent='Hear coach';playing=null;
     }
-    function listen(parent,topic){
+    function listen(parent,topic,recurring=false){
       if(!pref.voice||pain)return;
       const btn=action(parent,'Hear coach',async()=>{
         if(playing?.btn===btn){stop();return;}
         stop();
         if(pending||!player513.paused||!coachPrefs().voice||window.speechSynthesis?.speaking)return;
         const key=coach+'-'+topic;
-        const next=nextReply(pref,key);
+        const choices=replyOptions(topic).filter(x=>x!=='new'||recurring);
+        const previous=pref.replyHistory?.[key];
+        const last=typeof previous==='number'?'old'+previous:previous;
+        const next=choices.length?choices[(choices.indexOf(last)+1)%choices.length]:nextReply(pref,key);
         const request={turn:voiceTurn513,btn};
         playing=request;btn.textContent='Stop';
         try{
           const audio=/^(focus|win)-/.test(topic)
             ? await window.coachMoments?.clip(coach,topic+'-'+next)
-            : await responseClip(coach,topic+next);
+            : next.startsWith('new')?await newReply(coach,topic+next.slice(3))
+            : await responseClip(coach,topic+next.slice(3));
           if(!audio)throw Error('Missing reply');
           if(playing!==request||!valid()||voiceTurn513!==request.turn||!player513.paused||
              !coachPrefs().voice||S.recovery?.[date]?.pain||S.checkin518?.[date]?.ache==='Pain')return;
@@ -405,11 +432,12 @@
       if(!follow&&pref.mealReports?.[date]!==value){
         action(advice,'Still an issue today',()=>change(value,true));
       }
-      if(!follow)listen(advice,topic);
+      if(!follow)listen(advice,topic,!!again);
       else if(follow.prompt)listen(advice,'focus-meals');
       else if(follow.done){
         const win=goalWin('win-food',pref.mealGoal,date,d=>!!S.meals?.[d]?.length,7);
         if(win){el(advice,'small',win);listen(advice,'win-food');}
+        else listen(advice,'meal');
       }
       action(advice,link,()=>go(page,part));
       if(tracking&&(!follow||pref.mealGoal<date||follow.done)){
@@ -437,10 +465,12 @@
       }
       const monday=addDays518(date,-((new Date(date+'T12:00:00').getDay()+6)%7));
       if(progress.absolute&&progress.date>=monday)listen(card,'win-best');
+      else if(progress.rank>=2)listen(card,progress.metric);
     }
     if(recurring){
       el(card,'small',changes.length+' workout dates marked “Plans changed” in the past 14 days.');
       el(card,'p',workoutLines[coach]?.[1]||'Would another day work better?');
+      listen(card,'change');
       action(card,'Review schedule',()=>go('Planner','Workouts'));
       action(card,'Dismiss for now',()=>{
         stop();
@@ -471,6 +501,7 @@
       const daysWithSets=new Set(rows.filter(row=>hasTrainingSet(row)).map(row=>row.date));
       const win=goalWin('win-streak',goal,date,d=>daysWithSets.has(d),week.total);
       if(win){el(card,'small',win);listen(card,'win-streak');}
+      else if(rows.some(row=>row.date===goal&&hasTrainingSet(row)))listen(card,'trained');
     }
     if(!reply)listen(card,'focus-session');
     const dayLabel=el(card,'label','Choose a day for your next workout');
@@ -571,10 +602,19 @@
     const clip = varied.has(cue) ? cue + '-' + intensityBand() : cue;
     const replacement=['personal-best','effort-high','last-set','return-after-break','ten','humour'].includes(cue);
     const fallback=cue==='ten'?'milestone':cue==='humour'?'rest':clip;
-    const choice=window.coachMoments?.chooseLive(coach,cue);
+    const jokeKey=coach+'-humour';
+    const joke=((coachPrefs().replyHistory?.[jokeKey]||0)%3)+1;
+    const choice=cue==='humour'?{
+      key:joke===3?'p:humour':'r:humour'+joke,
+      played(){
+        if(activeProfileId===profile&&coach===coachKey()){
+          (coachPrefs().replyHistory??={})[jokeKey]=joke;save();
+        }
+      }
+    }:window.coachMoments?.chooseLive(coach,cue);
     const original=()=>replacement ? pilotClip(coach,cue).catch(()=>null).then(x=>x||getClip(coach,fallback)) : getClip(coach,clip);
     const source=choice?.key.slice(2);
-    const request=!choice?original():choice.key.startsWith('m:')?coachMoments.clip(coach,source):
+    const request=!choice?original():choice.key.startsWith('r:')?newReply(coach,source):choice.key.startsWith('m:')?coachMoments.clip(coach,source):
       choice.key.startsWith('p:')?pilotClip(coach,source):getClip(coach,source==='band'?clip:source);
     let used=choice;
     request.catch(()=>null).then(mp3=>{
