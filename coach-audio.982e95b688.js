@@ -105,12 +105,12 @@
   let repliesIndex,replyBank;
   async function newReply(coach,id){
     const basePath='voice/replies/';
-    repliesIndex??=clipBlob514(basePath+'index.json').then(b=>b.text()).then(JSON.parse)
+    repliesIndex??=clipBlob514(basePath+'index.json?v=delivery1').then(b=>b.text()).then(JSON.parse)
       .catch(e=>{repliesIndex=null;throw e;});
     const range=(await repliesIndex)[coach]?.[id];
     if(!range)return null;
     if(replyBank?.coach!==coach){
-      const bank={coach,data:clipBlob514(basePath+coach+'.bin')};
+      const bank={coach,data:clipBlob514(basePath+coach+'.bin?v=delivery1')};
       replyBank=bank;
       bank.data.catch(()=>{if(replyBank===bank)replyBank=null;});
     }
