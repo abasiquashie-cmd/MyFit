@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
-const app=read('app.a9ae328e5b.js');
+const app=read('app.0e88dd83c2.js');
 let slot=0, url, failed=false, notices=[];
 const ctx=vm.createContext({window:{},document:{baseURI:'https://example.org/'},URL,
   S:{},today:()=>'',activeCoach:()=>slot>>2,avatarChoice:()=>slot%4,coachPrefs:()=>({}),
