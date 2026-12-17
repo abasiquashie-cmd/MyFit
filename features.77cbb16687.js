@@ -283,7 +283,7 @@ credits:["Credits",[
 ["Open Food Facts","Product data under the Open Database Licence (ODbL); product images under CC BY-SA. openfoodfacts.org"],
 ["OpenStreetMap","Store and map data © OpenStreetMap contributors, ODbL. Search by Nominatim, queries by Overpass API."],
 ["Statistics Canada","Average retail food prices, Table 18-10-0245-01. Contains information licensed under the Statistics Canada Open Licence. Adapted from Statistics Canada; this does not constitute an endorsement by Statistics Canada."],
-["Canadian Nutrient File","Health Canada. Contains information licensed under the Open Government Licence, Canada."],
+["Canadian Nutrient File","Canadian Nutrient File, Health Canada, 2015. Contains information licensed under the Open Government Licence, Canada. Values are shown as published and are not endorsed by Health Canada."],
 ["USDA FoodData Central","U.S. Department of Agriculture, public domain (CC0), used for the world dishes list."],
 ["Wikimedia Commons","Dish photos by their individual authors under their own Creative Commons licences. Each photo links to its Commons page with author and licence."],
 ["Tesseract.js","Apache 2.0. Label reading, loaded from jsDelivr."],
