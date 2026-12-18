@@ -10,7 +10,7 @@
     var c = {};
     try { c.name = firstName520() || ''; } catch (e) {}
     try { c.goal = (S.profile || {}).goal || ''; } catch (e) {}
-    try { var w = workout(); c.today = w === 'rest' ? 'recovery day' : (names[w] || w) + ', about ' + (sessionMinutes516() || 45) + ' min'; } catch (e) {}
+    try { var w = workout(); c.today = w === 'rest' ? 'recovery day' : (names[w] || w) + ', about ' + ((window.fuller539 && fuller539.minutes && fuller539.minutes(w)) || sessionMinutes516() || 45) + ' min'; } catch (e) {}
     try { c.food = status527(); } catch (e) {}
     try { c.allergies = allergyList516().concat(avoidList516()).join(', '); } catch (e) {}
     try { c.limits = Object.entries(S.limits65 || {}).filter(function (p) { return p[1] && p[1] !== 'ok'; }).map(function (p) { return p[0] + ':' + p[1]; }).join(', '); } catch (e) {}
