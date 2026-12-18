@@ -1065,8 +1065,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     removeCards();
     sec.setAttribute('data-fw539', sig);
     var P = plan();
-    var wm = X.ok(wid) ? X.min(wid) : 0, sm = X.ok(sid) ? X.min(sid) : 0;
-    var lm = Math.round(rows.reduce(function (s, r) { return s + rowMinutes516(r); }, 0)), tot = wm + lm + sm;
+    var est = estimate(day, rows), wm = est.wm, lm = est.lm, sm = est.sm, tot = est.tot;
     var bar = '<div class="bar"><i style="width:' + Math.round(wm / tot * 100) + '%;background:#f5a83a"></i><i style="width:' + Math.round(lm / tot * 100) + '%;background:#a5ef91"></i><i style="width:' + Math.round(sm / tot * 100) + '%;background:#e8f0ea"></i></div>';
     var gentle = (function () { try { return X.bias()[0] < 0; } catch (e) { return false; } })();
     var tip = gentle ? 'Easy does it. Warm the joints first, then add weight slowly.' : 'Never go straight to the heavy weight. Warm up first.';
@@ -1081,6 +1080,29 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     var h3 = sec.querySelector(':scope > h3'); if (h3) h3.after(rest);
     if (X.ok(sid)) { var s = document.createElement('div'); s.className = 'fw539'; s.innerHTML = cardHTML('s', sid, '', sm, 'Hold each one about 30 seconds and breathe out as you ease deeper. Counts toward your weekly Stretch.'); sec.appendChild(s); }
   }
+  /* One estimate of today's session, shared by the Workout tab, the Today card and the coach (5.91.1).
+     Warm-up + lifting + stretch when the warm-up layer is on; otherwise lifting plus 5 minutes to get going. */
+  function estimate(day, rows) {
+    var key = NAMES[day], wm = 0, sm = 0;
+    var lm = Math.round((rows || []).reduce(function (s, r) { return s + rowMinutes516(r); }, 0));
+    if (on() && key) { wm = X.ok('wu_' + key) ? X.min('wu_' + key) : 0; sm = X.ok('cs_' + key) ? X.min('cs_' + key) : 0; }
+    else if (lm) wm = 5;
+    return { wm: wm, lm: lm, sm: sm, tot: wm + lm + sm };
+  }
+  function minutes(day) {
+    try {
+      if (day == null) day = workout();
+      if (!day) return 0;
+      // Cardio and stretch days from the weekly mix: the Workout tab shows that session (fitfix2), so use its length.
+      if (day === 'rest' || day === 'mobility') {
+        var mix = window.fitfix579 && fitfix579.mix && fitfix579.mix(today(), day);
+        if (mix && mix.min) return +mix.min;
+        if (day === 'rest') return 0;
+      }
+      var rows = exerciseList(day);
+      return Array.isArray(rows) && rows.length ? estimate(day, rows).tot : 0;
+    } catch (e) { return 0; }
+  }
   function removeCards() {
     [].slice.call(app.querySelectorAll('.fw539,.fwrest539')).forEach(function (n) { n.remove(); });
     [].slice.call(app.querySelectorAll('[data-fw539]')).forEach(function (n) { n.removeAttribute('data-fw539'); });
@@ -1091,7 +1113,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     if (!b) { b = document.createElement('button'); b.className = 'alt fwbtn539'; b.setAttribute('onclick', 'fuller539.toggle()'); box.appendChild(b); }
     if (b.textContent !== txt) b.textContent = txt;
   }
-  window.fuller539 = { toggle: function () { S.fuller539 = S.fuller539 || {}; S.fuller539.off = !S.fuller539.off; try { save(); } catch (e) {} render(); }, plan: plan };
+  window.fuller539 = { toggle: function () { S.fuller539 = S.fuller539 || {}; S.fuller539.off = !S.fuller539.off; try { save(); } catch (e) {} render(); }, plan: plan, minutes: minutes };
 
   var t = null;
   new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { try { inject(); } catch (e) { if (window.console) console.warn('fuller539', e); } }, 80); }).observe(app, { childList: true });
@@ -3018,6 +3040,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function label() { var c = lvl(); return (ANS.find(function (a) { return a[0] === c; }) || ANS[0])[1]; }
   function ask(app) {
     var t = T(); if (t.lvAsked || app.querySelector('.ask543') || app.querySelector('.lv550')) return;
+    // Not mid-workout: the answer rebuilds today's plan, so a live session would change under the user (5.91.1).
+    if (app.querySelector('#entryPanel')) return;
     try { if (S.self543 && S.self543.wk === 1) return; } catch (e) { }
     var c = document.createElement('section'); c.className = 'lv550 ask543x';
     c.innerHTML = '<h3>How long have you been training?</h3><p>So your workouts match your experience.</p>' + ANS.map(function (a, i) { return '<button class="b543' + (i ? ' alt' : '') + '" onclick="intensity550.set(\'' + a[0] + '\')">' + E(a[1]) + '</button>'; }).join('');
