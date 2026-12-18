@@ -44,8 +44,9 @@
     if (!c.active) return 'everyday';
     const t=clock(c.time), time=clock(c.starts[{Breakfast:0,Lunch:2,Dinner:4,Snack:3}[slot]]);
     if(t===null||time===null) return 'everyday';
-    if(time<t && t-time<=240) return 'before';
-    if(time>=t && time-t<=240) return 'after';
+    const diff=((time-t+720)%1440+1440)%1440-720; // through midnight for late shifts
+    if(diff<0 && -diff<=240) return 'before';
+    if(diff>=0 && diff<=240) return 'after';
     return 'everyday';
   }
   function bonus(n,c,slot) {

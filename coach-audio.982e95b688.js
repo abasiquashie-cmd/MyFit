@@ -445,7 +445,7 @@
       const hear=(topic,label)=>listen(body,'daily:'+topic,false,label);
       const draw=()=>{
         body.replaceChildren();
-        const hour=new Date().getHours();
+        const hour=typeof now58==='function'?Math.floor(now58()/60):new Date().getHours();
         if(!pref.voice)el(body,'small','Enable coach voice to hear these check-ins.');
         if(hour<12)hear('am','Morning check-in');
         if(hour>=17)hear('pm','Evening check-in');

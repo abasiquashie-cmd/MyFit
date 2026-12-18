@@ -106,7 +106,8 @@
         items.push({ t, kind: 'work', name: woName.replace(/\s*·\s*\d+\s*min$/, ''), mins: (woName.match(/(\d+)\s*min$/) || [])[1], done: /^Done/.test(woName) });
       }
     } catch (e) { items = []; }
-    items.sort((x, y) => x.t.localeCompare(y.t));
+    const vk = (t) => { const m = 60 * +String(t).slice(0, 2) + +String(t).slice(3, 5); return typeof v5925 === 'function' ? v5925(m) : m; };
+    items.sort((x, y) => vk(x.t) - vk(y.t));
     const nextType = clean(meal?.querySelector('small')?.textContent);
     const btns = card.querySelector('.btns522');
     const tsig = JSON.stringify(items) + nextType + !!btns;
@@ -118,9 +119,9 @@
       const now = new Date(), nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
       let marked = false;
       for (const it of items) {
-        const isNext = !marked && !it.done && (it.kind === 'meal' ? it.type.toUpperCase() === nextType.toUpperCase() : it.t >= nowHm);
+        const isNext = !marked && !it.done && (it.kind === 'meal' ? it.type.toUpperCase() === nextType.toUpperCase() : vk(it.t) >= vk(nowHm));
         if (isNext) marked = true;
-        const row = el('div', 'lu-tli' + (it.done ? ' lu-done' : '') + (isNext ? ' lu-next' : '') + (!it.done && !isNext && it.t < nowHm ? ' lu-past' : ''));
+        const row = el('div', 'lu-tli' + (it.done ? ' lu-done' : '') + (isNext ? ' lu-next' : '') + (!it.done && !isNext && vk(it.t) < vk(nowHm) ? ' lu-past' : ''));
         const pic = it.kind === 'meal' ? mealPhoto(it.name, it.type) : null;
         row.innerHTML = '<span class="lu-tlt">' + clock(it.t).replace(' ', '<br>') + '</span><i class="lu-tld"></i><div class="lu-tlc"><div class="lu-tlh"><div><small>' +
           (it.kind === 'meal' ? esc(it.type) : 'Workout') + (it.done ? ' · done ✓' : '') + '</small><b>' + esc(it.name) + '</b>' +
