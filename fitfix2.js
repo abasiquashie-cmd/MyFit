@@ -135,6 +135,25 @@
       return p && (p.main === 'C' || p.main === 'M') ? p : null;
     }, null);
   }
+  /* Today's cardio or stretch session from the weekly mix, as the Workout tab shows it (5.91.2).
+     Shared with the Today card and the coach so they name, time and start the same session. */
+  function mix(d, w) {
+    return safe(() => {
+      if (S.self543 && S.self543.wk) return null;
+      d = d || today();
+      if (w == null) w = workout();
+      if (w !== 'rest' && w !== 'mobility') return null;
+      const p = planDay(d); if (!p) return null;
+      const cardio = p.main === 'C';
+      return {
+        title: cardio ? p.title : 'Stretch and mobility', min: p.min, cardio, plan: p,
+        start: () => { try { if (cardio) c537.start(p.act, p.min); else c537.stretch(p.st && p.st.id || p.flow); } catch (x) { /* none */ } }
+      };
+    }, null);
+  }
+  /* The name for a day's session: the weekly-mix session on cardio and stretch days, else the usual day name. */
+  window.dayName5912 = (t, d) => { const m = mix(d || today(), t); return m ? m.title : (typeof names !== 'undefined' && names[t]) || t; };
+  function startMix() { const m = safe(() => mix(today(), schedule()[(new Date().getDay() + 6) % 7]), null); if (m) m.start(); else if (typeof dashboardStart === 'function') dashboardStart(); }
   function decorate() {
     try {
       if (typeof tab === 'undefined' || tab !== 'Workout') return;
@@ -143,15 +162,15 @@
       if (!card || card.querySelector('.ff579')) return;
       const d = typeof day === 'function' ? day() : today(), w = safe(() => workout(), '');
       if (w !== 'rest' && w !== 'mobility') return;
-      const p = planDay(d); if (!p) return;
+      const m = mix(d, w); if (!m) return;
+      const p = m.plan, cardio = m.cardio;
       const h = card.querySelector('.wo-day'), sub = card.querySelector('.wo-sub'), btn = card.querySelector('.wo-start');
-      const cardio = p.main === 'C';
-      if (h) h.textContent = cardio ? p.title : 'Stretch and mobility';
+      if (h) h.textContent = m.title;
       if (sub) { sub.textContent = 'From your weekly mix · ' + p.min + ' min'; sub.dataset.base = sub.textContent; }
       const go = document.createElement('button');
       go.className = 'wo-start ff579';
       go.textContent = 'Start ' + (cardio ? String(p.title).split(' · ')[0].toLowerCase() : 'stretching') + ' · ' + p.min + ' min';
-      go.onclick = () => { try { if (cardio) c537.start(p.act, p.min); else c537.stretch(p.st && p.st.id || p.flow); } catch (x) { /* none */ } };
+      go.onclick = m.start;
       if (btn) {
         btn.parentNode.insertBefore(go, btn);
         btn.classList.add('alt');
@@ -164,5 +183,5 @@
   let tm = 0;
   const app = document.getElementById('app');
   if (app && window.MutationObserver) new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(decorate, 60); }).observe(app, { childList: true, subtree: true });
-  window.fitfix579 = { RANGES, planDay, decorate };
+  window.fitfix579 = { RANGES, planDay, decorate, mix, startMix };
 })();

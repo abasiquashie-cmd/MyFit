@@ -1,20 +1,20 @@
-// 5.91.1 consistency fixes: one workout length everywhere, no plan change mid-workout,
+// 5.91.1-5.91.2 consistency fixes: one workout length and name everywhere, no plan change mid-workout,
 // Enter searches food, and the chat composer covers what scrolls under it.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
 const app=read('app.0e88dd83c2.js'),feat=read('features.b30b9eaf5b.js'),ai=read('aichat.js'),html=read('index.html'),sw=read('sw.js');
 
 // Changed files are re-downloaded by installed apps.
-for(const f of ['app.0e88dd83c2.js?v=5911','features.b30b9eaf5b.js?v=5911','aichat.js?v=5911']){
+for(const f of ['app.0e88dd83c2.js?v=5912','features.b30b9eaf5b.js?v=5912','aichat.js?v=5912','fitfix2.js?v=5912']){
  assert.ok(html.includes(f),'index.html loads '+f);
  assert.ok(sw.includes('"'+f+'"'),'sw.js caches '+f);
 }
-assert.ok(/const CACHE = 'myfit-fresh-v5-consistency-5911'/.test(sw),'service worker cache renamed');
+assert.ok(/const CACHE = 'myfit-fresh-v5-titles-5912'/.test(sw),'service worker cache renamed');
 
 // 1. Session length: the Workout tab estimate is shared, and every "today's workout" length uses it.
 assert.ok(/plan: plan, minutes: minutes \}/.test(feat),'fuller539.minutes is exported');
 assert.ok(/var est = estimate\(day, rows\)/.test(feat),'Workout tab uses the shared estimate');
-assert.ok(app.includes(',c=window.fuller539?.minutes?.(r)||sessionMinutes516()||45;'),'Today card uses the estimate');
+assert.ok(app.includes(',c=window.fuller539?.minutes?.(r)||sessionMinutes516()||45,'),'Today card uses the estimate');
 assert.ok(app.includes('about ${window.fuller539?.minutes?.(e)||sessionMinutes516()||45} minutes'),'coach quick reply uses the estimate');
 assert.ok(ai.includes('fuller539.minutes(w)'),'smart chat context uses the estimate');
 const left=(app+ai).match(/(?<!\|\|\s*)sessionMinutes516\(\)\s*\|\|\s*45/g)||[];
@@ -44,4 +44,34 @@ assert.deepEqual(run('banana','text','Enter',true),['',false],'Enter that confir
 const css=app.match(/\.chatin527\{[^}]+\}/)[0];
 for(const bit of ['position:sticky','bottom:-18px','background:#17221c','env(safe-area-inset-bottom)'])assert.ok(css.includes(bit),'composer css has '+bit);
 
-console.log('ok: 5.91.1 consistency fixes');
+// 5. Cardio and stretch days (5.91.2): every screen names and starts the weekly-mix session the Workout tab shows.
+const ff=read('fitfix2.js');
+assert.ok(/window\.fitfix579 = \{ RANGES, planDay, decorate, mix, startMix \};/.test(ff),'fitfix579 exports mix and startMix');
+assert.ok(/window\.dayName5912 = /.test(ff),'dayName5912 helper defined');
+assert.ok(/const m = mix\(d, w\); if \(!m\) return;/.test(ff)&&/if \(h\) h\.textContent = m\.title;/.test(ff)&&/go\.onclick = m\.start;/.test(ff),'Workout tab card uses mix()');
+assert.ok(/var mix = window\.fitfix579 && fitfix579\.mix && fitfix579\.mix\(today\(\), day\);/.test(feat),'session minutes use mix()');
+for(const [bit,what] of [
+ ['M5912=window.fitfix579?.mix?.(e,r)','Today card looks up the session'],
+ ['${esc(M5912?.title||names[r]||"Workout")} · ${c} min','Today card title'],
+ ['onclick="${M5912?"fitfix579.startMix()":"dashboardStart()"}"','Today card Start'],
+ ['${busy522.on()||M5912?"":','no 20-minute version on mix days'],
+ ['`Today is ${m?.title||names[e]}, about','coach quick reply'],
+ ['(window.dayName5912?.(n,t)||names[n])+" today."','coach message'],
+ ['window.dayName5912?.(t)||names[t],','daily rhythm timeline'],
+ ['(window.fitfix579?.mix?.(day(),n))}</p>','daily briefing (and Coach tab heading)'],
+])assert.ok(app.includes(bit),what);
+assert.ok(ai.includes('(mx && mx.title) || names[w]'),'smart chat context names the session');
+// mix() itself: right title per kind, null on strength days and for self-serve plans.
+{
+ const start=ff.indexOf('  function mix(d, w) {'),end=ff.indexOf('  function startMix()');
+ const make=(plan,self)=>vm.runInContext('(function(){const safe=(f,d)=>{try{return f()}catch(x){return d}};const planDay=()=>PLAN;'+ff.slice(start,end)+';return mix;})()',
+  vm.createContext({window:{},S:{self543:self?{wk:1}:{}},PLAN:plan,today:()=>'2026-12-19',workout:()=>'mobility',c537:{}}));
+ const swim={main:'C',title:'Swimming · Steady',min:35,act:'swim'},flow={main:'M',min:12,st:{id:'full'},flow:'full'};
+ assert.equal(make(swim)('2026-12-19','mobility').title,'Swimming · Steady');
+ assert.equal(make(flow)('2026-12-19','rest').title,'Stretch and mobility');
+ assert.equal(make(swim)('2026-12-19','pull'),null,'strength days keep their own name');
+ assert.equal(make(swim,true)('2026-12-19','mobility'),null,'self-serve plans are left alone');
+ assert.equal(make(null)('2026-12-19','mobility'),null,'no weekly-mix session, no change');
+}
+
+console.log('ok: 5.91.1 and 5.91.2 consistency fixes');

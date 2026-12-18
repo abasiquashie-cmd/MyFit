@@ -1095,7 +1095,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       if (!day) return 0;
       // Cardio and stretch days from the weekly mix: the Workout tab shows that session (fitfix2), so use its length.
       if (day === 'rest' || day === 'mobility') {
-        var mix = window.fitfix579 && fitfix579.planDay(today());
+        var mix = window.fitfix579 && fitfix579.mix && fitfix579.mix(today(), day);
         if (mix && mix.min) return +mix.min;
         if (day === 'rest') return 0;
       }
