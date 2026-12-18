@@ -24,3 +24,7 @@ details.pl-voice > button { margin-top: 8px; margin-right: 8px; min-height: 48px
 /* coach bubble stays out of the way */
 #ask517 { transition: opacity .25s; }
 body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
+/* 5.92.2 height in feet and inches */
+.ht5922 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; color: #c5d6c9; }
+.ht5922 > span { grid-column: 1 / -1; }
+.ht5922 label { font-size: .9rem; }
