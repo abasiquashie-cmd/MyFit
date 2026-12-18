@@ -1071,7 +1071,10 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     var tip = gentle ? 'Easy does it. Warm the joints first, then add weight slowly.' : 'Never go straight to the heavy weight. Warm up first.';
     var ramp = '<p><b>Ramp-up sets:</b> before your first heavy lift, do 1 set of 10 with an empty bar or a light weight, then 1 set of 5 at about 60% of today\'s weight. They are not counted in your sets.</p>';
     var head = document.createElement('div'); head.className = 'fw539';
-    head.innerHTML = '<h3>About ' + tot + ' min today</h3>' + bar + '<div class="m">Warm-up ' + wm + ' · Lifting ' + lm + ' · Stretch ' + sm + (lastExtra ? ' · Extended to fit your session length' : '') + '</div>';
+    /* 5.92.0: say so when the level's volume cap keeps the session well under the chosen length */
+    var lim = +(S.profile && S.profile.sessionMinutes516) || 0;
+    var short = lim && tot < lim - 5 ? '<div class="m">Shorter than your ' + lim + '-minute session: this is the most training your coach plans at your experience level. You can change it in Profile.</div>' : '';
+    head.innerHTML = '<h3>About ' + tot + ' min today</h3>' + bar + '<div class="m">Warm-up ' + wm + ' · Lifting ' + lm + ' · Stretch ' + sm + (lastExtra ? ' · Extended to fit your session length' : '') + '</div>' + short;
     var rest = document.createElement('div'); rest.className = 'fwrest539';
     rest.textContent = 'Rest between sets: heavy lifts ' + P.rest[0] + ', other lifts ' + P.rest[1] + ', small ones ' + P.rest[2] + '. Leave 1 to 3 reps in reserve.';
     var first = sec.firstElementChild;
@@ -1083,11 +1086,18 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   /* One estimate of today's session, shared by the Workout tab, the Today card and the coach (5.91.1).
      Warm-up + lifting + stretch when the warm-up layer is on; otherwise lifting plus 5 minutes to get going. */
   function estimate(day, rows) {
-    var key = NAMES[day], wm = 0, sm = 0;
-    var lm = Math.round((rows || []).reduce(function (s, r) { return s + rowMinutes516(r); }, 0));
+    var key = NAMES[day], wm = 0, sm = 0, r = rows || [];
+    // Lifting time uses the intensity layer's per-set timing (heavy sets 3.5 min, others 2.25), the same clock
+    // that fills the session (5.92.0); the older flat 2.5 min a set is only a fallback.
+    var lm = Math.round(window.intensity550 && intensity550.est ? intensity550.est(r) : r.reduce(function (s, x) { return s + rowMinutes516(x); }, 0));
     if (on() && key) { wm = X.ok('wu_' + key) ? X.min('wu_' + key) : 0; sm = X.ok('cs_' + key) ? X.min('cs_' + key) : 0; }
     else if (lm) wm = 5;
     return { wm: wm, lm: lm, sm: sm, tot: wm + lm + sm };
+  }
+  function extras(day) {
+    var key = NAMES[day];
+    if (on() && key) return (X.ok('wu_' + key) ? X.min('wu_' + key) : 0) + (X.ok('cs_' + key) ? X.min('cs_' + key) : 0);
+    return 5;
   }
   function minutes(day) {
     try {
@@ -1113,7 +1123,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     if (!b) { b = document.createElement('button'); b.className = 'alt fwbtn539'; b.setAttribute('onclick', 'fuller539.toggle()'); box.appendChild(b); }
     if (b.textContent !== txt) b.textContent = txt;
   }
-  window.fuller539 = { toggle: function () { S.fuller539 = S.fuller539 || {}; S.fuller539.off = !S.fuller539.off; try { save(); } catch (e) {} render(); }, plan: plan, minutes: minutes };
+  window.fuller539 = { toggle: function () { S.fuller539 = S.fuller539 || {}; S.fuller539.off = !S.fuller539.off; try { save(); } catch (e) {} render(); }, plan: plan, minutes: minutes, extras: extras };
 
   var t = null;
   new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { try { inject(); } catch (e) { if (window.console) console.warn('fuller539', e); } }, 80); }).observe(app, { childList: true });
@@ -2932,7 +2942,9 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   var CORE = /plank|dead bug|bird dog|crunch|hollow|side plank|knee raise|mountain|russian twist|pallof/i; /* [max moves, max sets] */
 
   /* ---------- honest time per row ---------- */
-  function heavy(n, reps, i) { var lo = parseInt(reps, 10); return i < 2 || /barbell|squat|deadlift|bench press|overhead press|pull-up|chin-up|row\b/i.test(n) && lo <= 8 || lo <= 6; }
+  /* 5.92.0: by move and position only. Rep ranges are rewritten after this layer (goal and coach rules), so a
+     rep-based test timed the same plan differently before and after, and sessions came out short. */
+  function heavy(n, reps, i) { return i < 2 || /barbell|squat|deadlift|bench press|overhead press|pull-up|chin-up|row\b/i.test(n); }
   function rowMin(row, i) {
     var p = row.split('|'), s = Math.max(1, +p[1] || 1), r = String(p[2] || ''), m = r.match(/(\d+)\s*min/);
     if (m) return s * +m[1];
@@ -2940,6 +2952,10 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     return s * (heavy(p[0], r, i) ? 3.5 : 2.25);
   }
   function est(l) { return l.reduce(function (a, r, i) { return a + rowMin(r, i); }, 0); }
+  /* the coach's per-move set ceiling (coachrules.js trims anything above it afterwards) */
+  function coachMax(row) { try { var m = window.coachrules61 && coachrules61.maxSets(row); return m > 0 ? m : Infinity; } catch (e) { return Infinity; } }
+  /* warm-up + stretch minutes around the lifting, as the Workout tab shows them */
+  function extras(k) { try { return window.fuller539 && fuller539.extras ? fuller539.extras(k) : 0; } catch (e) { return 0; } }
   function sets(l) { return l.reduce(function (a, r) { return a + (+r.split('|')[1] || 0); }, 0); }
 
   /* ---------- reshape one coach workout ---------- */
@@ -2958,9 +2974,13 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       }
       out = out.map(function (r, i) { var p = r.split('|'); if (i > 0 && /^\d/.test(p[2] || '') && !/sec|min/.test(p[2])) p[1] = Math.max(+p[1] || 0, 3); return p.join('|'); });
     }
+    /* 5.92.0: start from what the coach allows per move; coachrules.js would trim the rest afterwards, and time
+       counted for sets that are cut is time the session never gets */
+    out = out.map(function (r) { var p = r.split('|'), m = coachMax(r); if (+p[1] > m) { p[1] = m; return p.join('|'); } return r; });
     /* fill the chosen session time */
     var lim = 0; try { lim = sessionMinutes516(); } catch (e) { }
-    var fw = !(S.fuller539 && S.fuller539.off), target = lim ? lim - (fw ? (lim < 40 ? 6 : 11) : 0) - 4 : 0, cap = CAP[lv];
+    /* 5.92.0: the target is the chosen time minus the real warm-up and stretch, so the Workout tab total matches it */
+    var ext = extras(k), target = lim ? lim - ext : 0, cap = CAP[lv];
     var added = 0;
     if (target > 0 && est(out) < target - 3) {
       /* 1. one more set on the moves that have room (main lifts up to 5, others up to 4) */
@@ -2970,6 +2990,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
         for (var i = 0; i < out.length && est(out) < target - 3 && sets(out) < cap[1]; i++) {
           var p = out[i].split('|'), max = i === 0 ? 5 : lv === 'beginner' ? 3 : 4;
           if (CORE.test(p[0])) max = 3;
+          max = Math.min(max, coachMax(out[i]));
           if (/^\d/.test(p[2] || '') && !/sec|min/.test(p[2]) && +p[1] < max) { p[1] = +p[1] + 1; out[i] = p.join('|'); grew = true; }
         }
       }
@@ -2981,21 +3002,30 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
         var reps = x ? x[3] : '10–12';
         if (/^\d+$/.test(reps)) reps = reps + '–' + (+reps + 4);
         var lastCore = out.length && /plank|dead bug|bird dog|crunch|hollow|side plank/i.test(out[out.length - 1].split('|')[0]);
-        out.splice(lastCore ? out.length - 1 : out.length, 0, [n, lv === 'beginner' ? 2 : 3, reps].join('|'));
+        var row = [n, lv === 'beginner' ? 2 : 3, reps];
+        row[1] = Math.max(1, Math.min(row[1], coachMax(row.join('|'))));
+        out.splice(lastCore ? out.length - 1 : out.length, 0, row.join('|'));
         added++;
       }
     }
     /* too long for the chosen time: trim sets on the last moves, then drop extra moves (main lifts stay) */
     if (target > 0) {
-      var floor = lv === 'beginner' ? 2 : 3, guard = 40;
+      var floor = lv === 'beginner' ? 2 : 3, guard = 80;
+      var trimSets = function (min, from) {
+        for (var j = out.length - 1; j >= from; j--) { var q = out[j].split('|'); if (+q[1] > min && !/sec|min/.test(q[2] || '')) { q[1] = +q[1] - 1; out[j] = q.join('|'); return true; } }
+        return false;
+      };
+      var dropMove = function () {
+        if (out.length <= 2) return false;
+        for (var z = out.length - 1; z >= 1; z--) { if (!CORE.test(out[z].split('|')[0]) || z === out.length - 1) { out.splice(z, 1); return true; } }
+        return false;
+      };
+      /* 5.92.0: short sessions trim further: fewer moves (down to the main lift + one), then 2 sets a move, then the main lift to 3 */
       while (est(out) > target + 4 && guard--) {
-        var cut = false;
-        for (var j = out.length - 1; j >= 1 && !cut; j--) { var q = out[j].split('|'); if (+q[1] > floor && !/sec|min/.test(q[2] || '')) { q[1] = +q[1] - 1; out[j] = q.join('|'); cut = true; } }
-        if (!cut && out.length > 4) { for (var z = out.length - 1; z >= 2 && !cut; z--) { if (!CORE.test(out[z].split('|')[0]) || z === out.length - 1) { out.splice(z, 1); cut = true; } } }
-        if (!cut) break;
+        if (!(trimSets(floor, 1) || dropMove() || trimSets(2, 1) || trimSets(3, 0))) break;
       }
     }
-    last = { k: k, lim: lim, now: Math.round(est(out) + (fw && lim ? (lim < 40 ? 6 : 11) : 0)), added: added, capped: !!target && est(out) < target - 3, lv: lv };
+    last = { k: k, lim: lim, now: Math.round(est(out) + ext), added: added, capped: !!target && est(out) < target - 3, lv: lv };
     return out;
   }
   var last = null;
@@ -3089,7 +3119,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       return r;
     };
   }
-  window.intensity550 = { sheet: sheet, set: function (k) { setLvl(k); closeSheet517(); render(); }, _t: { shape: shape, last: function () { return last; }, lvl: lvl } };
+  window.intensity550 = { sheet: sheet, set: function (k) { setLvl(k); closeSheet517(); render(); }, _t: { shape: shape, last: function () { return last; }, lvl: lvl }, est: est };
   decorate();
 })();
 ;window.__myfitFeatures++;

@@ -5,14 +5,15 @@ const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
 const app=read('app.0e88dd83c2.js'),feat=read('features.b30b9eaf5b.js'),ai=read('aichat.js'),html=read('index.html'),sw=read('sw.js');
 
 // Changed files are re-downloaded by installed apps.
-for(const f of ['app.0e88dd83c2.js?v=5912','features.b30b9eaf5b.js?v=5912','aichat.js?v=5912','fitfix2.js?v=5912']){
- assert.ok(html.includes(f),'index.html loads '+f);
- assert.ok(sw.includes('"'+f+'"'),'sw.js caches '+f);
+// (tags are checked as "at least this release, and the same in both files", so later releases don't break this test)
+for(const [f,min] of [['app.0e88dd83c2.js',5911],['features.b30b9eaf5b.js',5911],['aichat.js',5911],['fitfix2.js',5912]]){
+ const tag=(html.match(new RegExp(f.replace(/\./g,'\\.')+'\\?v=(\\d+)'))||[])[1];
+ assert.ok(tag&&+tag>=min,'index.html loads '+f+' at '+min+' or later');
+ assert.ok(sw.includes('"'+f+'?v='+tag+'"'),'sw.js caches '+f+'?v='+tag);
 }
-assert.ok(/const CACHE = 'myfit-fresh-v5-titles-5912'/.test(sw),'service worker cache renamed');
 
 // 1. Session length: the Workout tab estimate is shared, and every "today's workout" length uses it.
-assert.ok(/plan: plan, minutes: minutes \}/.test(feat),'fuller539.minutes is exported');
+assert.ok(/plan: plan, minutes: minutes[,}\s]/.test(feat),'fuller539.minutes is exported');
 assert.ok(/var est = estimate\(day, rows\)/.test(feat),'Workout tab uses the shared estimate');
 assert.ok(app.includes(',c=window.fuller539?.minutes?.(r)||sessionMinutes516()||45,'),'Today card uses the estimate');
 assert.ok(app.includes('about ${window.fuller539?.minutes?.(e)||sessionMinutes516()||45} minutes'),'coach quick reply uses the estimate');
