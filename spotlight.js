@@ -974,11 +974,17 @@
   };
   const refresh = updateFab522;
   let button;
+  // Measured on the next frame (5.92.8): measuring in the middle of drawing a screen forced an extra layout.
+  let sideQueued = false;
   function side() {
-    const hint = button?.querySelector('#hint522');
-    if (!hint) return;
-    const box = button.getBoundingClientRect();
-    hint.classList.toggle('to-right', box.left + box.width / 2 < innerWidth / 2);
+    if (sideQueued) return; sideQueued = true;
+    requestAnimationFrame(() => {
+      sideQueued = false;
+      const hint = button?.querySelector('#hint522');
+      if (!hint) return;
+      const box = button.getBoundingClientRect();
+      hint.classList.toggle('to-right', box.left + box.width / 2 < innerWidth / 2);
+    });
   }
   const observer = new MutationObserver(side);
   updateFab522 = function() {

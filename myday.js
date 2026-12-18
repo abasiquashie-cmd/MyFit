@@ -16,9 +16,9 @@
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var MAINS = [0, 2, 4];
   var DAY = 1440, WAKE_V = 420, LATEST = 23 * 60 + 45; // personal-clock wake-up is 7:00
-  var FIELDS = ['starts', 'wake', 'bed', 'review', 'work', 'auto5924'];
+  var FIELDS = ['starts', 'wake', 'bed', 'review', 'work', 'auto5924', 'train5927'];
   var TEMPLATES = {
-    night: { name: 'Night shift', wake: '15:00', bed: '07:30', work: '16:30' },
+    night: { name: 'Night shift', wake: '15:00', bed: '07:30', work: '16:30', train5927: 'move' },
     off: { name: 'Days off', wake: '08:30', bed: '23:30', work: '11:00' },
     other: { name: 'Other days', wake: '07:00', bed: '22:30', work: '17:00' }
   };
@@ -34,6 +34,8 @@
 
   /* ---------- Schedules (step 3) ---------- */
   function sched() { var r = base(); var s = r && r.sched5925; return s && s.list && Object.keys(s.list).length > 1 ? s : null; }
+  /* Put a schedule's hours into the base object; settings the schedule doesn't have are cleared, not carried over. */
+  function load(r, p) { var o = snap(p); FIELDS.forEach(function (f) { if (f in o) r[f] = o[f]; else if (f !== 'starts' && f !== 'wake' && f !== 'bed') delete r[f]; }); }
   function snap(r) { var o = {}; FIELDS.forEach(function (f) { if (r[f] !== undefined) o[f] = f === 'starts' ? r[f].slice() : r[f]; }); return o; }
   function weekIdx(date) { return (new Date(date + 'T12:00:00').getDay() + 6) % 7; }
   function keyFor(date) {
@@ -71,7 +73,7 @@
     var d = logicalDay(); if (!d) return;
     var key = keyFor(d); if (key === s.active || !s.list[key]) return;
     s.list[s.active] = Object.assign({ name: nameOf(s.active) }, snap(r));
-    Object.assign(r, snap(s.list[key]));
+    load(r, s.list[key]);
     s.active = key;
     // Reminder times live on the reminder server: send the new day's times.
     setTimeout(function () { try { if (typeof pushPrefs527 === 'function' && pushPrefs527().on && typeof pushSync527 === 'function') pushSync527(); } catch (e) { } }, 0);
@@ -85,6 +87,49 @@
     return w == null ? m : wrap(m - w + WAKE_V);
   }
   function fromV(v, wake) { var w = mins(wake); return hhmm(v - WAKE_V + (w == null ? WAKE_V : w)); }
+
+  /* ---------- Training days follow the schedule (5.92.7) ----------
+     A schedule can say "move workouts to other days". That day's session swaps with a rest day
+     (or a mobility day) later this week, so the week keeps the same number of sessions. */
+  var HEAVY = function (k) { return k && k !== 'rest' && k !== 'mobility'; };
+  var moveCache = { key: null, out: null };
+  function blocked(date) { var s = sched(); return !!s && profileOf(keyFor(date)).train5927 === 'move'; }
+  function weekDates() {
+    var t = logicalDay() || dateKey(new Date()), d = new Date(t + 'T12:00:00');
+    d.setDate(d.getDate() - weekIdx(t));
+    return DAYS.map(function (_, i) { var x = new Date(d); x.setDate(d.getDate() + i); return dateKey(x); });
+  }
+  function moveSessions(tpl) {
+    if (!sched() || !Array.isArray(tpl) || tpl.length !== 7) return tpl;
+    if (typeof S !== 'undefined' && S && S.self543 && S.self543.wk) return tpl; // a week they built themselves stays as built
+    // The same rule every day of the week, so a day already past never changes after the fact.
+    var dates = weekDates(), block = dates.map(blocked), key = tpl.join() + '|' + block.join();
+    if (moveCache.key === key) return moveCache.out.slice();
+    var out = tpl.slice(), moves = {};
+    block.forEach(function (b, i) {
+      if (!b || !HEAVY(out[i])) return;
+      var free = [];
+      out.forEach(function (k, j) { if (!block[j] && !HEAVY(k)) free.push(j); });
+      // The nearest free day, avoiding the same workout two days running; on a tie, the later one.
+      var cost = function (j) { return Math.abs(j - i) + (out[j - 1] === out[i] || out[j + 1] === out[i] ? 3 : 0); };
+      free.sort(function (a, c) { return (cost(a) - cost(c)) || (c - a); });
+      var j = free[0];
+      if (j == null) { out[i] = 'rest'; moves[i] = -1; return; }
+      var k = out[i]; out[i] = out[j]; out[j] = k; moves[j] = i + 1;
+    });
+    moveCache = { key: key, out: out.slice(), moves: moves };
+    return out;
+  }
+  /* Where did this week's sessions go? For the Today line. */
+  function movedInfo() { schedule(); return moveCache.moves || {}; }
+  var schedule0 = typeof schedule === 'function' ? schedule : function () { return []; };
+  if (typeof schedule === 'function') schedule = function () { var t = schedule0.apply(this, arguments); try { return moveSessions(t); } catch (e) { return t; } };
+  // The weekly cardio and stretch plan reads the lifting week through its own hook: give it the moved week too,
+  // so cardio and stretch land on the days the workouts left.
+  if (typeof window.__schedule537 === 'function') {
+    var s537 = window.__schedule537;
+    window.__schedule537 = function () { var t = s537.apply(this, arguments); try { return sched() && !(S.self543 && S.self543.wk) ? schedule() : t; } catch (e) { return t; } };
+  }
 
   /* ---------- Step 1: meal times from wake, bed and training ---------- */
   function order(s) {
@@ -187,6 +232,7 @@
     }
     if (s && editKey !== 'usual') h += '<label>Name<input id="md_name" maxlength="24" value="' + E(nameOf(editKey)) + '"></label>';
     h += row('wake', 'Wake up', P.wake) + row('work', 'Usual training time', P.work) + row('bed', 'Bedtime', P.bed) +
+      (s ? '<label>Workouts on ' + E(nameOf(editKey)) + ' days<select id="md_train"><option value="">Train as usual, at the training time above</option><option value="move"' + (P.train5927 === 'move' ? ' selected' : '') + '>Move workouts to other days</option></select></label>' : '') +
       '<h3>Meal times</h3><ul class="list5924">' + (P.starts || []).map(function (t, i) { return '<li><span>' + NAMES[i] + '</span><b>' + nice(t) + '</b></li>'; }).join('') + '</ul>' +
       '<details><summary>Set meal times yourself</summary>' + (P.starts || []).map(function (t, i) { return row('s' + i, NAMES[i], t); }).join('') + '</details>' +
       '<button class="wide" onclick="myday5924.save()">Save</button>' +
@@ -221,6 +267,7 @@
     }
     var nm = document.getElementById('md_name'); if (nm && nm.value.trim()) { var s = sched(); if (s && s.list[editKey]) s.list[editKey].name = nm.value.trim().slice(0, 24); }
     P.wake = wake; P.bed = bed; P.work = work;
+    var tr = document.getElementById('md_train'); if (tr) { if (tr.value) P.train5927 = tr.value; else delete P.train5927; }
     if (mealsEdited && !rebuild) { P.starts = typed; P.auto5924 = 0; }
     else if (rebuild || dayChanged) {
       if (!apply(P, derive(wake, bed, work, sessionLen()))) return alert("Those times don't leave room for meals. Check your wake-up time and bedtime.");
@@ -230,7 +277,7 @@
   }
   function addSchedule(k) {
     var s = ensureSched(), t = TEMPLATES[k]; if (!t || s.list[k]) return;
-    var p = { name: t.name, wake: t.wake, bed: t.bed, work: t.work };
+    var p = { name: t.name, wake: t.wake, bed: t.bed, work: t.work }; if (t.train5927) p.train5927 = t.train5927;
     apply(p, derive(t.wake, t.bed, t.work, sessionLen())); p.auto5924 = 1;
     s.list[k] = p;
     if (k === 'off') { s.week[5] = 'off'; s.week[6] = 'off'; }
@@ -239,7 +286,7 @@
   function removeSchedule(k) {
     var r = base(), s = r && r.sched5925; if (!s || k === 'usual' || !s.list[k]) return;
     if (!confirm('Remove the ' + nameOf(k) + ' schedule?')) return;
-    if (s.active === k) { Object.assign(r, snap(s.list.usual || {})); s.active = 'usual'; }
+    if (s.active === k) { load(r, s.list.usual || {}); s.active = 'usual'; }
     delete s.list[k];
     s.week = s.week.map(function (x) { return x === k ? 'usual' : x; });
     Object.keys(s.override).forEach(function (d) { if (s.override[d] === k) delete s.override[d]; });
@@ -273,6 +320,7 @@
   /* When was each main meal eaten, on past days that used today's schedule? Personal-clock minutes. */
   function observed(days) {
     var out = { 0: [], 2: [], 4: [] }, now = logicalDay(), s = sched(), want = s ? s.active : null, byDay = {};
+    var rr = rhythm(), plan = function (m) { return V(mins(rr.starts[m]), rr.wake); };
     var first = new Date(); first.setDate(first.getDate() - days - 2); first = dateKey(first);
     Object.keys(S.meals || {}).forEach(function (k) {
       if (k < first) return;
@@ -290,19 +338,32 @@
       var es = byDay[L].sort(function (a, b) { return a.m - b.m; }), occ = [];
       es.forEach(function (e) { var last = occ[occ.length - 1]; if (last && e.m - last.end <= 60) { last.end = e.m; last.ls.push(e.l); } else occ.push({ m: e.m, end: e.m, ls: [e.l] }); });
       if (occ.length < 2) return; // one burst of logging a day says when they logged, not when they ate
+      // Main meals logged in their own window (or picked from the plan) are direct. A meal logged in a
+      // snack window counts as the late meal before it or the early meal after it, whichever is missing
+      // that day; if both are missing, the nearer planned time decides (the day's first meal is breakfast). If neither is missing, it was a snack.
+      var direct = {};
       occ.forEach(function (o, idx) {
         var mains = o.ls.filter(function (l) { return MAINS.indexOf(l) >= 0; }).filter(function (l, i, a) { return a.indexOf(l) === i; });
-        if (mains.length > 1) return;
-        var l = mains.length ? mains[0] : null;
-        if (l == null) {
-          var sn = o.ls.filter(function (x) { return x === 1 || x === 3 || x === 5; })[0];
-          if (sn != null && !o.ls.some(function (x) { return x === 'snack'; })) l = { 1: 'late0', 3: 'late2', 5: 'late4' }[sn];
-          else if (idx === 0 && o.ls.indexOf(-1) >= 0) l = 'early0';
-        }
-        o.lab = l;
+        if (mains.length > 1) { o.skip = 1; return; }
+        if (mains.length) { o.lab = mains[0]; direct[mains[0]] = 1; return; }
+        if (o.ls.some(function (x) { return x === 'snack'; })) return;
+        o.sn = o.ls.filter(function (x) { return x === 1 || x === 3 || x === 5; })[0];
+        if (o.sn == null && idx === 0 && o.ls.indexOf(-1) >= 0) o.lab = 0; // before the breakfast window
+      });
+      var firstOcc = occ.filter(function (o) { return !o.skip; })[0];
+      occ.forEach(function (o) {
+        if (o.sn == null || o.lab != null) return;
+        var opts = [o.sn - 1, o.sn + 1].filter(function (m) { return m <= 4 && !direct[m]; });
+        // The day's first meal with no breakfast logged is a late breakfast, not an early lunch.
+        if (opts.length === 2 && opts[0] === 0 && o === firstOcc) opts = [0];
+        if (opts.length === 2) opts.sort(function (a, b) { return Math.abs(o.m - plan(a)) - Math.abs(o.m - plan(b)); });
+        // An early meal needs a real gap after the meal before it; 90 minutes after breakfast is a snack.
+        var before = occ.filter(function (x) { return x !== o && !x.skip && x.m < o.m && x.lab === opts[0] - 2; })[0];
+        if (opts.length && opts[0] > o.sn && before && o.m - before.m < 120) opts = opts.slice(1);
+        if (opts.length) o.lab = opts[0];
       });
       MAINS.forEach(function (m) {
-        var hit = occ.filter(function (o) { return o.lab === m; })[0] || occ.filter(function (o) { return o.lab === 'late' + m || o.lab === 'early' + m; })[0];
+        var hit = occ.filter(function (o) { return !o.skip && o.lab === m; })[0];
         if (hit) out[m].push(hit.m);
       });
     });
@@ -373,7 +434,11 @@
   function todayLine() {
     var app = document.getElementById('app'), s = sched();
     if (!s || !app || tab !== 'Home' || (typeof entryMode !== 'undefined' && entryMode === 'live') || document.getElementById('shift5925')) return;
-    var r = rhythm(), h = '<section id="shift5925" class="shift5925"><span>Today: <b>' + E(nameOf(s.active)) + '</b> · up ' + E(nice(r.wake)) + ' · bed ' + E(nice(r.bed)) + '</span>' +
+    var r = rhythm(), mv = movedInfo(), i = weekIdx(logicalDay()), note = '';
+    if (mv[i] === -1) note = ' · no free day left this week for today\u2019s workout';
+    else if (blocked(logicalDay()) && HEAVY(schedule0()[i])) note = ' · workout moved to another day';
+    else if (mv[i] > 0) note = ' · ' + ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][mv[i] - 1] + '\u2019s workout moved here';
+    var h = '<section id="shift5925" class="shift5925"><span>Today: <b>' + E(nameOf(s.active)) + '</b> · up ' + E(nice(r.wake)) + ' · bed ' + E(nice(r.bed)) + E(note) + '</span>' +
       '<button class="alt" onclick="myday5924.open()">Change</button></section>';
     var first = app.firstElementChild;
     if (first && first.nextSibling) first.insertAdjacentHTML('afterend', h); else app.insertAdjacentHTML('afterbegin', h);
@@ -408,7 +473,7 @@
   window.quiet5926 = quiet;
 
   var api = {
-    v: V, now: function () { rhythm(); return vAt(new Date()); }, at: vAt, logicalDay: logicalDay, logicalDayAt: logicalDayAt, keyFor: keyFor, derive: derive, observed: observed, suggestion: suggestion, moved: moved,
+    schedule: moveSessions, v: V, now: function () { rhythm(); return vAt(new Date()); }, at: vAt, logicalDay: logicalDay, logicalDayAt: logicalDayAt, keyFor: keyFor, derive: derive, observed: observed, suggestion: suggestion, moved: moved,
     open: function () { editKey = null; sheet(); }, save: function () { saveSheet(false); }, rebuild: function () { saveSheet(true); },
     accept: accept, keep: keep, add: addSchedule, remove: removeSchedule, today: setToday, week: saveWeek,
     edit: function (k) { editKey = k; sheet(); }
