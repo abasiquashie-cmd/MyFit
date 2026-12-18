@@ -73,6 +73,8 @@
     s.list[s.active] = Object.assign({ name: nameOf(s.active) }, snap(r));
     Object.assign(r, snap(s.list[key]));
     s.active = key;
+    // Reminder times live on the reminder server: send the new day's times.
+    setTimeout(function () { try { if (typeof pushPrefs527 === 'function' && pushPrefs527().on && typeof pushSync527 === 'function') pushSync527(); } catch (e) { } }, 0);
   }
   var rhythm0 = rhythm;
   rhythm = function () { var r = rhythm0.apply(this, arguments); try { sync(r); } catch (e) { } return r; };
@@ -393,6 +395,17 @@
     try { card(); todayLine(); if (tab === 'Profile') profileRow(); } catch (e) { console.warn('myday', e); }
     return out;
   };
+
+  /* Reminder quiet hours: from 30 minutes before bedtime to wake-up, unless the person set their own. */
+  function quiet(prefs) {
+    prefs = prefs || {};
+    var own = prefs.quietEdited5926 || (prefs.quietFrom && prefs.quietFrom !== '21:30') || (prefs.quietTo && prefs.quietTo !== '07:00');
+    if (own && mins(prefs.quietFrom) != null && mins(prefs.quietTo) != null) return [prefs.quietFrom, prefs.quietTo];
+    var r = rhythm(), w = mins(r.wake), b = mins(r.bed);
+    if (w == null || b == null) return [prefs.quietFrom || '21:30', prefs.quietTo || '07:00'];
+    return [hhmm(b - 30), hhmm(w)];
+  }
+  window.quiet5926 = quiet;
 
   var api = {
     v: V, now: function () { rhythm(); return vAt(new Date()); }, at: vAt, logicalDay: logicalDay, logicalDayAt: logicalDayAt, keyFor: keyFor, derive: derive, observed: observed, suggestion: suggestion, moved: moved,

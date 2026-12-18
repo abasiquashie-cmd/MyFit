@@ -1,0 +1,85 @@
+// Shared helpers for MyFit browser tests: a small static server for the repo, a phone-sized
+// Chromium page with the clock pinned, and a test user made by running the app's own setup.
+// Needs Playwright (`npm i -D playwright && npx playwright install chromium`). Without it the
+// browser tests print "skipped" and pass, so the plain node tests still run anywhere.
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert');
+
+const ROOT = path.join(__dirname, '..', '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+
+function playwright() {
+  try { return require('playwright'); } catch (e) { return null; }
+}
+
+function serve() {
+  return new Promise((ok) => {
+    const server = http.createServer((req, res) => {
+      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (p.endsWith('/')) p += 'index.html';
+      const file = path.join(ROOT, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
+      if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+      fs.readFile(file, (err, buf) => {
+        if (err) { res.writeHead(404); return res.end(); }
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+        res.end(buf);
+      });
+    });
+    server.listen(0, '127.0.0.1', () => ok({ server, url: `http://127.0.0.1:${server.address().port}/` }));
+  });
+}
+
+/* Run one browser test file: run(async (t) => { ... }). t has page, url, errors, at(), user(), go(), tab(). */
+async function run(name, body) {
+  const pw = playwright();
+  if (!pw) { console.log(`${name}: skipped (Playwright is not installed)`); return; }
+  const { server, url } = await serve();
+  const browser = await pw.chromium.launch();
+  const context = await browser.newContext({ ...pw.devices['iPhone 13'], serviceWorkers: 'block' });
+  // Terms already accepted, and no network beyond this server (food search is answered by fixtures).
+  await context.addInitScript(() => { try { localStorage.getItem('myfit-legal-v1') || localStorage.setItem('myfit-legal-v1', JSON.stringify({ v: 2, date: '2026-12-17' })); } catch (e) { } });
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const alerts = [];
+  page.on('dialog', (d) => { alerts.push(d.message()); d.type() === 'confirm' ? d.accept() : d.dismiss(); });
+  const t = {
+    page, url, errors, alerts, assert,
+    /* Pin the clock. Local time, e.g. '2026-12-17T10:00:00'. */
+    async at(iso) { await page.clock.setFixedTime(new Date(iso)); },
+    async open() { await page.goto(url); await page.waitForFunction(() => typeof render === 'function' && typeof setup596 === 'function'); await page.waitForTimeout(400); },
+    /* A finished setup for a 32-year-old, 5′10″, 185 lb, 5 days a week at 5 PM, up 7:00, bed 10:00 PM. */
+    async user(extra = {}) {
+      await t.open();
+      await page.evaluate((extra) => {
+        const s = setup596();
+        Object.assign(s.draft, { coach: 16, goal: 'bulk', name: 'Test User', age: '32', height: '178', weight: '185', sex: 'female', activity: '1.5', days: 5, time: '17:00', duration: 60, equipment: 'gym', budget: '', diet: '', limitations: '', goal518: { dir: 'bulk', weeks: 16 }, wake5924: '07:00', bed5924: '22:00' }, extra);
+        setupFinish596();
+        // The welcome tour starts after setup; tests skip it.
+        try { document.getElementById('mt-root')?.remove(); document.body.classList.remove('mt-active'); } catch (e) { }
+      }, extra);
+      assert(await page.evaluate(() => setup596().completed), 'setup finished');
+      await t.open(); // reload: everything below runs on saved data
+    },
+    /* Open a main tab and wait for it to draw. */
+    async tab(name) { await page.evaluate((n) => { try { document.getElementById('mt-root')?.remove(); } catch (e) { } tab = n; edit597 = false; render(); }, name); await page.waitForTimeout(250); },
+    text() { return page.evaluate(() => document.body.innerText); },
+    noErrors() { assert.deepStrictEqual(errors, [], 'no page errors'); }
+  };
+  try {
+    await body(t);
+    t.noErrors();
+    console.log(`${name}: ok`);
+  } catch (e) {
+    try { await page.screenshot({ path: path.join(__dirname, `failed-${name}.png`) }); } catch (x) { }
+    throw e;
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+module.exports = { run, serve, ROOT };

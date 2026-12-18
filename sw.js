@@ -2,10 +2,10 @@
 // - app code, styles and images have unique names, so each is downloaded once and reused
 //   until it actually changes (even across app updates);
 // - the small index.html is checked on each open, and only re-downloaded if it changed.
-const CACHE = 'myfit-fresh-v5-shifts-5925';
+const CACHE = 'myfit-fresh-v5-quiet-5926';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["myday.js?v=5925","music.css?v=5910","music.js?v=5910","polish.css?v=5925","polish.js?v=5890","design590.js?v=5900","design590.css?v=5900","authentic.js?v=5892","food.js?v=5870","basket.js?v=5860","prices.js?v=5850","moments.js?v=5890-voice93","cycle.js?v=5860","bread.js?v=5820","push-gate.js?v=5811","keto.js?v=5802","aichat.js?v=5912","fitfix2.js?v=5912","fitfix.js?v=5780", "recipe-ui.js?v=5770", "voicever.js?v=5760", "coach-finish.js?v=5803", "meal-preferences.js?v=5752", "orientation-targets.js?v=5763", "coach-previews.4b80286f68.js?v=recorded2", "coach-audio.982e95b688.js?v=5925", "spotlight.css?v=5764", "spotlight.js?v=5764", "visuals.e58bc2b126.css", "visuals.976aefae50.js", "workout-ui.6f1b6dd79f.css", "workout-ui.0b310278fb.js", "layout-ui.c588287f82.css", "layout-ui.c88480e6e3.js?v=5925", "canada.4f39d3633b.js", "snap.e10b5de4e7.js", "cal.7eb8ad61cd.js", "report.7a9e49caa7.js", "coachrules.37f9732a8c.js?v=5920", "coach-sync.5630.js?v=5925", "cook.d609081a0b.js", "rings.c3c84da92c.js", "limits.78808c3cac.js", "fresh.f4d565b367.js", "adrian.3ff09bf426.js", "tour.195d999919.js", "blank.a7dcf9a2e2.js", "arrival.css?v=5803", "arrival.js?v=5803", "quiet.be11a2d9f2.js", "practice.ca01133726.js", "img/f6c5a0fb2f.webp", "img/workout-banner.bae51ff36e.webp", "features.b30b9eaf5b.js?v=5925", "app.33d8053d67.css", "app.0e88dd83c2.js?v=5925", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["myday.js?v=5926","music.css?v=5910","music.js?v=5910","polish.css?v=5925","polish.js?v=5890","design590.js?v=5900","design590.css?v=5900","authentic.js?v=5892","food.js?v=5870","basket.js?v=5860","prices.js?v=5850","moments.js?v=5890-voice93","cycle.js?v=5860","bread.js?v=5820","push-gate.js?v=5811","keto.js?v=5802","aichat.js?v=5912","fitfix2.js?v=5912","fitfix.js?v=5780", "recipe-ui.js?v=5770", "voicever.js?v=5760", "coach-finish.js?v=5803", "meal-preferences.js?v=5752", "orientation-targets.js?v=5763", "coach-previews.4b80286f68.js?v=recorded2", "coach-audio.982e95b688.js?v=5925", "spotlight.css?v=5764", "spotlight.js?v=5764", "visuals.e58bc2b126.css", "visuals.976aefae50.js", "workout-ui.6f1b6dd79f.css", "workout-ui.0b310278fb.js", "layout-ui.c588287f82.css", "layout-ui.c88480e6e3.js?v=5925", "canada.4f39d3633b.js", "snap.e10b5de4e7.js", "cal.7eb8ad61cd.js", "report.7a9e49caa7.js", "coachrules.37f9732a8c.js?v=5920", "coach-sync.5630.js?v=5925", "cook.d609081a0b.js", "rings.c3c84da92c.js", "limits.78808c3cac.js", "fresh.f4d565b367.js", "adrian.3ff09bf426.js", "tour.195d999919.js", "blank.a7dcf9a2e2.js", "arrival.css?v=5803", "arrival.js?v=5803", "quiet.be11a2d9f2.js", "practice.ca01133726.js", "img/f6c5a0fb2f.webp", "img/workout-banner.bae51ff36e.webp", "features.b30b9eaf5b.js?v=5925", "app.33d8053d67.css", "app.0e88dd83c2.js?v=5926", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const TOUR_AUDIO = [
   '09-dashboard', '10-food', '11-planner', 'workout', '19-understanding-coach',
@@ -136,7 +136,7 @@ function pickKind(st, now) {
   const m = local.getUTCHours() * 60 + local.getUTCMinutes();
   let best = null;
   for (const it of st.sched) {
-    const [h, mm] = String(it.t).split(':').map(Number), d = Math.abs(m - (h * 60 + mm));
+    const [h, mm] = String(it.t).split(':').map(Number), raw = Math.abs(m - (h * 60 + mm)), d = Math.min(raw, 1440 - raw); // around midnight too
     if (d <= 45 && (!best || d < best.d)) best = {kind: it.kind, d};
   }
   return best && best.kind;
@@ -144,7 +144,8 @@ function pickKind(st, now) {
 async function showReminder() {
   const st = await readState(), now = new Date();
   const kind = pickKind(st, now) || 'meal', style = Math.max(0, Math.min(6, st ? +st.style || 0 : 0));
-  const fresh = st && st.date === new Date(now.getTime() + (st.tz || 0) * 60000).toISOString().slice(0, 10);
+  const cal = new Date(now.getTime() + (st && st.tz || 0) * 60000).toISOString().slice(0, 10);
+  const fresh = st && (st.date === cal || st.cal === cal); // a night shift's day can carry past midnight
   let text = REM[kind][style];
   if (fresh) {
     if (kind === 'meal' && st.meals > 0) text = DONE.meal;

@@ -1,0 +1,54 @@
+// Workouts: Today and the Workout tab agree on length and size, the plan fills the chosen session,
+// a live workout logs sets that survive a reload, and finishing shows the recap.
+const { run } = require('./helpers.cjs');
+
+run('workout', async (t) => {
+  const { page, assert } = t;
+  await t.at('2026-12-17T08:00:00'); // a Thursday: Back & biceps
+  await t.user();
+  await t.tab('Home');
+  const today = await page.locator('.lu-wostart').locator('xpath=ancestor::section[1]').innerText();
+  const todayMin = +(today.match(/(\d+) min/) || [])[1];
+  await t.tab('Workout');
+  const card = await page.locator('.wo-card').first().innerText();
+  const m = card.match(/about (\d+) min · (\d+) exercises/);
+  assert(m, 'workout card shows length and exercises: ' + card.slice(0, 120));
+  assert.strictEqual(+m[1], todayMin, 'Today and Workout tab show the same length');
+  assert(Math.abs(+m[1] - 60) <= 4, `fills the chosen 60-minute session (${m[1]} min)`);
+  const title = card.split('\n')[0].trim();
+  assert(today.includes(title), 'same workout title on Today: ' + title);
+
+  await t.tab('Home');
+  await page.locator('.lu-wostart').click();
+  const accept = page.locator('button:visible').filter({ hasText: 'I understand and accept' });
+  await page.waitForTimeout(800);
+  if (await accept.count()) await accept.last().click();
+  await page.locator('#entryPanel').waitFor();
+  const exercises = await page.evaluate(() => (document.querySelector('#entryPanel')?.innerText.match(/\d+\/(\d+) exercises complete/) || [])[1]);
+  assert.strictEqual(+exercises, +m[2], 'live workout has the same number of exercises');
+
+  for (let i = 0; i < 2; i++) {
+    await page.fill('#entryLoad', '95');
+    await page.fill('#entryReps', '10');
+    await page.locator('button:visible', { hasText: /^Log set$/ }).click();
+    await page.waitForTimeout(300);
+    const skip = page.locator('button:visible', { hasText: 'Skip rest timer' });
+    if (await skip.count()) await skip.click();
+  }
+  const logged = () => page.evaluate(() => Object.entries(S.work).filter(([k]) => k.startsWith(today() + '|')).reduce((n, [, r]) => n + (+r.sets || 0), 0));
+  assert.strictEqual(await logged(), 2, 'two sets saved');
+  await t.open();
+  assert.strictEqual(await logged(), 2, 'sets kept after reload');
+
+  await page.waitForTimeout(500);
+  if (!(await page.locator('#entryPanel').count())) { // reopen the workout if the app didn't already
+    await t.tab('Home');
+    await page.locator('.lu-wostart').click();
+    await page.waitForTimeout(800);
+    if (await accept.count()) await accept.last().click();
+  }
+  assert(/Set 1 · 95 lb × 10/.test(await page.locator('#entryPanel').innerText()), 'logged sets shown when the workout reopens');
+  await page.locator('button:visible', { hasText: 'Finish workout' }).click();
+  await page.waitForTimeout(800);
+  assert(/recap|well earned|sets recorded|great work|done/i.test(await t.text()), 'finishing shows the recap');
+});
