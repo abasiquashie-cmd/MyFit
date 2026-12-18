@@ -222,6 +222,12 @@
     }
     if (other) other.textContent = (!mine && left > 0 && cook.timerStep != null) ? 'Timer from step ' + (cook.timerStep + 1) + ': ' + fmt(left) + ' left' : '';
   }
+  // The kitchen measure next to the weight, as the recipe's ingredient list shows it: "egg · 210 g (4 eggs)" (5.92.8).
+  function kit(x) {
+    const m = /^(\d+(?:\.\d+)?) g$/.exec(String(x.a || '').trim());
+    if (!m || typeof recipeMeasure !== 'function') return '';
+    try { const k = String(recipeMeasure(x.n, +m[1], 'kitchen') || ''); return k && !/\d\s*g$/.test(k) ? ' (' + E(k) + ')' : ''; } catch (_) { return ''; }
+  }
   function drawCook() {
     const el = document.getElementById('r77cook'); if (!el || !cook) return;
     const s = cook.steps[cook.i], n = cook.steps.length, t = tags(s.txt), time = t.find(x => x.k === 'time');
@@ -233,7 +239,7 @@
       '<small class="r77c-name">' + E(cook.name) + '</small>' +
       '<div class="r77-tags">' + t.filter(x => x.k !== 'time').map(x => '<span class="rt77 rt77-' + x.k + '">' + E(x.s) + '</span>').join('') + '</div>' +
       '<p class="r77c-big">' + E(s.txt) + '</p>' +
-      (need.length ? '<div class="r77c-need"><b>You need</b><br>' + need.map(x => E(x.n) + (x.a ? ' · ' + E(x.a) : '')).join('<br>') + '</div>' : '') +
+      (need.length ? '<div class="r77c-need"><b>You need</b><br>' + need.map(x => E(x.n) + (x.a ? ' · ' + E(x.a) + kit(x) : '')).join('<br>') + '</div>' : '') +
       (time ? '<button type="button" class="r77-clock"><b>' + time.m + ':00</b><span>Start ' + time.m + '-minute timer</span></button>' : '') +
       '<p class="r77c-other" aria-live="polite"></p>' +
       s.tips.map(x => '<p class="r77c-tip">' + E(x) + '</p>').join('') +
@@ -315,7 +321,7 @@
     '.r77-clock{display:block;width:100%;margin:18px 0;text-align:center;background:#1b2721;border:2px solid #a5ef91;border-radius:18px;padding:14px;color:#eef5ef}' +
     '.r77-clock b{display:block;font-size:44px;color:#a5ef91}.r77-clock span{font-size:17px;font-weight:700}' +
     '.r77c-tip{background:#17241d;border-left:4px solid #a5ef91;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.5}' +
-    '.r77c-nav{position:fixed;left:20px;right:20px;bottom:22px;display:flex;gap:12px}' +
+    '.r77c-nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;padding:12px 20px 22px;background:#101714;box-shadow:0 -14px 14px #101714}' +
     '.r77c-nav button{flex:1;min-height:56px;font-size:19px;font-weight:800;border-radius:14px;margin:0}' +
     '.r77c-next{background:#a5ef91!important;color:#102015!important;border:0}' +
     '.r77c-back{background:#1b2721;color:#eef5ef;border:1px solid #3c5545}.r77c-back[disabled]{opacity:.4}' +

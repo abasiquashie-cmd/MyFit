@@ -416,17 +416,20 @@
       const src = name ? CARDIO[name] : ICON[pickIcon(m[1], n, rest)];
       if (src) hits.push([n, m[0], src, !name]);
     }
-    for (const [n, lead, src, ui] of hits) {
+    // Read every box before changing anything (5.92.8): reading a style after each insert made the
+    // browser redo the layout once per icon.
+    const boxes = hits.map(([n]) => (n.parentElement && getComputedStyle(n.parentElement).display) || '');
+    hits.forEach(([n, lead, src, ui], i) => {
       const img = document.createElement('img');
       img.className = ui ? 'lu-ci lu-ui' : 'lu-ci'; img.src = src; img.alt = ''; img.decoding = 'async';
       n.data = n.data.slice(lead.length);
-      const box = n.parentElement && getComputedStyle(n.parentElement).display;
-      if (n.data && /flex|grid/.test(box || '')) {
+      const box = boxes[i];
+      if (n.data && /flex|grid/.test(box)) {
         // In a grid or flex box the picture would sit on its own line: keep it with its words.
         const w = document.createElement('lu-i');
         n.before(w); w.append(img, ' ', n);
       } else if (n.data) n.before(img, ' '); else n.before(img);
-    }
+    });
   }
 
   // Recipes (5.48.0): fuller step-by-step methods, loaded only when a recipe's method is

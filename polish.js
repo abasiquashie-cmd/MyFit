@@ -121,7 +121,8 @@
       if (/^Diet & meal preferences$/.test(txt(s))) s.textContent = 'Diet & eating style';
     });
     [].slice.call(document.querySelectorAll('button, summary')).forEach(function (b) {
-      var bold = b.querySelector('b,div,strong'), t = bold ? txt(bold) : '';
+      // Reading on-screen text forces a layout: skip the many buttons that can't match (5.92.8).
+      if (!/(Food|Planner) settings/.test(b.textContent || '')) return;
       if (/^Food settings/.test(txt(b)) && /allergies/.test(txt(b))) {
         var sp = b.querySelector('span,small'); if (sp) sp.textContent = 'Default photo scan, nutrition goals';
       }
