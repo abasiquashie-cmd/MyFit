@@ -37,3 +37,15 @@ body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
 .learn5924 p { margin: 6px 0 10px; }
 .learn5924 .line { display: flex; gap: 8px; flex-wrap: wrap; }
 .learn5924 .line button { flex: 1 1 auto; }
+/* 5.92.5 schedules that change */
+.chips5925, .tabs5925 { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.chips5925 button, .tabs5925 button { flex: 1 1 auto; min-height: 44px; }
+.tabs5925 { border-bottom: 1px solid #304238; padding-bottom: 8px; }
+.edit5925 { margin: 18px 0 0; }
+.tabs5925 button { background: transparent; color: #a6b9ad; border: 1px solid #304238; }
+.tabs5925 button.on { background: #243630; color: #eef7ef; border-color: #a5ef91; }
+.week5925 { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0 8px; }
+.add5925 button small { display: block; color: #a6b9ad; font-weight: 400; }
+.today5925 { margin: 4px 0 0; }
+.shift5925 { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; }
+.shift5925 button { width: auto; min-height: 40px; margin: 0; }

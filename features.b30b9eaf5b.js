@@ -768,7 +768,8 @@ function ring(a,b,c){function arc(r,f,col){var C=2*Math.PI*r;f=Math.max(0,Math.m
  return'<svg width="104" height="104" viewBox="0 0 110 110" role="img" aria-label="Weekly balance">'+arc(46,a,"#a4f52b")+arc(34,b,"#f5a742")+arc(22,c,"#6cc7f0")+'</svg>'}
 function toast(msg){try{if(typeof voiceNotice59==="function"){voiceNotice59(msg);return}}catch(e){}}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
-function hrs(){return new Date().getHours()}
+function hrs(){return typeof now58==='function'?Math.floor(now58()/60):new Date().getHours()}
+function bedHr5925(){try{return Math.max(17,Math.floor(v5925(hm5925(rhythm().bed))/60)-3)}catch(e){return 19}}
 /* ---------- HOME / WORKOUT CARDS ---------- */
 function balanceBlock(){
  var ws=wkStart(TD()),st=weekStats(ws),wp=weekPlan(),tg=wp.tg;
@@ -778,11 +779,11 @@ function balanceBlock(){
  var line=all?say("done","This week is balanced. Strength, cardio and stretch are all on target."):low[0]==="Cardio"?say("push",(tg.cardio-st.cardio)+" more minutes of cardio will balance the week. A walk works."):low[0]==="Stretch"?say("push","a short stretch tonight keeps your stretch days on track."):say("push","your next lift keeps strength on track this week.");
  return{html:'<div class="r"><div>'+ring(fs,fc,fm)+'</div><div style="flex:1"><b>Weekly balance</b><br><small>'+tag("S")+st.strength+' of '+tg.strength+' lifts</small><br><small>'+tag("C")+st.cardio+' of '+tg.cardio+' min</small><br><small>'+tag("M")+st.stretchDays+' of '+tg.stretchDays+' days</small></div></div><p><small>'+E(line)+'</small></p>',tg:tg,st:st}}
 function quickRow(){
- var h=hrs(),st=h<11?["am","Morning wake-up"]:h>=19?["bed","Bedtime wind-down"]:["cool_full","5 min stretch"];
+ var h=hrs(),bh=bedHr5925(),st=h>=5&&h<11?["am","Morning wake-up"]:h>=bh||h<5?["bed","Bedtime wind-down"]:["cool_full","5 min stretch"];
  return'<div class="row537"><button class="b537 alt" onclick="c537.quick(\'walk\',20)">🚶 Walk 20 min</button><button class="b537" onclick="c537.cardio()">🏃 Cardio</button></div><div class="row537"><button class="b537 alt" onclick="c537.stretch(\''+st[0]+'\')">🧘 '+E(st[1])+'</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div>'}
 function sugBlock(){var s=suggestion();if(!s)return"";return'<div class="sug537"><b>'+E(cfirst())+' suggests</b><br><small>'+E(s.text)+'</small><div class="row537"><button class="b537 alt" onclick="c537.dismiss(\''+s.key+'\')">Not now</button><button class="b537" onclick="c537.apply(\''+s.key+'\')">Apply</button></div></div>'}
 function nudgeLine(){var n=T().nudge||{},h=hrs(),t=TD(),did=(T().stretch||[]).some(function(x){return x.d===t}),lifted=0;try{lifted=trainedDays518(t,t)}catch(e){}if(did)return"";
- if(n.post&&lifted)return say("push","a 5 minute cool-down after today's lift helps you recover.");if(n.am&&h<11)return say("push","a 6 minute morning wake-up is an easy way to start the day.");if(n.bed&&h>=19)return say("push","a bedtime wind-down helps you sleep.");return""}
+ if(n.post&&lifted)return say("push","a 5 minute cool-down after today's lift helps you recover.");if(n.am&&h>=5&&h<11)return say("push","a 6 minute morning wake-up is an easy way to start the day.");if(n.bed&&(h>=bedHr5925()||h<5))return say("push","a bedtime wind-down helps you sleep.");return""}
 function homeSection(){var b=balanceBlock();if(!b)return"";var nl=nudgeLine();return'<section class="c537 c537inj"><h3>Cardio, stretch and strength</h3>'+b.html+(nl?'<p><small>'+E(nl)+'</small></p>':"")+quickRow()+sugBlock()+'</section>'}
 function todayItem(wp){var d=wp.plan[dow(TD())];if(!d)return"";var h="";
  if(d.main==="C")h='<div class="row537"><button class="b537" onclick="c537.start(\''+d.act+'\','+d.min+',\''+(d.eff==="Intervals"?"int":"std")+'\')">Start '+E(CMAP[d.act][1])+' · '+d.min+' min</button></div>';
