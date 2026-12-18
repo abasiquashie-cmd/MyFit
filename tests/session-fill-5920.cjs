@@ -6,9 +6,11 @@ const app=read('app.0e88dd83c2.js'),feat=read('features.b30b9eaf5b.js'),cr=read(
 const fn=(src,name)=>{const i=src.indexOf('function '+name+'(');assert.ok(i>=0,name+' found');let d=0,j=src.indexOf('{',i);for(;j<src.length;j++){if(src[j]==='{')d++;else if(src[j]==='}'&&!--d)break}return src.slice(i,j+1)};
 
 // Changed files are re-downloaded by installed apps.
-for(const f of ['app.0e88dd83c2.js?v=5920','features.b30b9eaf5b.js?v=5920','coachrules.37f9732a8c.js?v=5920']){
- assert.ok(html.includes(f),'index.html loads '+f);
- assert.ok(sw.includes('"'+f+'"'),'sw.js caches '+f);
+// (at least this release, and the same tag in both files, so later releases don't break this test)
+for(const f of ['app.0e88dd83c2.js','features.b30b9eaf5b.js','coachrules.37f9732a8c.js']){
+ const tag=(html.match(new RegExp(f.replace(/\./g,'\\.')+'\\?v=(\\d+)'))||[])[1];
+ assert.ok(tag&&+tag>=5920,'index.html loads '+f+' at 5920 or later');
+ assert.ok(sw.includes('"'+f+'?v='+tag+'"'),'sw.js caches '+f+'?v='+tag);
 }
 
 // 1. The coach's per-move set ceiling is shared, and coachrules trims with the same function.

@@ -3093,7 +3093,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       var host = x.parentNode;
       if (/^(Coach.s|Your) target:/.test(x.textContent) && !(host.nextElementSibling && host.nextElementSibling.classList.contains('cue550'))) {
         var s = document.createElement('p'); s.className = 'cue550'; s.style.cssText = 'color:#c5d6c9;font-size:16px;margin:4px 0 10px';
-        s.textContent = '💪 Hit the top of the rep range on every set? Add 2.5 kg (5 lb) next time.';
+        s.textContent = '💪 Hit the top of the rep range on every set? Add 5 lb next time.';
         host.after(s);
       }
     });
