@@ -24,3 +24,16 @@ details.pl-voice > button { margin-top: 8px; margin-right: 8px; min-height: 48px
 /* coach bubble stays out of the way */
 #ask517 { transition: opacity .25s; }
 body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
+/* 5.92.2 height in feet and inches */
+.ht5922 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; color: #c5d6c9; }
+.ht5922 > span { grid-column: 1 / -1; }
+.ht5922 label { font-size: .9rem; }
+/* 5.92.4 my day and learned meal times */
+.say5924 { color: #c5d6c9; font-size: .92rem; margin: 6px 0 2px; }
+.list5924 { list-style: none; padding: 0; margin: 4px 0 12px; }
+.list5924 li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #304238; }
+.md5924 details { margin: 4px 0 12px; }
+.md5924 small { display: block; margin-top: 10px; color: #a6b9ad; }
+.learn5924 p { margin: 6px 0 10px; }
+.learn5924 .line { display: flex; gap: 8px; flex-wrap: wrap; }
+.learn5924 .line button { flex: 1 1 auto; }

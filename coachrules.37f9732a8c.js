@@ -153,20 +153,28 @@
     } catch (e) { return 0; }
   }
   function isDeload(c) { var w = weekNo(); return !!(c.r.deload && w > 1 && w % c.r.deload === 0); }
+  /* Most sets this coach gives one move at this level (beginner and under-1-year only; others are not capped).
+     Shared with the intensity layer (5.92.0) so it fills a session with moves, not sets that are cut here. */
+  function ceiling(c, L, row) {
+    var p = String(row).split('|'), reps = p[2] || '', num = NUM.test(reps);
+    if (!c || (L !== 'beginner' && L !== 'some') || !(num || /^\d+\/side$/.test(reps))) return Infinity;
+    var main = num && +reps.split(/[–-]/)[0] <= 8;
+    return Math.min(L === 'beginner' ? 3 : 4, c.r.sets[main ? 0 : 1]);
+  }
+  window.coachrules61 = { maxSets: function (row) { try { return ceiling(who(), lvl(), row); } catch (e) { return Infinity; } } };
   if (typeof exerciseList === 'function') {
     var e0 = exerciseList;
     exerciseList = function (day) {
       var res = e0.apply(this, arguments), c = who();
       try {
         if (!c || !Array.isArray(res) || day === 'rest' || day === 'mobility' || /^ss\d/.test(day)) return res;
-        var L = lvl(), cap = L === 'beginner' ? 3 : L === 'some' ? 4 : 9, dl = isDeload(c), r = c.r;
+        var L = lvl(), dl = isDeload(c), r = c.r;
         return res.map(function (row) {
           var p = row.split('|'); if (p.length < 3) return row;
           var sets = +p[1], reps = p[2], num = NUM.test(reps), side = /^\d+\/side$/.test(reps);
           if (!(num || side)) return row;
           var lo = num ? +reps.split(/[–-]/)[0] : 99, main = num && lo <= 8;
-          var target = Math.min(cap, r.sets[main ? 0 : 1]);
-          if (L === 'beginner' || L === 'some') sets = Math.min(sets, target);
+          sets = Math.min(sets, ceiling(c, L, row));
           if (num && +reps.split(/[–-]/).pop() < 20) {
             var rg = r.reps[main ? 0 : 1].slice();
             if (L === 'beginner') rg = [Math.max(rg[0], 8), Math.max(rg[1], 12)];

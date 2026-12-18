@@ -1,0 +1,74 @@
+// 5.92.4: meal times built from wake/bed/training (step 1) and learned from logged meals (step 2).
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.join(__dirname, '..');
+const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const ctx = { window: {}, S: { meals: {} }, console, dateKey, today: () => dateKey(new Date()),
+  rhythm: () => ctx.S.rhythm58, setup596: () => ({ completed: true, draft: {} }),
+  setupHTML596: () => '', setupFinish596: () => {}, render: () => {}, save: () => true };
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(root, 'myday.js'), 'utf8'), ctx);
+const M = ctx.window.myday5924;
+const m = t => 60 * +t.slice(0, 2) + +t.slice(3, 5);
+const ok = s => s.length === 6 && s.every((t, i) => !i || m(t) > m(s[i - 1]));
+
+// Step 1: derive
+const a = M.derive('07:00', '22:00', '17:00', 60);
+assert.deepStrictEqual([...a], ['07:30', '09:45', '12:00', '15:30', '19:00', '21:00']);
+const early = M.derive('05:00', '21:00', '', 0);
+assert.strictEqual(early[0], '05:30', 'breakfast 30 min after waking');
+assert(ok(early));
+const late = M.derive('10:00', '02:00', '', 0);
+assert.strictEqual(late[0], '10:30'); assert(ok(late)); assert(m(late[4]) <= 23 * 60);
+const lunchLift = M.derive('07:00', '23:00', '12:30', 75);
+assert.strictEqual(lunchLift[3], '14:00', 'snack placed right after a lunchtime workout');
+assert.strictEqual(M.derive('18:00', '10:00', '', 0), null, 'night-shift days are not squeezed before midnight');
+for (const w of ['04:30', '06:00', '08:15', '11:00']) for (const b of ['20:30', '22:00', '23:30', '01:00']) for (const t of ['', '06:00', '12:00', '18:30'])
+  { const s = M.derive(w, b, t, 60); if (s) assert(ok(s) && m(s[0]) >= m(w), [w, b, t, s].join(' ')); }
+
+// Step 2: learning from logs
+const day = k => { const d = new Date(); d.setDate(d.getDate() - k); return d; };
+const at = (d, h, mi) => { const x = new Date(d); x.setHours(h, mi, 0, 0); return x.toISOString(); };
+const reset = () => { ctx.S = { meals: {}, rhythm58: { starts: ['07:00', '10:00', '12:00', '15:00', '18:00', '21:00'], wake: '06:30', bed: '22:00' } }; vm.runInContext('S=globalThis.S', ctx); };
+reset();
+for (let k = 1; k <= 4; k++) { const d = day(k); ctx.S.meals[dateKey(d)] = [{ rhythmSlot: 0, time: at(d, 9, 30) }, { rhythmSlot: 2, time: at(d, 12, 10) }]; }
+assert.strictEqual(M.suggestion(), null, 'needs at least 5 days');
+for (let k = 5; k <= 8; k++) { const d = day(k); ctx.S.meals[dateKey(d)] = [{ rhythmSlot: 0, time: at(d, 9, 25) }, { rhythmSlot: 2, time: at(d, 12, 0) }]; }
+let s = M.suggestion();
+assert(s && s.slot === 0 && s.to === 9 * 60 + 30, JSON.stringify(s));
+assert(ok(s.starts) && m(s.starts[1]) - m(s.starts[0]) >= 60, 'snack kept an hour after the moved breakfast');
+
+// Breakfast eaten after the window ended (logged as morning snack) still counts as breakfast.
+reset();
+for (let k = 1; k <= 6; k++) { const d = day(k); ctx.S.meals[dateKey(d)] = [{ rhythmSlot: 1, time: at(d, 10, 45) }, { rhythmSlot: 4, time: at(d, 18, 15) }]; }
+s = M.suggestion();
+assert(s && s.slot === 0 && s.to === 10 * 60 + 45, JSON.stringify(s));
+assert.strictEqual(s.starts[2], '13:45', 'lunch moves back to leave room'); assert(ok(s.starts));
+
+// Logging everything in one go at night, or logging past meals later, teaches nothing.
+reset();
+for (let k = 1; k <= 8; k++) { const d = day(k); ctx.S.meals[dateKey(d)] = [{ rhythmSlot: 5, time: at(d, 22, 30) }, { rhythmSlot: 5, time: at(d, 22, 31) }]; }
+assert.strictEqual(M.suggestion(), null, 'single burst of logging ignored');
+reset();
+for (let k = 1; k <= 8; k++) { const d = day(k); ctx.S.meals[dateKey(d)] = [{ rhythmSlot: 0, retro5924: 1, time: at(d, 13, 0) }, { rhythmSlot: 2, time: at(d, 12, 0) }, { rhythmSlot: 4, retro5924: 1, time: at(d, 22, 0) }]; }
+assert.strictEqual(M.suggestion(), null, 'meals logged for a past window ignored');
+reset();
+for (let k = 1; k <= 8; k++) { const d = day(k); ctx.S.meals[dateKey(d)] = [{ planSlot: dateKey(d) + '|Breakfast', time: at(d, 7, 10) }, { planSlot: dateKey(d) + '|Lunch', time: at(d, 12, 5) }]; }
+assert.strictEqual(M.suggestion(), null, 'eating on plan: no suggestion');
+
+// Keep snoozes that meal for 30 days.
+reset();
+for (let k = 1; k <= 8; k++) { const d = day(k); ctx.S.meals[dateKey(d)] = [{ rhythmSlot: 0, time: at(d, 9, 30) }, { rhythmSlot: 2, time: at(d, 12, 0) }]; }
+M.keep(0);
+assert.strictEqual(M.suggestion(), null, 'snoozed');
+
+// Wiring: retro flag set when logging a past window; module loaded and cached.
+const app = fs.readFileSync(path.join(root, 'app.0e88dd83c2.js'), 'utf8');
+assert(app.includes('null!=slot58&&slot58!==current58()&&(t.retro5924=1)'));
+const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const v = (s, f) => +((s.match(new RegExp(f.replace(/\./g, '\\.') + '\\?v=(\\d+)')) || [])[1] || 0);
+assert(v(idx, 'myday.js') >= 5924 && v(idx, 'myday.js') === v(sw, 'myday.js'), 'myday.js loaded and cached');
+assert(idx.indexOf('myday.js') > idx.indexOf('music.js'), 'myday.js loads last so its wrappers are outermost');
+console.log('myday-5924: ok');
