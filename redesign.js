@@ -426,7 +426,7 @@
     var range = mo(mon) + ' ' + mon.getDate() + '\u2013' + (mo(mon) === mo(sun) ? '' : mo(sun) + ' ') + sun.getDate();
     var strip = app.querySelector(':scope > .dates517 .week-strip'), dots = {};
     if (strip) [].forEach.call(strip.querySelectorAll('button'), function (b) { var m = (b.getAttribute('onclick') || '').match(/'(\d{4}-\d\d-\d\d)'/); if (m) dots[m[1]] = /•/.test(b.textContent); });
-    var cost = safe(function () { return listTotal517(week, myStore517()).left; }, 0), bud = safe(function () { return budgetFor516(week); }, 0);
+    var tot = safe(function () { return listTotal517(week, myStore517()); }, { left: 0, used: 0 }), cost = tot.used || tot.left, shop = tot.left, bud = safe(function () { return budgetFor516(week); }, 0);
     var pc = bud > 0 ? Math.min(100, Math.round(100 * cost / bud)) : 0, over = bud > 0 && cost > bud + 0.5;
     var days = week.map(function (k) {
       var x = new Date(k + 'T12:00:00'), cls = 'rd-day' + (k === d ? ' on' : '') + (k === today() ? ' today' : '');
@@ -436,8 +436,9 @@
       '<section class="rd-card rd-week"><div class="rd-week-top"><button class="rd-arrow" aria-label="Previous week" onclick="selectPlanDate(coachDate(-7))">\u2039</button><b>' + E(range) + '</b><button class="rd-arrow" aria-label="Next week" onclick="selectPlanDate(coachDate(7))">\u203a</button>' +
       '<div class="rd-mini"><button class="' + (plMonth ? '' : 'on') + '" onclick="redesign596.plMonth(false)">Week</button><button class="' + (plMonth ? 'on' : '') + '" onclick="redesign596.plMonth(true)">Month</button></div></div>' +
       '<div class="rd-days" id="rdDays"' + (plMonth ? ' hidden' : '') + '>' + days + '</div><div id="rdMonth"' + (plMonth ? '' : ' hidden') + '></div></section>' +
-      '<section class="rd-card rd-budget"><span class="rd-ico">' + ICON.cart + '</span><div><b>Food this week</b><small>Estimated ' + money(cost) + (bud > 0 ? ' of ' + money(bud) : '') + (over ? ' \u00b7 over budget' : '') + '</small>' +
-      (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:#f0b66e' : '') + '"></em></i>' : '') + '</div>' +
+      '<section class="rd-card rd-budget"><span class="rd-ico">' + ICON.cart + '</span><div><b>Food this week</b><small>About ' + money(cost) + ' of food' + (bud > 0 ? ' \u00b7 budget ' + money(bud) : '') + (over ? ' \u00b7 over' : '') + '</small>' +
+      (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:#f0b66e' : '') + '"></em></i>' : '') +
+      (shop > cost + 5 ? '<small class="rd-shop">' + money(shop) + ' at the store \u00b7 oil, spices and staples last past this week</small>' : '') + '</div>' +
       '<button class="rd-secondary" onclick="openPlannerSection517(\'Groceries\')">Grocery list</button></section>' +
       '<div class="rd-row-head"><h2 class="rd-h2">' + E(nice(d)) + '</h2><button class="rd-link" onclick="plannerRange=\'Week\';render();scrollTo(0,0)">Whole week ›</button></div>' +
       '<div id="rdMeals"></div>' +
