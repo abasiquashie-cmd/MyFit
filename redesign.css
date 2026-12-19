@@ -144,3 +144,34 @@ body.rd-on-home #app > :not(.rd) { display: none !important; }
 #app .rd-shift { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 15px; color: #d5e3d9; }
 #app .rd-shift span { flex: 1; }
 #app .rd-shift button { min-height: 40px; border-radius: 12px; padding: 0 14px; }
+
+/* ---------- Coach ---------- */
+body.rd-on-coach #app > :not(.rd) { display: none !important; }
+#app .rd-coach-top { display: grid; grid-template-columns: 1fr 46%; gap: 12px; align-items: start; }
+#app .rd-coach-top h3 { font: 700 40px/1.02 "MyFit Title", "Arial Narrow", system-ui; color: #fff; margin: 10px 0 0; }
+#app .rd-coach-top img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 16px; }
+#app .rd-coach-hero .rd-actions { margin-top: 14px; }
+#app .rd-brief-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+#app .rd-brief h3, #app .rd-cweek h3, #app .rd-checkin h3 { font: 700 20px/1.25 system-ui; color: #fff; margin: 6px 0 4px; }
+#app .rd-listen { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 14px; background: var(--rd-tile); border: 1px solid var(--rd-line); color: var(--rd-accent); font: 700 16px system-ui; flex: none; }
+#app .rd-listen svg { width: 20px; height: 20px; }
+#app .rd-listen-status { display: block; color: var(--rd-muted); font-size: 13px; min-height: 0; }
+#app .rd-brief .rd-link, #app .rd-cweek .rd-link { display: inline-block; margin-top: 10px; padding: 6px 0; }
+#app .rd-wbar { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin: 12px 0; font-size: 16px; color: var(--rd-text); }
+#app .rd-wbar i { grid-column: 1 / -1; height: 8px; border-radius: 8px; background: #2b3a33; overflow: hidden; display: block; }
+#app .rd-wbar em { display: block; height: 100%; border-radius: 8px; min-width: 0; }
+#app .rd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#app .rd-tilebtn { min-height: 60px; border-radius: 16px; background: var(--rd-card); border: 1px solid var(--rd-line); color: var(--rd-text); font: 700 17px system-ui; cursor: pointer; }
+#app .rd-checkin { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+#app .rd-checkin .rd-cpanel { grid-column: 1 / -1; }
+#app .rd-cpanel { margin-top: 12px; }
+#app .rd-cpanel[hidden] { display: none !important; }
+#app .rd-cpanel > section, #app .rd-cpanel > details { margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+#app .rd-cpanel .lu-th, #app .rd-cpanel .hrow538, #app .rd-cpanel .lu-cacts, #app .rd-cpanel .lu-review > summary .lu-week { display: none !important; }
+#app .rd-cpanel > details > summary { pointer-events: none; }
+#app .rd-cpanel > details.lu-review > summary, #app #rdCP-program > details > summary, #app #rdCP-progress > details > summary { list-style: none; }
+#app .rd-more-list > details > :not(summary) { padding: 0 16px 14px; }
+#app .rd-brief .rd-meta, #app .rd-checkin .rd-meta { color: var(--rd-muted); font-weight: 400; font-size: 15px; margin: 0; }
+#app #rdCP-review > details > summary, #app #rdCP-program > details > summary, #app #rdCP-progress > details > summary { display: none !important; }
+#app .rd-coach .rd-pair { margin: 0 0 12px; }
+#app .rd-coach-top img[hidden] { display: none; }

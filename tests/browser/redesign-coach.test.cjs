@@ -1,0 +1,41 @@
+// 5.99.0 Redesign, step 4: the Coach tab follows the approved mockup.
+const { run } = require('./helpers.cjs');
+
+run('redesign-coach', async (t) => {
+  const { page, assert } = t;
+  await t.at('2026-12-17T08:00:00'); // Thursday: Back & biceps
+  await t.user();
+  await page.evaluate(() => { tab = 'Coach'; render(); });
+  await page.waitForTimeout(700);
+  const box = page.locator('#app > .rd-coach');
+  assert(await box.isVisible(), 'new Coach layout shows');
+  const hero = await box.locator('.rd-coach-hero').innerText();
+  assert(/Carlos/.test(hero) && /Talk to Carlos/.test(hero) && /Manage coach/.test(hero), 'coach card: ' + hero);
+  assert(await page.locator('#rdCPhoto').isVisible(), 'coach photo shows');
+  assert(/Back & biceps today\./.test(await box.locator('.rd-brief').innerText()), 'briefing names today\'s workout');
+  assert(await page.locator('#rdListen').isVisible(), 'Listen button shows');
+  assert(/Workouts[\s\S]*Food logs/.test(await box.locator('.rd-cweek').innerText()), 'this week bars');
+  // Panels open the old content in place
+  const open = async (btn, id, re) => {
+    await box.locator('button:visible', { hasText: btn }).first().click(); await page.waitForTimeout(150);
+    const p = page.locator('#rdCP-' + id);
+    assert(await p.isVisible(), btn + ' opens');
+    assert(re.test(await p.innerText()), btn + ' content: ' + (await p.innerText()).slice(0, 100));
+  };
+  await open('See today', 'brief', /practical plan|Training|kcal/);
+  await open('Weekly review', 'review', /\S/);
+  await open('Program', 'program', /strength|meals/i);
+  await open('Check in', 'checkin', /Check in with Carlos/);
+  await open('Manage coach', 'manage', /Change coach/);
+  // More list
+  const more = await page.locator('#rdCoachMore').innerText();
+  for (const l of ['Accountability notes', 'Coach voice and Sunday recap', 'About Carlos']) assert(more.includes(l), 'More has ' + l);
+  // Progress opens the seven-day fold, or the Progress page when there is none yet
+  await box.locator('button:visible', { hasText: 'Progress' }).first().click(); await page.waitForTimeout(300);
+  assert(await page.locator('#rdCP-progress').isVisible() || await page.evaluate(() => tab === 'Progress'), 'Progress opens');
+  await page.evaluate(() => { tab = 'Coach'; render(); }); await page.waitForTimeout(500);
+  // Talk opens the ask sheet
+  await page.locator('#rdCTalk').click(); await page.waitForTimeout(300);
+  assert(await page.locator('#ask517, .sheet, dialog, [role=dialog]').first().isVisible().catch(() => false), 'Talk opens a chat sheet');
+  assert.deepStrictEqual(t.errors, [], 'no page errors');
+});
