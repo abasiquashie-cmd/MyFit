@@ -103,13 +103,16 @@
     if (!sched() || !Array.isArray(tpl) || tpl.length !== 7) return tpl;
     if (typeof S !== 'undefined' && S && S.self543 && S.self543.wk) return tpl; // a week they built themselves stays as built
     // The same rule every day of the week, so a day already past never changes after the fact.
-    var dates = weekDates(), block = dates.map(blocked), key = tpl.join() + '|' + block.join();
+    // Days before the blocked days last changed (this week only) stay as they were planned: a session
+    // can't move onto a day already over, and a day already over doesn't lose its session (5.92.9).
+    var dates = weekDates(), since = sched().since5929 || '', past = dates.map(function (d) { return d < since; });
+    var block = dates.map(function (d, i) { return !past[i] && blocked(d); }), key = tpl.join() + '|' + block.join() + '|' + past.join();
     if (moveCache.key === key) return moveCache.out.slice();
     var out = tpl.slice(), moves = {};
     block.forEach(function (b, i) {
       if (!b || !HEAVY(out[i])) return;
       var free = [];
-      out.forEach(function (k, j) { if (!block[j] && !HEAVY(k)) free.push(j); });
+      out.forEach(function (k, j) { if (!block[j] && !past[j] && !HEAVY(k)) free.push(j); });
       // The nearest free day, avoiding the same workout two days running; on a tie, the later one.
       var cost = function (j) { return Math.abs(j - i) + (out[j - 1] === out[i] || out[j + 1] === out[i] ? 3 : 0); };
       free.sort(function (a, c) { return (cost(a) - cost(c)) || (c - a); });
@@ -254,7 +257,15 @@
     sheet517(h);
   }
   function val(id) { var el = document.getElementById('md_' + id); return el ? el.value : ''; }
-  function saveSheet(rebuild) {
+  /* Note the day when this week's blocked days change, so earlier days keep their plan. */
+  function stamp(change) {
+    var dates = weekDates(), was = dates.map(blocked).join();
+    var r = change();
+    var s = sched(); if (s && dates.map(blocked).join() !== was) s.since5929 = logicalDay();
+    return r;
+  }
+  function saveSheet(rebuild) { return stamp(function () { return saveSheet0(rebuild); }); }
+  function saveSheet0(rebuild) {
     var P = profileOf(editKey || 'usual'), wake = val('wake'), bed = val('bed'), work = val('work');
     if (![wake, bed, work].every(function (t) { return mins(t) != null; })) return alert('Enter a wake-up time, training time and bedtime.');
     if (wrap(mins(bed) - mins(wake)) < 8 * 60) return alert('Check your wake-up time and bedtime. MyFit plans for at least 8 hours awake.');
@@ -275,7 +286,8 @@
     }
     rhythm(); save(); closeSheet517(); render();
   }
-  function addSchedule(k) {
+  function addSchedule(k) { return stamp(function () { return addSchedule0(k); }); }
+  function addSchedule0(k) {
     var s = ensureSched(), t = TEMPLATES[k]; if (!t || s.list[k]) return;
     var p = { name: t.name, wake: t.wake, bed: t.bed, work: t.work }; if (t.train5927) p.train5927 = t.train5927;
     apply(p, derive(t.wake, t.bed, t.work, sessionLen())); p.auto5924 = 1;
@@ -283,7 +295,8 @@
     if (k === 'off') { s.week[5] = 'off'; s.week[6] = 'off'; }
     editKey = k; rhythm(); save(); sheet(); render();
   }
-  function removeSchedule(k) {
+  function removeSchedule(k) { return stamp(function () { return removeSchedule0(k); }); }
+  function removeSchedule0(k) {
     var r = base(), s = r && r.sched5925; if (!s || k === 'usual' || !s.list[k]) return;
     if (!confirm('Remove the ' + nameOf(k) + ' schedule?')) return;
     if (s.active === k) { load(r, s.list.usual || {}); s.active = 'usual'; }
@@ -293,7 +306,8 @@
     if (Object.keys(s.list).length < 2) delete r.sched5925;
     editKey = 'usual'; rhythm(); save(); sheet(); render();
   }
-  function setToday(k) {
+  function setToday(k) { return stamp(function () { return setToday0(k); }); }
+  function setToday0(k) {
     var s = sched(); if (!s || !s.list[k]) return;
     // Mid-shift after midnight, "today" is both the shift's day and the calendar day: set both so the choice sticks.
     [logicalDay(), dateKey(new Date())].filter(function (d, i, a) { return a.indexOf(d) === i; }).forEach(function (d) {
@@ -304,7 +318,8 @@
     Object.keys(s.override).forEach(function (x) { if (x < cut) delete s.override[x]; });
     rhythm(); editKey = s.active; save(); sheet(); render();
   }
-  function saveWeek() {
+  function saveWeek() { return stamp(saveWeek0); }
+  function saveWeek0() {
     var s = sched(); if (!s) return;
     s.week = DAYS.map(function (_, i) { return val('w' + i) || 'usual'; });
     rhythm(); save(); sheet(); render();

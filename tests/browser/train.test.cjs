@@ -44,5 +44,20 @@ run('train', async (t) => {
   await page.evaluate(() => myday5924.save());
   await t.at('2026-12-14T09:00:00');
   assert.strictEqual(await page.evaluate(() => schedule().join(' ')), before, 'train as usual');
+
+  // 5.92.9: set up on a Wednesday. Monday and Tuesday keep their plan; nothing moves onto them.
+  await t.at('2026-12-23T09:00:00'); // Wednesday of the next week
+  await page.evaluate(() => localStorage.clear());
+  await t.user({ days: 5 });
+  const plan = await page.evaluate(() => schedule().join(' '));
+  await page.evaluate(() => { myday5924.open(); myday5925.add('night'); });
+  for (const i of [1, 2, 3]) await page.selectOption('#md_w' + i, 'night');
+  await page.evaluate(() => myday5925.week());
+  const mid = await page.evaluate(() => schedule());
+  assert.deepStrictEqual(mid.slice(0, 2), plan.split(' ').slice(0, 2), 'Monday and Tuesday unchanged: ' + mid.join(' '));
+  assert(mid.slice(2, 4).every(k => !heavy(k)), 'no workouts on the coming nights: ' + mid.join(' '));
+  await t.at('2026-12-30T09:00:00'); // the next week moves as usual
+  const next = await page.evaluate(() => schedule());
+  assert(next.slice(1, 4).every(k => !heavy(k)), 'next week, all three nights are free: ' + next.join(' '));
   t.noErrors();
 });

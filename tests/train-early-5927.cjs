@@ -38,6 +38,22 @@ for (const days of [3, 4, 5]) {
 ctx.S.profile.days = 4; setWeek(week);
 assert.deepStrictEqual([...ctx.schedule()], ['lower', 'rest', 'mobility', 'mobility', 'upper', 'posterior', 'upper']);
 
+// 5.92.9: turned on mid-week. Days before the change keep their plan; nothing moves onto them.
+{
+  ctx.S.profile.days = 4; setWeek(week);
+  const t = M.logicalDay(), d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const day = i => { const x = new Date(d); x.setDate(d.getDate() + i); return dateKey(x); };
+  ctx.S.rhythm58.sched5925.since5929 = day(2); // changed on Wednesday
+  const out = [...ctx.schedule()];
+  assert.deepStrictEqual(out.slice(0, 2), TPL[4].slice(0, 2), 'Monday and Tuesday keep their plan: ' + out);
+  assert(!HEAVY(out[2]) && !HEAVY(out[3]), 'Wednesday and Thursday nights have no workout: ' + out);
+  out.forEach((k, i) => { if (i < 2) return; if (HEAVY(k) && !HEAVY(TPL[4][i])) assert(i >= 2, 'moved only onto days from Wednesday on'); });
+  assert.strictEqual(count(out), count(TPL[4]), 'room left from Wednesday on, so nothing is lost: ' + out);
+  ctx.S.rhythm58.sched5925.since5929 = '2000-01-01'; // a change in an earlier week: the whole week moves as usual
+  assert.deepStrictEqual([...ctx.schedule()], ['lower', 'rest', 'mobility', 'mobility', 'upper', 'posterior', 'upper']);
+  delete ctx.S.rhythm58.sched5925.since5929;
+}
+
 // Switching from nights back to usual hours must not carry "move workouts" over to usual days.
 ctx.S.profile.days = 5; setWeek(Array(7).fill('night')); ctx.rhythm();
 ctx.S.rhythm58.sched5925.week = Array(7).fill('usual'); ctx.rhythm();
@@ -83,5 +99,5 @@ const my = fs.readFileSync(path.join(root, 'myday.js'), 'utf8');
 assert(my.includes("'train5927'") && my.includes('Move workouts to other days'));
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const v = (s, f) => +((s.match(new RegExp(f.replace(/\./g, '\\.') + '\\?v=(\\d+)')) || [])[1] || 0);
-assert(v(idx, 'myday.js') >= 5927 && v(idx, 'myday.js') === v(sw, 'myday.js'), 'myday version bumped');
+assert(v(idx, 'myday.js') >= 5929 && v(idx, 'myday.js') === v(sw, 'myday.js'), 'myday version bumped');
 console.log('train-early-5927: ok');
