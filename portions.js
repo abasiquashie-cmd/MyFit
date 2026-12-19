@@ -1,0 +1,105 @@
+/* 5.93.0 Realistic portions.
+   Scaling a recipe up for a big calorie target used to multiply everything, so a 3,700 kcal plan
+   asked for 6 or 7 eggs and 5 slices of bread at one meal. Recipes with a fixed portion never
+   scaled, so a 400 kcal snack filled a 150 kcal slot on a small plan.
+   Now, for planned portions (the meal's share of the day):
+   1. Foods eaten by the piece stop at a realistic count, but never below what the recipe itself uses.
+   2. Fixed-portion recipes shrink, down to half, when they are well over the meal's share.
+   3. Calories still missing come from a simple side, its own line marked side: true, which the
+      grocery list, logging and day totals pick up like any other ingredient.
+   Treat meals keep their full portion. */
+(function () {
+  if (typeof recipeItems !== 'function' || window.__portions5930) return;
+  var inner = recipeItems;
+  var SHARE = { Breakfast: .25, Lunch: .3, Dinner: .35, Snack: .1 };
+
+  /* Most of a food per serving: [grams per piece, pieces]. Whole pieces when rounded. */
+  var CAP = {
+    'egg': [50, 4], 'fried egg': [46, 4], 'fried eggs': [46, 4], 'scrambled eggs': [55, 4],
+    'bread': [30, 4], 'whole wheat toast': [30, 4], 'crusty bread': [30, 4],
+    'tortilla': [30, 3], 'pita': [60, 2], 'roti': [60, 2], 'english muffin': [57, 2],
+    'bagel': [100, 1], 'montreal bagel': [100, 1], 'burger bun': [55, 1], 'hot dog bun': [50, 1],
+    'banana': [118, 2], 'apple': [182, 2], 'pear': [178, 2], 'orange': [130, 2]
+  };
+  var WHOLE = { 'egg': 1, 'bread': 1, 'whole wheat toast': 1, 'tortilla': 1, 'fried egg': 1, 'fried eggs': 1 };
+  var BREADY = /\b(bread|toast|tortilla|pita|roti|bagel|bun|muffin|naan|wrap|sandwich)\b/i;
+  var STARCH = /\b(rice|pasta|noodles?|potato(es)?|couscous|quinoa|spaghetti|macaroni|udon|ramen)\b/i;
+
+  /* Sides: [food, grams per unit, most units, label one, label many]. */
+  var SIDE = {
+    bread: ['bread', 30, 3, 'slice toast', 'slices toast'],
+    rice: ['white rice', 90, 3, 'half cup rice', 'half cups rice'],
+    milk: ['milk', 250, 2, 'cup milk', 'cups milk'],
+    banana: ['banana', 118, 2, 'banana', 'bananas']
+  };
+  function food(n) { return foods.find(function (f) { return f[0] === n; }); }
+  function kcal(items) { return items.reduce(function (s, x) { return s + x.k * x.g / 100; }, 0); }
+  function treat(r) { var t = window.__treat559; return !!(t && t.HEAVY && t.HEAVY.has(r[1])); }
+  function fixed(r) {
+    try { return sourcedBreakfastRecipes.has(r) || (isQuickRecipe(recipes.indexOf(r)) && !TAGS521[r[1]]); } catch (e) { return false; }
+  }
+  function allowed(s) {
+    var p = prefs();
+    if ((p.vegan || p.dairyFree) && s[0] === 'milk') return false;
+    try { return !recipeIngredientConflicts(['', 'side', [[s[0], s[1]]]], p); } catch (e) { return true; }
+  }
+  function sideOrder(r, slot) {
+    var names = r[2].map(function (x) { return x[0]; }).join(' ') + ' ' + r[1];
+    if (slot === 'Breakfast') return BREADY.test(names) ? ['banana', 'milk'] : ['bread', 'banana', 'milk'];
+    if (BREADY.test(names)) return ['milk', 'banana'];
+    return STARCH.test(names) ? ['bread', 'milk', 'banana'] : ['rice', 'bread', 'milk', 'banana'];
+  }
+
+  function portions(r, slot, items) {
+    var target = targets()[0] * (SHARE[slot] || .25), base = {};
+    r[2].forEach(function (x) { base[x[0]] = (base[x[0]] || 0) + x[1]; });
+    var out = items.map(function (x) { return Object.assign({}, x); });
+    var now = kcal(out);
+    if (!(now > 0) || !(target > 0)) return items;
+
+    /* 2. Fixed portions well over their share shrink, down to half. */
+    if (fixed(r) && !treat(r) && now > target * 1.3) {
+      var f = Math.max(.5, target / now);
+      out.forEach(function (x) { x.g = Math.max(1, Math.round(x.g * f)); });
+    }
+    /* 1. Realistic counts. */
+    out.forEach(function (x) {
+      var c = CAP[x.name]; if (!c) return;
+      var most = Math.max(c[0] * c[1], base[x.name] || 0);
+      if (x.g > most) x.g = most;
+      if (WHOLE[x.name] && x.g >= c[0] * .75) x.g = Math.max(c[0], Math.round(x.g / c[0]) * c[0]);
+    });
+    now = kcal(out);
+
+    /* 3. Up to two sides for what is still missing (not for snacks or treats). */
+    var gap = target - now, added = 0;
+    if (slot !== 'Snack' && !treat(r)) {
+      var have = {}; out.forEach(function (x) { have[x.name] = 1; });
+      var keys = sideOrder(r, slot);
+      for (var i = 0; i < keys.length && added < 2 && gap >= Math.max(90, target * .1); i++) {
+        var s = SIDE[keys[i]], fd = food(s[0]);
+        if (!fd || have[s[0]] || !allowed(s)) continue;
+        var per = fd[1] * s[1] / 100, n = Math.min(s[2], Math.round(gap / per));
+        if (n < 1) continue;
+        out.push({ name: s[0], g: n * s[1], k: fd[1], p: fd[2], c: fd[3], f: fd[4], source: 'Side to reach your target',
+          side: true, label: n + ' ' + (n === 1 ? s[3] : s[4]) });
+        have[s[0]] = 1; gap -= n * per; added++;
+      }
+    }
+    return out;
+  }
+
+  recipeItems = function (r, slot, planned) {
+    if (slot === undefined) slot = activeMeal();
+    var items = inner.apply(this, arguments);
+    /* Only planned portions: a meal's share of the day. "Remaining today" sizing is left alone. */
+    if (!(planned || mealBudget !== 'remaining') || !Array.isArray(items) || !r || !Array.isArray(r[2])) return items;
+    try { return portions(r, slot, items); } catch (e) { return items; }
+  };
+
+  /* "+ 2 slices toast" for a planned meal, or ''. */
+  window.side5930 = function (r, slot) {
+    try { var s = recipeItems(r, slot, true).filter(function (x) { return x.side; }); return s.length ? '+ ' + s.map(function (x) { return x.label; }).join(', ') : ''; } catch (e) { return ''; }
+  };
+  window.__portions5930 = { CAP: CAP, SIDE: SIDE, portions: portions };
+})();

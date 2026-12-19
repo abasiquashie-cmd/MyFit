@@ -97,7 +97,7 @@
       for (const i of [0, 2, 4]) {
         const type = type58(i), p = planned(day, type);
         if (!p) continue;
-        items.push({ t: r.starts[i], kind: 'meal', type, name: p.r[1], done: eaten.some((m) => m.planSlot === day + '|' + type) });
+        items.push({ t: r.starts[i], kind: 'meal', type, name: p.r[1], side: typeof side5930 === 'function' ? side5930(p.r, type) : '', done: eaten.some((m) => m.planSlot === day + '|' + type) });
       }
       if (woName && !/^Rest day/.test(woName)) {
         const tt = (clean(dash.querySelector('.next591 h3')?.textContent).match(/Training · (\d+):(\d\d) (AM|PM)/) || []);
@@ -125,7 +125,7 @@
         const pic = it.kind === 'meal' ? mealPhoto(it.name, it.type) : null;
         row.innerHTML = '<span class="lu-tlt">' + clock(it.t).replace(' ', '<br>') + '</span><i class="lu-tld"></i><div class="lu-tlc"><div class="lu-tlh"><div><small>' +
           (it.kind === 'meal' ? esc(it.type) : 'Workout') + (it.done ? ' · done ✓' : '') + '</small><b>' + esc(it.name) + '</b>' +
-          (it.mins ? '<span>' + it.mins + ' min</span>' : '') + '</div>' +
+          (it.mins ? '<span>' + it.mins + ' min</span>' : '') + (it.side && !it.done ? '<span>' + esc(it.side) + '</span>' : '') + '</div>' +
           (pic ? '<img class="lu-tlp" alt="" decoding="async" src="' + pic + '">' : '<img class="lu-tli-ic" alt="" src="' + (it.kind === 'meal' ? ICON.meal : ICON.strength) + '">') + '</div></div>';
         if (isNext && it.kind === 'meal' && btns) {
           const c = btns.cloneNode(true); c.className = 'lu-tlb';

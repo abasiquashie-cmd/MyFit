@@ -49,3 +49,6 @@ body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
 .today5925 { margin: 4px 0 0; }
 .shift5925 { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; }
 .shift5925 button { width: auto; min-height: 40px; margin: 0; }
+/* 5.93.0 a side added to reach the meal's calories */
+.side5930, .recipe-ingredients .side5930 { color: #9fd3b0; font-size: .78rem; white-space: nowrap; }
+.meal517 summary .side5930 { display: block; white-space: normal; }
