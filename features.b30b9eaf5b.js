@@ -1643,7 +1643,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     'potato':[150,'potato','potatoes'],
     'sweet potato':[130,'sweet potato','sweet potatoes'],
     'bell pepper':[115,'bell pepper','bell peppers'],
-    'cucumber':[200,'cucumber','cucumbers'],
+    'cucumber':[300,'cucumber','cucumbers'],
     'carrots':[60,'carrot','carrots'],
     'carrot':[60,'carrot','carrots'],
     'zucchini':[180,'zucchini','zucchini'],
@@ -1670,13 +1670,27 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     'plantain':[175,'plantain','plantains'],
     'pineapple':[500,'small pineapple','small pineapples'],
     'lemon juice':[30,'lemon','lemons',0,'juice of '],
-    'lime juice':[20,'lime','limes',0,'juice of ']
+    'lime juice':[20,'lime','limes',0,'juice of '],
+    /* 5.93.4: bread, tofu and other whole pieces (meat, fish and eggs are in polish.js) */
+    'tofu':[350,'block of tofu','blocks of tofu'],
+    'bread':[30,'slice of bread','slices of bread',1],
+    'whole wheat toast':[30,'slice of toast','slices of toast',1],
+    'tortilla':[30,'small tortilla','small tortillas',1],
+    'pita':[60,'pita','pitas'],
+    'burger bun':[60,'bun','buns',1],
+    'hot dog bun':[50,'bun','buns',1],
+    'kaiser roll':[57,'roll','rolls',1],
+    'bagel':[100,'bagel','bagels'],
+    'montreal bagel':[90,'bagel','bagels'],
+    'english muffin':[57,'English muffin','English muffins'],
+    'cheese slice':[20,'slice','slices',1],
+    'falafel':[17,'falafel','falafel',1]
   };
   var FR=[[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾']];
   function amount(q,whole){
     if(whole){var n=Math.max(1,Math.round(q));return [n,String(n)];}
     if(q<0.1)return null;
-    var w=Math.floor(q), f=q-w, step=w>=3?[[0,''],[.5,'½'],[1,'']]:[[0,'']].concat(w>=1?FR.slice(1):FR,[[1,'']]);
+    var w=Math.floor(q), f=q-w, step=w>=1?[[0,''],[.5,'½'],[1,'']]:q<0.19?[[0,''],[1/8,'⅛'],[1/4,'¼']]:[[0,''],[1/4,'¼'],[1/2,'½'],[3/4,'¾'],[1,'']];
     var best=step.reduce(function(a,b){return Math.abs(f-b[0])<Math.abs(f-a[0])?b:a});
     if(best[0]===1){w+=1;best=[0,'']}
     if(!w&&!best[1])best=FR[0];
