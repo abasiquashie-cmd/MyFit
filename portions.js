@@ -33,6 +33,31 @@
     soy: ['soy milk', 250, 2, 'cup soy milk', 'cups soy milk'],
     banana: ['banana', 118, 2, 'banana', 'bananas']
   };
+  /* 5.93.6 Seasonings, herbs, sauces and juices grow with the portion only up to 1½ times the recipe's own amount. */
+  var SEASON = /^(garlic|ginger|cumin|turmeric|garam masala|thyme|oregano|cinnamon|curry powder|cardamom|chili powder|black pepper|cloves|berbere|sumac|basil|cilantro|parsley|dill|green onion|soy sauce|fish sauce|vinegar|lime juice|lemon juice|miso|gochujang|chili bean paste|chipotle|capers|mustard|hot sauce|baking powder|serrano pepper)$/;
+  /* 5.93.6 Vegetable side dishes (under about 10% of calories from protein) planned as a lunch or dinner get a
+     protein beside them instead of growing to 550 g of vegetables. First one the diet allows:
+     [food, most grams, grams per unit for a count label or 0, label]. */
+  var PROTEIN = [
+    ['chicken breast', 200, 0, 'chicken breast'],
+    ['cod', 200, 0, 'baked cod'],
+    ['egg', 150, 50, 'egg'],
+    ['chickpeas', 250, 0, 'chickpeas'],
+    ['tofu', 250, 0, 'tofu']
+  ];
+  var MEATY = /chicken|beef|pork|lamb|turkey|goat|steak|sausage|bacon|\bham\b|fish|cod|salmon|tuna|shrimp|sardine|\beggs?\b|paneer|tofu|tempeh|lentil|chickpea|beans|peas\b|yogurt|cheese|skyr|protein/;
+  function lowProtein(r) {
+    var k = 0, p = 0;
+    r[2].forEach(function (x) { var f = food(x[0]); if (f) { k += f[1] * x[1] / 100; p += f[2] * x[1] / 100; } });
+    return k > 0 && 4 * p / k < .105 && !r[2].some(function (x) { return MEATY.test(x[0]); });
+  }
+  function proteinOk(name) {
+    var p = prefs(), style = p.diet526;
+    if (name === 'chicken breast' && (style === 'vegetarian' || style === 'vegan' || style === 'pescatarian' || p.vegetarian || p.vegan)) return false;
+    if (name === 'cod' && (style === 'vegetarian' || style === 'vegan' || p.vegetarian || p.vegan)) return false;
+    if (name === 'egg' && (style === 'vegan' || p.vegan)) return false;
+    return allowed([name, 100]);
+  }
   function food(n) { return foods.find(function (f) { return f[0] === n; }); }
   function kcal(items) { return items.reduce(function (s, x) { return s + x.k * x.g / 100; }, 0); }
   function treat(r) { var t = window.__treat559; return !!(t && t.HEAVY && t.HEAVY.has(r[1])); }
@@ -75,6 +100,8 @@
       var f = Math.max(.5, target / now);
       out.forEach(function (x) { x.g = Math.max(1, Math.round(x.g * f)); });
     }
+    /* 4. Seasonings stop at 1½ times the recipe's amount. */
+    out.forEach(function (x) { if (SEASON.test(x.name) && base[x.name] && x.g > base[x.name] * 1.5) x.g = Math.round(base[x.name] * 1.5); });
     /* 1. Realistic counts. */
     out.forEach(function (x) {
       var c = CAP[x.name]; if (!c) return;
@@ -84,8 +111,28 @@
     });
     now = kcal(out);
 
+    /* 5. A vegetable side dish as a lunch or dinner: the dish takes about 60% of the meal, a protein the rest. */
+    if ((slot === 'Lunch' || slot === 'Dinner') && !treat(r) && lowProtein(r)) {
+      for (var j = 0; j < PROTEIN.length; j++) {
+        var pr = PROTEIN[j], pf = food(pr[0]);
+        if (!pf || !proteinOk(pr[0])) continue;
+        var pg = Math.min(pr[1], Math.max(80, target * .35 / pf[1] * 100));
+        pg = pr[2] ? Math.max(pr[2], Math.round(pg / pr[2]) * pr[2]) : Math.round(pg / 10) * 10;
+        var pk = pf[1] * pg / 100, room = target - pk;
+        // The dish itself stays a side-sized plate: at most 1½ times the recipe's amounts.
+        out.forEach(function (x) { if (base[x.name] && x.g > base[x.name] * 1.5) x.g = Math.round(base[x.name] * 1.5); });
+        now = kcal(out);
+        if (now > room && room > 0) { var sh = room / now; out.forEach(function (x) { x.g = Math.max(1, Math.round(x.g * sh)); }); }
+        var n2 = pr[2] ? pg / pr[2] : 0;
+        out.push({ name: pr[0], g: pg, k: pf[1], p: pf[2], c: pf[3], f: pf[4], source: 'Protein to make it a full meal',
+          side: true, sideNote: 'Protein to make it a full meal',
+          label: pr[2] ? n2 + ' ' + (n2 === 1 ? pr[3] : pr[3] + 's') : pg + ' g ' + pr[3] });
+        break;
+      }
+    }
+    now = kcal(out);
     /* 3. Up to two sides for what is still missing (not for snacks or treats). */
-    var gap = target - now, added = 0;
+    var gap = target - now, added = 0;  // now includes any protein added above
     if (slot !== 'Snack' && !treat(r)) {
       var have = {}; out.forEach(function (x) { have[x.name] = 1; });
       var keys = sideOrder(r, slot);
@@ -114,5 +161,5 @@
   window.side5930 = function (r, slot) {
     try { var s = recipeItems(r, slot, true).filter(function (x) { return x.side; }); return s.length ? '+ ' + s.map(function (x) { return x.label; }).join(', ') : ''; } catch (e) { return ''; }
   };
-  window.__portions5930 = { CAP: CAP, SIDE: SIDE, portions: portions };
+  window.__portions5930 = { CAP: CAP, SIDE: SIDE, PROTEIN: PROTEIN, lowProtein: lowProtein, portions: portions };
 })();

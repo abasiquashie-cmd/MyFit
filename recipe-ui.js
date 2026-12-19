@@ -224,7 +224,7 @@
   }
   // The kitchen measure next to the weight, as the recipe's ingredient list shows it: "egg · 210 g (4 eggs)" (5.92.8).
   function kit(x) {
-    const m = /^(\d+(?:\.\d+)?) g$/.exec(String(x.a || '').trim());
+    const m = /^(\d+(?:\.\d+)?) g(?: cooked)?$/.exec(String(x.a || '').trim());
     if (!m || typeof recipeMeasure !== 'function') return '';
     try { const k = String(recipeMeasure(x.n, +m[1], 'kitchen') || ''); return k && !/\d\s*g$/.test(k) ? ' (' + E(k) + ')' : ''; } catch (_) { return ''; }
   }

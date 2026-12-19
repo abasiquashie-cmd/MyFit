@@ -19,7 +19,7 @@ run('measures', async (t) => {
   assert.strictEqual(await p('corn', 198), null, 'no whole count for corn');
 
   // Grams view keeps the grams first; kitchen view and groceries use the count.
-  assert.strictEqual(await page.evaluate(() => recipeMeasure('chicken breast', 308, 'grams')), '308 g\nabout 2 chicken breasts');
+  assert.strictEqual(await page.evaluate(() => recipeMeasure('chicken breast', 308, 'grams')), '308 g cooked\nabout 2 chicken breasts');
   assert.strictEqual(await page.evaluate(() => recipeMeasure('chicken breast', 308, 'kitchen')), 'about 2 chicken breasts');
 
   // The Food tab's suggested meal lists the counts next to the grams.
@@ -29,7 +29,7 @@ run('measures', async (t) => {
   const ing = lines.filter((x) => / · \d+ g/.test(x));
   assert(ing.length > 0, 'ingredient lines on the Food card');
   for (const l of ing) {
-    const m = /^(.+) · (\d+) g(?: \((.+)\))?$/.exec(l);
+    const m = /^(.+) · (\d+) g(?: cooked)?(?: \((.+)\))?$/.exec(l);
     assert(m, 'line shape: ' + l);
     const want = await p(m[1], +m[2]);
     assert.strictEqual(m[3] || null, want, 'count shown for ' + l);
