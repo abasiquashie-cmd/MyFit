@@ -227,3 +227,22 @@ body.rd-on-plsub #app > h2.lu-banner, body.rd-on-plsub #app > .seg517 { display:
 #app #rdMeals .tier517 { display: none; }
 #app #rdMeals details.meal517 > summary { grid-template-columns: 64px 1fr auto; }
 #app .rd-day.on small, #app .rd-day.on b, #app .rd-day.on i { color: var(--rd-ink) !important; opacity: 1 !important; }
+
+/* ---------- Profile and top bar ---------- */
+#activeProfileButton { display: none !important; }
+body.rd-on-profile #app > h2.lu-banner { display: none !important; }
+#app .rd-hero > div:has(> .rd-switch) { align-items: flex-start; }
+#app .rd-switch { min-height: 44px; padding: 0 16px; background: rgba(27,39,33,.85); }
+#app .ph524 .who524 { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 22px !important; padding: 18px !important; }
+#app .ph524 .who524 .face517 { width: 60px !important; height: 60px !important; border-radius: 50% !important; overflow: hidden; }
+#app .ph524 .who524 .face517 svg rect { rx: 24; }
+#app .ph524 .who524 > span > b { font-size: 22px !important; color: #fff; }
+#app .rd-pstats { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; border-top: 1px solid #2d3d33; margin-top: 14px; padding-top: 14px; gap: 0 !important; }
+#app .rd-pstats > div { text-align: center; background: none !important; border: 0 !important; padding: 0 !important; }
+#app .rd-pstats b { display: block; font-size: 20px !important; color: #fff; }
+#app .rd-pstats span { display: block; color: #a9bcb0; font-size: 13px !important; margin-top: 2px; }
+#app .ph524 .lu-seg { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 18px !important; padding: 5px !important; display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+#app .ph524 .lu-seg button { background: none !important; border: 0 !important; color: #a9bcb0 !important; border-radius: 13px !important; min-height: 46px; font: 700 16px system-ui; box-shadow: none !important; }
+#app .ph524 .lu-seg button.on { background: #22302a !important; color: #a5ef91 !important; }
+#app .ph524 .lu-wcard { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 22px !important; }
+#app .ph524 .entry560 { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 18px !important; }
