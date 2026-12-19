@@ -6,7 +6,10 @@ const { run } = require('./helpers.cjs');
 
 const FOODS = fs.readFileSync(path.join(__dirname, 'fixtures', 'cnf-food.json'), 'utf8');
 // Banana, raw (food_code 1704): kcal, protein, carbohydrate, fat per 100 g.
-const BANANA = JSON.stringify([{ nutrient_id: 208, nutrient_value: 89 }, { nutrient_id: 203, nutrient_value: 1.09 }, { nutrient_id: 205, nutrient_value: 22.84 }, { nutrient_id: 204, nutrient_value: 0.33 }]);
+// Same field names as the real API (nutrient_name_id, nutrient_web_name), with a fatty-acid line before Total Fat.
+const BANANA = JSON.stringify([{ nutrient_name_id: 606, nutrient_web_name: 'Fatty acids, saturated, total', nutrient_value: 0.11 },
+  { nutrient_name_id: 208, nutrient_web_name: 'Energy (kcal)', nutrient_value: 89 }, { nutrient_name_id: 203, nutrient_web_name: 'Protein', nutrient_value: 1.09 },
+  { nutrient_name_id: 205, nutrient_web_name: 'Carbohydrate', nutrient_value: 22.84 }, { nutrient_name_id: 204, nutrient_web_name: 'Total Fat', nutrient_value: 0.33 }]);
 
 run('food', async (t) => {
   const { page, assert } = t;
@@ -42,6 +45,7 @@ run('food', async (t) => {
   await page.evaluate(() => logMeal());
   await page.waitForTimeout(300);
   assert.strictEqual(before - (await left()), 89, 'logging 100 g of banana takes 89 kcal off what is left');
+  assert.strictEqual(await page.evaluate(() => S.meals[today()].at(-1).items[0].f), 0.33, 'fat is Total Fat, not a fatty-acid line');
 
   await t.open(); // reload: saved, and the food list comes from the phone, not the network
   assert.strictEqual(before - (await left()), 89, 'still logged after reload');
