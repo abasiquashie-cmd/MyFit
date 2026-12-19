@@ -181,7 +181,12 @@
       var e = Math.max(1, Math.round(g / 50)); return e + (e === 1 ? ' egg' : ' eggs');
     }
     var m = MEAT[k];
-    if (m) { var n = Math.max(1, Math.round(g / m[0])); return 'about ' + n + ' ' + (n === 1 ? m[1] : m[2]); }
+    if (m) {
+      // 5.93.4: half pieces under 3 ("about ½ chicken breast", "about 1½ salmon fillets"), whole ones above.
+      var q = g / m[0], n = q < 3 ? Math.max(.5, Math.round(q * 2) / 2) : Math.round(q);
+      var w = Math.floor(n), t = (w || '') + (n - w ? '½' : '');
+      return 'about ' + t + ' ' + (n <= 1 ? m[1] : m[2]);
+    }
     if (LB[k]) return lbText(g);
     return null;
   }
@@ -197,6 +202,10 @@
     };
   }
   window.pieces588 = { text: pieceText };
+  // 5.93.4: one answer for "how many is that?": meat, fish and eggs here, produce and bread in features.js.
+  window.whole5934 = function (name, g) {
+    try { return pieceText(name, +g) || (window.produce542 && produce542.piece(name, +g)) || null; } catch (e) { return null; }
+  };
 
   /* 10. Jerk recipes: raw chicken thighs and a real jerk marinade (scotch bonnet + allspice),
      not a ready-seasoned "jerk chicken" food with a rub added on top. */
