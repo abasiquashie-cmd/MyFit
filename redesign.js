@@ -2,7 +2,7 @@
    rebuilds the top of each redesigned tab from the app's own data and actions, so every button
    calls the same function it did before. Anything the mockup leaves out moves into a "More" list
    at the bottom of the tab instead of disappearing.
-   Done so far: Food (5.96.0), Workout (5.97.0), Today (5.98.0), Coach (5.99.0), Planner (6.0.0). */
+   Done so far: Food (5.96.0), Workout (5.97.0), Today (5.98.0), Coach (5.99.0), Planner (6.0.0), Profile (6.1.0). */
 (function () {
   'use strict';
   if (window.redesign596) return;
@@ -485,6 +485,34 @@
     app.insertBefore(box, app.firstChild);
   }
 
+  /* ---------- Profile ---------- */
+  function profileTab(app) {
+    var ph = app.querySelector(':scope > .ph524'); if (!ph || app.querySelector(':scope > .rd-profile')) return;
+    var box = document.createElement('div'); box.className = 'rd rd-profile';
+    box.innerHTML = head('Profile', '<button class="rd-secondary rd-switch" onclick="profileSection598(\'Profiles\')">Switch profile</button>');
+    app.insertBefore(box, app.firstChild);
+    adoptProfile(); setTimeout(adoptProfile, 60); setTimeout(adoptProfile, 400);
+  }
+  function profileStats() {
+    var week = safe(function () { return plannerPeriod(today(), 'Week'); }, []), t = today();
+    var past = week.filter(function (d) { return d <= t; });
+    var sch = safe(function () { return schedule(); }, []);
+    var lift = function (x) { return x && !/^(rest|mobility|cardio|walk|bike|swim|run|stretch)/i.test(x); };
+    var planned = sch.filter(lift).length;
+    var done = week.filter(function (d) { return safe(function () { return Object.keys(S.work).some(function (k) { return k.indexOf(d + '|') === 0 && (+S.work[k].sets || 0) > 0; }); }, false); }).length;
+    var food = past.filter(function (d) { return safe(function () { return (S.meals[d] || []).length > 0; }, false); }).length;
+    var w = safe(function () { return latestWeight518(); }, 0);
+    return [[w ? (Math.round(w * 10) / 10) + ' lb' : '\u2013', 'Latest weight'], [done + ' / ' + planned, 'Workouts'], [food + ' / 7', 'Food logs']];
+  }
+  function adoptProfile() {
+    var who = document.querySelector('#app .ph524 .who524'); if (!who) return;
+    var st = who.querySelector('.lu-pstats');
+    if (st && !st.classList.contains('rd-pstats')) {
+      st.classList.add('rd-pstats');
+      st.innerHTML = profileStats().map(function (x) { return '<div><b>' + E(x[0]) + '</b><span>' + E(x[1]) + '</span></div>'; }).join('');
+    }
+  }
+
   /* ---------- hook ---------- */
   function apply() {
     var app = document.getElementById('app'); if (!app) return;
@@ -507,6 +535,9 @@
     if (plDay && !app.querySelector(':scope > .rd-planner')) plannerTab_(app);
     document.body.classList.toggle('rd-on-plsub', pl && !plDay);
     if (pl && !plDay) plannerSub(app);
+    var pr = tab === 'Profile' && !live && !!app.querySelector(':scope > .ph524');
+    document.body.classList.toggle('rd-on-profile', pr);
+    if (pr) profileTab(app);
     var wo = tab === 'Workout' && !live;
     document.body.classList.toggle('rd-on-workout', wo);
     if (wo && !app.querySelector(':scope > .rd-workout')) workoutTab(app);
