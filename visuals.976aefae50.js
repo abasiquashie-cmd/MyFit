@@ -177,6 +177,18 @@
   }
 
   const recipePhotos = new Map([
+    // 5.93.1 plant-based dishes, shown with the closest existing photo
+    ["peanut butter overnight oats", "img/13b3f38755.webp"],
+    ["tofu scramble on toast", "img/b037aaeb7e.webp"],
+    ["tofu and black bean breakfast burrito", "img/8f2806985c.webp"],
+    ["quinoa breakfast bowl with berries", "img/9bfd900f32.webp"],
+    ["sweet potato and tofu hash", "img/59556fc291.webp"],
+    ["banana peanut butter soy smoothie", "img/5bdc060d12.webp"],
+    ["berry hemp smoothie bowl", "img/9bfd900f32.webp"],
+    ["plantain and black bean breakfast plate", "img/57dc42c7e5.webp"],
+    ["chickpea salad lettuce cups", "img/83a16582f2.webp"],
+    ["soy milk and banana", "img/703d0852fb.webp"],
+    ["crispy sesame tofu bites", "img/7fd9d76682.webp"],
     ["keto big breakfast: eggs, back bacon and mushrooms", "img/c396ec3cd1.webp"],
     ["cheddar and spinach omelette with turkey bacon", "img/586121a45c.webp"],
     ["greek yogurt power bowl with hemp hearts and pecans", "img/373c12121b.webp"],

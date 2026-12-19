@@ -30,6 +30,7 @@
     bread: ['bread', 30, 3, 'slice toast', 'slices toast'],
     rice: ['white rice', 90, 3, 'half cup rice', 'half cups rice'],
     milk: ['milk', 250, 2, 'cup milk', 'cups milk'],
+    soy: ['soy milk', 250, 2, 'cup soy milk', 'cups soy milk'],
     banana: ['banana', 118, 2, 'banana', 'bananas']
   };
   function food(n) { return foods.find(function (f) { return f[0] === n; }); }
@@ -38,16 +39,28 @@
   function fixed(r) {
     try { return sourcedBreakfastRecipes.has(r) || (isQuickRecipe(recipes.indexOf(r)) && !TAGS521[r[1]]); } catch (e) { return false; }
   }
+  /* A side must pass the diet filters, allergies and foods to avoid, and the eating style:
+     no sides on keto, only a drink on low carb, soy milk in place of milk for vegans. */
   function allowed(s) {
-    var p = prefs();
-    if ((p.vegan || p.dairyFree) && s[0] === 'milk') return false;
-    try { return !recipeIngredientConflicts(['', 'side', [[s[0], s[1]]]], p); } catch (e) { return true; }
+    var p = prefs(), style = p.diet526, x = ['', 'side', [[s[0], s[1]]]];
+    if (style === 'keto') return false;
+    if (style === 'lowcarb' && !/milk$/.test(s[0])) return false;
+    if ((p.vegan || p.dairyFree || style === 'vegan') && s[0] === 'milk') return false;
+    try {
+      if (recipeIngredientConflicts(x, p)) return false;
+      if (typeof recipeBlockedBy516 === 'function' && recipeBlockedBy516(x).length) return false;
+      if (window.__diets5931 && !window.__diets5931.safe(s[0], p)) return false;
+    } catch (e) { return false; }
+    return true;
   }
   function sideOrder(r, slot) {
     var names = r[2].map(function (x) { return x[0]; }).join(' ') + ' ' + r[1];
-    if (slot === 'Breakfast') return BREADY.test(names) ? ['banana', 'milk'] : ['bread', 'banana', 'milk'];
-    if (BREADY.test(names)) return ['milk', 'banana'];
-    return STARCH.test(names) ? ['bread', 'milk', 'banana'] : ['rice', 'bread', 'milk', 'banana'];
+    var o;
+    if (slot === 'Breakfast') o = BREADY.test(names) ? ['banana', 'milk'] : ['bread', 'banana', 'milk'];
+    else if (BREADY.test(names)) o = ['milk', 'banana'];
+    else o = STARCH.test(names) ? ['bread', 'milk', 'banana'] : ['rice', 'bread', 'milk', 'banana'];
+    // Milk, or soy milk where milk is not allowed.
+    return o.reduce(function (a, k) { return k === 'milk' ? a.concat(['milk', 'soy']) : a.concat([k]); }, []);
   }
 
   function portions(r, slot, items) {
@@ -83,7 +96,7 @@
         if (n < 1) continue;
         out.push({ name: s[0], g: n * s[1], k: fd[1], p: fd[2], c: fd[3], f: fd[4], source: 'Side to reach your target',
           side: true, label: n + ' ' + (n === 1 ? s[3] : s[4]) });
-        have[s[0]] = 1; gap -= n * per; added++;
+        have[s[0]] = 1; if (/milk$/.test(s[0])) { have['milk'] = have['soy milk'] = 1; } gap -= n * per; added++;
       }
     }
     return out;

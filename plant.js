@@ -1,0 +1,61 @@
+/* 5.93.1 More plant-based meals.
+   Vegans had the fewest choices at breakfast and snack time, and no drink to round out a meal.
+   Adds fortified soy milk (Health Canada CNF 6720, plant-based beverage, soy, enriched, all
+   flavours, per 100 g) and 12 vegan dishes, most of them breakfasts and snacks with tofu, soy milk,
+   beans or seeds for protein. Every dish is open to all diets; the usual filters decide who sees it. */
+(function () {
+  'use strict';
+  if (window.__plant5931 || typeof foods === 'undefined' || typeof recipes === 'undefined') return;
+  window.__plant5931 = 1;
+  // [name, kcal, protein, carbs, fat (per 100 g), one-piece grams, usual portion grams, aliases]
+  var NEW_FOODS = [['soy milk', 43, 2.6, 4.9, 1.5, 250, 250, 'soy milk|soy beverage|soya milk|fortified soy beverage|soy drink']];
+  var haveF = new Set(foods.map(function (f) { return f[0]; }));
+  NEW_FOODS.forEach(function (f) { if (!haveF.has(f[0])) { foods.push(f); haveF.add(f[0]); } });
+  try { if (typeof prices516 === 'object' && prices516['soy milk'] == null) prices516['soy milk'] = 2.6; } catch (e) { /* prices optional */ }
+  try { if (typeof kitchenCupWeights !== 'undefined' && kitchenCupWeights.set && !kitchenCupWeights.get('soy milk')) kitchenCupWeights.set('soy milk', 243); } catch (e) { /* measures optional */ }
+
+  // [cuisine, name, ingredients [food, grams], method, meals]
+  var NEW_RECIPES = [
+    ['Everyday', 'Peanut butter overnight oats', [['oats dry', 60], ['soy milk', 200], ['peanut butter', 16], ['banana', 60], ['cinnamon', 1]],
+      'The night before, stir the oats, soy milk, peanut butter and cinnamon together in a jar. Cover and refrigerate overnight. In the morning, stir, add a splash more soy milk if it is too thick, and top with sliced banana.',
+      ['Breakfast']],
+    ['Everyday', 'Tofu scramble on toast', [['tofu', 180], ['spinach', 40], ['tomato', 60], ['olive oil', 7], ['turmeric', 1], ['whole wheat toast', 60]],
+      'Heat the oil in a pan over medium heat. Crumble in the tofu with the turmeric, a pinch of salt and pepper, and cook 5 to 6 minutes until it is hot and lightly golden. Add the chopped tomato and spinach and stir until the spinach wilts. Serve on the toast.',
+      ['Breakfast']],
+    ['Mexican', 'Tofu and black bean breakfast burrito', [['tortilla', 60], ['tofu', 120], ['black beans', 80], ['salsa', 40], ['avocado', 30], ['olive oil', 5]],
+      'Crumble the tofu into a hot oiled pan with a pinch of salt, pepper and chili powder if you like, and cook 5 minutes. Add the drained black beans and warm through. Warm the tortilla, fill with the tofu and beans, top with salsa and sliced avocado, and roll up.',
+      ['Breakfast', 'Lunch']],
+    ['Everyday', 'Quinoa breakfast bowl with berries', [['quinoa', 150], ['soy milk', 150], ['blueberries', 80], ['walnuts', 15], ['maple syrup', 8], ['cinnamon', 1]],
+      'Warm the cooked quinoa with the soy milk and cinnamon in a small pot for 3 to 4 minutes, stirring, until creamy. Spoon into a bowl and top with blueberries, chopped walnuts and maple syrup.',
+      ['Breakfast']],
+    ['Everyday', 'Sweet potato and tofu hash', [['sweet potato', 180], ['tofu', 150], ['kale', 40], ['onion', 40], ['olive oil', 8]],
+      'Dice the sweet potato small and cook in the oil over medium heat, covered, for 8 to 10 minutes, stirring now and then, until tender. Add the chopped onion and crumbled tofu, season with salt, pepper and paprika if you have it, and cook 5 minutes until golden. Stir in the chopped kale until it wilts.',
+      ['Breakfast', 'Lunch']],
+    ['Everyday', 'Banana peanut butter soy smoothie', [['soy milk', 300], ['banana', 100], ['peanut butter', 16], ['oats dry', 30]],
+      'Blend the soy milk, banana, peanut butter and oats until smooth. Add a few ice cubes for a colder, thicker smoothie.',
+      ['Breakfast', 'Snack']],
+    ['Everyday', 'Berry hemp smoothie bowl', [['soy milk', 150], ['strawberries', 100], ['banana', 80], ['hemp seeds', 20], ['blueberries', 40]],
+      'Blend the soy milk, strawberries and banana until thick and smooth, using frozen fruit if you have it. Pour into a bowl and top with blueberries and hemp seeds.',
+      ['Breakfast', 'Snack']],
+    ['Caribbean', 'Plantain and black bean breakfast plate', [['plantain', 150], ['black beans', 120], ['avocado', 40], ['salsa', 30], ['olive oil', 5]],
+      'Slice the ripe plantain on the diagonal and fry in the oil over medium heat, 2 to 3 minutes a side, until golden and soft. Warm the black beans with a pinch of salt, cumin and thyme. Serve together with sliced avocado and salsa.',
+      ['Breakfast', 'Lunch']],
+    ['Everyday', 'Pumpkin seed and almond trail mix', [['pumpkin seeds', 15], ['almonds', 15], ['cashews', 10]],
+      'Mix the pumpkin seeds, almonds and cashews. Keep a few portions in small containers for the week.',
+      ['Snack']],
+    ['Mediterranean', 'Chickpea salad lettuce cups', [['chickpeas', 100], ['tahini', 10], ['lemon juice', 10], ['cucumber', 50], ['lettuce', 30]],
+      'Mash the chickpeas roughly with a fork. Stir in the tahini, lemon juice, diced cucumber and a pinch of salt and pepper. Spoon into lettuce leaves.',
+      ['Snack', 'Lunch']],
+    ['Everyday', 'Soy milk and banana', [['soy milk', 250], ['banana', 100]],
+      'A glass of fortified soy milk with a banana. Good after a workout.',
+      ['Snack']],
+    ['Japanese', 'Crispy sesame tofu bites', [['tofu', 120], ['soy sauce', 5], ['sesame oil', 3], ['green onion', 5]],
+      'Cut firm tofu into small cubes and pat dry. Brown in the sesame oil over medium-high heat, 5 to 6 minutes, turning, until crisp on the edges. Toss with soy sauce and sliced green onion.',
+      ['Snack']]
+  ];
+  var haveR = new Set(recipes.map(function (r) { return r[1]; }));
+  NEW_RECIPES.forEach(function (r) {
+    var ok = r[2].every(function (i) { return haveF.has(i[0]); });
+    if (ok && !haveR.has(r[1])) { recipes.push(r); haveR.add(r[1]); }
+  });
+})();

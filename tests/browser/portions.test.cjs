@@ -36,19 +36,27 @@ run('portions', async (t) => {
   assert(!f.sides.some((s) => /^Snack:/.test(s)), 'no sides on snacks');
 
   // The side shows on Today, the planner card and the recipe, and reaches groceries and the log.
+  // Move the clock to the first day this week whose plan has a side.
+  const day = await page.evaluate(() => {
+    const d = new Date(today() + 'T12:00:00');
+    for (let i = 0; i < 7; i++) { const k = dateKey(d); if (mealTypes.some((m) => planned(k, m) && side5930(planned(k, m).r, m))) return k; d.setDate(d.getDate() + 1); }
+    return null;
+  });
+  assert(day, 'a day this week has a side');
+  await t.at(day + 'T20:30:00'); await t.open();
   const r = await page.evaluate(() => {
     const k = today(), slot = mealTypes.find((m) => planned(k, m) && side5930(planned(k, m).r, m)), x = planned(k, slot);
     const side = recipeItems(x.r, slot, true).filter((q) => q.side);
-    scheduledRecipe = true; const card = recipeCard(x); scheduledRecipe = false;
-    return { slot, label: side5930(x.r, slot), names: side.map((q) => q.name), groc: Object.keys(shoppingRecipeParts(x.r, slot)), card: /class="side5930"/.test(card) };
+    return { slot, label: side5930(x.r, slot), names: side.map((q) => q.name), groc: Object.keys(shoppingRecipeParts(x.r, slot)), i: x.i };
   });
   assert(r.slot && /^\+ \d/.test(r.label), 'a planned meal today has a side: ' + r.label);
-  assert(r.card, 'recipe lists the side');
   r.names.forEach((n) => assert(r.groc.includes(n), n + ' is on the grocery list'));
   await t.tab('Home');
   assert((await page.evaluate(() => document.body.textContent)).includes(r.label), 'Today shows the side');
   await t.tab('Planner');
   assert((await page.evaluate(() => document.body.textContent)).includes(r.label), 'Planner shows the side');
+  await page.evaluate((r) => openPlanned(r.i, r.slot), r); await page.waitForTimeout(400);
+  assert(await page.evaluate(() => !!document.querySelector('.recipe-ingredients .side5930')), 'recipe lists the side');
   await page.evaluate((slot) => plannedEat(slot), r.slot);
   const logged = await page.evaluate(() => (S.meals[today()] || []).flatMap((m) => m.items || [m]).filter((q) => q.side).map((q) => q.name));
   assert.deepStrictEqual(logged.sort(), r.names.slice().sort(), 'logging the meal logs the side');
