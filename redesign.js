@@ -18,6 +18,8 @@
     lift: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
     list: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    plate: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 5v5a2 2 0 0 0 2 2v7M5 5v4M21 5c-1.7 0-2.5 2-2.5 4.5S19.5 12 21 12v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    run: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="2" fill="currentColor"/><path d="M8 21l3-6 3 2 1 4M6 11l3-3 4 1 2 4 3 1M11 15l1-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     water: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l-1.4 15a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10h10l-.8 9H7.8z" fill="currentColor" opacity=".45"/></svg>'
   };
 
@@ -221,6 +223,89 @@
     slot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  /* ---------- Today ---------- */
+  function ring(val, sub, label, frac, color, act) {
+    var p = Math.max(0, Math.min(1, frac || 0)), r = 34, c = 2 * Math.PI * r;
+    return '<button class="rd-ring" onclick="' + act + '"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="' + r + '" class="rd-ring-bg"/>' +
+      '<circle cx="40" cy="40" r="' + r + '" stroke="' + color + '" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 40 40)" class="rd-ring-fg"/></svg>' +
+      '<span class="rd-ring-val"><b>' + E(val) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</span><span class="rd-ring-lab">' + E(label) + '</span></button>';
+  }
+  function homeStart() {
+    var d = woData();
+    if (!d.lift && !d.mx) return safe(function () { openWorkoutSchedule(); });
+    if (!d.lift) return safe(function () { fitfix579.startMix(); });
+    dashboardStart();
+  }
+  function homeTab(app) {
+    var d = woData(), busy = safe(function () { return busy522.on && busy522.on(); }, false);
+    var tg = safe(function () { return targets(); }, [2000]), eaten = safe(function () { return sum()[0]; }, 0), left = tg[0] - eaten;
+    var w = safe(function () { return waterToday(); }, 0), wg = safe(function () { return waterGoal(); }, 2000);
+    var done = 0, plan = 0;
+    if (d.lift) { plan = d.rows.reduce(function (n, r) { return n + (+r[1] || 0); }, 0); done = safe(function () { return Object.keys(S.work).filter(function (k) { return k.indexOf(today() + '|') === 0; }).reduce(function (n, k) { return n + (+S.work[k].sets || 0); }, 0); }, 0); }
+    var meta = [d.tot ? d.tot + ' min' : '', d.lift || d.mx ? d.at : ''].filter(Boolean).join(' · ');
+    var h = head('Today') +
+      '<section class="rd-card rd-today-wo" style="background-image:url(\'img/workout-banner.bae51ff36e.webp\')"><div class="rd-today-in">' +
+      '<small class="rd-eyebrow">Today\u2019s workout</small><h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') +
+      '<p class="rd-note" id="rdNote" hidden></p>' +
+      '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.homeStart()">' + (d.lift ? 'Start workout' : d.mx ? 'Start' : 'See this week') + '</button>' +
+      (d.lift && !busy ? '<button class="rd-secondary" onclick="busy522(true);dashboardStart()">20-min option</button>' : '') + '</div></div></section>' +
+      '<section class="rd-card rd-rings">' +
+      ring(fmt(Math.abs(left)), left >= 0 ? '' : 'over', left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), '#a5ef91', "tab='Food';render()") +
+      ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Workout', plan ? done / plan : 0, '#a5ef91', "tab='Workout';render()") +
+      ring(fmt(w), 'of ' + fmt(wg), 'Water (ml)', w / Math.max(1, wg), '#7cc8ef', 'waterChange(250)') + '</section>' +
+      '<div class="rd-quick">' +
+      '<button onclick="dashboardFood(\'camera\')">' + ICON.camera + '<span>Snap meal</span></button>' +
+      '<button onclick="dashboardFoodMenu()">' + ICON.plate + '<span>Log food</span></button>' +
+      '<button onclick="waterChange(250)">' + ICON.water + '<span>Add water</span></button>' +
+      '<button onclick="openActivity5324()">' + ICON.run + '<span>Log activity</span></button></div>' +
+      '<div class="rd-row-head"><h2 class="rd-h2">Today\u2019s plan</h2><button class="rd-link" onclick="redesign596.fullPlan()">Full plan ›</button></div>' +
+      '<div id="rdNext"></div><div id="rdPlan"></div>' +
+      '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list" id="rdHomeMore"></div></div>';
+    var box = document.createElement('div'); box.className = 'rd rd-home'; box.innerHTML = h;
+    app.insertBefore(box, app.firstChild);
+    adoptHome(); setTimeout(adoptHome, 60); setTimeout(adoptHome, 400);
+  }
+  function fold(id, label, sub, node) {
+    var list = document.getElementById('rdHomeMore'); if (!list || !node || list.querySelector('[data-rd="' + id + '"]')) return;
+    var dd = document.createElement('details'); dd.setAttribute('data-rd', id); dd.className = 'rd-more-details';
+    var su = document.createElement('summary'); su.innerHTML = '<span>' + E(label) + (sub ? '<small>' + E(sub) + '</small>' : '') + '</span>';
+    dd.appendChild(su); dd.appendChild(node); list.appendChild(dd);
+  }
+  function adoptHome() {
+    var box = document.querySelector('#app > .rd-home'); if (!box) return;
+    var app = document.getElementById('app'), q = function (sel) { return app.querySelector(':scope > :not(.rd) ' + sel) || app.querySelector(':scope > ' + sel); };
+    // Shift or moved-workout note from My day
+    var sh = document.getElementById('shift5925'), note = document.getElementById('rdNote');
+    if (sh && note && !box.contains(sh)) { sh.classList.add('rd-card', 'rd-shift'); box.insertBefore(sh, box.querySelector('.rd-today-wo')); }
+    // Setup reminder for people who skipped it
+    [].forEach.call(app.querySelectorAll(':scope > section'), function (sec) { if (/Complete your profile|Resume orientation/.test(sec.textContent) && !box.contains(sec)) { sec.classList.add('rd-card', 'rd-shift'); box.insertBefore(sec, box.querySelector('.rd-today-wo')); } });
+    // Next item on today's plan, with its own buttons
+    var tl = q('.lu-tl'), nx = document.getElementById('rdNext');
+    if (tl && nx && !nx.firstChild) {
+      var it = tl.querySelector('.lu-next') || tl.querySelector('.lu-tli:not(.lu-past)');
+      if (it) {
+        var time = (it.querySelector('.lu-tlt') || {}).textContent || '', kind = (it.querySelector('small') || {}).textContent || '', name = (it.querySelector('b') || {}).textContent || '';
+        var img = it.querySelector('img.lu-tlp'), btns = it.querySelector('.lu-tlb');
+        var c = document.createElement('section'); c.className = 'rd-card rd-next';
+        c.innerHTML = (img ? '<img src="' + E(img.getAttribute('src')) + '" alt="">' : '') + '<div><small class="rd-eyebrow">' + E(kind) + ' · ' + E(time.replace(/\s+/g, ' ').replace(/(\d)(AM|PM)/, '$1 $2').trim()) + '</small><h3>' + E(name) + '</h3></div>';
+        if (btns) { var b2 = btns.cloneNode(true); b2.className = 'rd-next-btns'; c.appendChild(b2); }
+        nx.appendChild(c);
+      } else nx.innerHTML = '<section class="rd-card"><p>That\u2019s everything planned for today.</p></section>';
+    }
+    fold('goal', 'Goal', 'Progress toward your goal', q('.gcard518'));
+    fold('balance', 'Cardio, stretch and strength', 'This week\u2019s balance', q('section.c537'));
+    fold('week', 'This week', 'Days trained so far', q('.week522'));
+    fold('more', 'Schedule, recovery and check-in', 'Coach notes and your daily check-in', (function () { var m = q('details.more522'); if (!m) return null; var dv = document.createElement('div'); while (m.childNodes.length > 1) dv.appendChild(m.childNodes[1]); return dv.childNodes.length ? dv : null; })());
+    fold('setup', 'How do you want to use MyFit?', 'Coach-led or self-serve, food and training', q('section.ask543'));
+  }
+  function fullPlan() {
+    var slot = document.getElementById('rdPlan'); if (!slot) return;
+    if (slot.firstChild) { slot.textContent = ''; var n0 = document.getElementById('rdNext'); if (n0) n0.hidden = false; return; }
+    var tl = document.querySelector('#app > :not(.rd) .lu-tl, #app > .lu-tl'); if (!tl) return;
+    var c = tl.cloneNode(true); c.classList.add('rd-card'); var h3 = c.querySelector('h3'); if (h3) h3.remove();
+    slot.appendChild(c); var n1 = document.getElementById('rdNext'); if (n1) n1.hidden = true;
+  }
+
   /* ---------- hook ---------- */
   function apply() {
     var app = document.getElementById('app'); if (!app) return;
@@ -230,6 +315,10 @@
     document.body.classList.toggle('rd-on-food', food || sub);
     if (food && !app.querySelector(':scope > .rd-food')) foodToday(app);
     if (sub) foodSub(app);
+    var su = typeof setup596 === 'function' ? setup596() : { completed: true };
+    var home = tab === 'Home' && !live && !(typeof cuePlan519 !== 'undefined' && cuePlan519 != null) && !(typeof secretaryTour !== 'undefined' && secretaryTour) && su.completed;
+    document.body.classList.toggle('rd-on-home', home);
+    if (home && !app.querySelector(':scope > .rd-home')) homeTab(app);
     var wo = tab === 'Workout' && !live;
     document.body.classList.toggle('rd-on-workout', wo);
     if (wo && !app.querySelector(':scope > .rd-workout')) workoutTab(app);
@@ -240,6 +329,6 @@
     try { apply(); } catch (e) { console.warn('redesign596', e); }
     return out;
   };
-  window.redesign596 = { apply: apply, backToToday: backToToday, moreWays: moreWays, recipe: recipe, start: start, tool: tool, proxy: proxy, music: music, allEx: allEx };
+  window.redesign596 = { apply: apply, backToToday: backToToday, moreWays: moreWays, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

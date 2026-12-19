@@ -7,7 +7,7 @@ run('workout', async (t) => {
   await t.at('2026-12-17T08:00:00'); // a Thursday: Back & biceps
   await t.user();
   await t.tab('Home');
-  const today = await page.locator('.lu-wostart').locator('xpath=ancestor::section[1]').innerText();
+  const today = await page.locator('.rd-today-wo').innerText();
   const todayMin = +(today.match(/(\d+) min/) || [])[1];
   await t.tab('Workout');
   // 5.96.0: the redesigned session card
@@ -20,7 +20,7 @@ run('workout', async (t) => {
   assert(today.includes(title), 'same workout title on Today: ' + title);
 
   await t.tab('Home');
-  await page.locator('.lu-wostart').click();
+  await page.locator('.rd-today-wo .rd-primary').click();
   const accept = page.locator('button:visible').filter({ hasText: 'I understand and accept' });
   await page.waitForTimeout(800);
   if (await accept.count()) await accept.last().click();
@@ -44,7 +44,7 @@ run('workout', async (t) => {
   await page.waitForTimeout(500);
   if (!(await page.locator('#entryPanel').count())) { // reopen the workout if the app didn't already
     await t.tab('Home');
-    await page.locator('.lu-wostart').click();
+    await page.locator('.rd-today-wo .rd-primary').click();
     await page.waitForTimeout(800);
     if (await accept.count()) await accept.last().click();
   }
