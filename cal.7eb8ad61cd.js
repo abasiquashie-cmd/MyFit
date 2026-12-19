@@ -7,8 +7,9 @@
   'use strict';
   if (typeof targets !== 'function' || typeof S === 'undefined') return;
 
-  var LOSS = { slow: [275, '0.25 kg'], steady: [550, '0.5 kg'], fast: [825, '0.75 kg'] };
-  var GAIN = { slow: [125, '0.1 kg'], steady: [250, '0.25 kg'], fast: [500, '0.5 kg'] };
+  // Labels in pounds like the rest of the app (5.93.0); the calories are unchanged (3,500 kcal ≈ 1 lb).
+  var LOSS = { slow: [275, 'about \u00bd lb'], steady: [550, 'about 1 lb'], fast: [825, 'about 1\u00bd lb'] };
+  var GAIN = { slow: [125, 'about \u00bc lb'], steady: [250, 'about \u00bd lb'], fast: [500, 'about 1 lb'] };
   var ACT = [[1.2, 'Sedentary'], [1.375, 'Light'], [1.5, 'Moderate'], [1.725, 'Very active'], [1.9, 'Extra active']];
 
   function P() { return S.profile || {}; }
@@ -52,7 +53,7 @@
   function card() {
     var p = P(), t = targets(), tab = paceTable(), pace = p.pace559, m = maintenance();
     var line;
-    if (tab && pace && tab[pace]) line = (p.goal === 'cut' ? 'Fat loss' : 'Muscle gain') + ' at a ' + pace + ' pace: about ' + tab[pace][1] + ' a week.';
+    if (tab && pace && tab[pace]) line = (p.goal === 'cut' ? 'Fat loss' : 'Muscle gain') + ' at a ' + pace + ' pace: ' + tab[pace][1] + ' a week.';
     else if (tab) line = 'Standard pace. Pick a pace below if you want to choose your own.';
     else line = 'Your goal keeps you close to maintenance.';
     var h = '<div class="tag559">YOUR DAILY TARGET</div><div class="big559">' + t[0].toLocaleString() + ' kcal</div>' +
