@@ -1,0 +1,126 @@
+/* 5.93.2 Meal variety across weeks.
+   Every layer that improves a planned meal (protein, training days, preferences) moves toward the
+   same best-scoring dishes, so each week ended up with the same few: a regular plan used 14 of 107
+   breakfasts in four weeks, and a vegan gluten-free plan had the same snack 21 times in a month.
+   This last layer plans a week at a time, in order, all meals of each day together, remembering
+   the three weeks before:
+   - a dish is not planned again within 7 days of the last time,
+   - and is used at most about twice in four weeks (more only when there are few to choose from).
+   When the usual pick breaks either rule it is swapped for the best-scoring dish that keeps it, with
+   the same treat status, about the same cost, no lower match to meal preferences, and not already
+   planned that day. The same treat twice in a week becomes a regular meal the second time.
+   Past days, logged meals, your own swaps, saved week plans and meal-prep styles are kept. */
+(function () {
+  if (typeof planned !== 'function' || window.__variety5932) return;
+  var inner = planned, SLOTS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'], GAP = 7, SPAN = 28;
+  var memo = new Map(), busy = false;
+
+  function seed(d) { return Math.floor(Date.parse(d + 'T00:00:00Z') / 864e5); }
+  function key(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
+  function heavy(r) { var t = window.__treat559; return !!(t && t.HEAVY && t.HEAVY.has(r[1])); }
+  function rank(r, slot) { try { return window.mealPreferences && mealPreferences.rank ? mealPreferences.rank(r, slot) : 0; } catch (e) { return 0; } }
+  function cost(r, slot) { try { return recipeCost516(r, slot); } catch (e) { return 0; } }
+  function off() {
+    var p = prefs();
+    return (S.self543 && S.self543.food) || p.style === 'Strict' || p.style === 'Meal prep';
+  }
+  function weekOf(d) { return plannerPeriod(d, 'Week')[0]; }
+  /* A plan someone saved or chose for this meal, as a recipe index, or null. */
+  function saved(d, slot) {
+    var k = d + '|' + slot, w = S.weekPlans && S.weekPlans[weekOf(d)];
+    var list = [S.manualPlan && S.manualPlan[k], w && w.slots && w.slots[k], S.coachPlans && S.coachPlans[coachPlanKey(d, slot)]];
+    for (var j = 0; j < list.length; j++) if (list[j] != null && recipes[list[j]]) return list[j];
+    return null;
+  }
+  /* Kept as planned: the past, logged meals, your own picks, saved week plans and coach plans. */
+  function locked(d, slot) {
+    var k = d + '|' + slot;
+    if (d < today()) return true;
+    if (S.mealSlots && S.mealSlots[k]) return true;
+    if ((S.meals && S.meals[d] || []).some(function (m) { return m.planSlot === k; })) return true;
+    if (S.self543 && S.self543.mp && S.self543.mp[k]) return true;
+    return saved(d, slot) != null;
+  }
+  function sig() {
+    try { return JSON.stringify([today(), S.prep, S.manualPlan, S.mealSlots, S.weekPlans, S.coachPlans, S.self543, targets(), recipes.length, activeCoach()]); } catch (e) { return String(Math.random()); }
+  }
+
+  /* Plans one week. uses: when each dish was planned before, by meal, as day numbers. */
+  function plan(start, uses) {
+    var out = {}, pools = {}, scoreCache = {};
+    SLOTS.forEach(function (s) { pools[s] = picks(s); });
+    function score(x, slot) {
+      var k = slot + x.i;
+      if (!(k in scoreCache)) { try { scoreCache[k] = nutritionScore(x.r, totals(recipeItems(x.r, slot, true)), slot); } catch (e) { scoreCache[k] = 0; } }
+      return scoreCache[k];
+    }
+    function recent(s, name, n, days) { return (uses[s][name] || []).filter(function (m) { return m < n && n - m < days; }).length; }
+    for (var n = start; n < start + 7; n++) {
+      var d = key(n), day5 = {};
+      SLOTS.forEach(function (s) {
+        var x;
+        if (d < today()) { var i0 = saved(d, s); x = i0 != null ? { r: recipes[i0], i: i0 } : null; }
+        else x = inner(d, s);
+        if (!x || !x.r) { out[d + '|' + s] = x; return; }
+        if (d >= today() && !locked(d, s)) {
+          var cap = Math.max(2, Math.ceil(SPAN / Math.max(1, pools[s].length)) + 1);
+          var bad = function (y) { return recent(s, y.r[1], n, GAP) > 0 || recent(s, y.r[1], n, SPAN) >= cap || day5[y.r[1]]; };
+          if (bad(x)) {
+            var h = heavy(x.r), r0 = rank(x.r, s), c0 = cost(x.r, s), best = null, bs = -Infinity;
+            var look = function (want) {
+              pools[s].forEach(function (y) {
+                if (y.r[1] === x.r[1] || bad(y) || heavy(y.r) !== want || rank(y.r, s) < r0) return;
+                if (c0 && cost(y.r, s) > c0 * 1.3 + 1) return;
+                var v = score(y, s) - 3 * recent(s, y.r[1], n, SPAN);
+                if (v > bs || (v === bs && best && y.i < best.i)) { bs = v; best = y; }
+              });
+            };
+            look(h);
+            // The same treat twice in a week with no other treat to offer: the second becomes a regular meal.
+            if (!best && h && recent(s, x.r[1], n, GAP) > 0) look(false);
+            if (best) x = { r: best.r, i: best.i };
+          }
+        }
+        out[d + '|' + s] = x;
+        (uses[s][x.r[1]] = uses[s][x.r[1]] || []).push(n);
+        day5[x.r[1]] = 1;
+      });
+    }
+    return out;
+  }
+
+  /* Weeks from the current one up to the one asked for, each built on the ones before. */
+  function get(start, sg) {
+    var mk = start + '|' + sg, p = memo.get(mk);
+    if (p) return p.out;
+    var uses;
+    if (start > seed(weekOf(today()))) {
+      get(start - 7, sg);
+      uses = memo.get((start - 7) + '|' + sg).uses;
+    } else {
+      // The three weeks before this one, from what was saved for them.
+      uses = {}; SLOTS.forEach(function (s) { uses[s] = {}; });
+      for (var b = start - SPAN + 7; b < start; b++) {
+        SLOTS.forEach(function (s) { var i = saved(key(b), s); if (i != null) (uses[s][recipes[i][1]] = uses[s][recipes[i][1]] || []).push(b); });
+      }
+    }
+    var copy = {}; SLOTS.forEach(function (s) { copy[s] = {}; Object.keys(uses[s]).forEach(function (k) { copy[s][k] = uses[s][k].slice(); }); });
+    busy = true;
+    var out;
+    try { out = plan(start, copy); } finally { busy = false; }
+    if (memo.size > 24) memo = new Map();
+    memo.set(mk, { out: out, uses: copy });
+    return out;
+  }
+
+  planned = window.planned = function (d, slot) {
+    if (busy || !d || SLOTS.indexOf(slot) < 0 || window.__variety5932.paused) return inner.apply(this, arguments);
+    try {
+      if (off() || d < today() || locked(d, slot)) return inner.apply(this, arguments);
+      var x = get(seed(weekOf(d)), sig())[d + '|' + slot];
+      return x === undefined ? inner.apply(this, arguments) : x;
+    } catch (e) { busy = false; return inner.apply(this, arguments); }
+  };
+
+  window.__variety5932 = { get: get, locked: locked, GAP: GAP, SPAN: SPAN };
+})();
