@@ -12,7 +12,7 @@ run('redesign-planner', async (t) => {
   assert(/Dec 14\u201320/.test(await box.locator('.rd-week-top').innerText()), 'week range shows');
   assert.strictEqual(await box.locator('.rd-day').count(), 7, 'seven days');
   assert(/17/.test(await box.locator('.rd-day.on').innerText()), 'today selected');
-  assert(/Food this week[\s\S]*Estimated \$\d+/.test(await box.locator('.rd-budget').innerText()), 'grocery estimate shows');
+  assert(/Food this week[\s\S]*About \$\d+ of food/.test(await box.locator('.rd-budget').innerText()), 'grocery estimate shows');
   assert.strictEqual(await page.locator('#rdMeals details.meal517').count(), 4, 'four meals for the day');
   assert(await page.locator('#rdMeals .rd-swap').first().isVisible(), 'Swap buttons show');
   // Pick another day
