@@ -1,0 +1,80 @@
+/* 5.96.0 Layout redesign: the app's darker greens, one soft green accent, condensed titles. */
+@font-face { font-family: "MyFit Title"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+#app .rd { --rd-card: #1b2721; --rd-line: #2d3d33; --rd-tile: #22302a; --rd-text: #eef5ef; --rd-muted: #a9bcb0; --rd-accent: #a5ef91; --rd-ink: #101714; color: var(--rd-text); }
+
+/* Header: page title and date on one line */
+#app .rd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 6px 0 14px; }
+#app .rd-head h1 { font: 700 44px/1 "MyFit Title", "Arial Narrow", system-ui, sans-serif; letter-spacing: .2px; margin: 0; color: #fff; }
+#app .rd-date { color: var(--rd-muted); font-weight: 700; font-size: 15px; padding-bottom: 4px; }
+#app .rd-past { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #2a2416; border: 1px solid #5a4a22; border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 15px; }
+
+/* Segmented control */
+#app .rd-seg { display: flex; background: #131c18; border: 1px solid var(--rd-line); border-radius: 16px; padding: 4px; margin: 0 0 14px; }
+#app .rd-seg button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--rd-muted); font: 600 16px system-ui; cursor: pointer; }
+#app .rd-seg button.on { background: var(--rd-tile); color: var(--rd-accent); }
+
+/* Cards and headings */
+#app .rd-card { background: var(--rd-card); border: 1px solid var(--rd-line); border-radius: 20px; padding: 16px; margin: 0 0 12px; }
+#app .rd-h2 { font: 700 21px/1.2 system-ui; margin: 0; color: var(--rd-text); }
+#app .rd-row-head { display: flex; justify-content: space-between; align-items: center; margin: 20px 2px 10px; }
+#app .rd-link { background: none; border: 0; color: var(--rd-accent); font: 700 16px system-ui; cursor: pointer; padding: 8px 0; min-height: 44px; }
+#app .rd-eyebrow { display: block; color: var(--rd-accent); font-weight: 800; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; }
+#app .rd-accent { color: var(--rd-accent); font-weight: 700; font-size: 17px; }
+
+/* Calories and nutrients */
+#app .rd-kcal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+#app .rd-kcal-top small { color: var(--rd-muted); font-size: 14px; }
+#app .rd-big { font: 700 40px/1 system-ui; color: #fff; }
+#app .rd-bar { height: 8px; border-radius: 4px; background: #2b3a33; margin: 14px 0 12px; overflow: hidden; }
+#app .rd-bar i { display: block; height: 100%; background: var(--rd-accent); border-radius: 4px; }
+#app .rd-macros { display: grid; grid-template-columns: repeat(4, 1fr); }
+#app .rd-macros div { text-align: center; padding: 2px 4px; }
+#app .rd-macros div + div { border-left: 1px solid var(--rd-line); }
+#app .rd-macros b { display: block; font-size: 19px; }
+#app .rd-macros small { color: var(--rd-muted); font-size: 14px; }
+
+/* Log food tiles */
+#app .rd-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#app .rd-tile { background: var(--rd-card); border: 1px solid var(--rd-line); border-radius: 16px; min-height: 92px; color: var(--rd-text); font: 700 15px system-ui; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+#app .rd-tile svg { width: 26px; height: 26px; color: var(--rd-accent); }
+#app .rd-ways details > summary { display: none; }
+#app .rd-ways details[open] { margin-top: 10px; }
+
+/* Meal idea */
+#app .rd-idea { display: flex; gap: 14px; align-items: stretch; padding: 14px; }
+#app .rd-idea > div { flex: 1; min-width: 0; }
+#app .rd-idea h3 { font: 700 26px/1.1 "MyFit Title", "Arial Narrow", system-ui; margin: 4px 0 6px; color: #fff; }
+#app .rd-idea p { margin: 0; color: var(--rd-muted); font-size: 15px; }
+#app .rd-idea img { width: 42%; max-width: 170px; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+
+/* Logged meals, water */
+#app .rd-log .rd-h2 { font-size: 18px; margin-bottom: 6px; }
+#app .rd-log .line { border-bottom: 1px solid var(--rd-line); padding: 8px 0; }
+#app .rd-log .line:last-child { border-bottom: 0; }
+#app .rd-water { display: flex; align-items: center; gap: 12px; }
+#app .rd-water > div { flex: 1; }
+#app .rd-water b { display: block; font-size: 17px; }
+#app .rd-water small { color: var(--rd-muted); font-size: 15px; }
+#app .rd-ico svg { width: 30px; height: 30px; color: var(--rd-accent); display: block; }
+#app .rd-mini { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--rd-line); background: var(--rd-tile); color: var(--rd-text); font: 700 17px system-ui; cursor: pointer; padding: 0 12px; }
+
+/* More */
+#app .rd-more { margin: 22px 0 8px; }
+#app .rd-more .rd-h2 { margin: 0 2px 10px; }
+#app .rd-more-list { background: var(--rd-card); border: 1px solid var(--rd-line); border-radius: 20px; overflow: hidden; }
+#app .rd-more-list > button, #app .rd-more-list > details > summary { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; padding: 12px 16px; background: none; border: 0; color: var(--rd-text); font: 600 16px system-ui; text-align: left; cursor: pointer; list-style: none; }
+#app .rd-more-list > * + * { border-top: 1px solid var(--rd-line); }
+#app .rd-more-list small { display: block; color: var(--rd-muted); font-weight: 400; font-size: 14px; margin-top: 2px; }
+#app .rd-more-list > details { margin: 0 !important; border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+#app .rd-more-list > details > summary::-webkit-details-marker { display: none; }
+#app .rd-more-list > details > summary::after { content: "›"; color: var(--rd-muted); font-size: 20px; }
+#app .rd-more-list > details[open] > summary::after { transform: rotate(90deg); }
+#app .rd-more-list > details > :not(summary) { padding: 0 16px 14px; }
+
+/* The old page stays in the document for other parts of the app, out of sight */
+.rd-old { display: none !important; }
+body.rd-on-food #recordDate, body.rd-on-food .lu-banner { display: none !important; }
+
+/* Food sub-pages: the old title, tabs and coach line give way to the shared header */
+#app > .rd-hide { display: none !important; }
+#app #rdWays button[onclick="foodStart('barcode')"] { display: none; }
