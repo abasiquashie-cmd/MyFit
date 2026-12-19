@@ -5,7 +5,7 @@ const { run } = require('./helpers.cjs');
 run('train', async (t) => {
   const { page, assert } = t;
   await t.at('2026-12-14T09:00:00'); // Monday, the whole week ahead
-  await t.user({ days: 5 });
+  await t.user({ days: 4 }); // 4 lift days; with nights Tue–Thu there are exactly 4 free days left
   const before = await page.evaluate(() => schedule().join(' '));
   await page.evaluate(() => { myday5924.open(); myday5925.add('night'); });
   // The night template moves workouts by default; the setting shows when editing that schedule.
@@ -48,7 +48,7 @@ run('train', async (t) => {
   // 5.92.9: set up on a Wednesday. Monday and Tuesday keep their plan; nothing moves onto them.
   await t.at('2026-12-23T09:00:00'); // Wednesday of the next week
   await page.evaluate(() => localStorage.clear());
-  await t.user({ days: 5 });
+  await t.user({ days: 4 }); // 4 lift days; with nights Tue–Thu there are exactly 4 free days left
   const plan = await page.evaluate(() => schedule().join(' '));
   await page.evaluate(() => { myday5924.open(); myday5925.add('night'); });
   for (const i of [1, 2, 3]) await page.selectOption('#md_w' + i, 'night');

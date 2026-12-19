@@ -690,7 +690,10 @@ function targets(){
  if(mix==="classic"){return{off:true}}
  if(mix==="strength"){s+=1;c*=.75}else if(mix==="cardio"){s-=1;c*=1.3}else if(mix==="mobility"){m=Math.max(m,6);c*=.9}else if(mix==="coach"){s+=b[0];c*=b[1];m+=b[2]}
  else{s+=b[0]*.5;c*=1+(b[1]-1)*.5;m+=b[2]*.5}
- s=Math.round(Math.max(2,Math.min(5,s)));m=Math.round(Math.max(2,Math.min(7,m)));
+ s=Math.round(Math.max(2,Math.min(5,s)));
+ /* 5.94.0 muscle and strength goals lift on every day the person chose (unless they asked for more cardio) */
+ if(/^(muscle|strong)$/.test(g1[0])&&mix!=="cardio"&&mix!=="mobility"){var dc=+(S.profile&&S.profile.days)||0;if(dc>s)s=Math.min(5,dc)}
+ m=Math.round(Math.max(2,Math.min(7,m)));
  var lv=level(),start=lv==="exp"?1:lv==="some"?.8:.6,wk=weeksIn(),r=Math.min(1,start+.1*wk);
  var deload=wk>=3&&(wk+1)%4===0,ease=t.ease===wkStart(TD());
  var f=r*(deload?.75:1)*(ease?.8:1);
@@ -731,8 +734,16 @@ function weekPlan(){
  var sc=0;out.forEach(function(d){if(d.main==="M"||d.restFlow){d.st=d.restFlow?{id:restFlow(),min:tg.stretchMin}:{id:d.flow,min:d.min};sc++}});
  out.forEach(function(d){if(sc<tg.stretchDays&&(d.main==="S"||d.main==="C")){d.cool={id:d.main==="S"?coolFor(d.base):"cool_run",min:5};sc++}});
  return{plan:out,tg:tg}}
+/* 5.94.0 every muscle at least twice a week: the lift days that remain get a split made for that many days,
+   spread across the week, instead of dropping the last day of a longer split */
+var SPLIT594={1:["full"],2:["full","full"],3:["full","full","full"],4:["lower","upper","posterior","upper"],5:["lower","push","pull","posterior","upper"]};
 function adjustBase(base,nS){var a=base.slice(),lifts=[],i;for(i=0;i<7;i++)if(a[i]!=="rest"&&a[i]!=="mobility")lifts.push(i);
- var keep=Math.max(1,Math.min(lifts.length,nS));while(lifts.length>keep){a[lifts.pop()]="mobility"}return a}
+ if(!lifts.length)return a;
+ var keep=Math.max(1,Math.min(lifts.length,nS)),n=lifts.length,pick=[];
+ for(i=0;i<keep;i++)pick.push(lifts[keep===1?0:Math.round(i*(n-1)/(keep-1))]);
+ lifts.forEach(function(x){if(pick.indexOf(x)<0)a[x]="mobility"});
+ var sp=SPLIT594[keep];if(sp)pick.forEach(function(x,k){a[x]=sp[k]});
+ return a}
 /* wrap schedule(): fewer lift days when the goal needs more cardio or stretch */
 var _sch=schedule;window.__schedule537=function(){return _sch.apply(this,arguments)};
 var _inSch=false;
@@ -1013,13 +1024,15 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
         if (P.lv !== 'beginner') res = res.map(function (r) { var p = r.split('|'); return (+p[1] === 2 && /^\d+(?:[–-]\d+)?$/.test(p[2] || '')) ? [p[0], 3, p[2]].join('|') : r; });
         if (limited && !(typeof sessionTrim516 !== 'undefined' && sessionTrim516)) {
           var a = lim - reserve, used = 5 + res.reduce(function (s, r) { return s + rowMinutes516(r); }, 0), have = {};
-          res.forEach(function (r) { have[r.split('|')[0]] = 1; });
+          // 5.94.0 a seated or lying version of a move already in the session counts as the same move
+          var fam = function (n) { return String(n).toLowerCase().replace(/^(seated|lying|standing|machine|cable|dumbbell|band|single-arm|single-leg)\s+/, ''); };
+          res.forEach(function (r) { var n = r.split('|')[0]; have[n] = 1; have['~' + fam(n)] = 1; });
           var cand = (ACC[e] || []).map(function (n) { return n + '|3|' + (SMALL[n] ? '12–15' : '10'); }).concat(['Plank|2|30–45 sec', 'Dead bug|2|10/side']), added = 0;
           cand.forEach(function (c) {
             var n = c.split('|')[0], m = rowMinutes516(c);
-            if (added >= 3 || have[n] || a - used < m) return;
-            var nm = allowedName(n); if (!nm || have[nm]) return;
-            res.push([nm].concat(c.split('|').slice(1)).join('|')); have[nm] = 1; used += m; added++;
+            if (added >= 3 || have[n] || have['~' + fam(n)] || a - used < m) return;
+            var nm = allowedName(n); if (!nm || have[nm] || have['~' + fam(nm)]) return;
+            res.push([nm].concat(c.split('|').slice(1)).join('|')); have[nm] = 1; have['~' + fam(nm)] = 1; used += m; added++;
           });
           lastExtra = added;
         }
@@ -3104,11 +3117,15 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   /* "go heavier" cue on the live workout, for 1+ years */
   function cue(app) {
     if (lvl() !== 'exp' && lvl() !== 'adv') return;
+    if (app.querySelector('.t560')) { app.querySelectorAll('.cue550').forEach(function (x) { x.remove(); }); return; } // the live target already says what to do next
     app.querySelectorAll('b,strong').forEach(function (x) {
       var host = x.parentNode;
       if (/^(Coach.s|Your) target:/.test(x.textContent) && !(host.nextElementSibling && host.nextElementSibling.classList.contains('cue550'))) {
         var s = document.createElement('p'); s.className = 'cue550'; s.style.cssText = 'color:#c5d6c9;font-size:16px;margin:4px 0 10px';
-        s.textContent = '💪 Hit the top of the rep range on every set? Add 5 lb next time.';
+        var nm = typeof entryExercise === 'string' ? entryExercise : '', top = 0;
+        try { (S.setDetails[today() + '|' + nm] || []).forEach(function (q) { top = Math.max(top, +q.load || 0); }); } catch (e) { }
+        var step = window.inc594 ? inc594(nm, top || (/raise|curl|fly|kickback|face pull|pushdown|extension/i.test(nm) ? 15 : 100)) : 5;
+        s.textContent = '💪 Hit the top of the rep range on every set? Add ' + step + ' lb next time.';
         host.after(s);
       }
     });
@@ -3385,6 +3402,15 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function e1(s) { return (+s.load || 0) * (1 + (+s.reps || 0) / 30) + (+s.load ? 0 : (+s.reps || 0)); }
   function bestSet(a) { return a.reduce(function (b, s) { return !b || e1(s) > e1(b) ? s : b; }, null); }
   function lb(n) { return Math.round(n * 10) / 10; }
+  /* 5.94.0 the jump fits the lift: 10 lb on heavy barbell and leg press work, 2.5 lb on small
+     dumbbell and cable moves (a 15 lb lateral raise to 20 lb is a 33% jump), 5 lb otherwise */
+  var SMALL594 = /raise|curl|fly|flye|kickback|face pull|pushdown|triceps|extension|shrug|pull-?apart|reverse fly|rear delt|calf/i;
+  function inc594(name, W) {
+    if (BIG.test(name) && /barbell|deadlift|leg press|squat/i.test(name) && W >= 95) return 10;
+    if (SMALL594.test(name) && !/leg extension|leg press/i.test(name)) return W >= 60 ? 5 : 2.5;
+    return W <= 20 ? 2.5 : 5;
+  }
+  window.inc594 = inc594;
   function rec() { try { return recoveryAdvice(S.recovery && S.recovery[day0()]); } catch (e) { return 'baseline'; } }
   /* the target for a session that follows `last` */
   function target(name, last, rng, recovery) {
@@ -3397,7 +3423,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     if (recovery === 'stop' || recovery === 'recover') { t.kind = 'hold'; t.why = 'Your check-in says recover today. Keep ' + (W ? W + ' lb' : 'it easy') + ' and stop well short of failure.'; }
     else if (maxEff >= 9) { t.kind = 'hold'; t.why = 'Last time was a grind (effort ' + maxEff + '). Same weight, cleaner reps.'; }
     else if (allTop) {
-      if (W > 0) { t.inc = BIG.test(name) && /barbell|deadlift|leg press|squat/i.test(name) ? 10 : 5; t.kind = 'up'; t.why = '+' + t.inc + ' lb. You owned ' + W + ' lb last time: every set hit ' + top + ' reps' + unit + '.'; }
+      if (W > 0) { t.inc = inc594(name, W); t.kind = 'up'; t.why = '+' + t.inc + ' lb. You owned ' + W + ' lb last time: every set hit ' + top + ' reps' + unit + '.'; }
       else { t.kind = 'reps'; t.reps = (top + 1) + ''; t.why = 'Every set hit ' + top + unit + ' last time. Aim for ' + (top + 1) + ' today.'; }
     } else { t.why = 'Same weight. Aim for one more rep than last time on each set, up to ' + top + unit + '.'; }
     t.load = W + t.inc;
@@ -3474,6 +3500,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       }
     }
     if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
+    if (/t560/.test(h)) app.querySelectorAll('.cue550').forEach(function (x) { x.remove(); }); // 5.94.0 one next-time message, the live target
     if (!h) { if (old) old.remove(); return; }
     var at = p.querySelector('.wo-live .wo-sethead') || p.querySelector('.wo-live') || host;
     if (box.nextElementSibling !== at) at.before(box);

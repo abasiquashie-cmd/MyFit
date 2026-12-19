@@ -966,6 +966,7 @@
     "90/90 hip stretch": ["img/da97b4d948.webp"],
     "Close-grip wall push-up": ["img/229c1428f8.webp"],
     "Prone lat pull": ["img/e80320679d.webp"],
+    "Backpack row": ["img/c974f51026.webp"], // 5.94.0 same one-arm row as the dumbbell version
     "Reverse snow angel": ["img/314d301a0a.webp"],
     "Prone Y raise": ["img/4806d3f759.webp"],
     "Self-resisted curl": ["img/6281fd0a36.webp"],
