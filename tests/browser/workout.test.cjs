@@ -10,12 +10,13 @@ run('workout', async (t) => {
   const today = await page.locator('.lu-wostart').locator('xpath=ancestor::section[1]').innerText();
   const todayMin = +(today.match(/(\d+) min/) || [])[1];
   await t.tab('Workout');
-  const card = await page.locator('.wo-card').first().innerText();
-  const m = card.match(/about (\d+) min · (\d+) exercises/);
-  assert(m, 'workout card shows length and exercises: ' + card.slice(0, 120));
+  // 5.96.0: the redesigned session card
+  const card = await page.locator('.rd-session').innerText();
+  const m = [null, (card.match(/(\d+) min/) || [])[1], (card.match(/(\d+) exercises/) || [])[1]];
+  assert(m[1] && m[2], 'workout card shows length and exercises: ' + card.slice(0, 120));
   assert.strictEqual(+m[1], todayMin, 'Today and Workout tab show the same length');
   assert(Math.abs(+m[1] - 60) <= 4, `fills the chosen 60-minute session (${m[1]} min)`);
-  const title = card.split('\n')[0].trim();
+  const title = (await page.locator('.rd-session h3').innerText()).trim();
   assert(today.includes(title), 'same workout title on Today: ' + title);
 
   await t.tab('Home');

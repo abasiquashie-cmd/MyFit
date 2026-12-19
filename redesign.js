@@ -2,7 +2,7 @@
    rebuilds the top of each redesigned tab from the app's own data and actions, so every button
    calls the same function it did before. Anything the mockup leaves out moves into a "More" list
    at the bottom of the tab instead of disappearing.
-   Done so far: Food (Today page). */
+   Done so far: Food (5.96.0), Workout (5.97.0). */
 (function () {
   'use strict';
   if (window.redesign596) return;
@@ -14,12 +14,16 @@
     camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     barcode: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 8v8M11 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.2 1.8 1 2.8 2 3.2C11 9 11 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    lift: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    list: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     water: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l-1.4 15a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10h10l-.8 9H7.8z" fill="currentColor" opacity=".45"/></svg>'
   };
 
   /* ---------- shared pieces ---------- */
   // A tab with a banner photo gets its title and date on the photo; the others get a plain title line.
-  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Planner: 'img/hdr-planner.5308fb709c.webp', Profile: 'img/hdr-profile.4dfc2e419c.webp' };
+  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp', Profile: 'img/hdr-profile.4dfc2e419c.webp' };
   function head(title, extra) {
     var img = BANNER[title], side = extra || '<span class="rd-date">' + E(nice(today())) + '</span>';
     if (img) return '<div class="rd-head rd-hero" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
@@ -128,6 +132,95 @@
   }
   function recipe(i) { tab = 'Planner'; render(); safe(function () { openRecipeDetail(i); }); }
 
+  /* ---------- Workout ---------- */
+  function clock(hm) { var p = String(hm || '').split(':'), h = +p[0], m = +p[1] || 0; if (!(h >= 0)) return ''; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function woOld(sel) { return document.querySelector('#app > :not(.rd) ' + sel) || document.querySelector('#app > ' + sel); }
+  function woData() {
+    var w = safe(function () { return workout(); }, 'rest');
+    var mx = safe(function () { return fitfix579.mix(today(), w); }, null);
+    var lift = w !== 'rest' && w !== 'mobility';
+    var rows = lift ? safe(function () { return exerciseList(w); }, []) : [];
+    rows = rows.map(function (r) { return String(r).split('|'); }).filter(function (r) { return r.length >= 3; });
+    var tot = safe(function () { return fuller539.minutes(w); }, 0), ex = lift ? safe(function () { return fuller539.extras(w); }, 5) : 0;
+    var title = mx && mx.title || (lift ? safe(function () { return names[w]; }, w) : w === 'rest' ? 'Rest day' : 'Cardio & mobility');
+    return { w: w, lift: lift, mx: mx, rows: rows, tot: tot, wm: Math.round(ex / 2), sm: ex - Math.round(ex / 2), lm: Math.max(0, tot - ex), title: title,
+      at: safe(function () { return clock(rhythm().work); }, ''), photo: rows[0] ? safe(function () { return visualMovementPhoto(rows[0][0]); }, null) : null };
+  }
+  function exRow(r) { return '<div class="rd-ex"><span>' + E(r[0]) + '</span><b>' + E(r[1]) + ' × ' + E(r[2]) + '</b></div>'; }
+  function workoutTab(app) {
+    var d = woData(), busy = safe(function () { return busy522.on && busy522.on(); }, false);
+    var meta = [d.tot ? d.tot + ' min' : '', d.lift ? d.at : ''].filter(Boolean).join(' · ');
+    var h = head('Workout') + past() +
+      '<section class="rd-card rd-session"><div class="rd-session-top"><div><small class="rd-eyebrow">Today\u2019s session</small>' +
+      '<h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') +
+      (d.rows.length ? '<p class="rd-sub">' + d.rows.length + ' exercise' + (d.rows.length === 1 ? '' : 's') + '</p>' : '') + '</div>' +
+      (d.photo ? '<img src="' + E(d.photo) + '" alt="' + E(d.rows[0][0]) + '" loading="lazy">' : '') + '</div>' +
+      '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.start()">' + (d.lift || d.mx ? 'Start workout' : 'See this week') + '</button>' +
+      (d.lift && !busy ? '<button class="rd-secondary" onclick="busy522(true);dashboardStart()">20-min option</button>' : '') + '</div></section>';
+    if (d.lift) {
+      h += '<h2 class="rd-h2 rd-gap">Session plan</h2>' +
+        '<button class="rd-card rd-step" onclick="redesign596.tool(\'warm\')"><span class="rd-step-ico">' + ICON.fire + '</span><b>Warm-up</b><small>' + d.wm + ' min</small>›</button>' +
+        '<section class="rd-card rd-strength"><button class="rd-step rd-flat" onclick="redesign596.allEx()"><span class="rd-step-ico">' + ICON.lift + '</span><b>Strength</b><small>' + d.lm + ' min</small>›</button>' +
+        '<div class="rd-ex-list">' + d.rows.slice(0, 2).map(exRow).join('') + '</div>' +
+        (d.rows.length > 2 ? '<button class="rd-link" onclick="redesign596.allEx()">See all ' + d.rows.length + ' exercises ›</button>' : '') +
+        '<div id="rdAllEx"></div></section>' +
+        '<button class="rd-card rd-step" onclick="redesign596.tool(\'cool\')"><span class="rd-step-ico">' + ICON.snow + '</span><b>Cool-down</b><small>' + d.sm + ' min</small>›</button>';
+    }
+    h += '<button class="rd-card rd-step" onclick="openWorkoutLog()"><span class="rd-step-ico">' + ICON.list + '</span><b>Workout history</b><small></small>›</button>' +
+      '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list">' +
+      '<button onclick="openWorkoutSchedule()"><span>This week\u2019s schedule<small>Lifting, cardio and stretch days</small></span>›</button>' +
+      '<button onclick="entryStart(\'past\')"><span>Log a past workout<small>Add a session you did on another day</small></span>›</button>' +
+      '<button onclick="redesign596.proxy(\'.wo-link\')"><span>Training goals and weekly mix<small>What your coach plans around</small></span>›</button>' +
+      '<button onclick="redesign596.proxy(\'.ss543 .b543\')"><span>Build my own workout<small>Your days, split and exercises</small></span>›</button>' +
+      '<button onclick="c537.cardio()"><span>Cardio ideas<small>Walks, rides, swims and more</small></span>›</button>' +
+      '<button onclick="c537.library()"><span>Stretch library<small>Short guided stretches</small></span>›</button>' +
+      '<button onclick="redesign596.music()"><span>Music<small>Open your music app for the session</small></span>›</button>' +
+      '<button onclick="profileSection598(\'Gym\')"><span>My Gym equipment<small>What you can train with</small></span>›</button>' +
+      '<button onclick="fuller539.toggle()"><span>Warm-up and stretch<small>' + (safe(function () { return !(S.fuller539 && S.fuller539.off); }, true) ? 'On: added to each session' : 'Off') + '</small></span>›</button>' +
+      '<button onclick="redesign596.proxy(\'#workout-voice button\')"><span>Coach voice<small>' + E(safe(function () { return document.querySelector('#workout-voice small').textContent; }, '')) + '</small></span>›</button>' +
+      '</div></div>';
+    var box = document.createElement('div'); box.className = 'rd rd-workout'; box.innerHTML = h;
+    app.insertBefore(box, app.firstChild);
+    // Warm-up and stretch lengths come from the warm-up layer once it has run: use its numbers.
+    setTimeout(woTimes, 80); setTimeout(woTimes, 500);
+  }
+  function woTimes() {
+    var b = document.querySelector('#app > .rd-workout'); if (!b) return;
+    // Cardio and stretch days: the button says what it starts, as the old card did ("Start bike · 25 min")
+    var ob = woOld('.wo-today .wo-start.ff579'), pb = b.querySelector('.rd-primary');
+    if (ob && pb && ob.textContent.trim() && pb.textContent !== ob.textContent.trim()) pb.textContent = ob.textContent.trim();
+    var m = safe(function () { return woOld('.fw539 .m').textContent; }, ''); if (!m) return;
+    var g = function (re) { var x = m.match(re); return x ? x[1] + ' min' : null; };
+    var st = b.querySelectorAll('.rd-step small');
+    var vals = [g(/Warm-up (\d+)/), g(/Lifting (\d+)/), g(/Stretch (\d+)/)];
+    [].forEach.call(st, function (el, i) { if (i < 3 && vals[i] && el.textContent !== vals[i]) el.textContent = vals[i]; });
+  }
+  function start() {
+    var d = woData();
+    if (!d.lift && !d.mx) return safe(function () { openWorkoutSchedule(); });
+    var b = woOld('.wo-today .wo-start.ff579') || woOld('.wo-today .wo-start');
+    if (b) return b.click();
+    safe(function () { fitfix579.startMix(); });
+  }
+  function tool(kind) {
+    var b = [].find.call(document.querySelectorAll('#app .tools538 button'), function (x) { return (x.getAttribute('onclick') || '').indexOf(kind === 'warm' ? "stretch('warm" : "stretch('cool") >= 0; });
+    if (b) b.click(); else safe(function () { c537.stretch(kind === 'warm' ? 'warm_lift' : 'cool_full'); });
+  }
+  function proxy(sel) { var b = woOld(sel) || document.querySelector('#app ' + sel); if (b) b.click(); }
+  function music() { var a = woOld('.mu591-go'); if (a) a.click(); }
+  function allEx() {
+    var slot = document.getElementById('rdAllEx'); if (!slot) return;
+    if (slot.firstChild) { slot.textContent = ''; return; }
+    var sec = woOld('section.visual-exercise-photo');
+    if (sec) {
+      var c = sec.cloneNode(true);
+      c.classList.remove('wo-closed', 'wo-folded');
+      [].forEach.call(c.querySelectorAll('.wo-foldbtn, .fw539, .fwrest539 + small'), function (n) { n.remove(); });
+      slot.appendChild(c);
+    } else slot.innerHTML = '<div class="rd-ex-list">' + woData().rows.map(exRow).join('') + '</div>';
+    slot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
   /* ---------- hook ---------- */
   function apply() {
     var app = document.getElementById('app'); if (!app) return;
@@ -137,6 +230,9 @@
     document.body.classList.toggle('rd-on-food', food || sub);
     if (food && !app.querySelector(':scope > .rd-food')) foodToday(app);
     if (sub) foodSub(app);
+    var wo = tab === 'Workout' && !live;
+    document.body.classList.toggle('rd-on-workout', wo);
+    if (wo && !app.querySelector(':scope > .rd-workout')) workoutTab(app);
   }
   var render0 = render;
   render = function () {
@@ -144,6 +240,6 @@
     try { apply(); } catch (e) { console.warn('redesign596', e); }
     return out;
   };
-  window.redesign596 = { apply: apply, backToToday: backToToday, moreWays: moreWays, recipe: recipe };
+  window.redesign596 = { apply: apply, backToToday: backToToday, moreWays: moreWays, recipe: recipe, start: start, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();
