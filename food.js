@@ -103,6 +103,24 @@
     window.buildThemedWeekSlots = buildThemedWeekSlots = function (dates) { var r = bw.apply(this, arguments); try { return oneADay(r, dates); } catch (x) { return r; } };
   }
   window.oneADay5928 = oneADay;
+  // 5.92.9: weeks saved before 5.92.8 can still repeat a dish within a day. Tidy them once per profile,
+  // from today on, after every file has loaded.
+  function tidySaved() {
+    try {
+      if (typeof S === 'undefined' || !S || S.tidy5929 || !(typeof setup596 === 'function' && setup596().completed)) return;
+      var t = today(), changed = false;
+      Object.keys(S.weekPlans || {}).forEach(function (wk) {
+        var w = S.weekPlans[wk]; if (!w || !w.slots) return;
+        var dates = plannerPeriod(wk, 'Week').filter(function (d) { return d >= t; }); if (!dates.length) return;
+        var next = oneADay(w.slots, dates);
+        if (JSON.stringify(next) !== JSON.stringify(w.slots)) { S.weekPlans[wk] = Object.assign({}, w, { slots: next }); changed = true; }
+      });
+      S.tidy5929 = 1; save();
+      if (changed && typeof render === 'function') render();
+    } catch (x) { }
+  }
+  window.tidy5929 = tidySaved;
+  if (document.readyState === 'complete') setTimeout(tidySaved, 0); else window.addEventListener('load', function () { setTimeout(tidySaved, 0); });
   // Days without a saved weekly plan pick each meal by date: give a meal that repeats an earlier one
   // that day the next dish on its list instead.
   if (typeof planned === 'function') {

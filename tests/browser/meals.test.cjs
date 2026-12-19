@@ -24,6 +24,29 @@ run('meals', async (t) => {
   const rep = await page.evaluate(() => { const bad = []; for (let k = 0; k < 56; k++) { const d = new Date('2026-12-14T12:00:00'); d.setDate(d.getDate() + k); const dk = dateKey(d); const ids = mealTypes.map(s => planned(dk, s)?.i).filter(x => x != null); if (new Set(ids).size < ids.length) bad.push(dk); } return bad; });
   assert.deepStrictEqual(rep, [], 'no repeated dish within a day');
 
+  // 5.92.9: a week saved before the fix gets tidied once on the next open, from today on; a logged meal stays.
+  const dup = await page.evaluate(() => {
+    const wk = plannerPeriod(today(), 'Week')[0], w = S.weekPlans[wk], a = addDays518(today(), 1), b = addDays518(today(), 2);
+    w.slots[a + '|Dinner'] = w.slots[a + '|Lunch'];
+    w.slots[b + '|Dinner'] = w.slots[b + '|Lunch'];
+    (S.meals[b] = S.meals[b] || []).push({ items: [], planSlot: b + '|Dinner', time: new Date().toISOString() });
+    delete S.tidy5929; save();
+    return { a, b, lunchA: w.slots[a + '|Lunch'], lunchB: w.slots[b + '|Lunch'] };
+  });
+  await t.open();
+  await page.waitForTimeout(400);
+  const after = await page.evaluate((d) => { const w = S.weekPlans[plannerPeriod(today(), 'Week')[0]]; return { dinA: w.slots[d.a + '|Dinner'], dinB: w.slots[d.b + '|Dinner'], flag: S.tidy5929 }; }, dup);
+  assert(after.flag === 1 && after.dinA !== dup.lunchA, 'saved week tidied: ' + JSON.stringify([dup, after]));
+  assert.strictEqual(after.dinB, dup.lunchB, 'a logged meal is never changed');
+
+  // 5.92.9: food search leads with the everyday version, and plurals work.
+  const top = await page.evaluate(() => { const cat = [
+    { food_code: 1, food_description: 'Egg, chicken, yolk, cooked' }, { food_code: 2, food_description: 'Egg, duck, whole, fresh, raw' },
+    { food_code: 3, food_description: 'Egg, chicken, whole, cooked, fried' }, { food_code: 4, food_description: 'Fish, salmon, native, eggs, raw' },
+    { food_code: 5, food_description: 'Grains, rice, wild, cooked' }, { food_code: 6, food_description: 'Grains, rice, white, long-grain, regular, cooked' }];
+    return { egg: cnfRank5921('egg', cat)[0].food_code, eggs: cnfRank5921('eggs', cat)[0].food_code, rice: cnfRank5921('rice', cat)[0].food_code, wild: cnfRank5921('wild rice', cat)[0].food_code, duck: cnfRank5921('duck egg', cat)[0].food_code }; });
+  assert.deepStrictEqual(top, { egg: 3, eggs: 3, rice: 6, wild: 5, duck: 2 });
+
   // One cost scale: the recipe tag matches the calendar's $ for the same meal.
   const tier = await page.evaluate(() => { tab = 'Planner'; const p = planned(today(), 'Lunch'); openRecipeDetail(p.i, false); return costTier516(recipeCost516(p.r, activeMeal())); });
   await page.waitForTimeout(300);
