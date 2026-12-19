@@ -63,21 +63,23 @@
         else x = inner(d, s);
         if (!x || !x.r) { out[d + '|' + s] = x; return; }
         if (d >= today() && !locked(d, s)) {
-          var cap = Math.max(2, Math.ceil(SPAN / Math.max(1, pools[s].length)) + 1);
+          var cap = Math.max(2, Math.ceil(SPAN / Math.max(1, pools[s].length)));
           var bad = function (y) { return recent(s, y.r[1], n, GAP) > 0 || recent(s, y.r[1], n, SPAN) >= cap || day5[y.r[1]]; };
           if (bad(x)) {
             var h = heavy(x.r), r0 = rank(x.r, s), c0 = cost(x.r, s), best = null, bs = -Infinity;
-            var look = function (want) {
+            var look = function (want, spend) {
               pools[s].forEach(function (y) {
                 if (y.r[1] === x.r[1] || bad(y) || heavy(y.r) !== want || rank(y.r, s) < r0) return;
-                if (c0 && cost(y.r, s) > c0 * 1.3 + 1) return;
+                if (c0 && cost(y.r, s) > c0 * spend + spend - .3) return;
                 var v = score(y, s) - 3 * recent(s, y.r[1], n, SPAN);
                 if (v > bs || (v === bs && best && y.i < best.i)) { bs = v; best = y; }
               });
             };
-            look(h);
+            look(h, 1.3);
+            // Nothing at about the same cost: allow up to about twice the cost.
+            if (!best) look(h, 2);
             // The same treat twice in a week with no other treat to offer: the second becomes a regular meal.
-            if (!best && h && recent(s, x.r[1], n, GAP) > 0) look(false);
+            if (!best && h && recent(s, x.r[1], n, GAP) > 0) look(false, 2);
             if (best) x = { r: best.r, i: best.i };
           }
         }
