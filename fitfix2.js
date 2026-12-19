@@ -15,6 +15,10 @@
     flex: [[8, 12], [10, 15]], pain: [[8, 12], [10, 15]]
   };
   const NUM = /^\d+(?:[–-]\d+)?$/;
+  const HIGH594 = /face pull|pull-?apart|prone [tyw] raise|reverse snow angel/i;
+  const SMALL594 = /lateral raise|rear delt|reverse fly|band chest fly|abduct/i;
+  const BW594 = /^(bodyweight squat|chair squat|air squat|glute bridge|single-leg glute bridge|reverse lunge|walking lunge|split squat|step-?up|wall sit)$/i;
+  const LOAD594 = /dumbbell|barbell|kettlebell|goblet|band|cable|machine|smith|weighted/i;
   const ISO = /curl|raise|extension|\bfly\b|flyes?|kickback|pushdown|face pull|calf|shrug|crunch|pull-?apart|abduct|adduct|straightening|wrist|bird dog|dead bug/i;
   const COMPOUND = /squat|deadlift|bench|press|\brow\b|pull-?up|chin-?up|lunge|hip thrust|leg press|pulldown|\bdips?\b|step-?up|thrust|clean|carry|push-?up/i;
   const safe = (f, d) => { try { return f(); } catch (x) { return d; } };
@@ -54,7 +58,12 @@
         const g = RANGES[goalKey()], c = coach(), L = level();
         const rs = safe(() => effectiveGymRestrictions(trainingEquipment()), []);
         const used = new Set(res.map((r) => String(r).split('|')[0]));
-        return res.map((row) => {
+        // 5.94.0 one version of a move per session: a seated or lying copy of a move already
+        // in the list (added by a body-area limit or a time filler) is dropped
+        const fam = (n) => String(n).toLowerCase().replace(/^(seated|lying|standing|machine)\s+/, '');
+        const seen = new Set();
+        const list = res.filter((r) => { const p = String(r).split('|'); if (p.length < 3 || !/^\d/.test(p[2])) return true; const f = fam(p[0]); if (seen.has(f)) return false; seen.add(f); return true; });
+        return list.map((row) => {
           const p = String(row).split('|'); if (p.length < 3) return row;
           const swapped = gymSwap(p[0], used, rs);
           if (swapped !== p[0]) { used.add(swapped); p[0] = swapped; }
@@ -65,6 +74,11 @@
           if (L === 'beginner') rg = [Math.max(rg[0], 8), Math.max(rg[1], 12)];
           else if (L === 'some' && main) rg = [Math.max(rg[0], 5), Math.max(rg[1], 8)];
           if (iso || !main) rg = [Math.max(rg[0], 8), Math.max(rg[1], 12)];
+          // 5.94.0 small shoulder and upper-back moves work best with lighter weight and more reps,
+          // and an unloaded squat or bridge is too easy at 8–12
+          if (HIGH594.test(p[0])) rg = [Math.max(rg[0], 15), Math.max(rg[1], 20)];
+          else if (SMALL594.test(p[0])) rg = [Math.max(rg[0], 12), Math.max(rg[1], 15)];
+          else if (BW594.test(p[0]) && !LOAD594.test(p[0])) rg = L === 'beginner' ? [Math.max(rg[0], 12), Math.max(rg[1], 15)] : [Math.max(rg[0], 15), Math.max(rg[1], 20)];
           p[2] = rg[0] + '–' + rg[1];
           return p.join('|');
         });

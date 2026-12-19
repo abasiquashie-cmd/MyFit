@@ -39,7 +39,7 @@ assert.deepEqual(rank('zzz',names),[],'no match, no results');
 assert.equal(rank('banana',names).length,4,'ranking keeps every match');
 
 // 2. Units: lifting and body weight are pounds everywhere in the app, so tips are too.
-assert.ok(feat.includes('Add 5 lb next time.')&&!feat.includes('2.5 kg'),'progression cue in pounds');
+assert.ok(/Add ' \+ step \+ ' lb next time\./.test(feat)&&!feat.includes('2.5 kg'),'progression cue in pounds (5.94.0: the step follows the lift)');
 assert.ok(app.includes('Weight bounces 2 to 4 lb a day')&&!/Weight bounces 1 to 2 kg/.test(app),'weigh-in tip in pounds');
 
 console.log('ok: 5.92.1 search ranking and pound units');
