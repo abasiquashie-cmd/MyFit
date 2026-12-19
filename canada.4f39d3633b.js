@@ -27,7 +27,7 @@
     ['ginger beef', 260, 12, 30, 10, 250, 250, 'ginger beef|crispy ginger beef|calgary ginger beef'],
     ['fish and chips', 230, 10.5, 22.9, 10.9, 350, 350, 'fish and chips|fish & chips|fish n chips'],
     ['jiggs dinner', 127, 4.8, 13.7, 6, 450, 450, "jiggs dinner|jigg's dinner|jiggs|boiled dinner|cooked dinner"],
-    ['salt beef', 251, 18.9, 1, 10.6, 100, 120, 'salt beef|corned beef'],
+    ['salt beef', 251, 18.2, 0.5, 19, 100, 120, 'salt beef|corned beef'],
     ['caesar salad', 157, 4.7, 6.1, 13.2, 200, 200, 'caesar salad|caesar'],
     ['chili', 112, 5.7, 11.9, 5.5, 300, 300, 'chili|chili con carne|beef chili|chilli'],
     ['kraft dinner', 164, 6.7, 23.1, 5, 300, 300, 'kraft dinner|kd|boxed mac and cheese'],
