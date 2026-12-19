@@ -78,3 +78,11 @@ body.rd-on-food #recordDate, body.rd-on-food .lu-banner { display: none !importa
 /* Food sub-pages: the old title, tabs and coach line give way to the shared header */
 #app > .rd-hide { display: none !important; }
 #app #rdWays button[onclick="foodStart('barcode')"] { display: none; }
+
+/* Banner header: the tab's photo with the title and date on its empty left side */
+#app .rd-hero { display: block; min-height: 150px; border-radius: 22px; border: 1px solid var(--rd-line); background-color: #12201a; background-size: cover; background-position: right center; padding: 22px 20px; margin: 2px 0 14px; position: relative; overflow: hidden; }
+#app .rd-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,22,17,.92) 0%, rgba(12,22,17,.7) 38%, rgba(12,22,17,0) 62%); }
+#app .rd-hero > div { position: relative; display: flex; flex-direction: column; gap: 8px; }
+#app .rd-hero h1 { font-size: 46px; }
+#app .rd-hero .rd-date { color: #d5e3d9; padding: 0; }
+#app #rdWays details:not([open]) { display: none; }

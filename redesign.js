@@ -18,8 +18,12 @@
   };
 
   /* ---------- shared pieces ---------- */
+  // A tab with a banner photo gets its title and date on the photo; the others get a plain title line.
+  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Planner: 'img/hdr-planner.5308fb709c.webp', Profile: 'img/hdr-profile.4dfc2e419c.webp' };
   function head(title, extra) {
-    return '<div class="rd-head"><h1>' + E(title) + '</h1>' + (extra || '<span class="rd-date">' + E(nice(today())) + '</span>') + '</div>';
+    var img = BANNER[title], side = extra || '<span class="rd-date">' + E(nice(today())) + '</span>';
+    if (img) return '<div class="rd-head rd-hero" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
+    return '<div class="rd-head"><h1>' + E(title) + '</h1>' + side + '</div>';
   }
   function past() {
     var d = safe(function () { return day(); }, today());
