@@ -175,3 +175,55 @@ body.rd-on-coach #app > :not(.rd) { display: none !important; }
 #app #rdCP-review > details > summary, #app #rdCP-program > details > summary, #app #rdCP-progress > details > summary { display: none !important; }
 #app .rd-coach .rd-pair { margin: 0 0 12px; }
 #app .rd-coach-top img[hidden] { display: none; }
+
+/* ---------- Planner ---------- */
+body.rd-on-planner #app > :not(.rd) { display: none !important; }
+#app .rd-head .rd-gear { background: none; border: 0; color: var(--rd-accent); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer; }
+#app .rd-gear svg { width: 26px; height: 26px; }
+#app .rd-week-top { display: flex; align-items: center; gap: 6px; }
+#app .rd-week-top b { font-size: 19px; color: #fff; }
+#app .rd-arrow { background: none; border: 0; color: var(--rd-accent); font-size: 28px; line-height: 1; width: 32px; height: 40px; padding: 0; cursor: pointer; }
+#app .rd-week-top .rd-mini { margin-left: auto; }
+#app .rd-mini { display: inline-flex; background: var(--rd-ink); border: 1px solid var(--rd-line); border-radius: 12px; padding: 3px; }
+#app .rd-mini button { background: none; border: 0; color: var(--rd-muted); font: 700 14px system-ui; padding: 7px 12px; border-radius: 9px; min-height: 0; cursor: pointer; }
+#app .rd-mini button.on { background: var(--rd-tile); color: var(--rd-text); }
+#app .rd-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+#app .rd-days[hidden], #app #rdMonth[hidden] { display: none; }
+#app .rd-day { background: none; border: 0; border-radius: 14px; color: var(--rd-text); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 4px; min-height: 0; cursor: pointer; }
+#app .rd-day small { color: var(--rd-muted); font-weight: 700; font-size: 13px; }
+#app .rd-day b { font-size: 19px; }
+#app .rd-day i { font-style: normal; color: var(--rd-accent); height: 14px; line-height: 14px; font-size: 14px; }
+#app .rd-day.today b { color: var(--rd-accent); }
+#app .rd-day.on { background: var(--rd-accent); }
+#app .rd-day.on small, #app .rd-day.on b, #app .rd-day.on i { color: var(--rd-ink); }
+#app #rdMonth { margin-top: 10px; }
+#app #rdMonth > details > summary { display: none; }
+#app #rdMonth > details { margin: 0 !important; border: 0 !important; background: none !important; padding: 0 !important; }
+#app .rd-budget { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+#app .rd-budget b { display: block; font-size: 17px; color: #fff; }
+#app .rd-budget small { display: block; color: var(--rd-muted); font-size: 14px; margin: 2px 0 8px; }
+#app .rd-budget .rd-ico svg { width: 28px; height: 28px; color: var(--rd-accent); }
+#app .rd-bbar { display: block; height: 7px; border-radius: 7px; background: #2b3a33; overflow: hidden; }
+#app .rd-bbar em { display: block; height: 100%; background: var(--rd-accent); border-radius: 7px; }
+#app .rd-budget .rd-secondary { min-height: 48px; padding: 0 14px; }
+#app #rdMeals .meals517 { display: grid; gap: 10px; }
+#app #rdMeals details.meal517 { margin: 0 !important; background: var(--rd-card) !important; border: 1px solid var(--rd-line) !important; border-radius: 18px !important; padding: 0 !important; overflow: hidden; }
+#app #rdMeals details.meal517 > summary { display: grid !important; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 12px !important; list-style: none; cursor: pointer; }
+#app #rdMeals details.meal517 > summary::-webkit-details-marker { display: none; }
+#app #rdMeals details.meal517 > summary::after { display: none !important; }
+#app #rdMeals summary img { width: 64px !important; height: 64px !important; border-radius: 12px; object-fit: cover; margin: 0 !important; }
+#app #rdMeals summary small { color: var(--rd-accent); font-weight: 800; font-size: 12px; letter-spacing: .5px; text-transform: uppercase; display: block; }
+#app #rdMeals summary b { color: #fff; font-size: 17px; line-height: 1.25; display: block; }
+#app #rdMeals .tier517 { color: var(--rd-muted); font-size: 13px; }
+#app .rd-mstate { color: var(--rd-accent); font-weight: 700; font-size: 14px; }
+#app .rd-swap { min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--rd-tile); border: 1px solid var(--rd-line); color: var(--rd-text); font: 700 14px system-ui; }
+#app #rdMeals .planner-meal-actions { padding: 0 12px 12px; }
+#app .rd-plsub { margin-bottom: 8px; }
+body.rd-on-plsub #app > h2.lu-banner, body.rd-on-plsub #app > .seg517 { display: none !important; }
+#app .rd-hero > div:has(> .rd-gear) { align-items: flex-start; }
+#app .rd-hero .rd-gear { margin-left: -8px; }
+#app .rd-week-top b { white-space: nowrap; font-size: 17px; }
+#app .rd-week-top .rd-mini button { padding: 6px 10px; }
+#app #rdMeals .tier517 { display: none; }
+#app #rdMeals details.meal517 > summary { grid-template-columns: 64px 1fr auto; }
+#app .rd-day.on small, #app .rd-day.on b, #app .rd-day.on i { color: var(--rd-ink) !important; opacity: 1 !important; }
