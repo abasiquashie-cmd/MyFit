@@ -299,7 +299,7 @@
     fold('balance', 'Cardio, stretch and strength', 'This week\u2019s balance', q('section.c537'));
     fold('week', 'This week', 'Days trained so far', q('.week522'));
     fold('more', 'Schedule, recovery and check-in', 'Coach notes and your daily check-in', (function () { var m = q('details.more522'); if (!m) return null; var dv = document.createElement('div'); while (m.childNodes.length > 1) dv.appendChild(m.childNodes[1]); return dv.childNodes.length ? dv : null; })());
-    fold('setup', 'How do you want to use MyFit?', 'Coach-led or self-serve, food and training', q('section.ask543'));
+    fold('setup', 'How much coaching do you want?', 'Full coach, Partial or On my own', q('section.ask543'));
   }
   function fullPlan() {
     var slot = document.getElementById('rdPlan'); if (!slot) return;
