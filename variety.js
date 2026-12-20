@@ -54,6 +54,17 @@
       if (!(k in scoreCache)) { try { scoreCache[k] = nutritionScore(x.r, totals(recipeItems(x.r, slot, true)), slot); } catch (e) { scoreCache[k] = 0; } }
       return scoreCache[k];
     }
+    // 6.3.0 the same main protein not at lunch or dinner on back-to-back days (Variety: two days, and not twice in a day)
+    var famDay = {}, span = prefs().style === 'Variety' ? 2 : 1;
+    function fam(r) { try { var f = protein516(r); return f === 'other' ? null : f; } catch (e) { return null; } }
+    function sim(y, s, n) {
+      if (s !== 'Lunch' && s !== 'Dinner') return false;
+      var f = fam(y.r); if (!f) return false;
+      for (var k = 1; k <= span; k++) if ((famDay[n - k] || []).indexOf(f) >= 0) return true;
+      return span > 1 && (famDay[n] || []).indexOf(f) >= 0;
+    }
+    var kcCache = {};
+    function kcal(x, slot) { var k = slot + x.i; if (!(k in kcCache)) { try { kcCache[k] = totals(recipeItems(x.r, slot, true))[0]; } catch (e) { kcCache[k] = 0; } } return kcCache[k]; }
     function recent(s, name, n, days) { return (uses[s][name] || []).filter(function (m) { return m < n && n - m < days; }).length; }
     for (var n = start; n < start + 7; n++) {
       var d = key(n), day5 = {};
@@ -64,7 +75,14 @@
         if (!x || !x.r) { out[d + '|' + s] = x; return; }
         if (d >= today() && !locked(d, s)) {
           var cap = Math.max(2, Math.ceil(SPAN / Math.max(1, pools[s].length)));
-          var bad = function (y) { return recent(s, y.r[1], n, GAP) > 0 || recent(s, y.r[1], n, SPAN) >= cap || day5[y.r[1]]; };
+          var bad0 = function (y) { return recent(s, y.r[1], n, GAP) > 0 || recent(s, y.r[1], n, SPAN) >= cap || day5[y.r[1]]; };
+          // A swap made only to change the protein is no bigger than the meal it replaces, and not much smaller.
+          var strict = true, k0 = kcal(x, s), bad = function (y) {
+            if (bad0(y)) return true;
+            if (!strict || y === x) return strict && sim(y, s, n);
+            if (sim(y, s, n)) return true;
+            var ky = kcal(y, s); return !bad0(x) && k0 > 0 && (ky > k0 + 15 || ky < k0 * 0.85);
+          };
           if (bad(x)) {
             var h = heavy(x.r), r0 = rank(x.r, s), c0 = cost(x.r, s), best = null, bs = -Infinity;
             var look = function (want, spend) {
@@ -80,12 +98,15 @@
             if (!best) look(h, 2);
             // The same treat twice in a week with no other treat to offer: the second becomes a regular meal.
             if (!best && h && recent(s, x.r[1], n, GAP) > 0) look(false, 2);
+            // Nothing with a different protein: only the repeat rules count.
+            if (!best && bad0(x)) { strict = false; look(h, 1.3); if (!best) look(h, 2); }
             if (best) x = { r: best.r, i: best.i };
           }
         }
         out[d + '|' + s] = x;
         (uses[s][x.r[1]] = uses[s][x.r[1]] || []).push(n);
         day5[x.r[1]] = 1;
+        if ((s === 'Lunch' || s === 'Dinner') && fam(x.r)) (famDay[n] = famDay[n] || []).push(fam(x.r));
       });
     }
     return out;

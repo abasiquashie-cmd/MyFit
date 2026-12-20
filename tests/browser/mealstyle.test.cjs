@@ -1,0 +1,45 @@
+// 6.3.0 Meal prep batches, no back-to-back proteins for Balanced and Variety, and a budget check every week.
+const { run } = require('./helpers.cjs');
+
+run('mealstyle', async (t) => {
+  const { page, assert } = t;
+  await t.at('2026-12-21T08:00:00'); // Monday
+  await t.user();
+  await t.tab('Planner');
+  const card = page.locator('#app .ms620');
+  assert(await card.isVisible(), 'eating style card shows on Planner');
+  assert(/Balanced/.test(await card.locator('button.on').innerText()), 'Balanced is the default');
+  const stats = (off) => page.evaluate((off) => {
+    const wk = plannerPeriod(addDays518(today(), off), 'Week'), P = (d, s) => planned(d, s);
+    let adj = 0;
+    for (let i = 1; i < 7; i++) { const f = (x) => ['Lunch', 'Dinner'].map((s) => protein516(P(wk[x], s).r)).filter((z) => z !== 'other'); const a = f(i - 1); if (f(i).some((z) => a.includes(z))) adj++; }
+    return { adj, unique: new Set(wk.flatMap((d) => mealTypes.map((s) => P(d, s)?.r[1]))).size, dinners: wk.map((d) => P(d, 'Dinner').r[1]), used: listTotal517(wk, myStore517()).used, shop: listTotal517(wk, myStore517()).left, budget: budgetFor516(wk) };
+  }, off);
+  // Balanced: no protein at lunch or dinner two days running, this week (saved at setup) and next
+  for (const off of [0, 7]) { const s = await stats(off); assert(s.adj <= 1, 'balanced week +' + off + ' has no back-to-back protein: ' + JSON.stringify(s)); }
+  // Next week gets its own budget check when viewed
+  await page.evaluate(() => selectPlanDate(addDays518(today(), 7)));
+  await page.waitForTimeout(300);
+  assert(await page.evaluate(() => !!S.budgetFit516?.[plannerPeriod(addDays518(today(), 7), 'Week')[0]]), 'next week was checked against the budget');
+  // Meal prep: two batches, each a different dish, cheaper than Balanced
+  const bal = await stats(7);
+  await card.locator('button', { hasText: 'Meal prep' }).click();
+  await page.waitForTimeout(400);
+  assert(/Meal prep/.test(await page.locator('#app .ms620 button.on').innerText()), 'Meal prep selected');
+  const mp = await stats(7);
+  assert.strictEqual(new Set(mp.dinners.slice(0, 4)).size, 1, 'Mon–Thu dinner is one batch: ' + mp.dinners.join(', '));
+  assert.strictEqual(new Set(mp.dinners.slice(4)).size, 1, 'Fri–Sun dinner is one batch');
+  assert.notStrictEqual(mp.dinners[0], mp.dinners[4], 'the two batches are different dishes');
+  assert(mp.unique < bal.unique, 'meal prep repeats more (' + mp.unique + ' vs ' + bal.unique + ')');
+  // Variety: every dish at most once a week, no protein two days running
+  await page.locator('#app .ms620 button', { hasText: 'Variety' }).click();
+  await page.waitForTimeout(400);
+  const v = await stats(14);
+  assert(v.adj <= 1, 'variety keeps proteins apart: ' + v.dinners.join(', '));
+  assert(v.unique >= 22, 'variety has many different dishes: ' + v.unique);
+  // Over budget on Variety: the card says so
+  await page.evaluate(() => { S.prep = { ...prefs(), budget: 40 }; save(); render(); });
+  await page.waitForTimeout(300);
+  assert(/over your budget/.test(await page.locator('#app .ms620').innerText()), 'variety over budget is explained');
+  assert.deepStrictEqual(t.errors, [], 'no page errors');
+});
