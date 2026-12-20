@@ -163,6 +163,10 @@
       (d.photo ? '<img src="' + E(d.photo) + '" alt="' + E(d.rows[0][0]) + '" loading="lazy">' : '') + '</div>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.start()">' + (d.lift || d.mx ? 'Start workout' : 'See this week') + '</button>' +
       (d.lift && !busy ? '<button class="rd-secondary" onclick="busy522(true);dashboardStart()">20-min option</button>' : '') + '</div></section>';
+    var mn = safe(function () { return mine ? null : c537._t.mixNote(); }, null);
+    if (mn) h += '<section class="rd-card rd-mix"><p>' + E(mn.text) + '</p><div class="rd-mix-btns">' +
+      (mn.canLift ? '<button class="rd-secondary" onclick="redesign596.allLift()">More strength, less cardio</button>' : '') +
+      '<button class="rd-link" onclick="c537.plan()">Weekly mix \u203a</button></div></section>';
     if (d.lift) {
       h += '<h2 class="rd-h2 rd-gap">Session plan</h2>' +
         '<button class="rd-card rd-step" onclick="redesign596.tool(\'warm\')"><span class="rd-step-ico">' + ICON.fire + '</span><b>Warm-up</b><small>' + d.wm + ' min</small>›</button>' +
@@ -552,6 +556,7 @@
     try { apply(); } catch (e) { console.warn('redesign596', e); }
     return out;
   };
-  window.redesign596 = { apply: apply, backToToday: backToToday, moreWays: moreWays, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+  window.redesign596 = {
+    allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, moreWays: moreWays, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();
