@@ -247,3 +247,7 @@ body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 #app .ph524 .lu-wcard { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 22px !important; }
 #app .ph524 .entry560 { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 18px !important; }
 #app .rd-budget small.rd-shop { margin: 8px 0 0; font-size: 13px; }
+
+/* 6.8.1 how the days chosen were split */
+#app .rd-mix p { margin: 0 0 10px; color: #cfe6cf; line-height: 1.45; }
+#app .rd-mix-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

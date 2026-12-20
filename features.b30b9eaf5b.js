@@ -711,13 +711,15 @@ function weekPlan(){
  var restIdx=-1;for(i=6;i>=0;i--)if(base[i]==="rest"){restIdx=i;break}
  if(restIdx<0&&free.length)restIdx=free[free.length-1];
  var cand=free.filter(function(x){return x!==restIdx});
- var nC=Math.max(1,Math.min(5,Math.round(tg.cardio/30))),len=Math.max(10,Math.min(60,Math.round(tg.cardio/nC/5)*5));
+ /* 6.8.1 workout days (strength + cardio) match the days the person chose; cardio that doesn't fit becomes finishers */
+ var nW=Math.max(1,Math.min(5,Math.round(tg.cardio/30))),len=Math.max(10,Math.min(60,Math.round(tg.cardio/nW/5)*5));
+ var dChose=+(S.profile&&S.profile.days)||0,nC=dChose?Math.max(0,Math.min(nW,dChose-lifts.length)):nW;
  var likes=activeLikes(),cardioDays=[],fin=[];
  var full=Math.min(nC,cand.length);
  for(i=0;i<full;i++)cardioDays.push(cand[Math.round(i*(cand.length-1)/Math.max(1,full-1))]);
  cardioDays=cardioDays.filter(function(x,k,a){return a.indexOf(x)===k});
  while(cardioDays.length<full){for(var q=0;q<cand.length&&cardioDays.length<full;q++)if(cardioDays.indexOf(cand[q])<0)cardioDays.push(cand[q])}
- var extra=nC-cardioDays.length;
+ var extra=Math.min(lifts.length,nW-cardioDays.length);
  for(i=lifts.length-1;i>=0&&fin.length<extra;i-=2)fin.push(lifts[i]);
  for(i=lifts.length-1;i>=0&&fin.length<extra;i--)if(fin.indexOf(lifts[i])<0)fin.push(lifts[i]);
  var finMin=15,sessions=0,intervalDone=false;
@@ -733,7 +735,7 @@ function weekPlan(){
   out.push(d)}
  var sc=0;out.forEach(function(d){if(d.main==="M"||d.restFlow){d.st=d.restFlow?{id:restFlow(),min:tg.stretchMin}:{id:d.flow,min:d.min};sc++}});
  out.forEach(function(d){if(sc<tg.stretchDays&&(d.main==="S"||d.main==="C")){d.cool={id:d.main==="S"?coolFor(d.base):"cool_run",min:5};sc++}});
- return{plan:out,tg:tg}}
+ return{plan:out,tg:tg,chose:dChose}}
 /* 5.94.0 every muscle at least twice a week: the lift days that remain get a split made for that many days,
    spread across the week, instead of dropping the last day of a longer split */
 var SPLIT594={1:["full"],2:["full","full"],3:["full","full","full"],4:["lower","upper","posterior","upper"],5:["lower","push","pull","posterior","upper"]};
@@ -801,12 +803,20 @@ function todayItem(wp){var d=wp.plan[dow(TD())];if(!d)return"";var h="";
  if(d.st)h+='<div class="row537"><button class="b537 alt" onclick="c537.stretch(\''+d.st.id+'\')">🧘 '+E(SRM[d.st.id][1])+' · '+routineMin(SRM[d.st.id])+' min</button></div>';
  if(d.main==="S"){h+='<div class="row537"><button class="b537 alt" onclick="c537.stretch(\'warm_lift\')">Warm-up 5 min</button>'+(d.cool?'<button class="b537 alt" onclick="c537.stretch(\''+d.cool.id+'\')">Cool-down 5 min</button>':"")+'</div>';if(d.fin)h+='<small>Finisher: '+d.fin+' min '+E(CMAP[d.finAct][1])+'</small>'}
  return h}
-function weekSection(){var wp=weekPlan(),tg=wp.tg,ti=dow(TD());
+/* 6.8.1 say how the days chosen were split, and why */
+function mixNote(){var wp=weekPlan(),tg=wp.tg;if(tg.off||!wp.chose)return null;
+ var ns=0,nc=0,nf=0;wp.plan.forEach(function(d){if(d.main==="S"){ns++;if(d.fin)nf++}else if(d.main==="C")nc++});
+ var t="You chose "+wp.chose+" days: "+ns+" strength"+(nc?" and "+nc+" cardio":"")+".";
+ if(nc)t+=" Your goal ("+goalNames()+") works best with cardio in the mix.";
+ if(nf)t+=" "+(nf===ns?(ns===1?"Your strength day ends":"Each strength day ends"):nf===1?"One strength day ends":"Some strength days end")+" with 15 minutes of cardio.";
+ t+=" Other days are rest or optional stretching.";
+ return{text:t,strength:ns,cardio:nc,chose:wp.chose,canLift:nc>0&&(T().mix||"balanced")!=="strength"}}
+function weekSection(){var wp=weekPlan(),tg=wp.tg,ti=dow(TD()),mn=mixNote();
  if(tg.off)return'<section class="c537 c537inj"><h3>Training mix</h3><small>You kept your current plan.</small><div class="row537"><button class="b537 alt" onclick="c537.plan()">My training plan</button></div></section>';
  var rows=wp.plan.map(function(d){var tags=d.main==="R"?(d.st?tag("M"):""):tag(d.main);if(d.main==="S"&&d.fin)tags+=tag("C");if(d.cool)tags+=tag("M");
   var sub=d.main==="S"?(d.min?d.min+" min":"")+(d.fin?" + "+d.fin+" min "+CMAP[d.finAct][1].toLowerCase():""):d.main==="C"?d.min+" min":d.main==="M"?d.min+" min":d.st?routineMin(SRM[d.st.id])+" min gentle":"Full rest";
   return'<div class="d537'+(d.i===ti?" now":"")+'"><span class="n">'+DN[d.i]+'</span><div><b>'+E(d.title)+'</b><small>'+tags+E(sub)+'</small></div></div>'}).join("");
- return'<section class="c537 c537inj"><div class="r sb"><h3>This week · '+E(goalNames())+'</h3><small>Week '+tg.week+(tg.deload?" · easy week":tg.ease?" · eased":"")+'</small></div>'+rows+todayItem(wp)+'<div class="row537"><button class="b537 alt" onclick="c537.cardio()">Cardio ideas</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div><div class="row537"><button class="b537 alt" onclick="c537.plan()">My training plan</button></div>'+sugBlock()+'</section>'}
+ return'<section class="c537 c537inj"><div class="r sb"><h3>This week · '+E(goalNames())+'</h3><small>Week '+tg.week+(tg.deload?" · easy week":tg.ease?" · eased":"")+'</small></div>'+(mn?'<small class="mix681">'+E(mn.text)+'</small>':'')+rows+todayItem(wp)+'<div class="row537"><button class="b537 alt" onclick="c537.cardio()">Cardio ideas</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div><div class="row537"><button class="b537 alt" onclick="c537.plan()">My training plan</button></div>'+sugBlock()+'</section>'}
 function inject(){
  css();var app=document.getElementById("app");if(!app)return;
  [].forEach.call(app.querySelectorAll(".c537inj"),function(n){n.remove()});
@@ -925,7 +935,7 @@ window.c537={
  apply:applySug,dismiss:dismissSug,
  photos:showPhotos,
  demo:function(){var b=document.getElementById("dm537");if(!b)return;b.hidden=!b.hidden;if(sr&&sr.run&&!b.hidden)stPause()},
- _t:{targets:targets,weekPlan:weekPlan,weekStats:weekStats,suggestion:suggestion}};
+ _t:{targets:targets,mixNote:mixNote,weekPlan:weekPlan,weekStats:weekStats,suggestion:suggestion}};
 window.c537.minusSafe=0;
 var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=null;return _cs.apply(this,arguments)};
 })();
