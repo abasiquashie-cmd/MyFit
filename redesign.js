@@ -440,6 +440,7 @@
       (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:#f0b66e' : '') + '"></em></i>' : '') +
       (shop > cost + 5 ? '<small class="rd-shop">' + money(shop) + ' at the store \u00b7 oil, spices and staples last past this week</small>' : '') + '</div>' +
       '<button class="rd-secondary" onclick="openPlannerSection517(\'Groceries\')">Grocery list</button></section>' +
+      (window.mealstyle620 ? safe(function () { return mealstyle620.card(cost, bud); }, '') : '') +
       '<div class="rd-row-head"><h2 class="rd-h2">' + E(nice(d)) + '</h2><button class="rd-link" onclick="plannerRange=\'Week\';render();scrollTo(0,0)">Whole week ›</button></div>' +
       '<div id="rdMeals"></div>' +
       '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list" id="rdPlMore">' +
