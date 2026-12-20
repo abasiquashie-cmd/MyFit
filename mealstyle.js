@@ -89,16 +89,20 @@
     }
     var free = [];
     days.forEach(function (d) { LD.forEach(function (s) { if ((d + '|' + s) in slots && !own(d, s)) free.push([d, s]); }); });
+    // A trade only goes ahead if both days stay within 6% of the calorie target (or no further off than before).
+    var T = safe(function () { return targets()[0]; }, 2000) || 2000, MT = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+    function dayK(d) { return MT.reduce(function (k, m) { var i = slots[d + '|' + m]; return k + (i != null && recipes[i] ? kc(i, m) : 0); }, 0); }
+    function ok(d, before) { var dev = Math.abs(dayK(d) - T); return dev <= Math.max(Math.abs(before - T), 0.06 * T); }
     var now = bad(), moved = 0;
     for (var pass = 0; pass < 4 && now > 0; pass++) {
       for (var a = 0; a < free.length && now > 0; a++) for (var b = a + 1; b < free.length && now > 0; b++) {
         if (free[a][1] !== free[b][1]) continue;
         var ka = free[a][0] + '|' + free[a][1], kb = free[b][0] + '|' + free[b][1], t = slots[ka];
-        // Only dishes of about the same size trade days, so each day's calories stay on target.
-        if (Math.abs(kc(slots[ka], free[a][1]) - kc(slots[kb], free[b][1])) > 40) continue;
+        
+        var ba = dayK(free[a][0]), bb = dayK(free[b][0]);
         slots[ka] = slots[kb]; slots[kb] = t;
         var v = bad();
-        if (v < now) { now = v; moved++; } else { slots[kb] = slots[ka]; slots[ka] = t; }
+        if (v < now && ok(free[a][0], ba) && ok(free[b][0], bb)) { now = v; moved++; } else { slots[kb] = slots[ka]; slots[ka] = t; }
       }
     }
     if (moved) { S.weekPlans = Object.assign({}, S.weekPlans); S.weekPlans[ws] = Object.assign({}, w, { slots: slots }); }
