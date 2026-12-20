@@ -108,8 +108,50 @@
         day5[x.r[1]] = 1;
         if ((s === 'Lunch' || s === 'Dinner') && fam(x.r)) (famDay[n] = famDay[n] || []).push(fam(x.r));
       });
+      if (d >= today()) fitDay(n, d, day5);
     }
     return out;
+
+    // 6.7.1 Each meal is picked on its own, so on a small plan a day of dishes that cannot shrink enough
+    // could run 10% or more over. When the day is more than 7% off target, swap the one meal that brings it
+    // closest, keeping the same rules: same meal, repeat gaps, no repeat in the day, protein spacing, treat or not,
+    // the person's ranking and about the same cost. Logged, picked and swapped meals are never changed.
+    function fitDay(n, d, day5) {
+      var T = 0; try { T = targets()[0]; } catch (e) { }
+      if (!(T > 0)) return;
+      var tot = function () { return SLOTS.reduce(function (a, s) { var x = out[d + '|' + s]; return a + (x && x.r ? kcal(x, s) : 0); }, 0); };
+      var now = tot();
+      if (Math.abs(now - T) <= 0.07 * T) return;
+      var best = null, bestDev = Math.abs(now - T);
+      SLOTS.forEach(function (s) {
+        var x = out[d + '|' + s]; if (!x || !x.r || locked(d, s)) return;
+        var kx = kcal(x, s), h = heavy(x.r), r0 = rank(x.r, s), c0 = cost(x.r, s), fx = fam(x.r);
+        var cap = Math.max(2, Math.ceil(SPAN / Math.max(1, pools[s].length)));
+        pools[s].forEach(function (y) {
+          if (y.r[1] === x.r[1] || day5[y.r[1]] || heavy(y.r) !== h || rank(y.r, s) < r0) return;
+          if (recent(s, y.r[1], n, GAP) > 0 || recent(s, y.r[1], n, SPAN) >= cap) return;
+          if (c0 && cost(y.r, s) > c0 * 1.3 + 1) return;
+          if (s === 'Lunch' || s === 'Dinner') {
+            var f = fam(y.r);
+            if (f && f !== fx) for (var k = 1; k <= span; k++) if ((famDay[n - k] || []).indexOf(f) >= 0) return;
+          }
+          var dev = Math.abs(now - kx + kcal(y, s) - T);
+          if (dev < bestDev - 0.01 * T || (best && dev === bestDev && y.i < best.y.i)) { bestDev = dev; best = { s: s, x: x, y: y }; }
+        });
+      });
+      if (!best) return;
+      var s = best.s, old = best.x.r[1], u = uses[s][old] || [], p = u.lastIndexOf(n);
+      if (p >= 0) u.splice(p, 1);
+      out[d + '|' + s] = { r: best.y.r, i: best.y.i };
+      (uses[s][best.y.r[1]] = uses[s][best.y.r[1]] || []).push(n);
+      delete day5[old]; day5[best.y.r[1]] = 1;
+      if (s === 'Lunch' || s === 'Dinner') {
+        var fd = famDay[n] || [], fo = fam(best.x.r), fi = fo ? fd.indexOf(fo) : -1;
+        if (fi >= 0) fd.splice(fi, 1);
+        if (fam(best.y.r)) fd.push(fam(best.y.r));
+        famDay[n] = fd;
+      }
+    }
   }
 
   /* Weeks from the current one up to the one asked for, each built on the ones before. */
