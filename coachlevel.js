@@ -71,7 +71,7 @@
       h += '<h3>Workouts</h3>' + seg('wk', x.wk) + '<h3>Meals</h3>' + seg('food', x.food);
     }
     if (x.wk) h += '<button class="wide" onclick="closeSheet517();window.monthplan650?monthplan650.open():openMainTab(\'Workout\')">Plan my workouts</button>';
-    if (x.food) h += '<button class="wide" onclick="closeSheet517();openMainTab(\'Food\')">Plan my meals</button>';
+    if (x.food) h += '<button class="wide" onclick="closeSheet517();window.mealmonth660?mealmonth660.open():openMainTab(\'Food\')">Plan my meals</button>';
     h += '<p class="cl630-note">Switching never deletes anything. Your coach\u2019s plan comes back as it was if you switch back.</p>' +
       '<button class="wide alt" onclick="closeSheet517()">Close</button></div>';
     safe(function () { sheet517(h); });
