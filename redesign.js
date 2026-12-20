@@ -444,8 +444,10 @@
       '<div class="rd-days" id="rdDays"' + (plMonth ? ' hidden' : '') + '>' + days + '</div><div id="rdMonth"' + (plMonth ? '' : ' hidden') + '></div></section>' +
       '<section class="rd-card rd-budget"><span class="rd-ico">' + ICON.cart + '</span><div><b>Food this week</b><small>About ' + money(cost) + ' of food' + (bud > 0 ? ' \u00b7 budget ' + money(bud) : '') + (over ? ' \u00b7 over' : '') + '</small>' +
       (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:#f0b66e' : '') + '"></em></i>' : '') +
-      (shop > cost + 5 ? '<small class="rd-shop">' + money(shop) + ' at the store \u00b7 oil, spices and staples last past this week</small>' : '') + '</div>' +
-      '<button class="rd-secondary" onclick="openPlannerSection517(\'Groceries\')">Grocery list</button></section>' +
+      (shop > cost + 5 ? '<small class="rd-shop">' + money(shop) + ' at the store \u00b7 oil, spices and staples last past this week</small>' : '') +
+      '</div>' +
+      '<button class="rd-secondary" onclick="openPlannerSection517(\'Groceries\')">Grocery list</button>' +
+      (over ? safe(function () { var n = weekfit682.note(week[0]); return n ? '<div class="rd-fitnote">' + n + '</div>' : ''; }, '') : '') + '</section>' +
       (window.mealstyle620 ? safe(function () { return mealstyle620.card(cost, bud); }, '') : '') +
       '<div class="rd-row-head"><h2 class="rd-h2">' + E(nice(d)) + '</h2><button class="rd-link" onclick="plannerRange=\'Week\';render();scrollTo(0,0)">Whole week ›</button></div>' +
       '<div id="rdMeals"></div>' +
