@@ -18,7 +18,7 @@ run('redesign-profile', async (t) => {
   assert(/1 \/ 7/.test(await page.locator('.rd-pstats').innerText()), 'food log counted');
   // Progress / My plan / App still switch
   await page.locator('.lu-seg button', { hasText: 'My plan' }).click(); await page.waitForTimeout(200);
-  assert(/How I use MyFit/.test(await page.locator('#app .ph524').innerText()), 'My plan pane');
+  assert(/Coaching: Full coach/.test(await page.locator('#app .ph524').innerText()), 'My plan pane');
   // Switch profile lives on the Profile header
   await page.locator('.rd-switch').click(); await page.waitForTimeout(400);
   assert(/Create new profile/.test(await page.locator('#app').innerText()), 'Switch profile opens profiles');

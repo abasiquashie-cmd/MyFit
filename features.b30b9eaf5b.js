@@ -2319,6 +2319,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 
   /* ---------- "How I use MyFit" sheet ---------- */
   function modeSheet() {
+    if (window.coachLevel630) return coachLevel630.sheet();
     var m = mode(), s = has() ? S.self543 : {};
     var h = '<div class="sh543"><h2>How I use MyFit</h2><p>Who plans your workouts and meals?</p>' +
       '<div class="seg543"><button class="' + (m === 'coach' ? 'on' : '') + '" onclick="self543.set(0,0)">Coached</button><button class="' + (m === 'mix' ? 'on' : '') + '" onclick="self543.set(1,0)">Mix</button><button class="' + (m === 'self' ? 'on' : '') + '" onclick="self543.set(1,1)">Self-serve</button></div>';
@@ -2336,7 +2337,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function setFromSheet(wk, food) { setMode(wk, food); modeSheet(); render(); }
 
   /* ---------- Profile row, Settings row, one-time question on the Dashboard ---------- */
-  function label() { var m = mode(); return m === 'coach' ? 'Coached' : m === 'self' ? 'Self-serve' : 'Mix'; }
+  function label() { if (window.coachLevel630) return coachLevel630.label(); var m = mode(); return m === 'coach' ? 'Coached' : m === 'self' ? 'Self-serve' : 'Mix'; }
   function decorateProfile(app) {
     var ph = app.querySelector('.ph524'); if (!ph) return;
     var b = ph.querySelector('.mode543');
@@ -2345,7 +2346,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       var anchor = ph.querySelector('.setrow541') || ph.querySelector('.who524');
       if (anchor) anchor.after(b); else ph.prepend(b);
     }
-    var html = '<button onclick="self543.sheet()"><div>🧭 How I use MyFit: ' + label() + '<span>Coached, Mix or Self-serve. Who plans your workouts and meals</span></div></button>';
+    var html = '<button onclick="self543.sheet()"><div>🧭 Coaching: ' + label() + '<span>' + (window.coachLevel630 ? 'Full coach, Partial or On my own' : 'Coached, Mix or Self-serve') + '. Who plans your workouts and meals</span></div></button>';
     if (b.__h !== html) { b.innerHTML = html; b.__h = html; }
   }
   function decorateHome(app) {
@@ -2367,7 +2368,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
         var box = document.querySelector('#sheet517 .set541');
         if (box && !box.querySelector('.mode543b')) {
           var b = document.createElement('button'); b.className = 'row541 mode543b';
-          b.innerHTML = '<span>How I use MyFit: ' + E(label()) + '<small>Coached, Mix or Self-serve</small></span>';
+          b.innerHTML = '<span>Coaching: ' + E(label()) + '<small>Full coach, Partial or On my own</small></span>';
           b.onclick = function () { modeSheet(); };
           var g = box.querySelector('.gh538'); if (g) g.after(b); else box.appendChild(b);
         }
@@ -2395,7 +2396,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   if (appEl) { obs = new MutationObserver(decorate); obs.observe(appEl, { childList: true }); }
 
   window.self543 = {
-    sheet: modeSheet, set: setFromSheet, edit: edit, weekTpl: build, useWeek: useWeek, build: build,
+    sheet: modeSheet, set: setFromSheet, mode: setMode, edit: edit, weekTpl: build, useWeek: useWeek, build: build,
     b: function (k, v) { b0[k] = v; drawBuild(); },
     bDone: function () { var s = st(); setMode(0, s.food ? 1 : 0); closeSheet517(); render(); },
     bNext: function () { cur = { w: makeWeek(), i: 0, step: 1 }; for (var i = 0; i < 7; i++) if (cur.w[i].t === 'S') { cur.i = i; break; } drawEdit(); },
