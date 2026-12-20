@@ -154,6 +154,7 @@
   function exRow(r) { return '<div class="rd-ex"><span>' + E(r[0]) + '</span><b>' + E(r[1]) + ' × ' + E(r[2]) + '</b></div>'; }
   function workoutTab(app) {
     var d = woData(), busy = safe(function () { return busy522.on && busy522.on(); }, false);
+    var mine = safe(function () { return window.monthplan650 && monthplan650.summary(); }, null);
     var meta = [d.tot ? d.tot + ' min' : '', d.lift ? d.at : ''].filter(Boolean).join(' · ');
     var h = head('Workout') + past() +
       '<section class="rd-card rd-session"><div class="rd-session-top"><div><small class="rd-eyebrow">Today\u2019s session</small>' +
@@ -171,12 +172,13 @@
         '<div id="rdAllEx"></div></section>' +
         '<button class="rd-card rd-step" onclick="redesign596.tool(\'cool\')"><span class="rd-step-ico">' + ICON.snow + '</span><b>Cool-down</b><small>' + d.sm + ' min</small>›</button>';
     }
+    if (mine) h += '<button class="rd-card rd-step rd-month" onclick="monthplan650.open()"><span class="rd-step-ico">' + ICON.list + '</span><b>My month<small>' + E(mine.planned ? 'Your plan, ' + mine.range : 'Plan four weeks of your own workouts') + '</small></b><small>Edit</small>›</button>';
     h += '<button class="rd-card rd-step" onclick="openWorkoutLog()"><span class="rd-step-ico">' + ICON.list + '</span><b>Workout history</b><small></small>›</button>' +
       '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list">' +
       '<button onclick="openWorkoutSchedule()"><span>This week\u2019s schedule<small>Lifting, cardio and stretch days</small></span>›</button>' +
       '<button onclick="entryStart(\'past\')"><span>Log a past workout<small>Add a session you did on another day</small></span>›</button>' +
       '<button onclick="redesign596.proxy(\'.wo-link\')"><span>Training goals and weekly mix<small>What your coach plans around</small></span>›</button>' +
-      '<button onclick="redesign596.proxy(\'.ss543 .b543\')"><span>Build my own workout<small>Your days, split and exercises</small></span>›</button>' +
+      (mine ? '' : '<button onclick="monthplan650.open()"><span>Plan my own workouts<small>Your days, exercises, sets and reps for the month</small></span>›</button>') +
       '<button onclick="c537.cardio()"><span>Cardio ideas<small>Walks, rides, swims and more</small></span>›</button>' +
       '<button onclick="c537.library()"><span>Stretch library<small>Short guided stretches</small></span>›</button>' +
       '<button onclick="redesign596.music()"><span>Music<small>Open your music app for the session</small></span>›</button>' +
