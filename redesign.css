@@ -251,3 +251,7 @@ body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 /* 6.8.1 how the days chosen were split */
 #app .rd-mix p { margin: 0 0 10px; color: #cfe6cf; line-height: 1.45; }
 #app .rd-mix-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#app .rd-budget .rd-fit682 { display: block; margin-top: 6px; color: #f0d6a8; }
+#app .rd-budget .rd-link { display: block; margin-top: 4px; padding-left: 0; text-align: left; }
+#app .rd-budget .rd-fitnote { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
+#app .rd-budget .rd-fitnote .rd-fit682 { margin-top: 0; }
