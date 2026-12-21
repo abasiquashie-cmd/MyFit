@@ -406,7 +406,8 @@
     // Daily check-in, voice and recap
     var fu = document.getElementById('coach-followup');
     if (fu && !box.contains(fu)) {
-      into('checkin', fu);
+      // 6.9.3 the Check in button opens the daily check-in; the coach's follow-ups move to More
+      foldTo('rdCoachMore', 'followup', 'Coach follow-ups', 'Voice check-ins, meal help and planning your next workout', fu);
     }
     var voice = oldC('details.pl-voice');
     if (voice && !box.contains(voice)) foldTo('rdCoachMore', 'voice', 'Coach voice and Sunday recap', 'Hear your coach and the weekly recap', voice);

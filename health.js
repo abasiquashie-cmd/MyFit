@@ -28,7 +28,24 @@
   function strong() { return has('chest') || has('supervised') || has('dizzy'); }
   function heart() { return has('heart'); }
 
+  /* 6.9.3 In setup, one question first: the list only opens when something applies. */
+  var gateYes = false;
+  var SHORT = 'A heart condition or high blood pressure \u00b7 chest pain when active \u00b7 dizziness or fainting \u00b7 medicine for a chronic condition, such as diabetes \u00b7 a bone or joint problem \u00b7 told to exercise only with medical supervision \u00b7 pregnant or gave birth in the last 6 months';
+  function gateHTML(sel) {
+    var none = sel.indexOf('none') >= 0;
+    return '<fieldset class="hc680 hc693"><legend>Health check</legend>' +
+      '<p>Do any of these apply to you?</p><p class="hc693-list">' + E(SHORT) + '</p>' +
+      '<div class="hc693-yn"><button type="button" class="' + (none ? 'on' : 'alt') + '" aria-pressed="' + none + '" onclick="health680.gate(false)">None of these</button>' +
+      '<button type="button" class="alt" aria-pressed="false" onclick="health680.gate(true)">Yes, one or more</button></div>' +
+      '<p class="hc693-note">Your answers stay on this phone. Nothing here stops you using MyFit.</p></fieldset>';
+  }
+  function gate(yes) {
+    var box = document.querySelector('#app .hc680'); if (!box) return;
+    if (yes) { gateYes = true; var cur = safe(function () { return setup596().draft.health680 || []; }, []).filter(function (k) { return k !== 'none'; }); setupField596('health680', cur); box.outerHTML = healthHTML(cur, 'setup'); }
+    else { gateYes = false; setupField596('health680', ['none']); box.outerHTML = gateHTML(['none']); }
+  }
   function healthHTML(sel, prefix) {
+    if (prefix === 'setup' && !gateYes && !sel.filter(function (k) { return k !== 'none'; }).length) return gateHTML(sel);
     return '<fieldset class="hc680"><legend>Health check</legend>' +
       '<p>Tick any that apply. Your answers stay on this phone and shape your plan. Nothing here stops you using MyFit.</p>' +
       Q.map(function (q) {
@@ -280,8 +297,9 @@
     '.hc680 input{width:auto;margin-top:3px;flex:none}.hc680-say:empty{display:none}.hc680-say{margin:4px 0 0;color:#ffd27a}' +
     '.hc680-cue{margin:10px 0 0;font-size:.9rem;color:#cfe6cf;border-left:3px solid #a5ef91;padding-left:10px}' +
     '.hc680-warn{background:#3a2a12;border:1px solid #c9922e;color:#ffe2b0;border-radius:14px;padding:12px 14px;margin:10px 0}' +
+    '.hc693-list{margin:0;color:#cfe6cf;font-size:.9rem;line-height:1.45}.hc693-yn{display:flex;gap:8px;flex-wrap:wrap}.hc693-yn button{flex:1;min-width:140px}.hc693-note{margin:0;font-size:.85rem;color:#9fb3a4}' +
     '.hc680-warn button{margin-top:8px}.hc680-salt{display:flex;gap:10px;align-items:center;margin:6px 0 12px}.hc680-salt input{width:auto}';
   document.head.appendChild(st);
 
-  window.health680 = { open: open, save: saveSheet, tick: tick, _t: { salty: salty, advice: advice, has: has } };
+  window.health680 = { open: open, save: saveSheet, tick: tick, gate: gate, _t: { salty: salty, advice: advice, has: has } };
 })();
