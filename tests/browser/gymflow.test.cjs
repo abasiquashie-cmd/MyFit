@@ -39,7 +39,7 @@ run('gymflow', async (t) => {
   await page.locator('#entryPanel .gf695-btn').click(); await page.waitForTimeout(200);
   assert(/Warm-up · 5 min[\s\S]*Cool-down · 5 min[\s\S]*Stretch library/.test(await sheet()));
   await page.locator('#sheet517 button', { hasText: 'Cool-down · 5 min' }).click(); await page.waitForTimeout(200);
-  assert(/Legs cool-down · move 1 of/.test(await sheet()), await sheet());
+  assert(/Quads and calves stretch · move 1 of/.test(await sheet()), await sheet());
   await page.evaluate(() => closeSheet517()); await page.waitForTimeout(150);
   assert.strictEqual(await page.evaluate(() => entryMode), 'live');
 
@@ -48,6 +48,21 @@ run('gymflow', async (t) => {
   const c = page.getByText('Finish anyway'); if (await c.count()) { await c.first().click(); await page.waitForTimeout(600); }
   assert(/Cool down\?/.test(await sheet()), 'cool-down offered');
   assert(/Leg press: 135 lb × 10, 225 lb × 6/.test(await page.evaluate(() => (document.querySelector('.gf695-wu') || {}).innerText || '')));
+
+  // Each workout gets its own warm-up and stretch.
+  const ids = await page.evaluate(() => ['lower', 'posterior', 'push', 'pull', 'upper', 'full', 'mobility'].map((k) => k + ':' + gymflow695.warmId(k) + '/' + gymflow695.coolId(k)));
+  assert.deepStrictEqual(ids, ['lower:wu_lower/cs_lower', 'posterior:wu_post/cs_post', 'push:wu_push/cs_push', 'pull:wu_pull/cs_pull', 'upper:wu_upper/cs_upper', 'full:wu_full/cs_full', 'mobility:warm_run/cool_run']);
+  // A day the coach didn't name is judged by its exercises.
+  const own = await page.evaluate(() => { const real = exerciseList; exerciseList = (k) => k === 'mine' ? ['Leg press|3|10', 'Leg extension|3|12', 'Standing calf raise|3|15'] : k === 'mine2' ? ['Bench press|3|8', 'Barbell row|3|8'] : real(k); try { return [gymflow695.coolId('mine'), gymflow695.coolId('mine2')]; } finally { exerciseList = real; } });
+  assert.deepStrictEqual(own, ['cs_lower', 'cs_upper']);
+  // The Workout tab's session plan opens the same routines.
+  await page.evaluate(() => { closeSheet517(); entryMode = ''; tab = 'Workout'; render(); }); await page.waitForTimeout(500);
+  await page.locator('#app .rd-step', { hasText: 'Warm-up' }).first().click(); await page.waitForTimeout(200);
+  assert(/Quads and calves warm-up/.test(await sheet()), await sheet());
+  await page.evaluate(() => closeSheet517()); await page.waitForTimeout(150);
+  await page.locator('#app .rd-step', { hasText: 'Cool-down' }).first().click(); await page.waitForTimeout(200);
+  assert(/Quads and calves stretch/.test(await sheet()), await sheet());
+  await page.evaluate(() => closeSheet517());
 
   // Barbell lifts still get the full ladder.
   assert.deepStrictEqual(await page.evaluate(() => warmup687.steps(315)), [[45, 10], [125, 5], [190, 3], [250, 1]]);

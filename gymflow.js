@@ -9,13 +9,29 @@
   'use strict';
   var safe = function (f, d) { try { return f(); } catch (e) { return d; } };
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var WU = { lower: 'wu_lower', push: 'wu_push', pull: 'wu_pull', posterior: 'wu_post', upper: 'wu_upper', full: 'wu_full' };
-  var CD = { lower: 'cool_lower', posterior: 'cool_lower', push: 'cool_upper', pull: 'cool_upper', upper: 'cool_upper' };
+  /* Each workout opens its own routines: e.g. quads & calves day gets the quads and calves warm-up and stretch. */
+  var DAY = { lower: 'lower', posterior: 'post', push: 'push', pull: 'pull', upper: 'upper', full: 'full' };
+  var LEGS = /squat|\bleg|lunge|calf|deadlift|hip thrust|glute|hamstring|step-up|split|good morning|adductor|abductor/i;
+  var UPPER = /press|row|curl|pull|fly|flye|raise|dip|tricep|push-up|chin|lat\b|shrug|face|pec|delt/i;
 
   function on() { return safe(function () { return !(S.fuller539 && S.fuller539.off); }, true); }
-  function kind() { return safe(function () { return (typeof entryWorkout !== 'undefined' && entryWorkout) || workout(); }, ''); }
-  function warmId() { return WU[kind()] || 'warm_lift'; }
-  function coolId() { return CD[kind()] || 'cool_full'; }
+  function kind() { return safe(function () { return (typeof entryMode !== 'undefined' && entryMode === 'live' && typeof entryWorkout !== 'undefined' && entryWorkout) || workout(); }, ''); }
+  function moves(k) {
+    var rows = safe(function () { return exerciseList(k); }, null) || safe(function () { return livePlan(); }, []) || [];
+    return rows.map(function (r) { return String(Array.isArray(r) ? r[0] : (r && r.name) || r).split('|')[0]; });
+  }
+  /* A day the coach didn't name (your own plan, a swapped day): judge it by its exercises. */
+  function dayKey(k) {
+    k = k || kind();
+    if (DAY[k]) return DAY[k];
+    if (k === 'mobility' || k === 'cardio' || k === 'rest') return 'cardio';
+    var m = moves(k), legs = 0, up = 0;
+    m.forEach(function (n) { if (LEGS.test(n)) legs++; else if (UPPER.test(n)) up++; });
+    if (!legs && !up) return 'full';
+    return legs && !up ? 'lower' : up && !legs ? 'upper' : 'full';
+  }
+  function warmId(k) { var d = dayKey(k); return d === 'cardio' ? 'warm_run' : 'wu_' + d; }
+  function coolId(k) { var d = dayKey(k); return d === 'cardio' ? 'cool_run' : 'cs_' + d; }
   function flags() { S.gym695 = S.gym695 || {}; return S.gym695; }
   function anySets() { return safe(function () { var d = today() + '|'; return Object.keys(S.setDetails || {}).some(function (k) { return k.indexOf(d) === 0 && (S.setDetails[k] || []).length; }); }, false); }
 
@@ -88,5 +104,5 @@
   try { new MutationObserver(function () { if (document.getElementById('entryPanel') && !document.querySelector('#entryPanel .gf695-btn')) safe(decorate); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) { }
   document.head.insertAdjacentHTML('beforeend', '<style>.gf695 h2{margin:0 0 6px}.gf695 p{margin:0 0 12px}.gf695 button{margin:6px 0}.gf695 small{display:block;color:#9fb3a4;margin-top:6px}' +
     '#entryPanel .gf695-btn{width:100%;margin:8px 0}.gf695-wu ul{margin:6px 0;padding-left:18px}.gf695-wu small{color:#9fb3a4}</style>');
-  window.gymflow695 = { start: start, menu: menu, offerWarm: offerWarm, offerCool: offerCool, warmId: warmId, coolId: coolId };
+  window.gymflow695 = { start: start, menu: menu, offerWarm: offerWarm, offerCool: offerCool, warmId: warmId, coolId: coolId, dayKey: dayKey };
 })();
