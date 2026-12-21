@@ -225,6 +225,8 @@
     safe(function () { fitfix579.startMix(); });
   }
   function tool(kind) {
+    // 6.9.5 the day's own routine (quads & calves day: the quads and calves warm-up and stretch)
+    if (window.gymflow695 && window.c537) { var k = safe(function () { return workout(); }, ''); c537.stretch(kind === 'warm' ? gymflow695.warmId(k) : gymflow695.coolId(k)); return; }
     var b = [].find.call(document.querySelectorAll('#app .tools538 button'), function (x) { return (x.getAttribute('onclick') || '').indexOf(kind === 'warm' ? "stretch('warm" : "stretch('cool") >= 0; });
     if (b) b.click(); else safe(function () { c537.stretch(kind === 'warm' ? 'warm_lift' : 'cool_full'); });
   }

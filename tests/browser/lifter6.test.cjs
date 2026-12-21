@@ -26,6 +26,7 @@ run('lifter6', async (t) => {
   await t.tab('Workout');
   await page.locator('#app button', { hasText: 'Start workout' }).first().click(); await page.waitForTimeout(500);
   const acc = page.getByText('I understand and accept · Start workout'); if (await acc.count()) { await acc.click(); await page.waitForTimeout(500); }
+  { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   const st = page.locator('button:visible', { hasText: 'Start workout' }); if (await st.count()) { await st.last().click(); await page.waitForTimeout(500); }
   await page.fill('#entryLoad', '225'); await page.waitForTimeout(300);
   const live = await page.evaluate(() => ({ mode: entryMode, pl: (document.querySelector('#app .pl691') || {}).textContent || '', ask: !!document.querySelector('#app .ask543') }));
