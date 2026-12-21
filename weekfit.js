@@ -177,7 +177,7 @@
         for (var k = 1; k <= 6 && !again; k++) { var dd = addD(d, -k); for (var j = 0; j < MT.length; j++) { var o = at(dd, MT[j]); if (o != null && recipes[o] && recipes[o][1] === recipes[cur][1]) { again = true; break; } } }
         if (!again) return;
         var b = best(cands(d, s, { keepStyle: true, costCap: true }), s) || best(cands(d, s, { keepStyle: true, costCap: true, loose: true }), s) ||
-          best(cands(d, s, { keepStyle: true, loose: true, wide: true }), s) || (s === 'Snack' && times(cur) >= 3 ? best(cands(d, s, { loose: true, wide: true }), s) : null); // a snack from another cuisine beats the same one 3 times
+          best(cands(d, s, { keepStyle: true, loose: true, wide: true }), s) || (times(cur) >= 3 ? best(cands(d, s, s === 'Snack' ? { loose: true, wide: true } : { loose: true }), s) : null); // another cuisine beats the same dish 3+ times a week (mains stay close in calories)
         if (b) { plan[d][s] = b.x.i; changed++; }
       });
     });
