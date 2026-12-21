@@ -255,3 +255,5 @@ body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 #app .rd-budget .rd-link { display: block; margin-top: 4px; padding-left: 0; text-align: left; }
 #app .rd-budget .rd-fitnote { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
 #app .rd-budget .rd-fitnote .rd-fit682 { margin-top: 0; }
+#app .rd-idea .rd-idea-btns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+#app .rd-idea .rd-idea-btns .rd-secondary { min-height: 44px; padding: 0 14px; white-space: nowrap; }

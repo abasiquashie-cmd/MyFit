@@ -13,7 +13,7 @@ run('redesign-home', async (t) => {
   const wo = await box.locator('.rd-today-wo').innerText();
   assert(/Back & biceps/.test(wo) && /\d+ min/.test(wo), 'workout card: ' + wo.slice(0, 80));
   const rings = await box.locator('.rd-rings').innerText();
-  assert(/Calories left/.test(rings) && /Workout/.test(rings) && /Water/.test(rings), 'three rings: ' + rings);
+  assert(/Calories left/.test(rings) && /Sets today/.test(rings) && /Water/.test(rings), 'three rings: ' + rings);
   // Water ring adds 250 ml
   await box.locator('.rd-ring', { hasText: 'Water' }).click();
   await page.waitForTimeout(300);
