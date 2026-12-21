@@ -146,8 +146,28 @@
         have[s[0]] = 1; if (/milk$/.test(s[0])) { have['milk'] = have['soy milk'] = 1; } gap -= n * per; added++;
       }
     }
+    /* 6. 6.8.6 Vegetarian and vegan meals well short of their share of protein get Greek yogurt (vegetarian)
+       or soy milk (vegan) beside them. The dish shrinks to make room, so the meal's calories stay the same. */
+    if (slot !== 'Snack' && !treat(r) && veg()) {
+      var pNow = out.reduce(function (t, x) { return t + x.p * x.g / 100; }, 0), pWant = targets()[1] * (SHARE[slot] || .25);
+      var hasP = out.some(function (x) { return x.name === 'greek yogurt' || x.name === 'soy milk'; });
+      if (pNow < pWant * .8 && !hasP) {
+        var VP = [['greek yogurt', 175, '1 serving Greek yogurt (175 g)'], ['soy milk', 250, '1 cup soy milk']];
+        for (var v = 0; v < VP.length; v++) {
+          var vf = food(VP[v][0]);
+          if (!vf || !allowed([VP[v][0], VP[v][1]]) || (VP[v][0] === 'greek yogurt' && vegan())) continue;
+          var vk = vf[1] * VP[v][1] / 100, all = kcal(out);
+          if (all > vk) { var sh2 = Math.max(.7, (all - vk) / all); out.forEach(function (x) { if (!x.side) x.g = Math.max(1, Math.round(x.g * sh2)); }); }
+          out.push({ name: VP[v][0], g: VP[v][1], k: vf[1], p: vf[2], c: vf[3], f: vf[4], source: 'Protein for a meatless meal',
+            side: true, sideNote: 'Protein for a meatless meal', label: VP[v][2].replace(/^1 /, '') });
+          break;
+        }
+      }
+    }
     return out;
   }
+  function vegan() { var p = prefs(); return p.diet526 === 'vegan' || !!p.vegan; }
+  function veg() { var p = prefs(); return vegan() || p.diet526 === 'vegetarian' || !!p.vegetarian; }
 
   recipeItems = function (r, slot, planned) {
     if (slot === undefined) slot = activeMeal();
