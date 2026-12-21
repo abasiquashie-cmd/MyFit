@@ -63,17 +63,23 @@
         const fam = (n) => String(n).toLowerCase().replace(/^(seated|lying|standing|machine)\s+/, '');
         const seen = new Set();
         const list = res.filter((r) => { const p = String(r).split('|'); if (p.length < 3 || !/^\d/.test(p[2])) return true; const f = fam(p[0]); if (seen.has(f)) return false; seen.add(f); return true; });
-        return list.map((row) => {
+        // 6.8.7 only the session's first main lift gets the heavy range; back-off sets sit between,
+        // and the other compound moves (leg press, rows, pulldowns, dumbbell presses) get the moderate range
+        const first = list.findIndex((r) => { const p = String(r).split('|'); return p.length >= 3 && NUM.test(p[2]) && !ISO.test(p[0]) && COMPOUND.test(p[0]); });
+        return list.map((row, idx) => {
           const p = String(row).split('|'); if (p.length < 3) return row;
           const swapped = gymSwap(p[0], used, rs);
           if (swapped !== p[0]) { used.add(swapped); p[0] = swapped; }
           const reps = p[2];
           if (!g || !NUM.test(reps) || +reps.split(/[–-]/).pop() >= 20) return p.join('|');
-          const iso = ISO.test(p[0]), main = !iso && COMPOUND.test(p[0]);
+          const backoff = /back-off sets$/i.test(p[0]);
+          const iso = ISO.test(p[0]), main = !iso && COMPOUND.test(p[0]) && (idx === first || backoff);
           let rg = blend(g[main ? 0 : 1], c && c.r && c.r.reps && c.r.reps[main ? 0 : 1]);
+          if (backoff) rg = [rg[1], rg[1] + 3]; // lighter than the top sets: 3–6 work sets, 6–9 back-off
           if (L === 'beginner') rg = [Math.max(rg[0], 8), Math.max(rg[1], 12)];
           else if (L === 'some' && main) rg = [Math.max(rg[0], 5), Math.max(rg[1], 8)];
-          if (iso || !main) rg = [Math.max(rg[0], 8), Math.max(rg[1], 12)];
+          if (iso) rg = [Math.max(rg[0], 8), Math.max(rg[1], 12)];
+          else if (!main) rg = COMPOUND.test(p[0]) && L !== 'beginner' && /^(strong|sport)$/.test(goalKey()) ? [6, 10] : [Math.max(rg[0], 8), Math.max(rg[1], 12)]; // 6.8.7 second compound lifts: 6–10 for strength goals
           // 5.94.0 small shoulder and upper-back moves work best with lighter weight and more reps,
           // and an unloaded squat or bridge is too easy at 8–12
           if (HIGH594.test(p[0])) rg = [Math.max(rg[0], 15), Math.max(rg[1], 20)];
