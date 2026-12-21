@@ -28,7 +28,10 @@ run('redesign-workout', async (t) => {
 
   // More keeps every old tool
   const more = await page.locator('.rd-more-list').innerText();
-  for (const s of ['This week\u2019s schedule', 'Log a past workout', 'Training goals and weekly mix', 'Plan my own workouts', 'Cardio ideas', 'Stretch library', 'Music', 'My Gym equipment', 'Warm-up and stretch', 'Coach voice']) assert(more.includes(s), s);
+  for (const s of ['This week\u2019s schedule', 'Log a past workout', 'Plan my own workouts', 'Cardio ideas', 'Stretch library', 'Music', 'My Gym equipment', 'Warm-up and stretch', 'Voice during workouts']) assert(more.includes(s), s);
+  // Goals and weekly mix: on the mix card when it shows, otherwise in More (6.8.5)
+  const mixCard = await page.locator('.rd-mix').count();
+  assert(mixCard ? /Goals and weekly mix/.test(await page.locator('.rd-mix').innerText()) && !more.includes('Training goals and weekly mix') : more.includes('Training goals and weekly mix'), 'goals and weekly mix in one place');
 
   // Start workout opens the live workout (after the safety note)
   await page.locator('.rd-primary').click();

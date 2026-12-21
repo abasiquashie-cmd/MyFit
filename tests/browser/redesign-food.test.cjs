@@ -42,7 +42,7 @@ run('redesign-food', async (t) => {
 
   // View recipe opens the planner recipe page
   if (await page.locator('.rd-idea .rd-link').count()) {
-    await page.locator('.rd-idea .rd-link').click();
+    await page.locator('.rd-idea .rd-link', { hasText: 'View recipe' }).click();
     assert.strictEqual(await page.evaluate(() => [tab, plannerTab].join('/')), 'Planner/Detail');
     await t.tab('Food');
   }

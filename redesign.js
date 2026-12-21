@@ -55,7 +55,14 @@
     return safe(function () {
       var slot = autoMeal(), p = planned(today(), slot); if (!p || !p.r) return null;
       var tt = totals(recipeItems(p.r, slot, true));
-      return { slot: slot, i: p.i, name: p.r[1], k: tt[0], p: tt[1], photo: safe(function () { return visualMealPhoto(p.r[1], slot); }, null) };
+      var tm = safe(function () {
+        var st = rhythm().starts, now = new Date().getHours() * 60 + new Date().getMinutes(), m = function (x) { return 60 * +x.slice(0, 2) + +x.slice(3, 5); };
+        var k = { Breakfast: 0, Lunch: 2, Dinner: 4 }[slot];
+        if (k == null) { k = [1, 3, 5].filter(function (j) { return st[j] && m(st[j]) >= now - 60; })[0]; if (k == null) k = 5; }
+        var hh = m(st[k]) / 60 | 0, mm = m(st[k]) % 60;
+        return ((hh + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + ' ' + (hh < 12 ? 'AM' : 'PM');
+      }, '');
+      return { slot: slot, i: p.i, name: p.r[1], k: tt[0], p: tt[1], time: tm, photo: safe(function () { return visualMealPhoto(p.r[1], slot); }, null) };
     }, null);
   }
   function foodToday(app) {
@@ -77,9 +84,9 @@
       '<button class="rd-tile" onclick="foodStart(\'barcode\')">' + ICON.barcode + '<span>Barcode</span></button>' +
       '<button class="rd-tile" onclick="foodStart(\'search\')">' + ICON.search + '<span>Search foods</span></button></div>' +
       '<div id="rdWays" class="rd-ways"></div>' +
-      '<div class="rd-row-head"><h2 class="rd-h2">Meal ideas</h2><button class="rd-link" onclick="nutritionAsk()">I\'m hungry ›</button></div>' +
-      (id ? '<section class="rd-card rd-idea"><div><small class="rd-eyebrow">' + E(id.slot) + ' idea</small><h3>' + E(id.name) + '</h3>' +
-        '<p>' + fmt(id.k) + ' kcal · ' + fmt(id.p) + ' g protein</p><button class="rd-link" onclick="redesign596.recipe(' + id.i + ')">View recipe ›</button></div>' +
+      '<div class="rd-row-head"><h2 class="rd-h2">Next meal</h2><button class="rd-link" onclick="nutritionAsk()">I\'m hungry ›</button></div>' +
+      (id ? '<section class="rd-card rd-idea"><div><small class="rd-eyebrow">' + E(id.slot) + (id.time ? ' \u00b7 ' + E(id.time) : '') + '</small><h3>' + E(id.name) + '</h3>' +
+        '<p>' + fmt(id.k) + ' kcal · ' + fmt(id.p) + ' g protein</p><div class="rd-idea-btns"><button class="rd-secondary" onclick="plannedEat(\'' + E(id.slot) + '\')">I ate this</button><button class="rd-link" onclick="redesign596.recipe(' + id.i + ')">View recipe ›</button></div></div>' +
         (id.photo ? '<img src="' + E(id.photo) + '" alt="" loading="lazy">' : '') + '</section>'
         : '<section class="rd-card"><p>No planned meal right now.</p><button class="rd-link" onclick="nutritionAsk(autoMeal(),true)">Quick meal ideas ›</button></section>') +
       '<section class="rd-card rd-log"><h2 class="rd-h2">Logged today</h2>' + safe(function () { return foodRows(day()); }, '') + '</section>' +
@@ -166,7 +173,7 @@
     var mn = safe(function () { return mine ? null : c537._t.mixNote(); }, null);
     if (mn) h += '<section class="rd-card rd-mix"><p>' + E(mn.text) + '</p><div class="rd-mix-btns">' +
       (mn.canLift ? '<button class="rd-secondary" onclick="redesign596.allLift()">More strength, less cardio</button>' : '') +
-      '<button class="rd-link" onclick="c537.plan()">Weekly mix \u203a</button></div></section>';
+      '<button class="rd-link" onclick="c537.plan()">Goals and weekly mix \u203a</button></div></section>';
     if (d.lift) {
       h += '<h2 class="rd-h2 rd-gap">Session plan</h2>' +
         '<button class="rd-card rd-step" onclick="redesign596.tool(\'warm\')"><span class="rd-step-ico">' + ICON.fire + '</span><b>Warm-up</b><small>' + d.wm + ' min</small>›</button>' +
@@ -181,14 +188,14 @@
       '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list">' +
       '<button onclick="openWorkoutSchedule()"><span>This week\u2019s schedule<small>Lifting, cardio and stretch days</small></span>›</button>' +
       '<button onclick="entryStart(\'past\')"><span>Log a past workout<small>Add a session you did on another day</small></span>›</button>' +
-      '<button onclick="redesign596.proxy(\'.wo-link\')"><span>Training goals and weekly mix<small>What your coach plans around</small></span>›</button>' +
+      (mn ? '' : '<button onclick="redesign596.proxy(\'.wo-link\')"><span>Training goals and weekly mix<small>What your coach plans around</small></span>›</button>') +
       (mine ? '' : '<button onclick="monthplan650.open()"><span>Plan my own workouts<small>Your days, exercises, sets and reps for the month</small></span>›</button>') +
       '<button onclick="c537.cardio()"><span>Cardio ideas<small>Walks, rides, swims and more</small></span>›</button>' +
       '<button onclick="c537.library()"><span>Stretch library<small>Short guided stretches</small></span>›</button>' +
       '<button onclick="redesign596.music()"><span>Music<small>Open your music app for the session</small></span>›</button>' +
       '<button onclick="profileSection598(\'Gym\')"><span>My Gym equipment<small>What you can train with</small></span>›</button>' +
       '<button onclick="fuller539.toggle()"><span>Warm-up and stretch<small>' + (safe(function () { return !(S.fuller539 && S.fuller539.off); }, true) ? 'On: added to each session' : 'Off') + '</small></span>›</button>' +
-      '<button onclick="redesign596.proxy(\'#workout-voice button\')"><span>Coach voice<small>' + E(safe(function () { return document.querySelector('#workout-voice small').textContent; }, '')) + '</small></span>›</button>' +
+      '<button onclick="redesign596.proxy(\'#workout-voice button\')"><span>Voice during workouts<small>' + E(safe(function () { return document.querySelector('#workout-voice small').textContent; }, '')) + '</small></span>›</button>' +
       '</div></div>';
     var box = document.createElement('div'); box.className = 'rd rd-workout'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild);
@@ -260,7 +267,7 @@
       (d.lift && !busy ? '<button class="rd-secondary" onclick="busy522(true);dashboardStart()">20-min option</button>' : '') + '</div></div></section>' +
       '<section class="rd-card rd-rings">' +
       ring(fmt(Math.abs(left)), left >= 0 ? '' : 'over', left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), '#a5ef91', "tab='Food';render()") +
-      ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Workout', plan ? done / plan : 0, '#a5ef91', "tab='Workout';render()") +
+      ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Sets today', plan ? done / plan : 0, '#a5ef91', "tab='Workout';render()") +
       ring(fmt(w), 'of ' + fmt(wg), 'Water (ml)', w / Math.max(1, wg), '#7cc8ef', 'waterChange(250)') + '</section>' +
       '<div class="rd-quick">' +
       '<button onclick="dashboardFood(\'camera\')">' + ICON.camera + '<span>Snap meal</span></button>' +
