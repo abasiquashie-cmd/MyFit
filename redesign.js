@@ -506,7 +506,7 @@
   function profileTab(app) {
     var ph = app.querySelector(':scope > .ph524'); if (!ph || app.querySelector(':scope > .rd-profile')) return;
     var box = document.createElement('div'); box.className = 'rd rd-profile';
-    box.innerHTML = head('Profile', '<button class="rd-secondary rd-switch" onclick="profileSection598(\'Profiles\')">Switch profile</button>');
+    box.innerHTML = head('Profile', '<button class="rd-secondary rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile</button>');
     app.insertBefore(box, app.firstChild);
     adoptProfile(); setTimeout(adoptProfile, 60); setTimeout(adoptProfile, 400);
   }
@@ -533,7 +533,7 @@
   /* ---------- hook ---------- */
   function apply() {
     var app = document.getElementById('app'); if (!app) return;
-    var live = typeof entryMode !== 'undefined' && entryMode === 'live';
+    var live = (tab === 'Home' || tab === 'Workout') && typeof entryMode !== 'undefined' && entryMode === 'live'; // 6.9.0 an unfinished workout no longer keeps other tabs on the old layout
     var food = tab === 'Food' && typeof foodPage !== 'undefined' && foodPage === 'Today' && !live;
     var sub = tab === 'Food' && !live && typeof foodPage !== 'undefined' && /^(Diary|Saved|Settings)$/.test(foodPage);
     document.body.classList.toggle('rd-on-food', !!(food || sub));
