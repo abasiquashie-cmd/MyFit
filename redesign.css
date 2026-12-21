@@ -257,3 +257,7 @@ body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 #app .rd-budget .rd-fitnote .rd-fit682 { margin-top: 0; }
 #app .rd-idea .rd-idea-btns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 #app .rd-idea .rd-idea-btns .rd-secondary { min-height: 44px; padding: 0 14px; white-space: nowrap; }
+
+/* 6.9.1 Progress page */
+body.rd-on-progress #recordDate { display: none !important; }
+#app .rd-pghead { margin: 4px 0 14px; }

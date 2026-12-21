@@ -555,6 +555,14 @@
     var pr = tab === 'Profile' && !live && !!app.querySelector(':scope > .ph524');
     document.body.classList.toggle('rd-on-profile', pr);
     if (pr) profileTab(app);
+    /* 6.9.1 Progress page: the same title line as the other pages instead of the old "Logging for" date box */
+    var pg = tab === 'Progress' && !live;
+    document.body.classList.toggle('rd-on-progress', pg);
+    if (pg && !app.querySelector(':scope > .rd-pghead')) {
+      var bk = app.querySelector(':scope > .back524'), hd = document.createElement('div');
+      hd.className = 'rd rd-pghead'; hd.innerHTML = head('Progress') + past();
+      if (bk) bk.after(hd); else app.prepend(hd);
+    }
     var wo = tab === 'Workout' && !live;
     document.body.classList.toggle('rd-on-workout', wo);
     if (wo && !app.querySelector(':scope > .rd-workout')) workoutTab(app);

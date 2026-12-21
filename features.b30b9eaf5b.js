@@ -692,7 +692,7 @@ function targets(){
  else{s+=b[0]*.5;c*=1+(b[1]-1)*.5;m+=b[2]*.5}
  s=Math.round(Math.max(2,Math.min(5,s)));
  /* 5.94.0 muscle and strength goals lift on every day the person chose (unless they asked for more cardio) */
- if(/^(muscle|strong)$/.test(g1[0])&&mix!=="cardio"&&mix!=="mobility"){var dc=+(S.profile&&S.profile.days)||0;if(dc>s)s=Math.min(5,dc)}
+ if(/^(muscle|strong)$/.test(g1[0])&&mix!=="cardio"&&mix!=="mobility"){var dc=+(S.profile&&S.profile.days)||0;if(dc>s)s=Math.min(5,dc);if(dc===6&&level()!=="beginner")s=6}
  m=Math.round(Math.max(2,Math.min(7,m)));
  var lv=level(),start=lv==="exp"?1:lv==="some"?.8:.6,wk=weeksIn(),r=Math.min(1,start+.1*wk);
  var deload=wk>=3&&(wk+1)%4===0,ease=t.ease===wkStart(TD());
@@ -738,7 +738,7 @@ function weekPlan(){
  return{plan:out,tg:tg,chose:dChose}}
 /* 5.94.0 every muscle at least twice a week: the lift days that remain get a split made for that many days,
    spread across the week, instead of dropping the last day of a longer split */
-var SPLIT594={1:["full"],2:["full","full"],3:["full","full","full"],4:["lower","upper","posterior","upper"],5:["lower","push","pull","posterior","upper"]};
+var SPLIT594={1:["full"],2:["full","full"],3:["full","full","full"],4:["lower","upper","posterior","upper"],5:["lower","push","pull","posterior","upper"],6:["push","pull","lower","push","pull","posterior"]};
 function adjustBase(base,nS){var a=base.slice(),lifts=[],i;for(i=0;i<7;i++)if(a[i]!=="rest"&&a[i]!=="mobility")lifts.push(i);
  if(!lifts.length)return a;
  var keep=Math.max(1,Math.min(lifts.length,nS)),n=lifts.length,pick=[];
@@ -2398,7 +2398,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       if (wkOn()) app.querySelectorAll('b,strong').forEach(function (x) { if (/^Coach.s target:/.test(x.textContent)) x.textContent = 'Your target:'; });
       if (t === 'Workout') decorateWorkout(app);
       else if (t === 'Profile') decorateProfile(app);
-      else if (t === 'Home') decorateHome(app);
+      else if (t === 'Home' && !(typeof entryMode !== 'undefined' && entryMode === 'live')) decorateHome(app); // 6.9.1 not during a live workout
     } catch (e) { if (window.console) console.warn('self543', e); }
     finally { if (obs) obs.takeRecords(); busy = false; }
   }
