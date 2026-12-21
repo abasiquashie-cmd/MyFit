@@ -97,9 +97,11 @@ function buttons(){
     return label=>root.all().find(x=>x.textContent===label);
   };
   coach='marcus';
+  // 6.9.3: the mood is answered in the daily check-in sheet; the voice card offers a button to it.
+  assert(screen()('Check in'));
+  pref.moodByCoach={...pref.moodByCoach,marcus:{value:'stressed',date}};
   const screenA=screen();
-  screenA('Stressed').onclick();
-  assert.equal(pref.moodByCoach.marcus.value,'stressed');
+  assert(screenA('Update today\u2019s check-in'));
   await screenA('Hear response').onclick();
   await new Promise(resolve=>setImmediate(resolve));
   const daily=require('../voice/daily/index.json');
@@ -116,7 +118,7 @@ function buttons(){
   follow('Hear follow-up').onclick();
   await new Promise(resolve=>setImmediate(resolve));
   verifyClip('afterStressed');
-  follow('Forget this check-in').onclick();
+  follow('Forget this mood').onclick();
   assert(!pref.moodByCoach.marcus);
   assert(!follow('Hear follow-up'));
   fail=true;

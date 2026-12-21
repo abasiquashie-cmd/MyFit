@@ -28,7 +28,7 @@ run('setuplite', async (t) => {
   assert(/Equipment\s+\d+ ticked|Equipment\s+none ticked/.test(txt), 'equipment summary with a count');
   assert(/Movement limits\s+optional/.test(txt), 'limits folded');
   assert(!/Avoid overhead movements/.test(txt), 'limit boxes hidden');
-  assert(/A doctor has said I have a heart condition/.test(txt), 'health check stays visible');
+  assert(/Do any of these apply to you\?[\s\S]*heart condition or high blood pressure/.test(txt), 'health check asks first, with the list in short');
 
   // Food step: per-meal choices fold.
   await go(4); await page.waitForTimeout(300);

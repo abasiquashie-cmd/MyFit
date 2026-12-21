@@ -25,11 +25,14 @@ run('redesign-coach', async (t) => {
   await open('See today', 'brief', /practical plan|Training|kcal/);
   await open('Weekly review', 'review', /\S/);
   await open('Program', 'program', /strength|meals/i);
-  await open('Check in', 'checkin', /Check in with Carlos/);
+  // 6.9.3 Check in opens the daily check-in sheet; the coach's follow-ups sit in More.
+  await box.locator('.rd-checkin button', { hasText: 'Check in' }).click(); await page.waitForTimeout(200);
+  assert(await page.locator('#sheet517', { hasText: 'Daily check-in' }).isVisible(), 'Check in opens the sheet');
+  await page.evaluate(() => closeSheet517()); await page.waitForTimeout(150);
   await open('Manage coach', 'manage', /Change coach/);
   // More list
   const more = await page.locator('#rdCoachMore').innerText();
-  for (const l of ['Accountability notes', 'Coach voice and Sunday recap', 'About Carlos']) assert(more.includes(l), 'More has ' + l);
+  for (const l of ['Accountability notes', 'Coach follow-ups', 'Coach voice and Sunday recap', 'About Carlos']) assert(more.includes(l), 'More has ' + l);
   // Progress opens the seven-day fold, or the Progress page when there is none yet
   await box.locator('button:visible', { hasText: 'Progress' }).first().click(); await page.waitForTimeout(300);
   assert(await page.locator('#rdCP-progress').isVisible() || await page.evaluate(() => tab === 'Progress'), 'Progress opens');

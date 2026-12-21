@@ -13,6 +13,7 @@ run('health', async (t) => {
   assert(step.includes('How long have you been training?'), 'experience question shown');
   assert(step.includes('Health check') && step.includes('high blood pressure'), 'health check shown');
   await page.selectOption('[data-exp680] select', 'some');
+  await page.locator('.hc693 button', { hasText: 'Yes, one or more' }).click();
   await page.check('.hc680 input[value=heart]');
   const draft = await page.evaluate(() => setup596().draft);
   assert.strictEqual(draft.level680, 'some');

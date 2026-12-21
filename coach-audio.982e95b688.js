@@ -431,7 +431,7 @@
         if(target){const details=target.closest('details');if(details)details.open=true;target.scrollIntoView({block:'center'});}
       }
     }
-    el(section,'h3','Check in with '+first522());
+    el(section,'h3','Follow-ups from '+first522());
     if(pain){
       el(section,'p','You reported pain today. Workout prompts are paused here.');
       action(section,'Review check-in',()=>go('Home'));
@@ -440,7 +440,7 @@
     function dailyCard(){
       const panel=el(section,'details','');
       panel.id='coach-daily-checkin';
-      el(panel,'summary','Daily check-in with '+first522());
+      el(panel,'summary','Voice check-ins with '+first522());
       const body=el(panel,'div','');body.style.cssText='display:grid;gap:8px;padding-top:10px';
       const hear=(topic,label)=>listen(body,'daily:'+topic,false,label);
       const draw=()=>{
@@ -462,8 +462,8 @@
             hear(topic,'Hear response');
           }
         }
-        el(body,'label','How are you feeling now?');
-        const group=el(body,'div','');group.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+        // 6.9.3 one check-in: the mood is answered in the daily check-in sheet
+        action(body,memory&&memory.date===date?'Update today\u2019s check-in':'Check in',()=>window.checkin693&&checkin693.open());
         function update(value){
           stop();
           const old=pref.moodByCoach;
@@ -473,9 +473,7 @@
           if(!save()){pref.moodByCoach=old;el(body,'small','Couldn’t save your check-in.');return;}
           draw();
         }
-        for(const [id,label] of Object.entries(moods))action(group,label,()=>update(id));
-        if(memory)action(body,'Forget this check-in',()=>update(null));
-        el(body,'small','Only your latest answer for this coach is saved in this profile. Follow-ups last up to a week.');
+        if(memory)action(body,'Forget this mood',()=>update(null));
         if(!pref.voice)return;
         for(const [id,label] of dailyTopics(workoutHistory(S),S.meals,date))hear(id,label);
         const options=el(body,'select','');
