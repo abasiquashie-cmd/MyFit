@@ -506,7 +506,7 @@
   function profileTab(app) {
     var ph = app.querySelector(':scope > .ph524'); if (!ph || app.querySelector(':scope > .rd-profile')) return;
     var box = document.createElement('div'); box.className = 'rd rd-profile';
-    box.innerHTML = head('Profile', '<button class="rd-secondary rd-switch" onclick="profileSection598(\'Profiles\')">Switch profile</button>');
+    box.innerHTML = head('Profile', '<button class="rd-secondary rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile</button>');
     app.insertBefore(box, app.firstChild);
     adoptProfile(); setTimeout(adoptProfile, 60); setTimeout(adoptProfile, 400);
   }
