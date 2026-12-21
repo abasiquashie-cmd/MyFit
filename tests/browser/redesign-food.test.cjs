@@ -25,7 +25,9 @@ run('redesign-food', async (t) => {
   assert(/1,000 ml of 2,000 ml/.test(await page.locator('.rd-water').innerText()));
 
   // More ways opens the other logging methods in place
+  await page.waitForTimeout(300); // let the redraw after the water tap settle, as a person would
   await page.locator('.rd-row-head .rd-link', { hasText: 'More ways' }).click();
+  await page.waitForSelector('#rdWays details[open]', { timeout: 2000 }).catch(() => {});
   assert(await page.locator('#rdWays details[open]').count(), 'more ways open');
   assert(await page.locator('#rdWays button[onclick*="voice"]').isVisible(), 'voice logging reachable');
 
