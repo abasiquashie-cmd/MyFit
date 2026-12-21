@@ -1,48 +1,98 @@
-/* 7.0.0 Body focus: the shape people are training for.
-   - "Build" areas (chest, shoulders, back, arms, legs, glutes) get real extra work: one more set on up to two
-     moves for that area each day it's trained, or one added move when the day has none.
-   - "Lose" areas (belly, waist, arms, back, hips and thighs) can't be spot-reduced. They steer the coach's
-     explanation and suggest a fat-loss goal; no fake "burn belly fat" workouts. A smaller waist also drops
-     heavy weighted side bends and, with a muscle goal, adds shoulder and back work (a V shape makes the
-     waist look smaller).
-   - After a baby (the box here, or the health check's "gave birth" answer): crunches, sit-ups, leg raises
-     and full planks are swapped for a deep core and pelvic floor path that steps up over 8 weeks, until the
-     person says a doctor or pelvic-floor physio has cleared them.
-   Stored in S.bodyFocus700 = { build: [], lose: [], baby: bool, cleared: bool, coreStart: 'YYYY-MM-DD' }.
-   S.profile.priorities follows the build list, so older parts of the app that read it agree. */
+/* Body focus: the shape people are training for.
+   7.0.0 build / slim areas, the after-baby core path. 7.0.1 progress card with matching measurements and photos.
+   7.1.0 a tap-to-pick body map: front and back figures (male or female, from the profile), 15 body parts, and
+   for each one Build up, Tone or Slim down.
+   - Build: one more set on up to two of that part's moves each day it's trained, or one added move.
+   - Tone: one more set on one move (firmer without getting bigger); the fat on top comes off with calories.
+   - Slim: fat can't be spot-reduced, so no exercises change. It steers the coach's note, a fat-loss goal nudge,
+     and which measurements and photos count. A smaller waist also drops heavy weighted side bends and, with a
+     muscle goal, adds shoulder and back work. A flatter stomach adds core work.
+   - After a baby, still recovering: crunches, sit-ups, leg raises and full planks become a deep core path.
+   Stored in S.bodyFocus700 = { parts: { biceps: 'build' | 'tone' | 'slim', ... }, baby, recovered, cleared,
+   coreStart }. The older build / lose lists are kept in step (coarse areas) for anything that still reads them,
+   and S.profile.priorities follows the built areas. Hips and calf measurements live in S.measure701. */
 (function () {
   'use strict';
   function safe(f, d) { try { return f(); } catch (e) { return d; } }
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function td() { return safe(function () { return today(); }, new Date().toISOString().slice(0, 10)); }
+  function cap(s) { return String(s).replace(/^./, function (c) { return c.toUpperCase(); }); }
 
-  var BUILD = [['chest', 'Bigger chest'], ['shoulders', 'Broader shoulders'], ['back', 'Wider back'], ['arms', 'Bigger arms'], ['legs', 'Bigger legs'], ['glutes', 'Rounder glutes']];
-  var LOSE = [['belly', 'Flatter stomach'], ['waist', 'Smaller waist'], ['arms', 'Slimmer arms'], ['back', 'Less back fat'], ['hips', 'Slimmer hips and thighs']];
-  var LABEL = { chest: 'chest', shoulders: 'shoulders', back: 'back', arms: 'arms', legs: 'legs', glutes: 'glutes', belly: 'belly', waist: 'waist', hips: 'hips and thighs' };
-  function loseLabel(a) { return a === 'back' ? 'back fat' : LABEL[a] || a; }
+  /* ---------- body parts ---------- */
+  var ALL = ['build', 'tone', 'slim'];
+  var P = {
+    chest: { label: 'Chest', side: 'front', re: /bench|chest|push-up|fly\b|flye|dip/i, not: /row|supported|rear delt|reverse/i, days: ['push', 'upper', 'full'], pool: ['Machine chest fly', 'Dumbbell fly', 'Push-up', 'Incline push-up'], reps: '10\u201315', coarse: 'chest', tape: 2 },
+    shoulders: { label: 'Shoulders', side: 'front', re: /overhead press|shoulder press|lateral raise|arnold|pike|landmine press|push press/i, days: ['push', 'upper', 'full'], pool: ['Lateral raise', 'Cable lateral raise', 'Band lateral raise', 'Pike push-up'], reps: '12\u201315', coarse: 'shoulders' },
+    biceps: { label: 'Biceps', side: 'front', re: /curl/i, not: /leg|hamstring|nordic|wrist|reverse|hammer/i, days: ['pull', 'upper', 'full'], pool: ['Biceps curl', 'Band curl', 'Cable curl'], reps: '10\u201315', coarse: 'arms', tape: 4, slimAs: 'arms' },
+    forearms: { label: 'Forearms', side: 'front', modes: ['build', 'tone'], re: /hammer curl|reverse curl|wrist curl|farmer/i, days: ['pull', 'upper', 'full'], pool: ['Hammer curl', 'Farmer carry', 'Wrist curl'], reps: '12\u201315', coarse: 'arms' },
+    belly: { label: 'Stomach', side: 'front', modes: ['tone', 'slim'], core: true, coarseLose: 'belly', tape: 1, photo: ['front', 'side'] },
+    waist: { label: 'Waist and sides', side: 'front', modes: ['tone', 'slim'], core: true, coarseLose: 'waist', tape: 1 },
+    quads: { label: 'Front of thighs', side: 'front', re: /squat|leg press|lunge|leg extension|step-up|hack|sit-to-stand|knee extension/i, not: /calf|jump|cossack|lateral lunge/i, days: ['lower', 'full'], pool: ['Leg extension', 'Leg press', 'Dumbbell goblet squat', 'Bodyweight squat'], reps: '10\u201315', coarse: 'legs', tape: 3, slimAs: 'thighs' },
+    innerthigh: { label: 'Inner thighs', side: 'front', re: /adduct|copenhagen|sumo|cossack|lateral lunge/i, days: ['lower', 'posterior', 'full'], pool: ['Hip adduction machine', 'Cossack squat', 'Lateral lunge'], reps: '10\u201315', coarse: 'legs', tape: 3, slimAs: 'inner thighs' },
+    calves: { label: 'Calves', side: 'back', re: /calf/i, days: ['lower', 'posterior', 'full'], pool: ['Calf raise', 'Standing machine calf raise', 'Seated calf raise'], reps: '12\u201320', coarse: 'legs', tape: 'calf' },
+    traps: { label: 'Upper back and traps', side: 'back', re: /shrug|face pull|rear delt|upright row/i, days: ['pull', 'upper', 'full'], pool: ['Face pull', 'Dumbbell shrug', 'Rear delt fly', 'Barbell shrug'], reps: '12\u201315', coarse: 'back', slimAs: 'upper back' },
+    lats: { label: 'Back width (lats)', side: 'back', re: /pulldown|pull-up|chin-up|pullover|straight-arm|\brow\b|rows?$/i, not: /upright|rowing/i, days: ['pull', 'upper', 'full'], pool: ['Lat pulldown', 'Dumbbell row', 'Band pulldown', 'Backpack row'], reps: '10\u201312', coarse: 'back', slimAs: 'back fat' },
+    lowerback: { label: 'Lower back', side: 'back', modes: ['build', 'tone'], re: /back extension|superman|reverse hyper|good morning|bird dog/i, days: ['posterior', 'pull', 'lower', 'full'], pool: ['Back extension', 'Superman hold', 'Bird dog'], reps: '10\u201312', coarse: 'back' },
+    triceps: { label: 'Triceps', side: 'back', re: /tricep|pushdown|skull|french press|close-grip|dumbbell kickback|dip/i, days: ['push', 'upper', 'full'], pool: ['Triceps pushdown', 'Overhead triceps extension', 'Close-grip push-up', 'Band triceps extension'], reps: '10\u201315', coarse: 'arms', tape: 4, slimAs: 'arms' },
+    glutes: { label: 'Glutes', side: 'back', re: /hip thrust|glute|bridge|abduction|romanian|sumo/i, not: /core|pelvic/i, days: ['lower', 'posterior', 'full'], pool: ['Hip thrust', 'Glute bridge', 'Cable glute kickback', 'Side-lying hip abduction'], reps: '10\u201315', coarse: 'glutes', tape: 'hips', photo: ['side', 'back'], slimAs: 'hips and glutes' },
+    hamstrings: { label: 'Back of thighs', side: 'back', re: /hamstring|leg curl|romanian|good morning|nordic|^deadlift$/i, days: ['lower', 'posterior', 'full'], pool: ['Seated hamstring curl', 'Lying leg curl', 'Dumbbell Romanian deadlift', 'Hamstring walkout'], reps: '10\u201312', coarse: 'legs', tape: 3, slimAs: 'thighs' }
+  };
+  var ORDER = { front: ['shoulders', 'chest', 'biceps', 'forearms', 'belly', 'waist', 'quads', 'innerthigh', 'calves'], back: ['traps', 'shoulders', 'lats', 'triceps', 'lowerback', 'forearms', 'glutes', 'hamstrings', 'calves'] };
+  var LIST = ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'traps', 'lats', 'lowerback', 'belly', 'waist', 'glutes', 'quads', 'hamstrings', 'innerthigh', 'calves'];
+  var MODE = { build: 'Build up', tone: 'Tone', slim: 'Slim down' };
+  function modes(k) { return P[k].modes || ALL; }
+  function slimName(k) { return P[k].slimAs || P[k].label.toLowerCase(); }
 
   function bf() { var b = S.bodyFocus700; return b && typeof b === 'object' ? b : null; }
-  function store() {
-    if (!bf()) S.bodyFocus700 = { build: [], lose: [], baby: false, cleared: false };
-    var b = S.bodyFocus700; b.build = b.build || []; b.lose = b.lose || []; return b;
+  /* 7.0.x saved build / lose lists become parts */
+  function migrate(b) {
+    if (b.parts) return b.parts;
+    var p = {};
+    var B = { chest: ['chest'], shoulders: ['shoulders'], back: ['lats'], arms: ['biceps', 'triceps'], legs: ['quads', 'hamstrings'], glutes: ['glutes'] };
+    var L = { belly: ['belly'], waist: ['waist'], arms: ['biceps', 'triceps'], back: ['lats', 'traps'], hips: ['glutes', 'innerthigh'] };
+    (b.build || []).forEach(function (a) { (B[a] || []).forEach(function (k) { p[k] = 'build'; }); });
+    (b.lose || []).forEach(function (a) { (L[a] || []).forEach(function (k) { if (!p[k]) p[k] = 'slim'; }); });
+    b.parts = p; return p;
   }
+  function parts() { var b = bf(); return b ? migrate(b) : {}; }
+  function store() {
+    if (!bf()) S.bodyFocus700 = { parts: {}, build: [], lose: [], baby: false, cleared: false };
+    var b = S.bodyFocus700; migrate(b); b.build = b.build || []; b.lose = b.lose || []; return b;
+  }
+  function picked(mode) { var p = parts(); return LIST.filter(function (k) { return p[k] && (!mode || p[k] === mode); }); }
+  /* coarse lists for older readers */
+  function derive(b) {
+    var p = b.parts || {}, build = [], lose = [];
+    LIST.forEach(function (k) {
+      var m = p[k]; if (!m) return;
+      if ((m === 'build' || m === 'tone') && P[k].coarse && build.indexOf(P[k].coarse) < 0) build.push(P[k].coarse);
+      if (m === 'slim' || (m === 'tone' && P[k].coarseLose)) {
+        var c = P[k].coarseLose || ({ biceps: 'arms', triceps: 'arms', lats: 'back', traps: 'back', glutes: 'hips', quads: 'hips', hamstrings: 'hips', innerthigh: 'hips' })[k];
+        if (c && lose.indexOf(c) < 0) lose.push(c);
+      }
+    });
+    b.build = build; b.lose = lose;
+  }
+
   function dir() { return safe(function () { return goal518().dir; }, ''); }
   function muscleGoal() { return /^(bulk|recomp|strong)$/.test(dir()); }
   function pregStage() { return safe(function () { return (S.care686 || {}).preg || ''; }, ''); }
-  /* 7.0.0 Recovered is the normal case: the gentle path is only for "still recovering", or a birth in the
-     last 6 months (health check) that nobody has said is behind them. */
+  /* Recovered is the normal case: the gentle path is only for "still recovering", or a birth in the last
+     6 months (health check) that nobody has said is behind them. */
   function postpartum() {
     var b = bf(); if (pregStage() === 'pregnant') return false;
     if (b && (b.cleared || (b.baby && b.recovered === true))) return false;
     if (b && b.baby && b.recovered === false) return true;
     return pregStage() === 'bf' || pregStage() === 'post';
   }
-  function effBuild() {
-    var b = bf(); if (!b) return [];
-    var out = b.build.slice();
-    if (b.lose.indexOf('waist') >= 0 && muscleGoal()) ['shoulders', 'back'].forEach(function (a) { if (out.indexOf(a) < 0) out.push(a); });
+  /* what gets extra sets: parts built or toned, plus shoulders and lats for a smaller waist with a muscle goal */
+  function trained() {
+    var p = parts(), out = {};
+    LIST.forEach(function (k) { if ((p[k] === 'build' || p[k] === 'tone') && P[k].re) out[k] = p[k]; });
+    if (p.waist === 'slim' || p.waist === 'tone') { if (muscleGoal()) ['shoulders', 'lats'].forEach(function (k) { if (!out[k] && p[k] !== 'slim') out[k] = 'build'; }); }
     return out;
   }
+  function effBuild() { return Object.keys(trained()); }
 
   /* ---------- new moves and how-tos ---------- */
   var HOW = {
@@ -53,40 +103,23 @@
     'Plank (knees)': 'Forearms under shoulders, knees on the floor, body straight from knees to head. Breathe out and draw the lower belly in. Stop if your belly domes or bulges along the middle.'
   };
   safe(function () { Object.keys(HOW).forEach(function (k) { if (!exerciseExamples.has(k)) exerciseExamples.set(k, HOW[k]); }); });
-  safe(function () {
-    if (typeof floorExercises !== 'undefined') Object.keys(HOW).forEach(function (k) { floorExercises.add(k); });
-  });
+  safe(function () { if (typeof floorExercises !== 'undefined') Object.keys(HOW).forEach(function (k) { floorExercises.add(k); }); });
   if (typeof window.visualMovementPhoto === 'function') {
     var ph0 = window.visualMovementPhoto, PH = { 'Core breathing': 'Dead bug', 'Heel slide': 'Dead bug', 'Pelvic tilt': 'Glute bridge', 'Side plank (knees)': 'Plank', 'Plank (knees)': 'Plank' };
     window.visualMovementPhoto = function (n) { return ph0(n) || (PH[n] ? ph0(PH[n]) : null); };
   }
 
   /* ---------- the plan ---------- */
-  var AREA = {
-    chest: /bench|chest|push-up|fly\b|flye|dip/i,
-    shoulders: /overhead press|shoulder press|lateral raise|face pull|rear delt|arnold|pike|upright row/i,
-    back: /row\b|row$|rows|pulldown|pull-up|chin-up|pullover|straight-arm/i,
-    arms: /curl|tricep|pushdown|skull|french press|close-grip|kickback/i,
-    legs: /squat|leg press|lunge|leg extension|leg curl|hamstring curl|calf|step-up|hack|sit-to-stand/i,
-    glutes: /hip thrust|glute|bridge|romanian|abduction|kickback/i
-  };
-  var NOT = { chest: /row|supported/i, arms: /leg|hamstring|nordic|glute/i, back: /upright/i, glutes: /core|pelvic/i };
-  var DAYS = {
-    chest: ['push', 'upper', 'full'], shoulders: ['push', 'upper', 'full'], back: ['pull', 'upper', 'full'],
-    arms: ['push', 'pull', 'upper'], legs: ['lower', 'posterior', 'full'], glutes: ['lower', 'posterior', 'full']
-  };
-  var POOL = {
-    chest: ['Machine chest fly', 'Push-up'], shoulders: ['Lateral raise'], back: ['Dumbbell row', 'Backpack row'],
-    arms: ['Hammer curl', 'Triceps pushdown'], legs: ['Leg press', 'Walking lunges', 'Bodyweight squat'], glutes: ['Hip thrust', 'Glute bridge']
-  };
-  var REPS = { chest: '10\u201315', shoulders: '12\u201315', back: '10\u201312', arms: '10\u201315', legs: '10\u201315', glutes: '10\u201315' };
   var SIDE = /side bend|oblique|weighted russian twist/i;
   var HARD_CORE = /crunch|sit-?up|leg raise|knee raise|v-up|ab wheel|rollout|russian twist|toes to bar|hollow|mountain climber|jackknife|bicycle|flutter|scissor|^plank( \d.*)?$|^plank$/i;
   var CORE = /crunch|sit-?up|leg raise|knee raise|v-up|ab wheel|rollout|twist|toes to bar|hollow|climber|jackknife|bicycle|flutter|scissor|plank|dead bug|bird dog|pallof|pelvic|heel slide|core breathing/i;
-
   function nm(r) { return String(r).split('|')[0]; }
-  function allows(n) {
-    return safe(function () { return gymAllows(n, effectiveGymRestrictions(S.profile.trainingEquipment)); }, true);
+  function lib(n) { return safe(function () { return self543._t.LIB.find(function (y) { return y[0] === n; }) || null; }, null); }
+  /* the move suits the person's equipment and limits */
+  function can(n) {
+    var t = safe(function () { return trainingEquipment(); }, null), x = lib(n);
+    if (x && t && x[2] && !String(x[2]).split('+').every(function (k) { return (t.gear || []).indexOf(k) >= 0; })) return false;
+    return safe(function () { return gymAllows(n, effectiveGymRestrictions(t || S.profile.trainingEquipment)); }, true);
   }
   function week() {
     var b = store(); if (!b.coreStart) { b.coreStart = td(); safe(function () { save(); }); }
@@ -101,24 +134,25 @@
 
   function fix(k, list) {
     if (!Array.isArray(list) || !list.length || k === 'rest' || k === 'mobility') return list;
-    var b = bf(), pp = postpartum();
+    var b = bf(), pp = postpartum(), p = parts();
     if (!b && !pp) return list;
-    var out = list.slice();
+    var out = list.slice(), bumped = {}, added = 0;
     // smaller waist: no heavy side bends
-    if (b && b.lose.indexOf('waist') >= 0) out = out.filter(function (r) { return !SIDE.test(nm(r)); });
-    // build areas: one more set on up to two moves, or one added move
-    effBuild().forEach(function (a) {
-      if ((DAYS[a] || []).indexOf(k) < 0) return;
-      var hits = 0;
-      out = out.map(function (r) {
-        var n = nm(r); if (hits >= 2 || /back-off|warm/i.test(n) || !AREA[a].test(n) || (NOT[a] && NOT[a].test(n))) return r;
-        var p = String(r).split('|'), s = +p[1];
+    if (p.waist) out = out.filter(function (r) { return !SIDE.test(nm(r)); });
+    var tr = trained();
+    LIST.forEach(function (key) {
+      var m = tr[key]; if (!m) return;
+      var a = P[key]; if (a.days.indexOf(k) < 0) return;
+      var want = m === 'build' ? 2 : 1, hits = 0;
+      out = out.map(function (r, i) {
+        var n = nm(r); if (hits >= want || bumped[i] || /back-off|warm/i.test(n) || !a.re.test(n) || (a.not && a.not.test(n))) return r;
+        var q = String(r).split('|'), s = +q[1];
         if (!(s > 0)) return r;
-        hits++; p[1] = String(Math.min(5, s + 1)); return p.join('|');
+        hits++; bumped[i] = 1; q[1] = String(Math.min(5, s + 1)); return q.join('|');
       });
-      if (hits) return;
-      var pick = (POOL[a] || []).filter(function (n) { return allows(n) && !out.some(function (r) { return nm(r) === n; }); })[0];
-      if (pick) out.push([pick, 3, REPS[a]].join('|'));
+      if (hits || added >= 3) return;
+      var pick = a.pool.filter(function (n) { return can(n) && !out.some(function (r) { return nm(r) === n; }); })[0];
+      if (pick) { out.push([pick, m === 'build' ? 3 : 2, a.reps].join('|')); bumped[out.length - 1] = 1; added++; }
     });
     // after a baby: deep core and pelvic floor instead of crunches and full planks
     if (pp) {
@@ -126,7 +160,7 @@
       out = out.filter(function (r) { return !HARD_CORE.test(nm(r)) && !/^(Dead bug|Bird dog)$/.test(nm(r)); });
       var cm = coreMoves(), n = /lower|posterior|full|upper/.test(k) || had ? 2 : 1;
       var start = ['push', 'pull', 'lower', 'posterior', 'upper', 'full'].indexOf(k) % cm.length;
-      for (var i = 0; i < n; i++) { var m = cm[(Math.max(0, start) + i) % cm.length]; if (!out.some(function (r) { return nm(r) === m[0]; })) out.push(m.join('|')); }
+      for (var i = 0; i < n; i++) { var mv = cm[(Math.max(0, start) + i) % cm.length]; if (!out.some(function (r) { return nm(r) === mv[0]; })) out.push(mv.join('|')); }
     }
     return out;
   }
@@ -139,24 +173,120 @@
     };
   }
 
-  /* ---------- the question ---------- */
-  function chips(kind, list, sel) {
-    return '<div class="bf700-chips">' + list.map(function (a) {
-      var on = sel.indexOf(a[0]) >= 0;
-      return '<button type="button" class="bf700-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="bodyFocus700.toggle(\'' + kind + '\',\'' + a[0] + '\')">' + E(a[1]) + '</button>';
+  /* ---------- the figures ---------- */
+  var view = 'front', cur = '';
+  function sex() {
+    return safe(function () {
+      var inSetup = !!document.querySelector('#app .orientation-shell');
+      var s = (inSetup && setup596().draft && setup596().draft.sex) || S.profile.sex;
+      return s === 'female' ? 'female' : 'male';
+    }, 'male');
+  }
+  function fx(n) { return Math.round(n * 10) / 10; }
+  /* Original line-art mannequin, drawn from a few numbers so a male and a female build share the same parts. */
+  /* Tap areas over the anatomy artwork (img/body-<sex>-<side>.webp), in the artwork's 543 x 1448 grid.
+     e: ellipse [cx, cy, rx, ry, rotate], p: polygon points, mirrored with m: [x mirror centre]. */
+  var C = 272;
+  var Z = {
+    male: {
+      front: {
+        shoulders: { e: [[132, 330, 42, 52, 18]] }, chest: { e: [[212, 340, 62, 50, -4]] },
+        biceps: { e: [[112, 440, 30, 62, 10]] }, forearms: { e: [[82, 580, 26, 72, 12]] },
+        waist: { p: ['170,400 212,400 212,560 178,580 168,500'] }, belly: { r: [214, 392, 116, 180, 16] },
+        quads: { e: [[205, 800, 52, 130, 4]] }, innerthigh: { e: [[252, 760, 16, 80, 0]] }, calves: { e: [[212, 1040, 32, 95, 3]] }
+      },
+      back: {
+        traps: { p: ['272,215 345,300 272,470 199,300'] }, shoulders: { e: [[128, 345, 44, 52, 14]] },
+        lats: { p: ['262,470 200,350 182,420 196,520 240,560'] }, triceps: { e: [[106, 450, 30, 62, 10]] },
+        forearms: { e: [[78, 590, 26, 72, 12]] }, lowerback: { r: [240, 480, 64, 115, 14] },
+        glutes: { e: [[222, 685, 60, 62, 0]] }, hamstrings: { e: [[215, 855, 46, 100, 3]] }, calves: { e: [[212, 1050, 40, 85, 3]] }
+      }
+    },
+    female: {
+      front: {
+        shoulders: { e: [[140, 330, 38, 50, 16]] }, chest: { e: [[218, 338, 56, 44, -4]] },
+        biceps: { e: [[120, 440, 28, 60, 10]] }, forearms: { e: [[90, 575, 24, 70, 12]] },
+        waist: { p: ['180,400 220,410 220,545 188,560 176,480'] }, belly: { r: [222, 385, 104, 165, 14] },
+        quads: { e: [[212, 740, 46, 95, 6]] }, innerthigh: { e: [[256, 720, 15, 70, 0]] }, calves: { e: [[215, 1030, 30, 95, 3]] }
+      },
+      back: {
+        traps: { p: ['272,235 330,290 272,470 214,290'] }, shoulders: { e: [[138, 340, 40, 50, 14]] },
+        lats: { p: ['258,470 214,300 192,400 204,510 238,545'] }, triceps: { e: [[114, 450, 28, 60, 10]] },
+        forearms: { e: [[86, 585, 24, 70, 12]] }, lowerback: { r: [242, 480, 60, 100, 14] },
+        glutes: { e: [[222, 690, 60, 66, 0]] }, hamstrings: { e: [[220, 845, 42, 78, 3]] }, calves: { e: [[222, 1025, 38, 80, 3]] }
+      }
+    }
+  };
+  function mirrorPts(pts) { return pts.split(' ').map(function (q) { var a = q.split(','); return (2 * C - +a[0]) + ',' + a[1]; }).join(' '); }
+  function shapes(z, k) {
+    var out = '';
+    (z.e || []).forEach(function (v) {
+      [[v[0], v[4] || 0], [2 * C - v[0], -(v[4] || 0)]].forEach(function (q) {
+        out += '<ellipse cx="' + q[0] + '" cy="' + v[1] + '" rx="' + v[2] + '" ry="' + v[3] + '"' + (q[1] ? ' transform="rotate(' + q[1] + ' ' + q[0] + ' ' + v[1] + ')"' : '') + '/>';
+      });
+    });
+    (z.p || []).forEach(function (pts) {
+      out += '<polygon points="' + pts + '"/>';
+      if (k !== 'traps') out += '<polygon points="' + mirrorPts(pts) + '"/>';
+    });
+    if (z.r) out += '<rect x="' + z.r[0] + '" y="' + z.r[1] + '" width="' + z.r[2] + '" height="' + z.r[3] + '" rx="' + z.r[4] + '"/>';
+    return out;
+  }
+  function figure(side, sx) {
+    var f = sx === 'female', p = parts(), zs = Z[f ? 'female' : 'male'][side];
+    var r = ORDER[side].map(function (key) {
+      if (!zs[key]) return '';
+      var m = p[key] || '', on = cur === key;
+      return '<g class="bm710-p' + (m ? ' m-' + m : '') + (on ? ' cur' : '') + '" data-part="' + key + '" role="button" tabindex="0" aria-label="' + E(P[key].label + (m ? ': ' + MODE[m] : ': not picked')) + '">' + shapes(zs[key], key) + '</g>';
+    }).join('');
+    return '<svg class="bm710-svg f-' + (f ? 'female' : 'male') + '" viewBox="0 20 543 1408" role="group" aria-label="' + (side === 'front' ? 'Front' : 'Back') + ' of body">' +
+      '<image href="img/body-' + (f ? 'female' : 'male') + '-' + side + '.webp" x="0" y="0" width="543" height="1448" preserveAspectRatio="none"/>' + r + '</svg>';
+  }
+  function pickPanel() {
+    if (!cur || !P[cur]) return '<p class="bm710-hint">Tap a part of the body to pick it.</p>';
+    var m = parts()[cur] || '';
+    return '<div class="bm710-pick" role="group" aria-label="' + E(P[cur].label) + '"><b>' + E(P[cur].label) + '</b><div class="bf700-chips">' +
+      modes(cur).map(function (x) { var on = m === x; return '<button type="button" class="bf700-chip bm710-' + x + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="bodyFocus700.set(\'' + cur + '\',\'' + x + '\')">' + MODE[x] + '</button>'; }).join('') +
+      (m ? '<button type="button" class="bf700-chip bm710-none" onclick="bodyFocus700.set(\'' + cur + '\',\'\')">Clear</button>' : '') + '</div></div>';
+  }
+  function chosen() {
+    var p = parts(), ks = picked();
+    if (!ks.length) return '';
+    return '<div class="bm710-chosen">' + ks.map(function (k) {
+      return '<button type="button" class="bm710-tag m-' + p[k] + '" onclick="bodyFocus700.pick(\'' + k + '\')">' + E(P[k].label) + ' \u00b7 ' + MODE[p[k]] + '</button>';
     }).join('') + '</div>';
   }
+  function listView() {
+    var p = parts();
+    return '<details class="bm710-list"><summary>Pick from a list instead</summary>' + LIST.map(function (k) {
+      return '<div class="bm710-row"><span>' + E(P[k].label) + '</span><div>' + modes(k).map(function (x) {
+        var on = p[k] === x;
+        return '<button type="button" class="bm710-mini' + (on ? ' on m-' + x : '') + '" aria-pressed="' + on + '" aria-label="' + E(P[k].label + ': ' + MODE[x]) + '" onclick="bodyFocus700.set(\'' + k + '\',\'' + (on ? '' : x) + '\')">' + MODE[x] + '</button>';
+      }).join('') + '</div></div>';
+    }).join('') + '</details>';
+  }
+  function bodyMap() {
+    return '<div class="bm710">' +
+      '<div class="bm710-seg" role="group" aria-label="Body side">' + ['front', 'back'].map(function (s) { return '<button type="button" class="' + (view === s ? 'on' : '') + '" aria-pressed="' + (view === s) + '" onclick="bodyFocus700.side(\'' + s + '\')">' + cap(s) + '</button>'; }).join('') + '</div>' +
+      '<div class="bm710-fig">' + figure(view, sex()) + '</div>' +
+      '<div class="bm710-key"><span class="k-build">Build up</span><span class="k-tone">Tone</span><span class="k-slim">Slim down</span></div>' +
+      pickPanel() + chosen() + listView() + '</div>';
+  }
+
+  /* ---------- the coach's notes ---------- */
+  function names(ks, slim) { var a = ks.map(function (k) { return slim ? slimName(k) : P[k].label.toLowerCase(); }); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; }
   function notes() {
     var b = bf(); if (!b) return '';
-    var out = [], d = dir();
-    if (b.lose.length) {
-      out.push('<p><b>' + E(b.lose.map(function (k) { return (LOSE.filter(function (x) { return x[0] === k; })[0] || [k, k])[1].toLowerCase(); }).join(', ').replace(/^./, function (c) { return c.toUpperCase(); })) + ':</b> fat can\u2019t be burned from one spot. It comes off the whole body as your overall body fat drops, and your genes decide where it goes first. The belly and back are often last, so keep going even when the scale moves before they do. Strength training keeps what\u2019s underneath firm.</p>');
+    var p = parts(), out = [], d = dir();
+    var sl = picked('slim'), tn = picked('tone'), bu = picked('build');
+    if (sl.length) {
+      out.push('<p><b>' + E(cap(names(sl, true))) + ':</b> fat can\u2019t be burned from one spot. It comes off the whole body as your overall body fat drops, and your genes decide where it goes first. The belly and back are often last, so keep going even when the scale moves before they do. Strength training keeps what\u2019s underneath firm.</p>');
       if (!/^(cut|recomp)$/.test(d)) out.push('<p class="bf700-act">Your goal isn\u2019t set to lose fat right now, so your calories won\u2019t bring body fat down. <button type="button" class="alt" onclick="bodyFocus700.goal()">Change my goal</button></p>');
     }
-    if (b.lose.indexOf('belly') >= 0 && !postpartum()) out.push('<p><b>Flatter stomach:</b> a strong deep core holds your stomach in, so your plan adds core work like dead bugs and planks.</p>');
-    if (b.lose.indexOf('waist') >= 0) out.push('<p><b>Smaller waist:</b> heavy weighted side bends are left out' + (muscleGoal() ? ', and extra shoulder and back work makes your waist look smaller next to them.' : '.') + '</p>');
-    var bu = b.build.slice();
-    if (bu.length) out.push('<p><b>Building ' + E(bu.map(function (a) { return LABEL[a]; }).join(', ')) + ':</b> muscle grows where you train it most, so these get an extra set on their main moves each time you train them. Eat enough protein for them to grow.</p>');
+    if (tn.length) out.push('<p><b>Toning ' + E(names(tn)) + ':</b> toned means a little more muscle with less fat on top. Your plan adds a set for ' + (tn.length > 1 ? 'these' : 'it') + ' without going heavy enough to get bulky; the fat on top comes off with your calories.</p>');
+    if ((p.belly) && !postpartum()) out.push('<p><b>Flatter stomach:</b> a strong deep core holds your stomach in, so your plan adds core work like dead bugs and planks.</p>');
+    if (p.waist) out.push('<p><b>Smaller waist:</b> heavy weighted side bends are left out' + (muscleGoal() ? ', and extra shoulder and back work makes your waist look smaller next to them.' : '.') + '</p>');
+    if (bu.length) out.push('<p><b>Building ' + E(names(bu)) + ':</b> muscle grows where you train it most, so ' + (bu.length > 1 ? 'these get' : 'it gets') + ' an extra set on the main moves each time you train ' + (bu.length > 1 ? 'them' : 'it') + '. Eat enough protein to grow.</p>');
     if (postpartum()) {
       var ph = corePhase();
       out.push('<p><b>After a baby:</b> many women have a gap down the middle of the stomach muscles (diastasis recti) and a weaker pelvic floor after pregnancy. Crunches, sit-ups and full planks can make the belly stick out more until that heals, so your plan uses a deep core path instead. ' +
@@ -169,11 +299,10 @@
     return out.length ? '<h3 class="bf700-h">How your coach will get you there</h3>' + out.join('') : '';
   }
   function html(inSetup) {
-    var b = bf() || { build: [], lose: [], baby: false };
+    var b = bf() || { baby: false };
     return '<div class="bf700' + (inSetup ? ' bf700-setup' : '') + '">' +
-      (inSetup ? '<h3>Body focus <small>(optional)</small></h3><p class="bf700-q">What would you like to change about how you look? Pick what you see in the mirror. Your coach works out the training.</p>' : '') +
-      '<p class="bf700-k">Build up</p>' + chips('build', BUILD, b.build) +
-      '<p class="bf700-k">Slim down</p>' + chips('lose', LOSE, b.lose) +
+      (inSetup ? '<h3>Body focus <small>(optional)</small></h3><p class="bf700-q">What would you like to change about how you look? Tap the body, then build it up, tone it or slim it down. Your coach works out the training.</p>' : '') +
+      bodyMap() +
       '<label class="bf700-baby"><input type="checkbox" ' + (b.baby ? 'checked' : '') + ' onchange="bodyFocus700.baby(this.checked)"> I\u2019ve had a baby (at any time)</label>' +
       (b.baby ? '<p class="bf700-q">How are you since the birth?</p><div class="bf700-chips">' +
         '<button type="button" class="bf700-chip' + (b.recovered !== false ? ' on' : '') + '" aria-pressed="' + (b.recovered !== false) + '" onclick="bodyFocus700.recovered(true)">Fully recovered</button>' +
@@ -182,9 +311,10 @@
   }
   function syncPriorities() {
     var b = bf(); if (!b) return;
+    derive(b);
     var keep = (S.profile.priorities || []).filter(function (p) { return p === 'flexibility'; });
     var hadCore = (S.profile.priorities || []).indexOf('core') >= 0 && !b.coreAdded;
-    var wantCore = b.lose.indexOf('belly') >= 0 || b.lose.indexOf('waist') >= 0;
+    var wantCore = !!(b.parts.belly || b.parts.waist);
     if (hadCore || wantCore) keep.unshift('core');
     b.coreAdded = wantCore && !hadCore;
     var map = b.build.map(function (a) { return a === 'glutes' ? 'legs' : a; }).filter(function (a, i, x) { return x.indexOf(a) === i; });
@@ -199,9 +329,18 @@
     safe(function () { render(); });
   }
   function open() {
-    sheet517('<div class="bf700-sheet"><h2>Body focus</h2><p>Pick what you\u2019d like to change. Your coach turns it into your training.</p>' + html(false) +
+    cur = '';
+    sheet517('<div class="bf700-sheet"><h2>Body focus</h2><p>Tap the part of the body you\u2019d like to change. Your coach turns it into your training.</p>' + html(false) +
       '<button class="wide" onclick="closeSheet517();render()">Done</button></div>');
   }
+  /* taps and keys on the figure */
+  function hit(e) {
+    var g = e.target && e.target.closest && e.target.closest('.bm710-p'); if (!g) return;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); cur = g.getAttribute('data-part'); redraw();
+    setTimeout(function () { var pk = document.querySelector('.bm710-pick'); if (pk && pk.scrollIntoView) pk.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); var x = pk && pk.querySelector('button'); if (x && e.type === 'keydown') x.focus(); }, 0);
+  }
+  document.addEventListener('click', hit); document.addEventListener('keydown', hit);
 
   /* setup: the goals step */
   function setupBlock() {
@@ -214,15 +353,20 @@
     if (anchor && anchor.parentNode && shell.contains(anchor) && anchor !== shell) anchor.parentNode.insertBefore(d.firstChild, anchor);
     else shell.appendChild(d.firstChild);
   }
+  function summary() {
+    var p = parts(), out = [];
+    ['build', 'tone', 'slim'].forEach(function (m) {
+      var ks = picked(m); if (!ks.length) return;
+      out.push((m === 'build' ? 'Build ' : m === 'tone' ? 'Tone ' : 'Slim ') + ks.map(function (k) { return m === 'slim' ? slimName(k) : P[k].label.toLowerCase(); }).join(', '));
+    });
+    return cap(out.join(' \u00b7 '));
+  }
   /* Profile → My plan: a row like My day */
   function profileRow() {
     var list = document.querySelector('.ph524 .list524'); if (!list || document.getElementById('row700')) return;
-    var b = bf(), btn = document.createElement('button');
+    var btn = document.createElement('button');
     btn.id = 'row700'; btn.setAttribute('onclick', 'bodyFocus700.open()');
-    var sub = b && (b.build.length || b.lose.length)
-      ? [b.build.length ? 'Build ' + b.build.map(function (a) { return LABEL[a]; }).join(', ') : '', b.lose.length ? 'slim ' + b.lose.map(loseLabel).join(', ') : ''].filter(Boolean).join(' · ').replace(/^./, function (c) { return c.toUpperCase(); })
-      : 'Pick the areas you want to change';
-    btn.innerHTML = '<div>Body focus<span>' + E(sub) + '</span></div>';
+    btn.innerHTML = '<div>Body focus<span>' + E(picked().length ? summary() : 'Pick the areas you want to change') + '</span></div>';
     var md = document.getElementById('row5924');
     if (md) md.after(btn); else list.appendChild(btn);
   }
@@ -230,16 +374,16 @@
   function workoutNote() {
     if (typeof tab === 'undefined' || tab !== 'Workout' || document.getElementById('bf700-note')) return;
     if (typeof entryMode !== 'undefined' && entryMode === 'live') return;
-    var b = bf(), pp = postpartum(); if (!pp && !(b && (b.build.length || b.lose.length))) return;
+    var pp = postpartum(); if (!pp && !picked().length) return;
     var card = document.querySelector('#app .rd-wo, #app .rd-session, #app .rd-card'); if (!card) return;
     var bits = [], eb = effBuild();
-    if (eb.length) bits.push('extra work for ' + eb.map(function (a) { return LABEL[a]; }).join(', '));
+    if (eb.length) bits.push('extra work for ' + eb.map(function (k) { return P[k].label.toLowerCase(); }).join(', '));
     if (pp) bits.push('gentle core after baby (step ' + corePhase() + ' of 3)');
     if (!bits.length) bits.push('slimming comes from your calories, not spot exercises');
-    var p = document.createElement('button'); p.id = 'bf700-note'; p.type = 'button'; p.className = 'bf700-note';
-    p.setAttribute('onclick', 'bodyFocus700.open()');
-    p.textContent = 'Body focus: ' + bits.join(' \u00b7 ');
-    card.appendChild(p);
+    var el = document.createElement('button'); el.id = 'bf700-note'; el.type = 'button'; el.className = 'bf700-note';
+    el.setAttribute('onclick', 'bodyFocus700.open()');
+    el.textContent = 'Body focus: ' + bits.join(' \u00b7 ');
+    card.appendChild(el);
   }
 
   if (typeof render === 'function') {
@@ -251,34 +395,30 @@
     };
   }
 
-  /* ---------- 7.0.1 progress that matches the focus ---------- */
-  // Tape measurements live in S.measure[].v = [weight, waist, chest, thigh, arm] (inches, as strings).
-  var TAPE = [[1, 'Waist'], [2, 'Chest'], [3, 'Thigh'], [4, 'Arm']];
+  /* ---------- progress that matches the focus ---------- */
+  // Tape: S.measure[].v = [weight, waist, chest, thigh, arm] (inches, as strings); hips and calf in S.measure701.
+  var TAPE = [[1, 'Waist'], [2, 'Chest'], ['hips', 'Hips'], [3, 'Thigh'], [4, 'Arm'], ['calf', 'Calf']];
   function tracked() {
-    var b = bf(); if (!b) return [];
-    var want = {}; // index -> +1 grow, -1 shrink, 0 both
+    var p = parts(), want = {}; // tape -> +1 grow, -1 shrink, 0 both or tone
     function add(i, d) { want[i] = want[i] === undefined ? d : want[i] === d ? d : 0; }
-    b.lose.forEach(function (a) { if (a === 'belly' || a === 'waist') add(1, -1); if (a === 'arms') add(4, -1); if (a === 'hips') add(3, -1); });
-    b.build.forEach(function (a) { if (a === 'chest') add(2, 1); if (a === 'arms') add(4, 1); if (a === 'legs' || a === 'glutes') add(3, 1); });
+    LIST.forEach(function (k) {
+      var m = p[k], t = P[k].tape; if (!m || t === undefined) return;
+      add(t, P[k].core ? -1 : m === 'build' ? 1 : m === 'slim' ? -1 : 0);
+    });
     return TAPE.filter(function (t) { return want[t[0]] !== undefined; }).map(function (t) { return [t[0], t[1], want[t[0]]]; });
   }
   function views() {
-    var b = bf(); if (!b) return [];
-    var v = {};
-    b.lose.concat(b.build).forEach(function (a) {
-      if (/^(belly|hips)$/.test(a)) { v.side = 1; v.front = 1; }
-      if (/^(waist|arms|chest|shoulders|legs)$/.test(a)) v.front = 1;
-      if (a === 'back') v.back = 1;
-      if (a === 'glutes') { v.side = 1; v.back = 1; }
-    });
+    var p = parts(), v = {};
+    LIST.forEach(function (k) { if (!p[k]) return; (P[k].photo || [P[k].side]).forEach(function (s) { v[s] = 1; }); });
     return ['front', 'side', 'back'].filter(function (k) { return v[k]; });
   }
   function series(i) {
     return safe(function () {
-      return (S.measure || []).filter(function (m) { return m && m.v && +m.v[i] > 0; })
-        .map(function (m) { return { date: m.date, n: +m.v[i] }; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      if (typeof i === 'string') return (S.measure701 || []).filter(function (m) { return m && +m[i] > 0; }).map(function (m) { return { date: m.date, n: +m[i] }; }).sort(byDate);
+      return (S.measure || []).filter(function (m) { return m && m.v && +m.v[i] > 0; }).map(function (m) { return { date: m.date, n: +m.v[i] }; }).sort(byDate);
     }, []);
   }
+  function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
   function days(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
   function nice(d) { return safe(function () { return new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); }, d); }
   function photos() { return safe(function () { return PH523.profile === activeProfileId ? PH523.list : null; }, null); }
@@ -294,10 +434,10 @@
     }).join('');
     var due = t.length && (!last || days(last, td()) >= 14);
     var pl = photos(), ph = v.map(function (k) {
-      var l = (pl || []).filter(function (p) { return p.view === k; }), z = l[l.length - 1];
-      return '<li><b>' + k[0].toUpperCase() + k.slice(1) + '</b><span class="bf701-m">' + (pl == null ? '\u2026' : z ? l.length + ' photo' + (l.length > 1 ? 's' : '') + ' \u00b7 last ' + nice(z.date) : 'No photo yet') + '</span></li>';
+      var l = (pl || []).filter(function (q) { return q.view === k; }), z = l[l.length - 1];
+      return '<li><b>' + cap(k) + '</b><span class="bf701-m">' + (pl == null ? '\u2026' : z ? l.length + ' photo' + (l.length > 1 ? 's' : '') + ' \u00b7 last ' + nice(z.date) : 'No photo yet') + '</span></li>';
     }).join('');
-    var next = v.filter(function (k) { return !(pl || []).some(function (p) { return p.view === k; }); })[0] || v[0];
+    var next = v.filter(function (k) { return !(pl || []).some(function (q) { return q.view === k; }); })[0] || v[0];
     return '<section class="bf701" id="bf701">' +
       '<div class="bf701-top"><h2>Body focus progress</h2><button type="button" class="alt bf701-edit" onclick="bodyFocus700.open()">Edit focus</button></div>' +
       '<p class="bf701-say">The scale can barely move while your shape changes. These show it: measure every 2 weeks, take photos every 4.</p>' +
@@ -307,31 +447,39 @@
         '<button type="button" class="alt wide" onclick="bodyFocus700.photo(\'' + next + '\')">Add ' + next + ' photo</button>' : '') +
       '</section>';
   }
+  var WHERE = { 1: 'Waist: at your belly button.', 2: 'Chest: around the fullest part, under the arms.', hips: 'Hips: around the widest part of your bottom.', 3: 'Thigh: halfway up.', 4: 'Arm: around the biggest part, relaxed.', calf: 'Calf: around the widest part.' };
   function measureSheet() {
     var t = tracked();
-    sheet517('<div class="sheet522 bf701-sheet"><h2>Measurements</h2><p class="say522">Measure first thing in the morning, before eating, with the tape snug but not tight. Waist: at your belly button. Thigh: halfway up. Arm: around the biggest part, relaxed.</p>' +
+    sheet517('<div class="sheet522 bf701-sheet"><h2>Measurements</h2><p class="say522">Measure first thing in the morning, before eating, with the tape snug but not tight. ' + t.map(function (x) { return WHERE[x[0]]; }).join(' ') + '</p>' +
       t.map(function (x) { var s = series(x[0]), z = s[s.length - 1]; return '<label>' + x[1] + ' (in)<input type="number" inputmode="decimal" min="0" step="0.1" id="bf701-m' + x[0] + '" placeholder="' + (z ? z.n : '') + '"></label>'; }).join('') +
       '<button class="wide" onclick="bodyFocus700.saveMeasure()">Save</button></div>');
   }
   function saveMeasure() {
-    var v = ['', '', '', '', ''], any = false, bad = false;
+    var v = ['', '', '', '', ''], extra = {}, any = false, anyV = false, bad = false;
     tracked().forEach(function (x) {
       var el = document.getElementById('bf701-m' + x[0]); if (!el || el.value === '') return;
       var n = +el.value; if (!(n > 0) || n > 120) { bad = true; return; }
-      v[x[0]] = String(n); any = true;
+      if (typeof x[0] === 'string') extra[x[0]] = n; else { v[x[0]] = String(n); anyV = true; }
+      any = true;
     });
     if (bad) { alert('Enter measurements in inches, between 1 and 120.'); return; }
     if (!any) { closeSheet517(); return; }
-    S.measure = S.measure || [];
     var d = safe(function () { return day(); }, td());
-    var same = S.measure.filter(function (m) { return m && m.date === d && m.v && !(+m.v[0] > 0); })[0];
-    if (same) v.forEach(function (x, i) { if (x) same.v[i] = x; }); else S.measure.push({ date: d, v: v });
+    if (anyV) {
+      S.measure = S.measure || [];
+      var same = S.measure.filter(function (m) { return m && m.date === d && m.v && !(+m.v[0] > 0); })[0];
+      if (same) v.forEach(function (x, i) { if (x) same.v[i] = x; }); else S.measure.push({ date: d, v: v });
+    }
+    if (Object.keys(extra).length) {
+      S.measure701 = S.measure701 || [];
+      var e2 = S.measure701.filter(function (m) { return m && m.date === d; })[0];
+      if (e2) Object.keys(extra).forEach(function (k) { e2[k] = extra[k]; }); else S.measure701.push(Object.assign({ date: d }, extra));
+    }
     safe(function () { save(); }); closeSheet517(); safe(function () { render(); });
   }
   function placeProgress() {
     var app = document.getElementById('app'); if (!app) return;
-    var old = document.getElementById('bf701');
-    if (old) return;
+    if (document.getElementById('bf701')) return;
     if (typeof entryMode !== 'undefined' && entryMode === 'live') return;
     var where = null;
     if (tab === 'Progress') where = app.querySelector(':scope > .rd-pghead');
@@ -361,12 +509,15 @@
   window.bodyFocus700 = {
     measure: measureSheet, saveMeasure: saveMeasure, tracked: tracked, views: views, card: progressCard,
     photo: function (v) { safe(function () { closeSheet517(); PH523.view = v; photoGo523(); }); },
-    open: open, html: html, fix: fix, postpartum: postpartum, corePhase: corePhase, effBuild: effBuild,
-    toggle: function (kind, a) {
-      var b = store(), l = b[kind], i = l.indexOf(a);
-      if (i >= 0) l.splice(i, 1); else l.push(a);
-      changed();
+    open: open, html: html, fix: fix, postpartum: postpartum, corePhase: corePhase, effBuild: effBuild, parts: parts, summary: summary,
+    PARTS: P, figure: figure,
+    set: function (k, m) {
+      if (!P[k]) return;
+      var b = store(); if (m && modes(k).indexOf(m) >= 0) b.parts[k] = m; else delete b.parts[k];
+      cur = k; changed();
     },
+    pick: function (k) { cur = P[k] ? k : ''; if (P[k] && P[k].side !== view && ORDER[view].indexOf(k) < 0) view = P[k].side; redraw(); },
+    side: function (s) { view = s === 'back' ? 'back' : 'front'; if (cur && ORDER[view].indexOf(cur) < 0) cur = ''; redraw(); },
     baby: function (v) { var b = store(); b.baby = !!v; if (v) { b.recovered = true; b.cleared = false; } changed(); },
     recovered: function (v) { var b = store(); b.recovered = !!v; if (!v) { b.cleared = false; b.coreStart = td(); } changed(); },
     clear: function () { var b = store(); b.cleared = true; if (b.baby) b.recovered = true; changed(); },
@@ -376,12 +527,30 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>' +
     '.bf700 h3{margin:16px 0 2px}.bf700 h3 small{font-weight:400;color:#9fb3a4}.bf700-q{margin:0 0 6px;color:#c9dccb}' +
-    '.bf700-k{margin:12px 0 6px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#9fb3a4}' +
     '.bf700-chips{display:flex;flex-wrap:wrap;gap:8px}' +
     '.bf700-chip{flex:0 0 auto;width:auto!important;margin:0!important;padding:9px 14px!important;border-radius:999px!important;background:transparent!important;border:1px solid #4d6a54!important;color:#d8ecd9!important;font-weight:600}' +
     '.bf700-chip.on{background:#a5ef91!important;border-color:#a5ef91!important;color:#0d1f12!important}' +
-    '.bf700-baby{display:flex!important;align-items:center;gap:10px;margin:14px 0 4px}.bf700-baby input{width:22px!important;height:22px}' +
+    '.bf700-chip.bm710-tone.on{background:#6cc7f0!important;border-color:#6cc7f0!important}.bf700-chip.bm710-slim.on{background:#f0b46c!important;border-color:#f0b46c!important}' +
+    '.bf700-baby{display:flex!important;align-items:center;gap:10px;margin:16px 0 4px}.bf700-baby input{width:22px!important;height:22px}' +
     '.bf700-h{margin:18px 0 4px;font-size:1rem}.bf700-notes p{margin:12px 0;line-height:1.45}.bf700-notes button{margin-top:6px}.bf700-act button{display:inline-block;width:auto;margin-left:6px}' +
+    /* body map */
+    '.bm710{margin:8px 0 0}.bm710-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:260px;margin:6px auto 4px}' +
+    '.bm710-seg button{margin:0!important;padding:8px!important;border-radius:999px!important;background:transparent!important;border:1px solid #4d6a54!important;color:#d8ecd9!important;font-weight:600}' +
+    '.bm710-seg button.on{background:#2b4a33!important;border-color:#a5ef91!important;color:#a5ef91!important}' +
+    '.bm710-fig{display:flex;justify-content:center}.bm710-svg{width:auto!important;max-width:100%;height:min(48vh,420px)!important;touch-action:manipulation;border-radius:16px;background:#0b1410}' +
+    '.bm710-p>*{fill:rgba(255,255,255,0);stroke:rgba(230,255,230,.28);stroke-width:2;stroke-dasharray:6 6;cursor:pointer;transition:fill .15s}' +
+    '.bm710-p:hover>*{fill:rgba(255,255,255,.08)}.bm710-p:focus{outline:none}.bm710-p:focus-visible>*,.bm710-p.cur>*{stroke:#fff;stroke-width:4;stroke-dasharray:none}' +
+    '.bm710-p.m-build>*{fill:rgba(165,239,145,.62);stroke:#a5ef91;stroke-dasharray:none}.bm710-p.m-tone>*{fill:rgba(108,199,240,.62);stroke:#6cc7f0;stroke-dasharray:none}.bm710-p.m-slim>*{fill:rgba(240,180,108,.66);stroke:#f0b46c;stroke-dasharray:none}' +
+    '.bm710-key{display:flex;justify-content:center;gap:14px;margin:6px 0 2px;font-size:.8rem;color:#c9dccb}.bm710-key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}' +
+    '.bm710-key .k-build:before{background:#a5ef91}.bm710-key .k-tone:before{background:#6cc7f0}.bm710-key .k-slim:before{background:#f0b46c}' +
+    '.bm710-hint{text-align:center;color:#9fb3a4;margin:8px 0}.bm710-pick{margin:10px 0;padding:12px;border-radius:14px;background:rgba(255,255,255,.05)}.bm710-pick b{display:block;margin-bottom:8px}' +
+    '.bm710-chosen{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.bm710-tag{width:auto!important;margin:0!important;padding:6px 10px!important;border-radius:999px!important;font-size:.85rem;font-weight:600;color:#0d1f12!important;border:0!important}' +
+    '.bm710-tag.m-build{background:#a5ef91!important}.bm710-tag.m-tone{background:#6cc7f0!important}.bm710-tag.m-slim{background:#f0b46c!important}' +
+    '.bm710-list{margin:10px 0;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:4px 12px}.bm710-list summary{padding:8px 0;cursor:pointer;color:#c9dccb}' +
+    '.bm710-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)}.bm710-row>span{font-size:.9rem}.bm710-row>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}' +
+    '.bm710-mini{width:auto!important;margin:0!important;padding:5px 8px!important;font-size:.75rem;border-radius:999px!important;background:transparent!important;border:1px solid #4d6a54!important;color:#d8ecd9!important}' +
+    '.bm710-mini.on.m-build{background:#a5ef91!important;color:#0d1f12!important}.bm710-mini.on.m-tone{background:#6cc7f0!important;color:#0d1f12!important}.bm710-mini.on.m-slim{background:#f0b46c!important;color:#0d1f12!important}' +
+    /* progress card */
     '.bf701{margin:14px 0;padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(165,239,145,.18)}' +
     '.bf701-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.bf701 h2{margin:0;font-size:1.15rem}.bf701-edit{width:auto!important;margin:0!important;padding:6px 12px!important;white-space:nowrap;flex:0 0 auto}' +
     '.bf701-say{margin:8px 0 4px;color:#c9dccb;line-height:1.4}.bf701 h3{margin:18px 0 6px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#9fb3a4}' +
