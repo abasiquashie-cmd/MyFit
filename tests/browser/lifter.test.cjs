@@ -29,6 +29,7 @@ run('lifter', async (t) => {
   await t.tab('Workout');
   await page.locator('#app button', { hasText: 'Start workout' }).first().click(); await page.waitForTimeout(500);
   const acc = page.getByText('I understand and accept · Start workout'); if (await acc.count()) { await acc.click(); await page.waitForTimeout(500); }
+  { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   await page.fill('#entryLoad', '315'); await page.waitForTimeout(200);
   const card = await page.evaluate(() => { const w = document.querySelector('#entryPanel .wu687'); return w && { text: w.innerText, next: w.nextElementSibling && w.nextElementSibling.className }; });
   assert(card && /250 lb × 1/.test(card.text), 'warm-up card shows steps');

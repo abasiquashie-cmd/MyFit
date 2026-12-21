@@ -2,13 +2,21 @@
    The old advice was the same for everyone: "an empty bar for 10, then 5 at about 60%". For a 315 lb squat that
    jumps from 45 to 190 to 315. Now, before the first set of a barbell lift, the live workout lists warm-up steps
    from the weight in the box: the bar for 10, then about 40%, 60% and 80% for 5, 3 and 1, rounded to 5 lb, with
-   steps that are too close together dropped. Changing the weight updates the steps. Warm-ups aren't logged. */
+   steps that are too close together dropped. Changing the weight updates the steps.
+   6.9.5: machines and dumbbells get warm-ups too, and warm-up sets can be logged (kept apart from work sets). */
 (function () {
   'use strict';
   var BAR = 45;
   var LIFT = /(^barbell|back squat|front squat|^deadlift|sumo deadlift|trap bar deadlift|bench press|overhead press|^barbell row|pendlay row)/i;
-  function steps(W) {
+  /* 6.9.5 machines and dumbbells: two lighter sets, about 50% for 10 and 75% for 5 */
+  function steps(W, other) {
     W = +W || 0;
+    if (other) {
+      if (W < 30) return [];
+      var o = [];
+      [[0.5, 10], [0.75, 5]].forEach(function (s) { var w = Math.round(W * s[0] / 5) * 5; if (w >= 5 && W - w >= 5 && !o.some(function (x) { return x[0] === w; })) o.push([w, s[1]]); });
+      return o;
+    }
     if (W < 75) return [];
     var out = [[BAR, 10]];
     [[0.4, 5], [0.6, 3], [0.8, 1]].forEach(function (s) {
@@ -50,25 +58,63 @@
   function logged(name) {
     try { var d = today(); return ((S.setDetails && S.setDetails[d + '|' + name]) || []).length; } catch (e) { return 0; }
   }
+  /* 6.9.5 warm-up sets can be logged: one tap on a suggested set, or the weight and reps in the boxes.
+     They're kept apart from work sets (S.warmup693), so they never count toward sets, volume or targets. */
+  function key(name) { try { return today() + '|' + name; } catch (e) { return '|' + name; } }
+  function wlist(name) { try { return (S.warmup693 && S.warmup693[key(name)]) || []; } catch (e) { return []; } }
+  function wsave(name, list) { S.warmup693 = S.warmup693 || {}; if (list.length) S.warmup693[key(name)] = list; else delete S.warmup693[key(name)]; try { save(); } catch (e) { } }
+  function isBar(name) { return LIFT.test(name) && !/dumbbell/i.test(name); }
+  function lbl(w) { return (w === BAR ? 'Bar' : w + ' lb'); }
+  function toggle(name, w, r) {
+    var l = wlist(name).slice(), i = -1;
+    l.forEach(function (x, k) { if (x.load === w && x.reps === r) i = k; });
+    if (i >= 0) l.splice(i, 1); else l.push({ load: w, reps: r });
+    wsave(name, l); draw();
+  }
+  function logBoxes(name) {
+    var L = document.getElementById('entryLoad'), R = document.getElementById('entryReps');
+    var w = L && L.value !== '' ? +L.value : 0, r = R && R.value !== '' ? +R.value : 0;
+    if (!(r >= 1 && r <= 100) || !(w >= 0 && w <= 2000)) { var n = document.querySelector('#app .wu687 .wu693-msg'); if (n) n.textContent = 'Enter the warm-up weight and reps in the boxes first.'; return; }
+    var l = wlist(name).slice(); l.push({ load: w, reps: r }); wsave(name, l); draw();
+  }
   function draw() {
     var p = document.querySelector('#app #entryPanel'); if (!p) return;
     var name = typeof entryExercise !== 'undefined' ? entryExercise : '';
     try { drawPlates(p, name, document.getElementById('entryLoad')); } catch (e) { }
     var box = p.querySelector('.wu687');
-    var want = name && LIFT.test(name) && !/back-off|dumbbell/i.test(name) && !logged(name);
-    if (!want) { if (box) box.remove(); return; }
     var load = document.getElementById('entryLoad');
+    var done = wlist(name), started = logged(name);
+    var want = name && load && !/back-off/i.test(name) && (!started || done.length);
+    if (!want) { if (box) box.remove(); return; }
     if (!box) { box = document.createElement('div'); box.className = 'wu687'; }
     // right above the weight and reps boxes (other layers redraw parts of the panel, so check each time)
     var host = (load && (load.closest('.wo-pair') || load.closest('label'))) || p.querySelector('.wo-live');
     if (host && host.parentNode) { if (host.previousElementSibling !== box) host.parentNode.insertBefore(box, host); }
     else if (!box.parentNode) p.insertBefore(box, p.firstChild);
-    var W = load ? +load.value : 0, t = html(W);
-    var h = '<b>Warm-up sets</b> <small>not logged</small><div>' + (t || 'Enter today\u2019s weight below to see your warm-up sets.') + '</div>' +
-      (t ? '<small>Rest about a minute between them, then start your first work set.</small>' : '');
+    var E = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var h;
+    if (started) {
+      h = '<b>Warm-ups</b> <small>logged, not counted as work sets</small><div>' + done.map(function (x) { return '<span>' + lbl(x.load) + ' \u00d7 ' + x.reps + '</span>'; }).join('<i> \u00b7 </i>') + '</div>';
+    } else {
+      var W = load ? +load.value : 0, sug = steps(W, !isBar(name));
+      var chips = sug.map(function (x) { var on = done.some(function (d) { return d.load === x[0] && d.reps === x[1]; }); return '<button type="button" class="wu693' + (on ? ' on' : '') + '" data-w="' + x[0] + '" data-r="' + x[1] + '" aria-pressed="' + on + '">' + (on ? '\u2713 ' : '') + lbl(x[0]) + ' \u00d7 ' + x[1] + '</button>'; });
+      done.forEach(function (d) { if (!sug.some(function (x) { return x[0] === d.load && x[1] === d.reps; })) chips.push('<button type="button" class="wu693 on" data-w="' + d.load + '" data-r="' + d.reps + '" aria-pressed="true">\u2713 ' + lbl(d.load) + ' \u00d7 ' + d.reps + '</button>'); });
+      h = '<b>Warm-up sets</b> <small>tap one when you\u2019ve done it \u00b7 not counted as work sets</small>' +
+        (chips.length ? '<div class="wu693-row">' + chips.join('') + '</div>' : '<div>' + (W ? 'Light enough to start without warm-up sets.' : 'Enter today\u2019s working weight below to see your warm-up sets.') + '</div>') +
+        '<button type="button" class="wu693-own">+ Log the weight and reps below as a warm-up</button><small class="wu693-msg"></small>' +
+        (sug.length ? '<small>Rest about a minute between them, then start your first work set.</small>' : '');
+    }
+    box.dataset.name = name;
     if (box.innerHTML !== h) box.innerHTML = h;
     if (load && !load.dataset.wu687) { load.dataset.wu687 = '1'; load.addEventListener('input', draw); }
   }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target; if (!t || !t.closest) return;
+    var box = t.closest('.wu687'); if (!box) return;
+    var name = box.dataset.name || ''; if (!name) return;
+    var c = t.closest('button.wu693'); if (c) { toggle(name, +c.dataset.w, +c.dataset.r); return; }
+    if (t.closest('button.wu693-own')) logBoxes(name);
+  });
   if (typeof render === 'function') {
     var r0 = render;
     window.render = render = function () { var x = r0.apply(this, arguments); try { draw(); } catch (e) { } return x; };
@@ -79,10 +125,12 @@
   try { new MutationObserver(function () { if (document.getElementById('entryPanel')) soon(); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) { }
   var st = document.createElement('style');
   st.textContent = '.wu687{background:#1a251f;border:1px solid #3a5545;border-left:4px solid #f5a83a;border-radius:14px;padding:10px 12px;margin:8px 0 10px;color:#e8f0ea;font-size:15px;line-height:1.45}' +
+    '.wu693-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.wu687 button.wu693{margin:0;min-height:40px;padding:6px 12px;border-radius:999px;background:#25342b;color:#a5ef91;border:1px solid #3a5545;font-weight:700;width:auto}.wu687 button.wu693.on{background:#a5ef91;color:#142019;border-color:#a5ef91}' +
+    '.wu687 button.wu693-own{background:none;border:0;color:#a5ef91;padding:4px 0;margin:2px 0;min-height:0;width:auto;font-size:14px;text-decoration:underline}.wu693-msg{display:block;color:#ffd27a}.wu693-msg:empty{display:none}' +
     '.wu687 b{color:#fff}.wu687>small{color:#a6b9ad;margin-left:6px}.wu687 div{font-weight:700;color:#a5ef91;margin:4px 0}.wu687 div span{white-space:nowrap}.wu687 div i{font-style:normal;color:#6f8a78}.wu687 div+small{display:block;color:#a6b9ad;margin:0}';
   document.head.appendChild(st);
   var st2 = document.createElement('style');
   st2.textContent = '.pl691{color:#a5ef91;font-weight:700;font-size:15px;margin:-2px 0 10px}';
   document.head.appendChild(st2);
-  window.warmup687 = { steps: steps, text: text, draw: draw, plates: plates, plateText: plateText };
+  window.warmup687 = { steps: steps, text: text, draw: draw, warmups: wlist, plates: plates, plateText: plateText };
 })();
