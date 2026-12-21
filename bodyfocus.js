@@ -16,8 +16,8 @@
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function td() { return safe(function () { return today(); }, new Date().toISOString().slice(0, 10)); }
 
-  var BUILD = [['chest', 'Chest'], ['shoulders', 'Shoulders'], ['back', 'Back'], ['arms', 'Arms'], ['legs', 'Legs'], ['glutes', 'Glutes']];
-  var LOSE = [['belly', 'Belly'], ['waist', 'Waist'], ['arms', 'Arms'], ['back', 'Back fat'], ['hips', 'Hips and thighs']];
+  var BUILD = [['chest', 'Bigger chest'], ['shoulders', 'Broader shoulders'], ['back', 'Wider back'], ['arms', 'Bigger arms'], ['legs', 'Bigger legs'], ['glutes', 'Rounder glutes']];
+  var LOSE = [['belly', 'Flatter stomach'], ['waist', 'Smaller waist'], ['arms', 'Slimmer arms'], ['back', 'Less back fat'], ['hips', 'Slimmer hips and thighs']];
   var LABEL = { chest: 'chest', shoulders: 'shoulders', back: 'back', arms: 'arms', legs: 'legs', glutes: 'glutes', belly: 'belly', waist: 'waist', hips: 'hips and thighs' };
   function loseLabel(a) { return a === 'back' ? 'back fat' : LABEL[a] || a; }
 
@@ -29,10 +29,13 @@
   function dir() { return safe(function () { return goal518().dir; }, ''); }
   function muscleGoal() { return /^(bulk|recomp|strong)$/.test(dir()); }
   function pregStage() { return safe(function () { return (S.care686 || {}).preg || ''; }, ''); }
+  /* 7.0.0 Recovered is the normal case: the gentle path is only for "still recovering", or a birth in the
+     last 6 months (health check) that nobody has said is behind them. */
   function postpartum() {
     var b = bf(); if (pregStage() === 'pregnant') return false;
-    if (b && b.cleared) return false;
-    return !!(b && b.baby) || pregStage() === 'bf' || pregStage() === 'post';
+    if (b && (b.cleared || (b.baby && b.recovered === true))) return false;
+    if (b && b.baby && b.recovered === false) return true;
+    return pregStage() === 'bf' || pregStage() === 'post';
   }
   function effBuild() {
     var b = bf(); if (!b) return [];
@@ -147,9 +150,10 @@
     var b = bf(); if (!b) return '';
     var out = [], d = dir();
     if (b.lose.length) {
-      out.push('<p><b>' + E(b.lose.map(loseLabel).join(', ').replace(/^./, function (c) { return c.toUpperCase(); })) + ':</b> fat can\u2019t be burned from one spot. It comes off the whole body as your overall body fat drops, and your genes decide where it goes first. The belly and back are often last, so keep going even when the scale moves before they do. Strength training keeps what\u2019s underneath firm.</p>');
+      out.push('<p><b>' + E(b.lose.map(function (k) { return (LOSE.filter(function (x) { return x[0] === k; })[0] || [k, k])[1].toLowerCase(); }).join(', ').replace(/^./, function (c) { return c.toUpperCase(); })) + ':</b> fat can\u2019t be burned from one spot. It comes off the whole body as your overall body fat drops, and your genes decide where it goes first. The belly and back are often last, so keep going even when the scale moves before they do. Strength training keeps what\u2019s underneath firm.</p>');
       if (!/^(cut|recomp)$/.test(d)) out.push('<p class="bf700-act">Your goal isn\u2019t set to lose fat right now, so your calories won\u2019t bring body fat down. <button type="button" class="alt" onclick="bodyFocus700.goal()">Change my goal</button></p>');
     }
+    if (b.lose.indexOf('belly') >= 0 && !postpartum()) out.push('<p><b>Flatter stomach:</b> a strong deep core holds your stomach in, so your plan adds core work like dead bugs and planks.</p>');
     if (b.lose.indexOf('waist') >= 0) out.push('<p><b>Smaller waist:</b> heavy weighted side bends are left out' + (muscleGoal() ? ', and extra shoulder and back work makes your waist look smaller next to them.' : '.') + '</p>');
     var bu = b.build.slice();
     if (bu.length) out.push('<p><b>Building ' + E(bu.map(function (a) { return LABEL[a]; }).join(', ')) + ':</b> muscle grows where you train it most, so these get an extra set on their main moves each time you train them. Eat enough protein for them to grow.</p>');
@@ -162,20 +166,27 @@
     } else if (b.cleared && (b.baby || /^(bf|post)$/.test(pregStage()))) {
       out.push('<p><b>After a baby:</b> you\u2019re cleared for all core work. <button type="button" class="alt" onclick="bodyFocus700.unclear()">Go back to the gentle core path</button></p>');
     }
-    return out.join('');
+    return out.length ? '<h3 class="bf700-h">How your coach will get you there</h3>' + out.join('') : '';
   }
   function html(inSetup) {
     var b = bf() || { build: [], lose: [], baby: false };
     return '<div class="bf700' + (inSetup ? ' bf700-setup' : '') + '">' +
-      (inSetup ? '<h3>Body focus <small>(optional)</small></h3><p class="bf700-q">Which areas do you want to change?</p>' : '') +
+      (inSetup ? '<h3>Body focus <small>(optional)</small></h3><p class="bf700-q">What would you like to change about how you look? Pick what you see in the mirror. Your coach works out the training.</p>' : '') +
       '<p class="bf700-k">Build up</p>' + chips('build', BUILD, b.build) +
       '<p class="bf700-k">Slim down</p>' + chips('lose', LOSE, b.lose) +
       '<label class="bf700-baby"><input type="checkbox" ' + (b.baby ? 'checked' : '') + ' onchange="bodyFocus700.baby(this.checked)"> I\u2019ve had a baby (at any time)</label>' +
+      (b.baby ? '<p class="bf700-q">How are you since the birth?</p><div class="bf700-chips">' +
+        '<button type="button" class="bf700-chip' + (b.recovered !== false ? ' on' : '') + '" aria-pressed="' + (b.recovered !== false) + '" onclick="bodyFocus700.recovered(true)">Fully recovered</button>' +
+        '<button type="button" class="bf700-chip' + (b.recovered === false ? ' on' : '') + '" aria-pressed="' + (b.recovered === false) + '" onclick="bodyFocus700.recovered(false)">Still recovering</button></div>' : '') +
       (inSetup ? '' : '<div class="bf700-notes">' + notes() + '</div>') + '</div>';
   }
   function syncPriorities() {
     var b = bf(); if (!b) return;
-    var keep = (S.profile.priorities || []).filter(function (p) { return p === 'core' || p === 'flexibility'; });
+    var keep = (S.profile.priorities || []).filter(function (p) { return p === 'flexibility'; });
+    var hadCore = (S.profile.priorities || []).indexOf('core') >= 0 && !b.coreAdded;
+    var wantCore = b.lose.indexOf('belly') >= 0 || b.lose.indexOf('waist') >= 0;
+    if (hadCore || wantCore) keep.unshift('core');
+    b.coreAdded = wantCore && !hadCore;
     var map = b.build.map(function (a) { return a === 'glutes' ? 'legs' : a; }).filter(function (a, i, x) { return x.indexOf(a) === i; });
     S.profile.priorities = map.concat(keep);
   }
@@ -188,7 +199,7 @@
     safe(function () { render(); });
   }
   function open() {
-    sheet517('<div class="bf700-sheet"><h2>Body focus</h2><p>Tap the areas you want to change. Your workouts and your coach\u2019s advice follow it.</p>' + html(false) +
+    sheet517('<div class="bf700-sheet"><h2>Body focus</h2><p>Pick what you\u2019d like to change. Your coach turns it into your training.</p>' + html(false) +
       '<button class="wide" onclick="closeSheet517();render()">Done</button></div>');
   }
 
@@ -247,9 +258,10 @@
       if (i >= 0) l.splice(i, 1); else l.push(a);
       changed();
     },
-    baby: function (v) { var b = store(); b.baby = !!v; if (v) { b.cleared = false; b.coreStart = td(); } changed(); },
-    clear: function () { store().cleared = true; changed(); },
-    unclear: function () { var b = store(); b.cleared = false; b.coreStart = td(); changed(); },
+    baby: function (v) { var b = store(); b.baby = !!v; if (v) { b.recovered = true; b.cleared = false; } changed(); },
+    recovered: function (v) { var b = store(); b.recovered = !!v; if (!v) { b.cleared = false; b.coreStart = td(); } changed(); },
+    clear: function () { var b = store(); b.cleared = true; if (b.baby) b.recovered = true; changed(); },
+    unclear: function () { var b = store(); b.cleared = false; if (b.baby) b.recovered = false; b.coreStart = td(); changed(); },
     goal: function () { safe(function () { closeSheet517(); }); safe(function () { tab = 'Goals'; render(); window.scrollTo(0, 0); }); }
   };
 
@@ -260,7 +272,7 @@
     '.bf700-chip{flex:0 0 auto;width:auto!important;margin:0!important;padding:9px 14px!important;border-radius:999px!important;background:transparent!important;border:1px solid #4d6a54!important;color:#d8ecd9!important;font-weight:600}' +
     '.bf700-chip.on{background:#a5ef91!important;border-color:#a5ef91!important;color:#0d1f12!important}' +
     '.bf700-baby{display:flex!important;align-items:center;gap:10px;margin:14px 0 4px}.bf700-baby input{width:22px!important;height:22px}' +
-    '.bf700-notes p{margin:12px 0;line-height:1.45}.bf700-notes button{margin-top:6px}.bf700-act button{display:inline-block;width:auto;margin-left:6px}' +
+    '.bf700-h{margin:18px 0 4px;font-size:1rem}.bf700-notes p{margin:12px 0;line-height:1.45}.bf700-notes button{margin-top:6px}.bf700-act button{display:inline-block;width:auto;margin-left:6px}' +
     '.bf700-note{display:block;width:100%;margin:10px 0 0;text-align:left;background:rgba(165,239,145,.08)!important;border:1px solid rgba(165,239,145,.25)!important;color:#d8ecd9!important;border-radius:12px;padding:10px 12px;font-size:.9rem}' +
     '</style>');
 })();

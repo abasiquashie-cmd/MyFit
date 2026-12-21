@@ -20,7 +20,7 @@ run('bodyfocus', async (t) => {
 
   // Build legs, chest and arms through the sheet; a smaller waist with a muscle goal adds shoulders and back.
   await page.evaluate(() => bodyFocus700.open()); await page.waitForTimeout(200);
-  for (const [kind, label] of [['Build', 'Legs'], ['Build', 'Chest'], ['Build', 'Arms'], ['Slim', 'Waist']]) {
+  for (const [kind, label] of [['Build', 'Bigger legs'], ['Build', 'Bigger chest'], ['Build', 'Bigger arms'], ['Slim', 'Smaller waist']]) {
     const box = kind === 'Build' ? 0 : 1;
     await page.locator('#sheet517 .bf700-chips').nth(box).locator('button', { hasText: label }).click(); await page.waitForTimeout(120);
   }
@@ -47,11 +47,21 @@ run('bodyfocus', async (t) => {
 
   // Her: slim belly, arms, back fat after a baby, with a fat-loss goal.
   await page.evaluate(() => { S.goal518 = Object.assign({}, goal518(), { dir: 'cut' }); S.bodyFocus700 = { build: [], lose: ['belly', 'arms', 'back'], baby: false }; S.profile.priorities = []; });
+  await page.evaluate(() => { S.bodyFocus700.lose = ['arms', 'back']; S.profile.priorities = []; });
   const pull0 = await rows('pull');
+  await page.evaluate(() => { S.bodyFocus700.lose = ['belly', 'arms', 'back']; });
   await page.evaluate(() => bodyFocus700.open()); await page.waitForTimeout(150);
+  // Ticking the baby box: fully recovered is the default, so the usual plan stays, with core work for the stomach.
   await page.locator('#sheet517 .bf700-baby input').check(); await page.waitForTimeout(200);
   let txt = await page.evaluate(() => document.getElementById('sheet517').innerText);
-  assert(/Belly, arms, back fat: fat can’t be burned/.test(txt), txt);
+  assert(/How are you since the birth\?/.test(txt) && !/diastasis/.test(txt), txt);
+  assert(/Flatter stomach: a strong deep core/.test(txt), 'recovered: core work for a flatter stomach');
+  assert.strictEqual(await page.evaluate(() => bodyFocus700.postpartum()), false, 'recovered: no gentle path');
+  assert(await page.evaluate(() => S.profile.priorities.includes('core')), 'flatter stomach adds core priority');
+  // Still recovering: the gentle path.
+  await page.locator('#sheet517 button', { hasText: 'Still recovering' }).click(); await page.waitForTimeout(200);
+  txt = await page.evaluate(() => document.getElementById('sheet517').innerText);
+  assert(/How your coach will get you there[\s\S]*Flatter stomach, slimmer arms, less back fat: fat can’t be burned/.test(txt), txt);
   assert(!/isn’t set to lose fat/.test(txt), 'fat-loss goal: no goal nudge');
   assert(/After a baby[\s\S]*diastasis recti[\s\S]*Weeks 1–4/.test(txt));
   let pull1 = await rows('pull');
@@ -71,6 +81,7 @@ run('bodyfocus', async (t) => {
 
   // Cleared by a physio: the usual core work returns.
   await page.evaluate(() => bodyFocus700.clear());
+  await page.evaluate(() => { S.bodyFocus700.lose = ['arms', 'back']; S.profile.priorities = []; });
   assert.deepStrictEqual(await rows('pull'), pull0, 'usual core work back after clearance');
   // Pregnant: left to the pregnancy-safe plan, not this path.
   await page.evaluate(() => { S.bodyFocus700.cleared = false; S.care686 = { preg: 'pregnant' }; });
