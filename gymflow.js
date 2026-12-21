@@ -54,8 +54,8 @@
       '<small>Your workout stays open. Close the stretch to come back to it.</small></div>');
   }
 
-  /* Start workout: offer the warm-up once a day, before any set is logged. The start passes through the
-     safety note first, so this waits until the workout is actually live. */
+  /* 6.9.6 Start workout: the day's warm-up and stretch starts by itself, once a day, before any set is
+     logged. The start passes through the safety note first, so this waits until the workout is live. */
   var lastMode = null;
   function maybeWarm() {
     var m = typeof entryMode !== 'undefined' ? entryMode : '';
@@ -64,17 +64,31 @@
     if (!on() || anySets() || kind() === 'rest') return;
     var f = flags(); if (f.warm === today()) return;
     f.warm = today(); save();
-    setTimeout(offerWarm, 200);
+    setTimeout(function () { start(warmId()); }, 200);
   }
-  /* Finish workout: offer the cool-down. */
+  /* 6.9.6 Finish workout: the day's stretch starts by itself. */
   if (typeof finishLiveWorkout === 'function') {
     var fl0 = finishLiveWorkout;
     window.finishLiveWorkout = finishLiveWorkout = function () {
       var x = fl0.apply(this, arguments);
-      safe(function () { if (on() && anySets()) setTimeout(offerCool, 250); });
+      safe(function () { if (on() && anySets()) setTimeout(function () { start(coolId()); }, 250); });
       return x;
     };
   }
+
+  /* 6.9.6 Every guided stretch gets a clear Skip button at the top. */
+  function addSkip() {
+    var c = document.querySelector('#sheet517 .c537');
+    if (!c || c.querySelector('.gf696-skip')) return;
+    var sm = c.querySelector('small'); if (!sm || !/move \d+ of/.test(sm.textContent)) return;
+    var warm = /warm-up|warm up/i.test(sm.textContent);
+    var b = document.createElement('button');
+    b.className = 'gf696-skip'; b.type = 'button';
+    b.textContent = warm ? 'Skip warm-up' : 'Skip stretch';
+    b.onclick = function () { safe(function () { closeSheet517(); }); };
+    c.insertBefore(b, c.firstChild);
+  }
+  safe(function () { new MutationObserver(addSkip).observe(document.body, { childList: true, subtree: true }); });
 
   /* Live workout: a Stretches button; recap: the warm-up sets logged. */
   function decorate() {
@@ -103,6 +117,6 @@
   }
   try { new MutationObserver(function () { if (document.getElementById('entryPanel') && !document.querySelector('#entryPanel .gf695-btn')) safe(decorate); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) { }
   document.head.insertAdjacentHTML('beforeend', '<style>.gf695 h2{margin:0 0 6px}.gf695 p{margin:0 0 12px}.gf695 button{margin:6px 0}.gf695 small{display:block;color:#9fb3a4;margin-top:6px}' +
-    '#entryPanel .gf695-btn{width:100%;margin:8px 0}.gf695-wu ul{margin:6px 0;padding-left:18px}.gf695-wu small{color:#9fb3a4}</style>');
+    '.gf696-skip{display:block;margin:0 0 10px auto;background:transparent;border:1px solid #5c7a63;color:#d8ecd9;border-radius:999px;padding:8px 16px;font-weight:600}#entryPanel .gf695-btn{width:100%;margin:8px 0}.gf695-wu ul{margin:6px 0;padding-left:18px}.gf695-wu small{color:#9fb3a4}</style>');
   window.gymflow695 = { start: start, menu: menu, offerWarm: offerWarm, offerCool: offerCool, warmId: warmId, coolId: coolId, dayKey: dayKey };
 })();
