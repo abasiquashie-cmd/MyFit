@@ -25,12 +25,35 @@
   function html(W) {
     return steps(W).map(function (x) { return '<span>' + (x[0] === BAR ? 'Bar' : x[0] + ' lb') + ' \u00d7 ' + x[1] + '</span>'; }).join('<i> \u00b7 </i>');
   }
+  /* 6.9.1 plate calculator: what goes on each side of a 45 lb bar */
+  var PLATES = [45, 35, 25, 10, 5, 2.5];
+  function plates(W) {
+    W = +W || 0; if (W <= BAR) return W === BAR ? [] : null;
+    var side = (W - BAR) / 2, out = [];
+    PLATES.forEach(function (p) { while (side >= p - 1e-9) { out.push(p); side -= p; } });
+    return side > 0.01 ? null : out;
+  }
+  function plateText(W) {
+    var p = plates(W); if (p === null) return '';
+    return p.length ? 'Each side: ' + p.join(' + ') + ' lb' : 'Empty bar';
+  }
+  function drawPlates(p, name, load) {
+    var box = p.querySelector('.pl691'), W = load ? +load.value : 0;
+    var want = name && LIFT.test(name) && !/dumbbell/i.test(name) && W >= BAR;
+    if (!want) { if (box) box.remove(); return; }
+    var t = plateText(W) || 'Round to the nearest 5 lb to load this with standard plates';
+    if (!box) { box = document.createElement('div'); box.className = 'pl691'; }
+    var host = load.closest('.wo-pair') || load.closest('label');
+    if (host && host.nextElementSibling !== box) host.after(box);
+    if (box.textContent !== t) box.textContent = t;
+  }
   function logged(name) {
     try { var d = today(); return ((S.setDetails && S.setDetails[d + '|' + name]) || []).length; } catch (e) { return 0; }
   }
   function draw() {
     var p = document.querySelector('#app #entryPanel'); if (!p) return;
     var name = typeof entryExercise !== 'undefined' ? entryExercise : '';
+    try { drawPlates(p, name, document.getElementById('entryLoad')); } catch (e) { }
     var box = p.querySelector('.wu687');
     var want = name && LIFT.test(name) && !/back-off|dumbbell/i.test(name) && !logged(name);
     if (!want) { if (box) box.remove(); return; }
@@ -58,5 +81,8 @@
   st.textContent = '.wu687{background:#1a251f;border:1px solid #3a5545;border-left:4px solid #f5a83a;border-radius:14px;padding:10px 12px;margin:8px 0 10px;color:#e8f0ea;font-size:15px;line-height:1.45}' +
     '.wu687 b{color:#fff}.wu687>small{color:#a6b9ad;margin-left:6px}.wu687 div{font-weight:700;color:#a5ef91;margin:4px 0}.wu687 div span{white-space:nowrap}.wu687 div i{font-style:normal;color:#6f8a78}.wu687 div+small{display:block;color:#a6b9ad;margin:0}';
   document.head.appendChild(st);
-  window.warmup687 = { steps: steps, text: text, draw: draw };
+  var st2 = document.createElement('style');
+  st2.textContent = '.pl691{color:#a5ef91;font-weight:700;font-size:15px;margin:-2px 0 10px}';
+  document.head.appendChild(st2);
+  window.warmup687 = { steps: steps, text: text, draw: draw, plates: plates, plateText: plateText };
 })();
