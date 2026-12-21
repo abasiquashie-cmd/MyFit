@@ -9,8 +9,10 @@ run('gymflow', async (t) => {
   await page.locator('#app button', { hasText: 'Start workout' }).first().click(); await page.waitForTimeout(500);
   const acc = page.getByText('I understand and accept · Start workout'); if (await acc.count()) { await acc.click(); await page.waitForTimeout(600); }
   assert.strictEqual(await page.evaluate(() => entryMode), 'live');
-  assert(/Warm up first\?/.test(await sheet()), 'warm-up offered after the safety note');
-  await page.locator('#sheet517 button', { hasText: 'Skip' }).click(); await page.waitForTimeout(200);
+  // 6.9.6 the day's warm-up starts by itself, with a Skip button.
+  assert(/Skip warm-up[\s\S]*Quads and calves warm-up · move 1 of/.test(await sheet()), 'warm-up starts after the safety note: ' + await sheet());
+  await page.locator('#sheet517 button', { hasText: 'Skip warm-up' }).click(); await page.waitForTimeout(200);
+  assert.strictEqual(await sheet(), '', 'skip closes the warm-up');
 
   // Machine warm-ups: 50% x 10 and 75% x 5, one tap to log, kept apart from work sets.
   assert.strictEqual(await page.evaluate(() => entryExercise), 'Leg press');
@@ -46,7 +48,7 @@ run('gymflow', async (t) => {
   // Finish: the cool-down is offered and the recap lists the warm-ups.
   await page.locator('#entryPanel button', { hasText: 'Finish workout' }).click(); await page.waitForTimeout(600);
   const c = page.getByText('Finish anyway'); if (await c.count()) { await c.first().click(); await page.waitForTimeout(600); }
-  assert(/Cool down\?/.test(await sheet()), 'cool-down offered');
+  assert(/Skip stretch[\s\S]*Quads and calves stretch · move 1 of/.test(await sheet()), 'stretch starts at finish: ' + await sheet());
   assert(/Leg press: 135 lb × 10, 225 lb × 6/.test(await page.evaluate(() => (document.querySelector('.gf695-wu') || {}).innerText || '')));
 
   // Each workout gets its own warm-up and stretch.
