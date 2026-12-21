@@ -51,17 +51,21 @@
     safe(function () { meals().forEach(function (m) { m.items.forEach(function (it) { var f = foodFibre5330(it); if (f != null) { t += f * (+it.g || 0) / 100; known++; } }); }); });
     return known ? Math.round(t) : null;
   }
+  /* 6.9.4 One rule for "next meal", shared by Food and Today: the meal whose window you're in, unless it's
+     already logged (then the next one). Before the first meal of the day (overnight) it's breakfast. */
+  function nextIdx() {
+    var st = rhythm().starts, m = function (x) { return 60 * +x.slice(0, 2) + +x.slice(3, 5); };
+    var i = now58() < m(st[0]) ? 0 : current58();
+    var logged = safe(function () { var P = { Breakfast: 0, Lunch: 2, Dinner: 4 }; return (S.meals[today()] || []).map(function (x) { var k = String(x.planSlot || '').split('|')[1]; return k in P ? P[k] : x.rhythmSlot; }); }, []);
+    while (i < st.length && logged.indexOf(i) >= 0) i++;
+    return i < st.length ? i : -1;
+  }
   function idea() {
     return safe(function () {
-      var slot = autoMeal(), p = planned(today(), slot); if (!p || !p.r) return null;
+      var i = nextIdx(); if (i < 0) return null;
+      var slot = type58(i), p = planned(today(), slot); if (!p || !p.r) return null;
       var tt = totals(recipeItems(p.r, slot, true));
-      var tm = safe(function () {
-        var st = rhythm().starts, now = new Date().getHours() * 60 + new Date().getMinutes(), m = function (x) { return 60 * +x.slice(0, 2) + +x.slice(3, 5); };
-        var k = { Breakfast: 0, Lunch: 2, Dinner: 4 }[slot];
-        if (k == null) { k = [1, 3, 5].filter(function (j) { return st[j] && m(st[j]) >= now - 60; })[0]; if (k == null) k = 5; }
-        var hh = m(st[k]) / 60 | 0, mm = m(st[k]) % 60;
-        return ((hh + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + ' ' + (hh < 12 ? 'AM' : 'PM');
-      }, '');
+      var tm = safe(function () { return fmt58(rhythm().starts[i]); }, '');
       return { slot: slot, i: p.i, name: p.r[1], k: tt[0], p: tt[1], time: tm, photo: safe(function () { return visualMealPhoto(p.r[1], slot); }, null) };
     }, null);
   }
@@ -298,8 +302,17 @@
     // Next item on today's plan, with its own buttons
     var tl = q('.lu-tl'), nx = document.getElementById('rdNext');
     if (tl && nx && !nx.firstChild) {
-      var it = tl.querySelector('.lu-next') || tl.querySelector('.lu-tli:not(.lu-past)');
-      if (it) {
+      // 6.9.4 the same meal as Food's "Next meal" when you're in its window; otherwise the next thing planned
+      var id = idea(), it = null;
+      if (id) it = [].slice.call(tl.querySelectorAll('.lu-tli')).filter(function (x) { var b = x.querySelector('b'); return b && b.textContent.trim() === id.name; })[0] || null;
+      if (id && !it) { // a snack: the timeline lists main meals only
+        nx.innerHTML = '<section class="rd-card rd-next">' + (id.photo ? '<img src="' + E(id.photo) + '" alt="">' : '') + '<div><small class="rd-eyebrow">' + E(id.slot) + (id.time ? ' \u00b7 ' + E(id.time) : '') + '</small><h3>' + E(id.name) + '</h3></div>' +
+          '<div class="rd-next-btns"><button onclick="plannedEat(\'' + E(id.slot) + '\')">I ate this</button><button class="alt" onclick="redesign596.recipe(' + id.i + ')">View recipe</button></div></section>';
+        it = 'done';
+      }
+      // no meal left to eat: only a workout still ahead can show here
+      it = it || [].slice.call(tl.querySelectorAll('.lu-tli:not(.lu-past)')).filter(function (x) { return !/Breakfast|Lunch|Dinner|Snack/.test((x.querySelector('small') || {}).textContent || ''); })[0];
+      if (it === 'done') { /* drawn above */ } else if (it) {
         var time = (it.querySelector('.lu-tlt') || {}).textContent || '', kind = (it.querySelector('small') || {}).textContent || '', name = (it.querySelector('b') || {}).textContent || '';
         var img = it.querySelector('img.lu-tlp'), btns = it.querySelector('.lu-tlb');
         var c = document.createElement('section'); c.className = 'rd-card rd-next';
