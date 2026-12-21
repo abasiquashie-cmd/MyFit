@@ -28,15 +28,19 @@ run('workout', async (t) => {
   const exercises = await page.evaluate(() => (document.querySelector('#entryPanel')?.innerText.match(/\d+\/(\d+) exercises complete/) || [])[1]);
   assert.strictEqual(+exercises, +m[2], 'live workout has the same number of exercises');
 
+  const logged = () => page.evaluate(() => Object.entries(S.work).filter(([k]) => k.startsWith(today() + '|')).reduce((n, [, r]) => n + (+r.sets || 0), 0));
   for (let i = 0; i < 2; i++) {
+    // wait for the set form (the rest timer can still be closing), and for each set to save before the next
+    await page.waitForSelector('#entryLoad', { state: 'visible' });
     await page.fill('#entryLoad', '95');
     await page.fill('#entryReps', '10');
     await page.locator('button:visible', { hasText: /^Log set$/ }).click();
+    await page.waitForFunction((n) => Object.entries(S.work).filter(([k]) => k.startsWith(today() + '|')).reduce((a, [, r]) => a + (+r.sets || 0), 0) >= n, i + 1, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
     const skip = page.locator('button:visible', { hasText: 'Skip rest timer' });
     if (await skip.count()) await skip.click();
+    await page.waitForTimeout(200);
   }
-  const logged = () => page.evaluate(() => Object.entries(S.work).filter(([k]) => k.startsWith(today() + '|')).reduce((n, [, r]) => n + (+r.sets || 0), 0));
   assert.strictEqual(await logged(), 2, 'two sets saved');
   await t.open();
   assert.strictEqual(await logged(), 2, 'sets kept after reload');
