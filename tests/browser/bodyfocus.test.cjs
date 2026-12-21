@@ -89,4 +89,36 @@ run('bodyfocus', async (t) => {
   // Health check "gave birth" turns the path on without the box.
   await page.evaluate(() => { S.bodyFocus700.baby = false; S.care686 = { preg: 'post' }; });
   assert.strictEqual(await page.evaluate(() => bodyFocus700.postpartum()), true);
+
+  // 7.0.1 Progress that matches the focus: only the tape measurements and photo views that fit.
+  await page.evaluate(() => { S.care686 = {}; S.bodyFocus700 = { build: ['glutes'], lose: ['belly', 'arms', 'back'], baby: false };
+    S.measure.push({ date: '2026-11-23', v: ['', '34', '', '24', '12.5'] }); save(); tab = 'Profile'; render(); });
+  await page.waitForTimeout(500);
+  let card = await page.evaluate(() => { const c = document.getElementById('bf701'); return c && c.offsetParent ? c.innerText.replace(/\s+/g, ' ') : ''; });
+  assert(/Body focus progress/.test(card), 'card on Profile → Progress: ' + card);
+  assert(/Waist 34 in first measurement[\s\S]*Thigh 24 in[\s\S]*Arm 12.5 in/.test(card) && !/Chest/.test(card), card);
+  assert(/Front[\s\S]*Side[\s\S]*Back/.test(card), 'photo views for belly, glutes and back fat');
+  assert(/Measure now · due/.test(card), 'due after 2 weeks');
+  // Switching to My plan hides it with the rest of Progress.
+  await page.locator('#app .lu-seg button', { hasText: 'My plan' }).click(); await page.waitForTimeout(150);
+  assert.strictEqual(await page.evaluate(() => !!document.getElementById('bf701').offsetParent), false, 'hidden under My plan');
+  await page.locator('#app .lu-seg button', { hasText: 'Progress' }).click(); await page.waitForTimeout(150);
+  // Measure: only the fitting boxes; the change shows in the right colour.
+  await page.locator('#bf701 button', { hasText: 'Measure now' }).click(); await page.waitForTimeout(200);
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('#sheet517 input')].map((i) => i.id)), ['bf701-m1', 'bf701-m3', 'bf701-m4']);
+  await page.fill('#bf701-m1', '33'); await page.fill('#bf701-m3', '24.5');
+  await page.locator('#sheet517 button', { hasText: 'Save' }).click(); await page.waitForTimeout(500);
+  card = await page.evaluate(() => document.getElementById('bf701').innerHTML);
+  assert(/33 in <span class="bf701-d up">−1 in since/.test(card), 'waist down is good: ' + card);
+  assert(/24.5 in <span class="bf701-d up">\+0.5 in since/.test(card), 'thigh up is good for glutes');
+  assert(/Update measurements/.test(card), 'not due after measuring');
+  assert.deepStrictEqual(await page.evaluate(() => S.measure.at(-1)), { date: '2026-12-21', v: ['', '33', '', '24.5', ''] });
+  // Photo button opens the photo sheet for the first missing view, on the Progress page, where the card leads.
+  await page.locator('#bf701 button', { hasText: 'Add front photo' }).click(); await page.waitForTimeout(600);
+  const pg = await page.evaluate(() => ({ tab, view: PH523.view, first: document.querySelector('#app > .rd-pghead + *').id, sheet: document.getElementById('sheet517').innerText }));
+  assert.strictEqual(pg.tab, 'Progress'); assert.strictEqual(pg.view, 'front'); assert.strictEqual(pg.first, 'bf701');
+  assert(/Add a photo/.test(pg.sheet), pg.sheet);
+  // Nothing picked: no card.
+  await page.evaluate(() => { closeSheet517(); S.bodyFocus700 = { build: [], lose: [] }; render(); }); await page.waitForTimeout(300);
+  assert.strictEqual(await page.evaluate(() => !!document.getElementById('bf701')), false);
 });

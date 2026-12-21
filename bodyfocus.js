@@ -246,12 +246,121 @@
     var r0 = render;
     window.render = render = function () {
       var x = r0.apply(this, arguments);
-      safe(setupBlock); safe(function () { if (tab === 'Profile') profileRow(); }); safe(workoutNote);
+      safe(setupBlock); safe(function () { if (tab === 'Profile') profileRow(); }); safe(workoutNote); safe(placeProgress); setTimeout(function () { safe(placeProgress); }, 0); setTimeout(function () { safe(placeProgress); }, 120);
       return x;
     };
   }
 
+  /* ---------- 7.0.1 progress that matches the focus ---------- */
+  // Tape measurements live in S.measure[].v = [weight, waist, chest, thigh, arm] (inches, as strings).
+  var TAPE = [[1, 'Waist'], [2, 'Chest'], [3, 'Thigh'], [4, 'Arm']];
+  function tracked() {
+    var b = bf(); if (!b) return [];
+    var want = {}; // index -> +1 grow, -1 shrink, 0 both
+    function add(i, d) { want[i] = want[i] === undefined ? d : want[i] === d ? d : 0; }
+    b.lose.forEach(function (a) { if (a === 'belly' || a === 'waist') add(1, -1); if (a === 'arms') add(4, -1); if (a === 'hips') add(3, -1); });
+    b.build.forEach(function (a) { if (a === 'chest') add(2, 1); if (a === 'arms') add(4, 1); if (a === 'legs' || a === 'glutes') add(3, 1); });
+    return TAPE.filter(function (t) { return want[t[0]] !== undefined; }).map(function (t) { return [t[0], t[1], want[t[0]]]; });
+  }
+  function views() {
+    var b = bf(); if (!b) return [];
+    var v = {};
+    b.lose.concat(b.build).forEach(function (a) {
+      if (/^(belly|hips)$/.test(a)) { v.side = 1; v.front = 1; }
+      if (/^(waist|arms|chest|shoulders|legs)$/.test(a)) v.front = 1;
+      if (a === 'back') v.back = 1;
+      if (a === 'glutes') { v.side = 1; v.back = 1; }
+    });
+    return ['front', 'side', 'back'].filter(function (k) { return v[k]; });
+  }
+  function series(i) {
+    return safe(function () {
+      return (S.measure || []).filter(function (m) { return m && m.v && +m.v[i] > 0; })
+        .map(function (m) { return { date: m.date, n: +m.v[i] }; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    }, []);
+  }
+  function days(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
+  function nice(d) { return safe(function () { return new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); }, d); }
+  function photos() { return safe(function () { return PH523.profile === activeProfileId ? PH523.list : null; }, null); }
+  function progressCard() {
+    var t = tracked(), v = views(); if (!t.length && !v.length) return '';
+    var last = '', rows = t.map(function (x) {
+      var s = series(x[0]), a = s[0], z = s[s.length - 1];
+      if (z && (!last || z.date > last)) last = z.date;
+      if (!z) return '<li><b>' + x[1] + '</b><span class="bf701-m">Not measured yet</span></li>';
+      var d = Math.round((z.n - a.n) * 10) / 10, good = x[2] === 0 ? 0 : (d * x[2] > 0 ? 1 : d * x[2] < 0 ? -1 : 0);
+      var ch = s.length > 1 ? ' <span class="bf701-d' + (good > 0 ? ' up' : good < 0 ? ' down' : '') + '">' + (d > 0 ? '+' : d < 0 ? '\u2212' : '\u00b1') + Math.abs(d) + ' in since ' + nice(a.date) + '</span>' : ' <span class="bf701-d">first measurement</span>';
+      return '<li><b>' + x[1] + '</b><span class="bf701-m">' + z.n + ' in' + ch + '</span></li>';
+    }).join('');
+    var due = t.length && (!last || days(last, td()) >= 14);
+    var pl = photos(), ph = v.map(function (k) {
+      var l = (pl || []).filter(function (p) { return p.view === k; }), z = l[l.length - 1];
+      return '<li><b>' + k[0].toUpperCase() + k.slice(1) + '</b><span class="bf701-m">' + (pl == null ? '\u2026' : z ? l.length + ' photo' + (l.length > 1 ? 's' : '') + ' \u00b7 last ' + nice(z.date) : 'No photo yet') + '</span></li>';
+    }).join('');
+    var next = v.filter(function (k) { return !(pl || []).some(function (p) { return p.view === k; }); })[0] || v[0];
+    return '<section class="bf701" id="bf701">' +
+      '<div class="bf701-top"><h2>Body focus progress</h2><button type="button" class="alt bf701-edit" onclick="bodyFocus700.open()">Edit focus</button></div>' +
+      '<p class="bf701-say">The scale can barely move while your shape changes. These show it: measure every 2 weeks, take photos every 4.</p>' +
+      (t.length ? '<h3>Measurements</h3><ul class="bf701-list">' + rows + '</ul>' +
+        '<button type="button" class="' + (due ? '' : 'alt ') + 'wide" onclick="bodyFocus700.measure()">' + (due ? (last ? 'Measure now \u00b7 due' : 'Take first measurements') : 'Update measurements') + '</button>' : '') +
+      (v.length ? '<h3>Photos</h3><ul class="bf701-list">' + ph + '</ul>' +
+        '<button type="button" class="alt wide" onclick="bodyFocus700.photo(\'' + next + '\')">Add ' + next + ' photo</button>' : '') +
+      '</section>';
+  }
+  function measureSheet() {
+    var t = tracked();
+    sheet517('<div class="sheet522 bf701-sheet"><h2>Measurements</h2><p class="say522">Measure first thing in the morning, before eating, with the tape snug but not tight. Waist: at your belly button. Thigh: halfway up. Arm: around the biggest part, relaxed.</p>' +
+      t.map(function (x) { var s = series(x[0]), z = s[s.length - 1]; return '<label>' + x[1] + ' (in)<input type="number" inputmode="decimal" min="0" step="0.1" id="bf701-m' + x[0] + '" placeholder="' + (z ? z.n : '') + '"></label>'; }).join('') +
+      '<button class="wide" onclick="bodyFocus700.saveMeasure()">Save</button></div>');
+  }
+  function saveMeasure() {
+    var v = ['', '', '', '', ''], any = false, bad = false;
+    tracked().forEach(function (x) {
+      var el = document.getElementById('bf701-m' + x[0]); if (!el || el.value === '') return;
+      var n = +el.value; if (!(n > 0) || n > 120) { bad = true; return; }
+      v[x[0]] = String(n); any = true;
+    });
+    if (bad) { alert('Enter measurements in inches, between 1 and 120.'); return; }
+    if (!any) { closeSheet517(); return; }
+    S.measure = S.measure || [];
+    var d = safe(function () { return day(); }, td());
+    var same = S.measure.filter(function (m) { return m && m.date === d && m.v && !(+m.v[0] > 0); })[0];
+    if (same) v.forEach(function (x, i) { if (x) same.v[i] = x; }); else S.measure.push({ date: d, v: v });
+    safe(function () { save(); }); closeSheet517(); safe(function () { render(); });
+  }
+  function placeProgress() {
+    var app = document.getElementById('app'); if (!app) return;
+    var old = document.getElementById('bf701');
+    if (old) return;
+    if (typeof entryMode !== 'undefined' && entryMode === 'live') return;
+    var where = null;
+    if (tab === 'Progress') where = app.querySelector(':scope > .rd-pghead');
+    else if (tab === 'Profile') {
+      // Profile sorts its blocks into Progress / My plan / App by data-lu-pane; this card is a Progress block,
+      // placed above the weight card once that layout is in place.
+      var ph = app.querySelector(':scope > .ph524'), wc = ph && ph.querySelector(':scope > .lu-wcard');
+      if (!wc) return;
+      var h = progressCard(); if (!h) return;
+      wc.insertAdjacentHTML('beforebegin', h);
+      var c0 = document.getElementById('bf701'); c0.dataset.luPane = 'progress';
+      if (wc.classList.contains('lu-off')) c0.classList.add('lu-off');
+      loadPhotos(); return;
+    }
+    if (!where) return;
+    var c = progressCard(); if (!c) return;
+    where.insertAdjacentHTML('afterend', c); loadPhotos();
+  }
+  var loadingPh = false;
+  function loadPhotos() {
+    if (photos() != null || loadingPh || typeof phLoad523 !== 'function') return;
+    if (safe(function () { return PH523.loading; }, false)) return;
+    loadingPh = true;
+    safe(function () { phLoad523().then(function () { loadingPh = false; if (tab === 'Profile' || tab === 'Progress') render(); }, function () { loadingPh = false; }); });
+  }
+
   window.bodyFocus700 = {
+    measure: measureSheet, saveMeasure: saveMeasure, tracked: tracked, views: views, card: progressCard,
+    photo: function (v) { safe(function () { closeSheet517(); PH523.view = v; photoGo523(); }); },
     open: open, html: html, fix: fix, postpartum: postpartum, corePhase: corePhase, effBuild: effBuild,
     toggle: function (kind, a) {
       var b = store(), l = b[kind], i = l.indexOf(a);
@@ -273,6 +382,12 @@
     '.bf700-chip.on{background:#a5ef91!important;border-color:#a5ef91!important;color:#0d1f12!important}' +
     '.bf700-baby{display:flex!important;align-items:center;gap:10px;margin:14px 0 4px}.bf700-baby input{width:22px!important;height:22px}' +
     '.bf700-h{margin:18px 0 4px;font-size:1rem}.bf700-notes p{margin:12px 0;line-height:1.45}.bf700-notes button{margin-top:6px}.bf700-act button{display:inline-block;width:auto;margin-left:6px}' +
+    '.bf701{margin:14px 0;padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(165,239,145,.18)}' +
+    '.bf701-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.bf701 h2{margin:0;font-size:1.15rem}.bf701-edit{width:auto!important;margin:0!important;padding:6px 12px!important;white-space:nowrap;flex:0 0 auto}' +
+    '.bf701-say{margin:8px 0 4px;color:#c9dccb;line-height:1.4}.bf701 h3{margin:18px 0 6px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#9fb3a4}' +
+    '.bf701-list{list-style:none;margin:0 0 10px;padding:0}.bf701-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}' +
+    '.bf701-m{text-align:right;color:#d8ecd9}.bf701-d{display:block;font-size:.85rem;color:#9fb3a4}.bf701-d.up{color:#a5ef91}.bf701-d.down{color:#f0b46c}' +
+    '.bf701-sheet label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}.bf701-sheet input{max-width:140px}' +
     '.bf700-note{display:block;width:100%;margin:10px 0 0;text-align:left;background:rgba(165,239,145,.08)!important;border:1px solid rgba(165,239,145,.25)!important;color:#d8ecd9!important;border-radius:12px;padding:10px 12px;font-size:.9rem}' +
     '</style>');
 })();
