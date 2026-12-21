@@ -1093,7 +1093,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     var bar = '<div class="bar"><i style="width:' + Math.round(wm / tot * 100) + '%;background:#f5a83a"></i><i style="width:' + Math.round(lm / tot * 100) + '%;background:#a5ef91"></i><i style="width:' + Math.round(sm / tot * 100) + '%;background:#e8f0ea"></i></div>';
     var gentle = (function () { try { return X.bias()[0] < 0; } catch (e) { return false; } })();
     var tip = gentle ? 'Easy does it. Warm the joints first, then add weight slowly.' : 'Never go straight to the heavy weight. Warm up first.';
-    var ramp = '<p><b>Ramp-up sets:</b> before your first heavy lift, do 1 set of 10 with an empty bar or a light weight, then 1 set of 5 at about 60% of today\'s weight. They are not counted in your sets.</p>';
+    var ramp = '<p><b>Ramp-up sets:</b> before your first heavy lift, build up to today\'s weight in a few lighter sets. The live workout lists them from the weight you enter. They are not counted in your sets.</p>';
     var head = document.createElement('div'); head.className = 'fw539';
     /* 5.92.0: say so when the level's volume cap keeps the session well under the chosen length */
     var lim = +(S.profile && S.profile.sessionMinutes516) || 0;
