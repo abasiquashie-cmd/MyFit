@@ -14,10 +14,11 @@ run('lifter', async (t) => {
     list.slice(1).forEach((row) => {
       const p = R(row);
       if (/back-off sets$/.test(p[0])) assert.strictEqual(p[2], '6–9', 'back-off range: ' + row);
+      else if (p[0] === 'Front squat') assert.strictEqual(p[2], '4–6', 'second squat day (6.9.0): ' + row);
       else if (/^\d/.test(p[2])) assert(+p[2].split('–')[0] >= 6, 'no other move below 6 reps: ' + row);
     });
   }
-  assert(days.flat().some((r) => /^Leg press\|\d\|6–10$/.test(r)), 'leg press at 6–10: ' + days[0]);
+  assert(days.flat().some((r) => /^Incline dumbbell press\|\d\|6–10$/.test(r)), 'second compound at 6–10: ' + days[1]);
 
   // Warm-up steps from today's weight.
   const steps = await page.evaluate(() => [95, 225, 315].map((w) => warmup687.text(w)));

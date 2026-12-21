@@ -3469,8 +3469,12 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     var d = day0(), now = sets(d, name), last = lastSession(name, d), host = p.querySelector('.wo-live') || p.querySelector('#entryLoad') && p.querySelector('#entryLoad').closest('label');
     if (!host) return;
     var old = p.querySelector('.box560'); var box = old || document.createElement('div'); box.className = 'box560';
-    var h = '';
-    if (!last) {
+    var h = '', bo = null;
+    /* 6.9.0 back-off sets: their target comes from today's top sets of the main lift */
+    if (/ back-off sets$/i.test(name) && window.liftplan690 && !now.length) bo = liftplan690.backoff(name);
+    if (bo) {
+      h = '<div class="c560 t560"><h4>Back-off target</h4><div class="big">' + lb(bo.load) + ' lb × ' + E(rng ? (rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) : '6–9') + '</div><p>About 85% of ' + E(bo.src) + ' (' + lb(bo.from) + ' lb). Keep 1 or 2 reps in the tank.</p></div>';
+    } else if (!last) {
       h = now.length ? '' : '<div class="c560"><h4>First time logging this</h4><p>Pick a weight you can lift for ' + (rng ? E(rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) + ' reps' : 'your reps') + ' with 1 or 2 reps left in the tank. Next time MyFit sets your target from today.</p></div>';
     } else {
       var t = target(name, last, rng, rec());

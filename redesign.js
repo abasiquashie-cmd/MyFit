@@ -533,7 +533,7 @@
   /* ---------- hook ---------- */
   function apply() {
     var app = document.getElementById('app'); if (!app) return;
-    var live = typeof entryMode !== 'undefined' && entryMode === 'live';
+    var live = (tab === 'Home' || tab === 'Workout') && typeof entryMode !== 'undefined' && entryMode === 'live'; // 6.9.0 an unfinished workout no longer keeps other tabs on the old layout
     var food = tab === 'Food' && typeof foodPage !== 'undefined' && foodPage === 'Today' && !live;
     var sub = tab === 'Food' && !live && typeof foodPage !== 'undefined' && /^(Diary|Saved|Settings)$/.test(foodPage);
     document.body.classList.toggle('rd-on-food', !!(food || sub));
