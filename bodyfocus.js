@@ -184,46 +184,63 @@
   }
   function fx(n) { return Math.round(n * 10) / 10; }
   /* Original line-art mannequin, drawn from a few numbers so a male and a female build share the same parts. */
+  /* Tap areas over the anatomy artwork (img/body-<sex>-<side>.webp), in the artwork's 543 x 1448 grid.
+     e: ellipse [cx, cy, rx, ry, rotate], p: polygon points, mirrored with m: [x mirror centre]. */
+  var C = 272;
+  var Z = {
+    male: {
+      front: {
+        shoulders: { e: [[132, 330, 42, 52, 18]] }, chest: { e: [[212, 340, 62, 50, -4]] },
+        biceps: { e: [[112, 440, 30, 62, 10]] }, forearms: { e: [[82, 580, 26, 72, 12]] },
+        waist: { p: ['170,400 212,400 212,560 178,580 168,500'] }, belly: { r: [214, 392, 116, 180, 16] },
+        quads: { e: [[205, 800, 52, 130, 4]] }, innerthigh: { e: [[252, 760, 16, 80, 0]] }, calves: { e: [[212, 1040, 32, 95, 3]] }
+      },
+      back: {
+        traps: { p: ['272,215 345,300 272,470 199,300'] }, shoulders: { e: [[128, 345, 44, 52, 14]] },
+        lats: { p: ['262,470 200,350 182,420 196,520 240,560'] }, triceps: { e: [[106, 450, 30, 62, 10]] },
+        forearms: { e: [[78, 590, 26, 72, 12]] }, lowerback: { r: [240, 480, 64, 115, 14] },
+        glutes: { e: [[222, 685, 60, 62, 0]] }, hamstrings: { e: [[215, 855, 46, 100, 3]] }, calves: { e: [[212, 1050, 40, 85, 3]] }
+      }
+    },
+    female: {
+      front: {
+        shoulders: { e: [[140, 330, 38, 50, 16]] }, chest: { e: [[218, 338, 56, 44, -4]] },
+        biceps: { e: [[120, 440, 28, 60, 10]] }, forearms: { e: [[90, 575, 24, 70, 12]] },
+        waist: { p: ['180,400 220,410 220,545 188,560 176,480'] }, belly: { r: [222, 385, 104, 165, 14] },
+        quads: { e: [[212, 740, 46, 95, 6]] }, innerthigh: { e: [[256, 720, 15, 70, 0]] }, calves: { e: [[215, 1030, 30, 95, 3]] }
+      },
+      back: {
+        traps: { p: ['272,235 330,290 272,470 214,290'] }, shoulders: { e: [[138, 340, 40, 50, 14]] },
+        lats: { p: ['258,470 214,300 192,400 204,510 238,545'] }, triceps: { e: [[114, 450, 28, 60, 10]] },
+        forearms: { e: [[86, 585, 24, 70, 12]] }, lowerback: { r: [242, 480, 60, 100, 14] },
+        glutes: { e: [[222, 690, 60, 66, 0]] }, hamstrings: { e: [[220, 845, 42, 78, 3]] }, calves: { e: [[222, 1025, 38, 80, 3]] }
+      }
+    }
+  };
+  function mirrorPts(pts) { return pts.split(' ').map(function (q) { var a = q.split(','); return (2 * C - +a[0]) + ',' + a[1]; }).join(' '); }
+  function shapes(z, k) {
+    var out = '';
+    (z.e || []).forEach(function (v) {
+      [[v[0], v[4] || 0], [2 * C - v[0], -(v[4] || 0)]].forEach(function (q) {
+        out += '<ellipse cx="' + q[0] + '" cy="' + v[1] + '" rx="' + v[2] + '" ry="' + v[3] + '"' + (q[1] ? ' transform="rotate(' + q[1] + ' ' + q[0] + ' ' + v[1] + ')"' : '') + '/>';
+      });
+    });
+    (z.p || []).forEach(function (pts) {
+      out += '<polygon points="' + pts + '"/>';
+      if (k !== 'traps') out += '<polygon points="' + mirrorPts(pts) + '"/>';
+    });
+    if (z.r) out += '<rect x="' + z.r[0] + '" y="' + z.r[1] + '" width="' + z.r[2] + '" height="' + z.r[3] + '" rx="' + z.r[4] + '"/>';
+    return out;
+  }
   function figure(side, sx) {
-    var f = sx === 'female', sw = f ? 33 : 46, ww = f ? 21 : 29, hw = f ? 37 : 31, c = 100;
-    var p = parts();
-    function L(x) { return c - x; } function R(x) { return c + x; }
-    function region(key, shapes) {
+    var f = sx === 'female', p = parts(), zs = Z[f ? 'female' : 'male'][side];
+    var r = ORDER[side].map(function (key) {
+      if (!zs[key]) return '';
       var m = p[key] || '', on = cur === key;
-      return '<g class="bm710-p' + (m ? ' m-' + m : '') + (on ? ' cur' : '') + '" data-part="' + key + '" role="button" tabindex="0" aria-label="' + E(P[key].label + (m ? ': ' + MODE[m] : ': not picked')) + '">' + shapes + '</g>';
-    }
-    function el(cx, cy, rx, ry, rot) { return '<ellipse cx="' + fx(cx) + '" cy="' + fx(cy) + '" rx="' + fx(rx) + '" ry="' + fx(ry) + '"' + (rot ? ' transform="rotate(' + rot + ' ' + fx(cx) + ' ' + fx(cy) + ')"' : '') + '/>'; }
-    function both(fn) { return fn(-1) + fn(1); }
-    var base = '<g class="bm710-base">' +
-      (f ? (side === 'back' ? el(c, 20, 9, 8) : '') + '<path d="M' + (c - 19) + ' 44 Q' + (c - 22) + ' 6 ' + c + ' 7 Q' + (c + 22) + ' 6 ' + (c + 19) + ' 44 Q' + (c + 12) + ' 40 ' + (c + 12) + ' 28 L' + (c - 12) + ' 28 Q' + (c - 12) + ' 40 ' + (c - 19) + ' 44 Z"/>' : '') +
-      el(c, 30, f ? 14.5 : 16, f ? 19 : 20) + '<rect x="' + (c - (f ? 6.5 : 9)) + '" y="46" width="' + (f ? 13 : 18) + '" height="16" rx="5"/>' +
-      (f && side === 'back' ? '<path class="bm710-hair" d="M' + (c - 15) + ' 24 Q' + c + ' 4 ' + (c + 15) + ' 24 Q' + (c + 16) + ' 42 ' + c + ' 46 Q' + (c - 16) + ' 42 ' + (c - 15) + ' 24 Z"/>' : '') +
-      '<path d="M' + L(sw - 6) + ' 68 Q' + c + ' 58 ' + R(sw - 6) + ' 68 Q' + R(sw - 4) + ' 110 ' + R(ww) + ' ' + (f ? 150 : 160) + ' Q' + R(hw + (f ? 6 : 2)) + ' 184 ' + R(hw) + ' 206 L' + L(hw) + ' 206 Q' + L(hw + (f ? 6 : 2)) + ' 184 ' + L(ww) + ' ' + (f ? 150 : 160) + ' Q' + L(sw - 4) + ' 110 ' + L(sw - 6) + ' 68 Z"/>' +
-      both(function (s) { return el(c + s * (sw + 3), 116, 10.5, 34, -s * 7) + el(c + s * (sw + 9), 178, 8.5, 30, -s * 5) + el(c + s * (sw + 12), 220, 6.5, 10) + el(c + s * hw * 0.5, 258, hw * 0.5, 54) + el(c + s * hw * 0.42, 344, 10.5, 42) + el(c + s * hw * 0.42, 392, 9, 6); }) +
-      '</g>';
-    var r = '';
-    if (side === 'front') {
-      r += region('shoulders', both(function (s) { return el(c + s * (sw - 3), 78, 12.5, 13); }));
-      r += region('chest', f ? both(function (s) { return '<path d="M' + (c + s * 2) + ' 80 Q' + fx(c + s * (sw - 8)) + ' 74 ' + fx(c + s * (sw - 6)) + ' 96 Q' + fx(c + s * (sw - 8)) + ' 114 ' + fx(c + s * 12) + ' 112 Q' + (c + s * 2) + ' 108 ' + (c + s * 2) + ' 96 Z"/>'; }) : both(function (s) { var a = c + s * 2, b = c + s * (sw - 12); return '<path d="M' + a + ' 74 L' + b + ' 78 Q' + fx(c + s * (sw - 8)) + ' 100 ' + fx(c + s * (sw - 16)) + ' 110 Q' + fx(c + s * 12) + ' 117 ' + a + ' 108 Z"/>'; }));
-      r += region('biceps', both(function (s) { return el(c + s * (sw + 3), 112, 7.5, 21, -s * 7); }));
-      r += region('forearms', both(function (s) { return el(c + s * (sw + 9), 176, 6.5, 22, -s * 5); }));
-      r += region('waist', both(function (s) { return '<path d="M' + (c + s * 15) + ' 118 L' + (c + s * (ww + 4)) + ' 116 L' + (c + s * ww) + ' 160 L' + (c + s * 15) + ' 176 Z"/>'; }));
-      r += region('belly', '<rect x="' + (c - 13) + '" y="116" width="26" height="62" rx="8"/>');
-      r += region('quads', both(function (s) { return el(c + s * hw * 0.56, 250, hw * 0.34, 44); }));
-      r += region('innerthigh', both(function (s) { return el(c + s * (f ? 7 : 6), 232, 4.5, 24); }));
-      r += region('calves', both(function (s) { return el(c + s * hw * 0.48, 334, 6, 26); }));
-    } else {
-      r += region('traps', '<path d="M' + c + ' 52 L' + L(sw - 10) + ' 74 L' + c + ' 122 L' + R(sw - 10) + ' 74 Z"/>');
-      r += region('shoulders', both(function (s) { return el(c + s * (sw - 3), 78, 12.5, 13); }));
-      r += region('lats', both(function (s) { return '<path d="M' + (c + s * 6) + ' 120 L' + (c + s * (sw - 12)) + ' 88 Q' + (c + s * (sw - 6)) + ' 122 ' + (c + s * (ww + 1)) + ' 156 L' + (c + s * 9) + ' 150 Z"/>'; }));
-      r += region('triceps', both(function (s) { return el(c + s * (sw + 3), 112, 7.5, 21, -s * 7); }));
-      r += region('forearms', both(function (s) { return el(c + s * (sw + 9), 176, 6.5, 22, -s * 5); }));
-      r += region('lowerback', '<rect x="' + (c - 11) + '" y="148" width="22" height="38" rx="6"/>');
-      r += region('glutes', both(function (s) { return el(c + s * hw * 0.46, f ? 198 : 202, hw * 0.48, f ? 23 : 18); }));
-      r += region('hamstrings', both(function (s) { return el(c + s * hw * 0.5, 262, hw * 0.34, 38); }));
-      r += region('calves', both(function (s) { return el(c + s * hw * 0.42, 334, 9.5, 27); }));
-    }
-    return '<svg class="bm710-svg f-' + (f ? 'female' : 'male') + '" viewBox="0 0 200 404" role="group" aria-label="' + (side === 'front' ? 'Front' : 'Back') + ' of body">' + base + r + '</svg>';
+      return '<g class="bm710-p' + (m ? ' m-' + m : '') + (on ? ' cur' : '') + '" data-part="' + key + '" role="button" tabindex="0" aria-label="' + E(P[key].label + (m ? ': ' + MODE[m] : ': not picked')) + '">' + shapes(zs[key], key) + '</g>';
+    }).join('');
+    return '<svg class="bm710-svg f-' + (f ? 'female' : 'male') + '" viewBox="0 20 543 1408" role="group" aria-label="' + (side === 'front' ? 'Front' : 'Back') + ' of body">' +
+      '<image href="img/body-' + (f ? 'female' : 'male') + '-' + side + '.webp" x="0" y="0" width="543" height="1448" preserveAspectRatio="none"/>' + r + '</svg>';
   }
   function pickPanel() {
     if (!cur || !P[cur]) return '<p class="bm710-hint">Tap a part of the body to pick it.</p>';
@@ -321,7 +338,7 @@
     var g = e.target && e.target.closest && e.target.closest('.bm710-p'); if (!g) return;
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault(); cur = g.getAttribute('data-part'); redraw();
-    setTimeout(function () { var x = document.querySelector('.bm710-pick button'); if (x && e.type === 'keydown') x.focus(); }, 0);
+    setTimeout(function () { var pk = document.querySelector('.bm710-pick'); if (pk && pk.scrollIntoView) pk.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); var x = pk && pk.querySelector('button'); if (x && e.type === 'keydown') x.focus(); }, 0);
   }
   document.addEventListener('click', hit); document.addEventListener('keydown', hit);
 
@@ -520,13 +537,12 @@
     '.bm710{margin:8px 0 0}.bm710-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:260px;margin:6px auto 4px}' +
     '.bm710-seg button{margin:0!important;padding:8px!important;border-radius:999px!important;background:transparent!important;border:1px solid #4d6a54!important;color:#d8ecd9!important;font-weight:600}' +
     '.bm710-seg button.on{background:#2b4a33!important;border-color:#a5ef91!important;color:#a5ef91!important}' +
-    '.bm710-fig{display:flex;justify-content:center}.bm710-svg{width:min(62vw,230px);height:auto;touch-action:manipulation}' +
-    '.bm710-base>*{fill:#1d3023;stroke:#3c5a44;stroke-width:1.2}.bm710-base>.bm710-hair,.bm710-base>path:first-child{fill:#14231a}' +
-    '.bm710-p>*{fill:#2e4c36;stroke:#57805f;stroke-width:1;cursor:pointer;transition:fill .15s}' +
-    '.bm710-p:hover>*{fill:#3b6045}.bm710-p:focus{outline:none}.bm710-p:focus-visible>*,.bm710-p.cur>*{stroke:#fff;stroke-width:2}' +
-    '.bm710-p.m-build>*{fill:#a5ef91}.bm710-p.m-tone>*{fill:#6cc7f0}.bm710-p.m-slim>*{fill:#f0b46c}' +
+    '.bm710-fig{display:flex;justify-content:center}.bm710-svg{width:auto!important;max-width:100%;height:min(48vh,420px)!important;touch-action:manipulation;border-radius:16px;background:#0b1410}' +
+    '.bm710-p>*{fill:rgba(255,255,255,0);stroke:rgba(230,255,230,.28);stroke-width:2;stroke-dasharray:6 6;cursor:pointer;transition:fill .15s}' +
+    '.bm710-p:hover>*{fill:rgba(255,255,255,.08)}.bm710-p:focus{outline:none}.bm710-p:focus-visible>*,.bm710-p.cur>*{stroke:#fff;stroke-width:4;stroke-dasharray:none}' +
+    '.bm710-p.m-build>*{fill:rgba(165,239,145,.62);stroke:#a5ef91;stroke-dasharray:none}.bm710-p.m-tone>*{fill:rgba(108,199,240,.62);stroke:#6cc7f0;stroke-dasharray:none}.bm710-p.m-slim>*{fill:rgba(240,180,108,.66);stroke:#f0b46c;stroke-dasharray:none}' +
     '.bm710-key{display:flex;justify-content:center;gap:14px;margin:6px 0 2px;font-size:.8rem;color:#c9dccb}.bm710-key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}' +
-    '.k-build:before{background:#a5ef91}.k-tone:before{background:#6cc7f0}.k-slim:before{background:#f0b46c}' +
+    '.bm710-key .k-build:before{background:#a5ef91}.bm710-key .k-tone:before{background:#6cc7f0}.bm710-key .k-slim:before{background:#f0b46c}' +
     '.bm710-hint{text-align:center;color:#9fb3a4;margin:8px 0}.bm710-pick{margin:10px 0;padding:12px;border-radius:14px;background:rgba(255,255,255,.05)}.bm710-pick b{display:block;margin-bottom:8px}' +
     '.bm710-chosen{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.bm710-tag{width:auto!important;margin:0!important;padding:6px 10px!important;border-radius:999px!important;font-size:.85rem;font-weight:600;color:#0d1f12!important;border:0!important}' +
     '.bm710-tag.m-build{background:#a5ef91!important}.bm710-tag.m-tone{background:#6cc7f0!important}.bm710-tag.m-slim{background:#f0b46c!important}' +
