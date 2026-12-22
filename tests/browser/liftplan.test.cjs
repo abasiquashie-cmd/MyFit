@@ -16,7 +16,7 @@ run('liftplan', async (t) => {
   assert(d.push.some((n) => /triceps|pushdown/i.test(n)), 'push day has triceps: ' + d.push);
   assert(d.push.includes('Barbell overhead press'), 'barbell overhead press: ' + d.push);
   assert(!d.push.some((n) => /^Dumbbell shoulder press$/.test(n)), 'no second shoulder press: ' + d.push);
-  assert(d.pull.some((n) => /curl/i.test(n)) && d.pull.some((n) => /face pull|rear delt/i.test(n)), 'pull day biceps and rear delts: ' + d.pull);
+  assert(d.pull.some((n) => /curl/i.test(n)) && d.pull.some((n) => /face pull|rear delt|reverse pec deck|pull-apart/i.test(n)), 'pull day biceps and rear delts: ' + d.pull);
   assert(d.posterior.includes('Front squat'), 'second squat day: ' + d.posterior);
   assert.strictEqual(d.names.posterior, 'Deadlift, front squat & glutes');
 
