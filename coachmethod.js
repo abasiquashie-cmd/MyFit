@@ -75,7 +75,7 @@
     'Bulgarian split squat': ['Dumbbell step-up', 'Glute bridge'], 'Barbell bench press': ['Dumbbell bench press', 'Push-up'],
     'Barbell overhead press': ['Dumbbell shoulder press', 'Seated shoulder press']
   };
-  var JUMP = /jump|slam|swing|burpee|plyo/i;
+  var JUMP = /jump|slam|swing|burpee|plyo|clean|snatch|sled|thruster|battle rope|wall ball/i;
   function range(r) { var m = /^(\d+)\s*[\u2013-]\s*(\d+)$/.exec(String(r)); return m ? [+m[1], +m[2]] : null; }
   /* a fixed target: the listed one, else the middle of the range */
   function fixed(r) { if (FIX[r]) return FIX[r]; var a = range(r); return a ? String(Math.round((a[0] + a[1]) / 2)) : r; }
@@ -96,8 +96,14 @@
       var m0 = main[0];
       if (m0 && !/\/side/.test(m0.r)) { m0.s = Math.max(m0.s, g ? 3 : 4); m0.r = g ? '6\u20138' : '4\u20136'; }
       if (!g && /^(lower|full|posterior)$/.test(k)) {
-        var pw = first(['Box jump', 'Kettlebell swing', 'Medicine ball slam', 'Jump squat'], names);
-        if (pw) xs.unshift({ n: pw, s: 3, r: pw === 'Kettlebell swing' ? '10' : '5' });
+        /* 7.6.1 the power move changes every 4-week block; Olympic-style lifts only for experienced lifters */
+        var PW = ['Box jump', 'Kettlebell swing', 'Power clean', 'Medicine ball slam', 'Hang clean', 'Kettlebell snatch', 'Sled push', 'Jump squat'];
+        var lv = safe(function () { return S.train537.level; }, 'beginner');
+        if (!/^(exp|adv)$/.test(lv)) PW = PW.filter(function (n) { return !/clean|snatch/i.test(n); });
+        var bk = safe(function () { return coachMoves760.block(); }, 0) % PW.length;
+        var pw = first(PW.slice(bk).concat(PW.slice(0, bk)), names);
+        var PR = { 'Kettlebell swing': '10', 'Medicine ball slam': '8', 'Power clean': '3', 'Hang clean': '3', 'Kettlebell snatch': '5/side', 'Sled push': '20 m' };
+        if (pw) xs.unshift({ n: pw, s: 3, r: PR[pw] || '5' });
       }
     } else if (st === 3) { // The Scientist: effort-based; weights already follow the logs
       // same moves and ranges; the lighter week below and the RPE target do the work
