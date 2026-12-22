@@ -15,12 +15,13 @@ run('foodtrend', async (t) => {
     S.measure = [['2026-12-01', 200], ['2026-12-08', 199.9], ['2026-12-15', 199.7], ['2026-12-21', 199.6]].map(([d, w]) => ({ date: d, v: [w] }));
     save(); render();
   });
+  await page.waitForFunction(() => S.foodtrend712 && S.foodtrend712.adj, null, { timeout: 5000 }).catch(() => {}); // the review runs just after the draw
   const slow = await page.evaluate(() => ({ t: targets(), tr: foodTrend712.trend(), adj: S.foodtrend712 && S.foodtrend712.adj }));
   assert(slow.tr && slow.tr.perWeek > -0.3 && slow.tr.perWeek < 0, JSON.stringify(slow.tr));
   assert.strictEqual(slow.adj, -100, 'PT trims 100 kcal');
   assert(slow.t[0] === base[0] - 100 && slow.t[1] === base[1], 'calories down, protein kept: ' + slow.t + ' vs ' + base);
   // reviewed at most every 2 weeks
-  await page.evaluate(() => { render(); render(); });
+  await page.evaluate(() => { render(); render(); }); await page.waitForTimeout(300);
   assert.strictEqual(await page.evaluate(() => S.foodtrend712.adj), -100, 'no second step within 2 weeks');
   await page.evaluate(() => { tab = 'Food'; foodPage = 'Today'; render(); }); await page.waitForTimeout(300);
   const card = await page.evaluate(() => (document.getElementById('fl711') || {}).innerText || '');
@@ -31,6 +32,7 @@ run('foodtrend', async (t) => {
   // two weeks later, losing too fast (3 lb a week): add calories
   await t.at('2027-01-06T09:00:00');
   await page.evaluate(() => { S.measure = [['2026-12-16', 206], ['2026-12-23', 203], ['2026-12-30', 200], ['2027-01-05', 197.5]].map(([d, w]) => ({ date: d, v: [w] })); save(); render(); });
+  await page.waitForFunction(() => S.foodtrend712.adj === 100, null, { timeout: 5000 }).catch(() => {});
   assert.strictEqual(await page.evaluate(() => S.foodtrend712.adj), 100, 'losing too fast: +100');
 
   // own targets are never moved

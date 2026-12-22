@@ -36,6 +36,7 @@ run('growth', async (t) => {
   await page.click('#gr770 .rd-secondary'); await page.waitForTimeout(300);
   assert(await page.evaluate(() => S.train537.level === 'beginner' && !document.getElementById('gr770')), 'kept beginner');
   await page.evaluate(() => { S.growth770.declined.some = '2026-10-01'; save(); tab = 'Coach'; render(); }); await page.waitForTimeout(300);
+  await page.waitForSelector('#gr770', { timeout: 3000 }).catch(() => {}); // placed just after the Coach tab draws
   assert(await page.evaluate(() => !!document.getElementById('gr770')), 'asked again after 8 weeks');
 
   // moving up

@@ -136,7 +136,7 @@
         for (var j = 0; j < SL.length; j++) {
           var slot = SL[j], k = d + '|' + slot, x = final[k];
           if (!x || !x.r || r[4].indexOf(slot) < 0 || x.habit === 'repeat' || x.habit === 'leftovers' || h.own(d, slot, x) || !h.ok(s, r, d, slot)) continue;
-          final[k] = { r: r, i: id, habit: 'favourite' }; placed++; have[name] = 1; return;
+          final[k] = { r: r, i: id, habit: 'favourite', base: x.base != null ? x.base : x.i }; placed++; have[name] = 1; return;
         }
       }
     });

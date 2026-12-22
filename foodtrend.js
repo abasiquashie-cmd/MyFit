@@ -148,7 +148,13 @@
     var it0 = foodLearn711.items;
     foodLearn711.items = function () { var a = safe(function () { return it0(); }, []); return a.concat(trendItems(), proteinItems()); };
   }
-  safe(function () { var r0 = render; window.render = render = function () { safe(review); return r0.apply(this, arguments); }; });
+  /* the weekly review runs just after a draw (never in the middle of one), and draws again only if it changed something */
+  var pending = false;
+  safe(function () { var r0 = render; window.render = render = function () {
+    var x = r0.apply(this, arguments);
+    if (!pending) { pending = true; setTimeout(function () { pending = false; var a = R().adj || 0; safe(review); if ((R().adj || 0) !== a) safe(function () { render(); }); }, 0); }
+    return x;
+  }; });
 
   window.foodTrend712 = { trend: trend, review: review, undo: undo, protein: protein, SOY: SOY };
 })();
