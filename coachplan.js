@@ -210,6 +210,12 @@
   /* ---------- each exercise, and why ---------- */
   var WHYX = [
     /* 7.6.0 the coaches' own picks; listed first because their names overlap with the general entries below */
+    [/power clean|hang clean|snatch/i, 'An explosive full-body lift: trains your hips to produce force fast, the basis of jumping and sprinting.'],
+    [/sled/i, 'Pushing or pulling a heavy sled: leg drive and conditioning with almost no strain on the joints.'],
+    [/burpee|thruster|battle rope|wall ball|clean and press/i, 'A conditioning finisher: short, hard work at the end that builds fitness and grit without taking away from the lifts.'],
+    [/rack pull/i, 'A deadlift from knee height: lets you hold heavy weight to build the upper back, traps and grip.'],
+    [/adduction/i, 'Strengthens the inner thighs, which steady the knees and hips in squats and lunges.'],
+    [/v.up|flutter|toes.to.bar|stir the pot|landmine rotation|turkish get.up/i, 'Core strength and control, which protects your back during the heavier lifts.'],
     [/calf raise/i, 'Calves need direct work to grow; they respond best to a full stretch at the bottom and higher reps.'],
     [/incline (dumbbell )?curl/i, 'A curl with your arms behind you, which works the biceps in a long stretch: a strong signal for growth.'],
     [/preacher curl/i, 'The arm is braced on a pad, so the biceps do all the work with no swinging.'],
@@ -256,11 +262,13 @@
     [/back extension|superman|hyperextension/i, 'Strengthens the lower back muscles so they can support you under load.'],
     [/stretch|90\/90|mobility|cat.cow|thread|opener|circle|swing/i, 'Mobility: keeps your joints moving through their full range.']
   ];
-  var POWER = /box jump|kettlebell swing|medicine ball slam|jump squat|broad jump/i;
+  var POWER = /box jump|kettlebell swing|medicine ball slam|jump squat|broad jump|power clean|hang clean|kettlebell snatch|sled push/i;
+  var FINISHER = /burpee|thruster|battle rope|wall ball|clean and press|mountain climber|jump squat|sled push/i;
   function whyX(n) { for (var i = 0; i < WHYX.length; i++) if (WHYX[i][0].test(n)) return WHYX[i][1]; return 'Adds extra work for the muscles you\u2019re training today.'; }
   var MAINWHY = { 0: ' It gets an extra set: The Beast puts more volume where it pays off most.', 2: ' Kept heavy, because performance starts with strength.', 3: ' Pick a weight that leaves 2\u20133 reps in the tank (RPE 7\u20138).', 5: ' Just a few sets, so the session stays short and doable.', 6: ' Smooth and controlled; no grinding reps.' };
   function whyReps(r, n, isMain, seen) {
     if (/sec/.test(r)) return 'Held for time, to build endurance and control.';
+    if (FINISHER.test(n) && seen._last) return 'Done last, as a finisher: push the pace, but keep every rep clean.';
     if (POWER.test(n)) return 'Few reps, so every one is fast and explosive. It\u2019s done first, while you\u2019re fresh, because power fades quickly with fatigue.';
     var m = String(r).match(/(\d+)(?:\s*[\u2013-]\s*(\d+))?/); if (!m) return '';
     var lo = +m[1], hi = +(m[2] || m[1]);
@@ -289,6 +297,7 @@
           rows.forEach(function (row, j) { if (main < 0 && !POWER.test(row) && !/sec/.test(row)) main = j; });
           return rows.map(function (row, j) {
             var p = String(row).split('|'), n = p[0], sets = p[1], r = p[2] || '';
+            seen._last = j === rows.length - 1 && j > 0;
             return '<li><b>' + E(n) + '</b><em>' + E(sets) + ' \u00d7 ' + E(r) + '</em><span>' + E(whyX(n)) + ' ' + E(whyReps(r, n, j === main, seen)) + '</span></li>';
           }).join('');
         })() + '</ol></details>';

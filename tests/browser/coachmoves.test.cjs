@@ -36,6 +36,23 @@ run('coachmoves', async (t) => {
   assert(new Set(Object.values(r.mob).map(m => m.join())).size >= 6, 'cardio and mobility days differ by coach');
   assert(/Incline treadmill walk/.test(r.mob[0][0]) && /Treadmill run/.test(r.mob[1][0]) && /Air bike sprint/.test(r.mob[2].join()) && /Gentle breathing/.test(r.mob[6].join()), 'coach cardio: ' + cardio.join(', '));
 
+  /* 7.6.1 more of the library: rotating power moves, a finisher, shrugs, wider core rotation */
+  const more = await page.evaluate(() => {
+    S.train537.level = 'exp';
+    const g = goal518(), save = g.startDate, used = new Set();
+    const at = (b, f) => { const d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() - 28 * b - 1); g.startDate = d.toISOString().slice(0, 10); try { return f(); } finally { g.startDate = save; } };
+    const power = [0, 1, 2, 3].map(b => at(b, () => coachMethod730.as(2, () => exerciseList('lower')[0].split('|')[0])));
+    for (let st = 0; st < 7; st++) for (const b of [0, 1, 2, 3]) at(b, () => coachMethod730.as(st, () => ['lower','posterior','push','pull','upper'].forEach(k => exerciseList(k).forEach(r => used.add(r.split('|')[0])))));
+    const drill = coachMethod730.as(1, () => ['push', 'pull', 'upper', 'lower'].map(k => exerciseList(k)));
+    const beast = coachMethod730.as(0, () => exerciseList('pull'));
+    return { power, used: used.size, drill, beast };
+  });
+  assert(new Set(r.power = more.power).size >= 3 && more.power.includes('Power clean'), 'The Athlete’s power move changes each block: ' + more.power.join(', '));
+  assert(more.used >= 170, 'most of the library is used across coaches and blocks: ' + more.used);
+  assert(/Burpee|thruster|Battle ropes|Sled push|clean and press|Wall ball|Mountain climber|Jump squat/.test(more.drill[0].slice(-1)[0]), 'Drill Sergeant finisher: ' + more.drill[0].slice(-1)[0]);
+  assert(more.drill.every(d => d.length <= 7), 'finisher only when there is room');
+  assert(/shrug/i.test(more.beast.join()), 'The Beast adds shrugs on back day');
+
   /* a beginner gets no hard moves; a 68-year-old gets no heavy barbell work */
   const safe = await page.evaluate(() => {
     const K = ['lower', 'posterior', 'push', 'pull', 'upper'];
@@ -47,7 +64,7 @@ run('coachmoves', async (t) => {
     S.profile.age = 35;
     return { beg, old, oldMob };
   });
-  assert(!safe.beg.some(n => /Nordic|Front squat|Push press|Pendlay|Renegade|Copenhagen|Box jump/.test(n)), 'beginner Athlete: no hard moves: ' + safe.beg.join(', '));
+  assert(!safe.beg.some(n => /Nordic|Front squat|Push press|Pendlay|Renegade|Copenhagen|Box jump|clean|snatch|Toes-to-bar|Burpee/i.test(n)), 'beginner Athlete: no hard moves: ' + safe.beg.join(', '));
   assert(!safe.old.some(n => /^(Barbell back squat|Deadlift|Hack squat|T-bar row|Barbell hip thrust)$/.test(n)), '68-year-old Beast: no heavy barbell work: ' + safe.old.join(', '));
   assert(!/Treadmill run|Jump rope/.test(safe.oldMob.join()), '68-year-old Drill Sergeant cardio is a walk: ' + safe.oldMob.join(', '));
 

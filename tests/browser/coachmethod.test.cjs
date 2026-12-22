@@ -19,7 +19,7 @@ run('coachmethod', async (t) => {
   assert.strictEqual(row(beast, 'Close-grip lat pulldown')[2], '10–15'); // 7.6.0 The Beast picks its own pulldown
   // The Drill Sergeant: fixed targets.
   const drill = await plan(1, 'upper');
-  assert(drill.every((r) => /^\d+(\/side)?$/.test(r.split('|')[2]) || /sec/.test(r)), 'fixed rep targets: ' + drill);
+  assert(drill.every((r) => /^\d+(\/side| m)?$/.test(r.split('|')[2]) || /sec/.test(r)), 'fixed rep targets: ' + drill);
   // The Athlete: heavy main lift, a power move on leg days.
   const ath = await plan(2, 'lower');
   assert(/^(Box jump|Kettlebell swing|Medicine ball slam|Jump squat)\|3\|/.test(ath[0]), 'power move first: ' + ath[0]);
