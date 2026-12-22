@@ -33,8 +33,8 @@ run('coachpick', async (t) => {
   // In the app: Change coach shows the recommendation for the saved answers.
   await t.user({ name: 'Sam', sex: 'male', days: 4 });
   await page.evaluate(() => { S.train537.level = 'exp'; S.train537.adv = true; S.train537.main = 'strong'; S.train537.goals = ['strong']; save(); tab = 'Coach'; render(); }); await page.waitForTimeout(300);
-  await page.locator('#app button', { hasText: 'Manage coach' }).first().click(); await page.waitForTimeout(300);
-  await page.locator('#app button', { hasText: /^Change coach$/ }).first().click(); await page.waitForTimeout(400);
+  await page.locator('#app button:visible', { hasText: 'Manage coach' }).first().click(); await page.waitForTimeout(300);
+  await page.locator('#app button:visible', { hasText: /^Change coach$/ }).first().click(); await page.waitForTimeout(400);
   assert(/Recommended for you[\s\S]*The Athlete/i.test(await page.evaluate(() => document.getElementById('cr750-pick').innerText)));
   assert(/The Athlete/.test(await page.evaluate(() => document.querySelector('#coachAppearance .cr750-rec').innerText)));
   await page.locator('#cr750-pick .cr750-main').click(); await page.waitForTimeout(300);
