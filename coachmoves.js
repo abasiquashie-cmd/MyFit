@@ -1,0 +1,196 @@
+/* 7.6.0 Each coach picks their own exercises, and changes them every 4 weeks.
+   Before this, all seven coaches used the same 29 of the app's 210 exercises. Now each coach has preferred
+   exercises for every muscle (quads, hamstrings and glutes, chest, back, shoulders, arms, calves, core),
+   chosen to fit how they train. The main lifts stay the same so strength progress is easy to see; the other
+   exercises rotate every 4-week block. Cardio and mobility days are the coach's own too (incline walks for
+   The Beast, runs and rope for The Drill Sergeant, intervals for The Athlete, mostly-easy cardio for The
+   Scientist, walks and flows for The Zen Coach...), alternating between two versions in the week.
+   Safety stays first: every choice must suit your equipment and movement limits (the next option is used
+   otherwise), and brand-new lifters and careful users (65+, health-check yes, pregnancy or recovery) skip the
+   most demanding moves. The Personal Trainer's first block is the standard plan. Loaded before coachmethod.js,
+   so the coach's sets, reps and effort still apply on top. */
+(function () {
+  'use strict';
+  function safe(f, d) { try { var v = f(); return v === undefined ? d : v; } catch (e) { return d; } }
+
+  var LIFT = /^(push|pull|lower|upper|full|posterior)$/;
+  /* the job each exercise in the standard plan does */
+  var SLOTS = [
+    ['quadMain', /^(Barbell back squat|Front squat|Dumbbell goblet squat|Kettlebell goblet squat|Smith machine squat|Box squat|Bodyweight squat|Hack squat)$/],
+    ['legPress', /^(Leg press|Single-leg leg press)$/],
+    ['quadIso', /^Leg extension$/],
+    ['hamCurl', /hamstring curl|leg curl/i],
+    ['calf', /calf raise/i],
+    ['single', /step-up|lunge|split squat/i],
+    ['hingeMain', /^(Deadlift|Trap bar deadlift|Sumo deadlift)$/],
+    ['hinge2', /romanian|stiff-leg|good morning|hip hinge/i],
+    ['glute', /hip thrust|glute bridge/i],
+    ['pressMain', /^(Barbell bench press|Dumbbell bench press|Machine chest press|Smith machine bench press)$/],
+    ['pressIncline', /^Incline/],
+    ['ohp', /overhead press|shoulder press/i],
+    ['lateral', /lateral raise/i],
+    ['tri', /triceps|pushdown|skull|dip\b/i],
+    ['vertMain', /^(Pull-up|Chin-up|Assisted pull-up|Neutral-grip pull-up)$/],
+    ['vert', /pulldown/i],
+    ['rowA', /^(Chest-supported row|Barbell row|Dumbbell row|Backpack row|Kettlebell row)$/],
+    ['rowB', /^(Cable row|Seated machine row|Resistance band row)$/],
+    ['rear', /face pull|rear delt|pull-apart/i],
+    ['bi', /curl$/i],
+    ['core', /^(Plank|Dead bug|Bird dog|Side plank)$/]
+  ];
+  var MAIN = { quadMain: 1, hingeMain: 1, pressMain: 1, vertMain: 1 };
+  /* each coach's choices, in order. '=' keeps the standard plan's exercise.
+     Order: The Beast, The Drill Sergeant, The Athlete, The Scientist, The Personal Trainer, The Cheerleader, The Zen Coach */
+  var P = {
+    quadMain: [['Hack squat', 'Barbell back squat', 'Leg press'], ['Barbell back squat', 'Dumbbell goblet squat'], ['Front squat', 'Barbell back squat', 'Dumbbell goblet squat'], ['Smith machine squat', 'Hack squat', 'Barbell back squat'], ['='], ['Dumbbell goblet squat', 'Kettlebell goblet squat', 'Bodyweight squat'], ['Heel-elevated goblet squat', 'Dumbbell goblet squat', 'Bodyweight squat']],
+    legPress: [['Leg press', 'Single-leg leg press'], ['Leg press', 'Walking lunge'], ['Leg press', 'Lateral lunge'], ['Leg press', 'Hack squat'], ['=', 'Hack squat'], ['Leg press', 'Wall sit'], ['Leg press', 'Wall sit']],
+    quadIso: [['Leg extension', 'Sissy squat'], ['Leg extension'], ['Cossack squat', 'Leg extension'], ['Leg extension'], ['=', 'Dumbbell split squat'], ['Leg extension', 'Wall sit'], ['Leg extension', 'Cossack squat']],
+    hamCurl: [['Lying leg curl', 'Seated hamstring curl'], ['Seated hamstring curl', 'Lying leg curl'], ['Nordic hamstring curl', 'Seated hamstring curl'], ['Seated hamstring curl', 'Lying leg curl'], ['=', 'Lying leg curl'], ['Seated hamstring curl', 'Standing band leg curl'], ['Standing band leg curl', 'Seated hamstring curl']],
+    calf: [['Standing machine calf raise', 'Seated calf raise', 'Leg press calf raise'], ['Calf raise'], ['Calf raise', 'Leg press calf raise'], ['Standing machine calf raise', 'Seated calf raise'], ['=', 'Seated calf raise'], ['Calf raise', 'Seated calf raise'], ['Calf raise', 'Seated calf raise']],
+    single: [['Bulgarian split squat', 'Walking lunge'], ['Walking lunge', 'Dumbbell step-up', 'Reverse lunge'], ['Bulgarian split squat', 'Lateral lunge', 'Reverse lunge'], ['Bulgarian split squat', 'Dumbbell split squat'], ['=', 'Dumbbell split squat', 'Reverse lunge'], ['Reverse lunge', 'Curtsy lunge', 'Dumbbell step-up'], ['Dumbbell step-up', 'Reverse lunge', 'Lateral lunge']],
+    hingeMain: [['Deadlift', 'Barbell Romanian deadlift'], ['Deadlift'], ['Trap bar deadlift', 'Deadlift'], ['Barbell Romanian deadlift', 'Deadlift'], ['='], ['Kettlebell deadlift', 'Dumbbell Romanian deadlift'], ['Kettlebell deadlift', 'Dumbbell Romanian deadlift']],
+    hinge2: [['Dumbbell Romanian deadlift', 'Stiff-leg deadlift', 'Cable pull-through'], ['Dumbbell Romanian deadlift', 'Good morning'], ['Single-leg Romanian deadlift', 'Dumbbell Romanian deadlift'], ['Back extension', 'Cable pull-through'], ['=', 'Barbell Romanian deadlift', 'Single-leg Romanian deadlift'], ['Dumbbell Romanian deadlift', 'Cable pull-through'], ['Cable pull-through', 'Single-leg glute bridge']],
+    glute: [['Barbell hip thrust', 'Cable glute kickback', 'Hip abduction machine'], ['Hip thrust', 'Glute bridge'], ['Barbell hip thrust', 'Single-leg glute bridge'], ['Barbell hip thrust', 'Hip thrust'], ['=', 'Barbell hip thrust', 'Glute bridge'], ['Glute bridge', 'Frog pump', 'Band lateral walk'], ['Single-leg glute bridge', 'Glute bridge', 'Side-lying hip abduction']],
+    pressMain: [['Barbell bench press', 'Machine chest press'], ['Barbell bench press'], ['Incline barbell press', 'Barbell bench press'], ['Smith machine bench press', 'Machine chest press', 'Barbell bench press'], ['='], ['Machine chest press', 'Dumbbell bench press', 'Push-up'], ['Dumbbell floor press', 'Dumbbell bench press', 'Incline push-up']],
+    pressIncline: [['Incline dumbbell press', 'Cable crossover', 'Machine chest fly'], ['Push-up', 'Parallel bar dip', 'Incline dumbbell press'], ['Landmine press', 'Push-up', 'Incline dumbbell press'], ['Incline dumbbell press', 'Low-to-high cable fly', 'Incline machine press'], ['=', 'Dumbbell bench press', 'Push-up'], ['Push-up', 'Dumbbell fly', 'Incline push-up'], ['Incline push-up', 'Landmine press']],
+    ohp: [['Machine shoulder press', 'Dumbbell shoulder press', 'Arnold press'], ['Barbell overhead press', 'Pike push-up'], ['Push press', 'Barbell overhead press', 'Landmine press'], ['Machine shoulder press', 'Dumbbell shoulder press'], ['=', 'Dumbbell shoulder press'], ['Dumbbell shoulder press', 'Arnold press'], ['Landmine press', 'Dumbbell shoulder press']],
+    lateral: [['Cable lateral raise', 'Lateral raise'], ['Lateral raise'], ['Lateral raise', 'Incline Y raise'], ['Cable lateral raise', 'Lateral raise'], ['=', 'Cable lateral raise'], ['Lateral raise', 'Band lateral raise'], ['Band lateral raise', 'Lateral raise']],
+    tri: [['Rope triceps pushdown', 'EZ-bar skull crusher', 'Cable overhead triceps extension'], ['Close-grip push-up', 'Bench dip', 'Triceps pushdown'], ['Close-grip bench press', 'Parallel bar dip'], ['Cable overhead triceps extension', 'Overhead triceps extension'], ['=', 'Overhead triceps extension'], ['Rope triceps pushdown', 'Dumbbell kickback'], ['Band triceps extension', 'Triceps pushdown']],
+    vertMain: [['Pull-up', 'Lat pulldown'], ['Pull-up', 'Chin-up', 'Lat pulldown'], ['Pull-up', 'Neutral-grip pull-up', 'Lat pulldown'], ['Lat pulldown', 'Pull-up'], ['='], ['Assisted pull-up', 'Lat pulldown'], ['Lat pulldown', 'Assisted pull-up']],
+    vert: [['Close-grip lat pulldown', 'Straight-arm pulldown', 'Single-arm lat pulldown'], ['Chin-up', 'Lat pulldown'], ['Lat pulldown', 'Single-arm lat pulldown'], ['Single-arm lat pulldown', 'Close-grip lat pulldown'], ['=', 'Close-grip lat pulldown'], ['Lat pulldown', 'Band pulldown'], ['Lat pulldown', 'Straight-arm pulldown']],
+    rowA: [['T-bar row', 'Chest-supported row'], ['Barbell row', 'Inverted row'], ['Pendlay row', 'Dumbbell row'], ['Chest-supported row', 'Seal row'], ['=', 'Dumbbell row'], ['Seated machine row', 'Dumbbell row'], ['Chest-supported row', 'Resistance band row']],
+    rowB: [['Single-arm cable row', 'Seated machine row'], ['Inverted row', 'Dumbbell row'], ['Renegade row', 'Single-arm cable row'], ['Seal row', 'Machine high row'], ['=', 'Seated machine row'], ['Resistance band row', 'Cable row'], ['Resistance band row', 'Cable row']],
+    rear: [['Reverse pec deck', 'Cable rear delt fly'], ['Band pull-apart', 'Face pull'], ['Face pull', 'Incline Y raise'], ['Reverse pec deck', 'Cable rear delt fly'], ['=', 'Rear delt fly'], ['Face pull', 'Band pull-apart'], ['Band pull-apart', 'Prone W raise', 'Prone T raise']],
+    bi: [['Preacher curl', 'Incline dumbbell curl', 'Cable curl'], ['Barbell curl', 'Hammer curl'], ['Hammer curl', 'EZ-bar curl'], ['Incline dumbbell curl', 'Preacher curl'], ['=', 'Hammer curl'], ['Hammer curl', 'Band curl'], ['Band curl', 'Hammer curl']],
+    core: [['Cable crunch', 'Hanging leg raise'], ['Plank', 'Hollow hold', 'Hanging knee raise'], ['Pallof press', 'Suitcase carry', 'Copenhagen plank'], ['Cable crunch', 'Ab wheel rollout'], ['=', 'Dead bug', 'Side plank'], ['Bicycle crunch', 'Mountain climber', 'Plank'], ['Dead bug', 'Bird dog', 'Side plank']]
+  };
+  /* moves that need experience: skipped for brand-new lifters and careful users */
+  var HARD = /^(Nordic hamstring curl|Sissy squat|Front squat|Push press|Pendlay row|Renegade row|Copenhagen plank|Ab wheel rollout|Hanging leg raise|Good morning|Parallel bar dip|Cossack squat)$/;
+  var NOVICE = /^(Pull-up|Chin-up|Neutral-grip pull-up|Hollow hold|Hanging knee raise)$/;
+  var HEAVY = /^(Barbell back squat|Front squat|Deadlift|Trap bar deadlift|Barbell Romanian deadlift|Stiff-leg deadlift|Barbell row|Pendlay row|Barbell overhead press|Push press|Incline barbell press|Barbell hip thrust|Hack squat|Smith machine squat|T-bar row)$/;
+  /* careful users: if a heavy barbell move is all that's left, these come next */
+  var GENTLE = { quadMain: ['Dumbbell goblet squat', 'Leg press', 'Box squat'], hingeMain: ['Dumbbell Romanian deadlift', 'Kettlebell deadlift', 'Glute bridge'], hinge2: ['Dumbbell Romanian deadlift', 'Cable pull-through', 'Glute bridge'], glute: ['Glute bridge', 'Hip thrust'], rowA: ['Chest-supported row', 'Seated machine row', 'Resistance band row'], ohp: ['Dumbbell shoulder press', 'Seated shoulder press'], pressMain: ['Dumbbell bench press', 'Machine chest press', 'Push-up'], pressIncline: ['Incline dumbbell press', 'Incline push-up'] };
+  var CORE_REPS = { 'Cable crunch': '12\u201315', 'Hanging leg raise': '8\u201312', 'Hanging knee raise': '10\u201312', 'Hollow hold': '20\u201330 sec', 'Pallof press': '10/side', 'Suitcase carry': '30 sec/side', 'Copenhagen plank': '20 sec/side', 'Ab wheel rollout': '8\u201310', 'Dead bug': '10/side', 'Bird dog': '8/side', 'Side plank': '30 sec/side', 'Bicycle crunch': '12/side', 'Mountain climber': '30 sec', 'Plank': '30\u201345 sec' };
+  var SIDE = /^(Single-|Bulgarian|Dumbbell split squat|Walking lunge|Reverse lunge|Lateral lunge|Curtsy lunge|Barbell lunge|Dumbbell step-up|Cossack|Single-arm|Renegade|Copenhagen|Suitcase|Pallof|Side plank|Bird dog|Dead bug|Concentration|Dumbbell kickback|Cable glute kickback|Single-leg)/;
+
+  function style() { return safe(function () { return coachMethod730.style(); }, safe(function () { return activeCoach(); }, 4)); }
+  function lib(n) { return safe(function () { return self543._t.LIB.find(function (y) { return y[0] === n; }) || null; }, null); }
+  function gear() { return new Set(safe(function () { return trainingEquipment().gear; }, []) || []); }
+  function can(n) {
+    var x = lib(n); if (!x) return false;
+    var g = gear();
+    if (x[2] && !String(x[2]).split('+').every(function (k) { return g.has(k); })) return false;
+    return safe(function () { return gymAllows(n, effectiveGymRestrictions(trainingEquipment())); }, true);
+  }
+  function level() { return safe(function () { var t = S.train537 || {}; return t.level || 'beginner'; }, 'beginner'); }
+  function careful() {
+    if (safe(function () { return +S.profile.age >= 65; }, false)) return true;
+    if (safe(function () { return (S.health680.yes || []).some(function (k) { return k && k !== 'none'; }); }, false)) return true;
+    if (safe(function () { return !!(S.care686 && S.care686.preg); }, false)) return true;
+    return safe(function () { return !!(window.bodyFocus700 && bodyFocus700.postpartum()); }, false);
+  }
+  function viewDate() { return safe(function () { return day(); }, null) || safe(function () { return today(); }, '2026-01-01'); }
+  function block() {
+    var s = safe(function () { return goal518().startDate; }, null); if (!s) return 0;
+    var d = (new Date(viewDate() + 'T12:00:00') - new Date(s + 'T12:00:00')) / 864e5;
+    return d > 0 ? Math.floor(d / 28) : 0;
+  }
+  function blockEnds() {
+    var s = safe(function () { return goal518().startDate; }, null); if (!s) return null;
+    var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 28 * (block() + 1)); return d;
+  }
+  function slotOf(n) { for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i][1].test(n)) return SLOTS[i][0]; return null; }
+  function allowed(n, st) {
+    if (!can(n)) return false;
+    var c = careful(), b = level() === 'beginner';
+    if ((c || b) && HARD.test(n)) return false;
+    if (b && NOVICE.test(n)) return false;
+    if (c && HEAVY.test(n) && st !== 4) return false;
+    return true;
+  }
+  function reps(to, from) {
+    var base = from.r;
+    if (CORE_REPS[to] && (slotOf(from.n) === 'core' || /sec/.test(base) !== /sec/.test(CORE_REPS[to]))) return CORE_REPS[to];
+    var x = lib(to), timed = /sec|min/.test(base), tTimed = x && /sec|min/.test(x[3]);
+    if (timed !== !!tTimed) return x ? x[3] : base;
+    var side = SIDE.test(to);
+    if (side && !/\/side/.test(base) && !timed) return base + '/side';
+    if (!side && /\/side/.test(base)) return base.replace('/side', '');
+    return base;
+  }
+  function parse(r) { var a = String(r).split('|'); return { n: a[0], s: a[1], r: a[2] || '', raw: r, ok: a.length >= 3 }; }
+
+  function swap(k, rows) {
+    if (!LIFT.test(k) || !Array.isArray(rows) || !rows.length) return rows;
+    var st = style(), b = block(), used = {}, count = {};
+    var xs = rows.map(parse);
+    xs.forEach(function (x) { used[x.n] = 1; });
+    /* a strength program (heavy main lifts with back-off sets) keeps its barbell lifts as written */
+    var strength = xs.some(function (x) { return /back-off sets$/.test(x.n); });
+    return xs.map(function (x) {
+      if (!x.ok) return x.raw;
+      if (/back-off sets$/.test(x.n)) return x.raw;
+      var sl = slotOf(x.n); if (!sl || !P[sl]) return x.raw;
+      if (strength && (MAIN[sl] || sl === 'ohp')) return x.raw;
+      var list = (P[sl][st] || ['=']).map(function (n) { return n === '=' ? x.n : n; });
+      var c = careful() && st !== 4;
+      if (c && HEAVY.test(x.n)) list = list.filter(function (n) { return n !== x.n; });
+      var occ = count[sl] = (count[sl] || 0) + 1;
+      var start = MAIN[sl] ? 0 : (b + occ - 1) % list.length;
+      for (var i = 0; i < list.length; i++) {
+        var n = list[(start + i) % list.length];
+        if (n === x.n) return x.raw;
+        if (used[n] || !allowed(n, st)) continue;
+        delete used[x.n]; used[n] = 1;
+        return n + '|' + x.s + '|' + reps(n, x);
+      }
+      if (c && HEAVY.test(x.n)) {
+        var alt = (GENTLE[sl] || []).filter(function (n) { return !used[n] && can(n); })[0];
+        if (alt) { delete used[x.n]; used[alt] = 1; return alt + '|' + x.s + '|' + reps(alt, x); }
+      }
+      return x.raw;
+    });
+  }
+
+  /* ---------- cardio and mobility days ---------- */
+  function cardioDay(rows) {
+    var st = style(), c = careful(), g = gear(), gym = g.has('machines') || g.has('cable');
+    var m = 20; (rows || []).some(function (r) { var mm = /\|(\d+)\s*min/.exec(r); if (mm && !/stretch/i.test(r)) { m = +mm[1]; return true; } return false; });
+    var hard = !c && level() !== 'beginner';
+    var occ = safe(function () {
+      var w = schedule(), i = (new Date(viewDate() + 'T12:00:00').getDay() + 6) % 7, n = 0;
+      for (var j = 0; j < i; j++) if (w[j] === 'mobility') n++;
+      return n % 2;
+    }, 0);
+    function mach(n, alt) { return gym && can(n) ? n : alt; }
+    var M = m + ' min', D = [];
+    if (st === 0) D = occ ? [mach('Stair climber', 'Brisk walk') + '|1|' + M, 'Calf stretch|2|30 sec', '90/90 hip stretch|2|30 sec/side', 'Child pose|2|30 sec']
+                          : [mach('Incline treadmill walk', 'Brisk walk') + '|1|' + M, 'Hip flexor stretch|2|30 sec/side', 'Chest stretch|2|30 sec', 'Hamstring stretch|2|30 sec/side'];
+    else if (st === 1) D = occ ? [mach('Rowing machine', 'Brisk walk') + '|1|' + M, 'Plank|3|45 sec', 'Hip flexor stretch|2|30 sec/side', 'Hamstring stretch|2|30 sec/side']
+                               : [(hard ? mach('Treadmill run', 'Treadmill run') : 'Brisk walk') + '|1|' + M].concat(hard ? ['Jump rope|5|60 sec'] : []).concat(['Calf stretch|2|30 sec', 'Hip flexor stretch|2|30 sec/side']);
+    else if (st === 2) D = occ ? [(hard ? 'Treadmill run' : 'Brisk walk') + '|1|' + M, 'Single-leg balance|2|30 sec/side', 'Leg swings|2|10/side', 'Calf stretch|2|30 sec']
+                               : (hard && can('Air bike sprint') ? ['Stationary bike|1|' + Math.max(10, m - 8) + ' min', 'Air bike sprint|8|20 sec'] : [mach('Stationary bike', 'Brisk walk') + '|1|' + M]).concat(['Leg swings|2|10/side', '90/90 hip stretch|2|30 sec/side', 'Hip flexor stretch|2|30 sec/side']);
+    else if (st === 3) D = occ ? [mach('Rowing machine', 'Brisk walk') + '|1|' + Math.max(10, m - (hard && can('Ski erg') ? 6 : 0)) + ' min'].concat(hard && can('Ski erg') ? ['Ski erg|6|1 min'] : []).concat(['Thoracic rotation|2|8/side', 'Hamstring stretch|2|30 sec/side'])
+                               : [mach('Stationary bike', 'Brisk walk') + '|1|' + M, 'Hip flexor stretch|2|30 sec/side', 'Calf stretch|2|30 sec', 'Chest stretch|2|30 sec'];
+    else if (st === 5) D = occ ? [mach('Elliptical', 'Brisk walk') + '|1|' + M, 'Cat cow|2|8', 'Child pose|2|30 sec', 'Shoulder circles|2|10']
+                               : ['Brisk walk|1|' + M].concat(c ? ['March in place|1|5 min'] : ['Jumping jacks|3|30 sec']).concat(['Hamstring stretch|2|30 sec/side', 'Chest stretch|2|30 sec']);
+    else if (st === 6) D = occ ? [mach('Stationary bike', 'Easy walk') + '|1|' + M, 'Thoracic rotation|2|8/side', 'Pelvic tilt|2|10', 'Hip flexor stretch|2|30 sec/side', 'Calf stretch|2|30 sec']
+                               : ['Easy walk|1|' + M, 'Cat cow|2|8', 'Child pose|2|30 sec', '90/90 hip stretch|2|30 sec/side', 'Gentle breathing|1|2 min'];
+    else D = occ ? [mach('Elliptical', 'Brisk walk') + '|1|' + M, 'Cat cow|2|8', 'Hamstring stretch|2|30 sec/side', 'Child pose|2|30 sec'] : null;
+    return D;
+  }
+
+  var el0 = exerciseList;
+  window.exerciseList = exerciseList = function (k) {
+    var r = el0.apply(this, arguments);
+    try {
+      if (k === 'mobility' && Array.isArray(r) && r.length) { var d = cardioDay(r); return d || r; }
+      return swap(k, r);
+    } catch (e) { return r; }
+  };
+
+  window.coachMoves760 = {
+    P: P, SLOTS: SLOTS, block: block, blockEnds: blockEnds, slotOf: slotOf, swap: swap, cardioDay: cardioDay,
+    as: function (st, f) { var p = coachPrefs(), o = { auto: p.auto, style: p.style }; p.auto = false; p.style = st; try { return f(); } finally { p.auto = o.auto; p.style = o.style; } }
+  };
+})();

@@ -16,7 +16,7 @@ run('coachmethod', async (t) => {
   // The Beast: more sets, isolation 10-15.
   const beast = await plan(0, 'upper');
   assert(sets(beast) > sets(ptUp), 'beast adds sets');
-  assert.strictEqual(row(beast, 'Lat pulldown')[2], '10–15');
+  assert.strictEqual(row(beast, 'Close-grip lat pulldown')[2], '10–15'); // 7.6.0 The Beast picks its own pulldown
   // The Drill Sergeant: fixed targets.
   const drill = await plan(1, 'upper');
   assert(drill.every((r) => /^\d+(\/side)?$/.test(r.split('|')[2]) || /sec/.test(r)), 'fixed rep targets: ' + drill);

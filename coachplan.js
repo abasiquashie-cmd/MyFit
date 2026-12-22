@@ -209,6 +209,25 @@
 
   /* ---------- each exercise, and why ---------- */
   var WHYX = [
+    /* 7.6.0 the coaches' own picks; listed first because their names overlap with the general entries below */
+    [/calf raise/i, 'Calves need direct work to grow; they respond best to a full stretch at the bottom and higher reps.'],
+    [/incline (dumbbell )?curl/i, 'A curl with your arms behind you, which works the biceps in a long stretch: a strong signal for growth.'],
+    [/preacher curl/i, 'The arm is braced on a pad, so the biceps do all the work with no swinging.'],
+    [/incline y raise/i, 'Works the lower traps and rear shoulders, which keep the shoulder blades healthy for all your pressing.'],
+    [/close.grip (lat )?pulldown|straight.arm pulldown|band pulldown/i, 'A vertical pull aimed at the lats, the big back muscles that give width.'],
+    [/sissy squat/i, 'Leaning back over bent knees works the quads through their longest stretch, with no weight needed.'],
+    [/cossack/i, 'A deep side-to-side squat: strength and mobility for the hips and inner thighs, and it trains you to move sideways.'],
+    [/smith machine squat/i, 'A squat on a fixed track, so the quads can be pushed hard and every rep is the same, which makes progress easy to measure.'],
+    [/wall sit/i, 'Holding a squat against the wall builds leg endurance with no impact on the knees.'],
+    [/pull.through/i, 'A hip hinge with the cable pulling you back: trains the glutes and hamstrings with very little load on the spine.'],
+    [/glute kickback|abduction|lateral walk|frog pump/i, 'Targets the glutes, especially the upper glutes that shape the hips and steady the knees.'],
+    [/pike push.up/i, 'A push-up with your hips high, which shifts the work to the shoulders: overhead strength with no equipment.'],
+    [/knee raise|mountain climber/i, 'Core strength and control, which protects your back during the heavier lifts.'],
+    [/renegade row/i, 'A row from a plank: back strength and an anti-rotation core challenge in one move.'],
+    [/rear delt|reverse pec deck|w raise/i, 'Works the rear shoulders and upper back to balance all the pressing and help your posture.'],
+    [/kettlebell deadlift/i, 'Teaches the deadlift with a weight held between your feet: the whole back of the body, with less load on the spine.'],
+    [/nordic/i, 'One of the most effective moves for strong hamstrings, and well proven for preventing hamstring strains in sport.'],
+    [/copenhagen/i, 'Strengthens the inner thighs and side core, which protects the groin in sports with cutting and kicking.'],
     [/box jump|kettlebell swing|medicine ball slam|jump squat|broad jump/i, 'Trains power: producing force fast, which carries over to sport and everyday quickness.'],
     [/leg extension/i, 'Isolates the front of the thighs (quads) to add size after the heavier leg moves.'],
     [/hamstring curl|leg curl/i, 'Works the hamstrings at the knee, which squats and hip hinges don\u2019t fully cover.'],
