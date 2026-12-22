@@ -274,3 +274,9 @@ body.rd-on-progress #recordDate { display: none !important; }
 #app .ad780-card { border: 1px solid #3f8f4e; }
 .ad780 { margin: 6px 0 0; padding-left: 18px; }
 .ad780 li { margin: 6px 0; line-height: 1.4; }
+
+/* 7.9.0 today's meals, and why */
+.cf790-h { margin: 14px 0 4px; font-size: 16px; }
+.cf790 { list-style: none; padding: 0; margin: 0; }
+.cf790 li { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.cf790 li span { opacity: .85; font-size: 14px; line-height: 1.4; }

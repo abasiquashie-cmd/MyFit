@@ -361,6 +361,7 @@
     var dir = safe(function () { return goal518().dir; }, '');
     food += P(dir === 'cut' ? 'That\u2019s a moderate calorie deficit: enough to lose fat steadily without draining your training.' : dir === 'bulk' ? 'That\u2019s a small surplus: enough to build muscle without adding much fat.' : dir === 'recomp' ? 'That\u2019s close to maintenance, with high protein, so you can lose fat and keep (or even build) muscle.' : 'That\u2019s set to support your training and energy.');
     food += P('Protein matters most for keeping and building muscle; spread it over your meals. ' + E(ph.food));
+    food += safe(function () { return window.coachFood790 ? coachFood790.section(P) : ''; }, ''); // 7.9.0 the coach's food approach
     h += sec('Food', food);
 
     var cm = CARDIO[g.main] || 120;
