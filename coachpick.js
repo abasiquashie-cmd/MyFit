@@ -55,7 +55,8 @@
       p.health = yes.some(function (k) { return k !== 'preg' && k !== 'none'; });
       p.preg = yes.indexOf('preg') >= 0 || safe(function () { return !!(S.care686 && S.care686.preg); }, false);
       p.recovering = safe(function () { return !!(window.bodyFocus700 && bodyFocus700.postpartum()); }, false);
-      p.days = safe(function () { return schedule().filter(function (k) { return /^(push|pull|lower|upper|full|posterior)$/.test(k); }).length; }, 0);
+      /* 7.6.2 the days the person chose, not just the lifting days in the plan */
+      p.days = safe(function () { return +S.profile.days || 0; }, 0) || safe(function () { return schedule().filter(function (k) { return k !== 'rest'; }).length; }, 0);
     }
     if (!p.goals.length) p.goals = ['muscle'];
     if (p.age >= 60 && p.goals.indexOf('age') < 0 && p.goals[0] !== 'strong' && p.goals[0] !== 'muscle') p.goals.push('age');

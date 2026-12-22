@@ -358,7 +358,18 @@
     h += sec('Food', food);
 
     var cm = CARDIO[g.main] || 120;
-    h += sec('Cardio and recovery', P('Aim for about <b>' + cm + ' minutes of cardio a week</b>' + (cat0 === 'muscle' || cat0 === 'strong' ? ', mostly easy, so it helps your heart and recovery without eating into your strength work' : cat0 === 'cardio' ? ', mostly at a pace where you can still talk, with some harder efforts' : '') + '. Walking counts.') +
+    /* 7.6.2 what the week actually plans, so the promise matches the plan */
+    var wk = safe(function () {
+      var n = 0, days = 0, fins = 0, lifts = 0;
+      c537._t.weekPlan().plan.forEach(function (d) { if (d.main === 'S') lifts++; if (d.main === 'C') { n += +d.min || 0; days++; } else if (d.main === 'S' && d.fin) { n += +d.fin || 0; fins++; } });
+      return { n: n, days: days, fins: fins, lifts: lifts };
+    }, null);
+    var planned = wk && wk.n ? P('Your week plans about <b>' + wk.n + ' minutes</b>' + (wk.days ? ' (' + wk.days + ' cardio day' + (wk.days > 1 ? 's' : '') + (wk.fins ? ' and ' + wk.fins + ' short finisher' + (wk.fins > 1 ? 's' : '') + ' after lifting' : '') + ')' : wk.fins ? ' (as short cardio after lifting)' : '') + '.' +
+      (wk.n < cm - 10 ? (function () {
+        var free = Math.max(1, 7 - wk.lifts - wk.days), per = Math.min(45, Math.max(10, Math.ceil((cm - wk.n) / free / 5) * 5));
+        return ' The rest can come from everyday walking: about ' + per + ' minutes on each of your other ' + free + ' day' + (free > 1 ? 's' : '') + ' closes the gap.';
+      })() : '')) : '';
+    h += sec('Cardio and recovery', P('Aim for about <b>' + cm + ' minutes of cardio a week</b>' + (cat0 === 'muscle' || cat0 === 'strong' ? ', mostly easy, so it helps your heart and recovery without eating into your strength work' : cat0 === 'cardio' ? ', mostly at a pace where you can still talk, with some harder efforts' : '') + '. Walking counts.') + planned +
       P(E(ph.recover) + ' Most adults do best on 7\u20139 hours of sleep.'));
 
     h += sec('What to expect', '<ul class="cp740-exp"><li><b>Week 1</b><span>' + E(ex.w1) + '</span></li><li><b>Week 4</b><span>' + E(ex.w4) + '</span></li><li><b>Week 12</b><span>' + E(ex.w12) + '</span></li></ul>');

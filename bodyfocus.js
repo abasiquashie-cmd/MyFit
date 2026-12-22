@@ -25,8 +25,9 @@
     shoulders: { label: 'Shoulders', side: 'front', re: /overhead press|shoulder press|lateral raise|arnold|pike|landmine press|push press/i, days: ['push', 'upper', 'full'], pool: ['Lateral raise', 'Cable lateral raise', 'Band lateral raise', 'Pike push-up'], reps: '12\u201315', coarse: 'shoulders' },
     biceps: { label: 'Biceps', side: 'front', re: /curl/i, not: /leg|hamstring|nordic|wrist|reverse|hammer/i, days: ['pull', 'upper', 'full'], pool: ['Biceps curl', 'Band curl', 'Cable curl'], reps: '10\u201315', coarse: 'arms', tape: 4, slimAs: 'arms' },
     forearms: { label: 'Forearms', side: 'front', modes: ['build', 'tone'], re: /hammer curl|reverse curl|wrist curl|farmer/i, days: ['pull', 'upper', 'full'], pool: ['Hammer curl', 'Farmer carry', 'Wrist curl'], reps: '12\u201315', coarse: 'arms' },
-    belly: { label: 'Stomach', side: 'front', modes: ['tone', 'slim'], core: true, coarseLose: 'belly', tape: 1, photo: ['front', 'side'] },
-    waist: { label: 'Waist and sides', side: 'front', modes: ['tone', 'slim'], core: true, coarseLose: 'waist', tape: 1 },
+    /* 7.6.2 toning the stomach or waist adds core work (slimming still comes from fat loss overall) */
+    belly: { label: 'Stomach', side: 'front', modes: ['tone', 'slim'], core: true, coarseLose: 'belly', tape: 1, photo: ['front', 'side'], re: /crunch|plank|dead bug|bird dog|leg raise|knee raise|v-up|hollow|ab wheel|rollout|sit-up|toes-to-bar|flutter/i, not: /side plank|copenhagen/i, days: ['lower', 'posterior', 'upper', 'full', 'push', 'pull'], pool: ['Dead bug', 'Plank', 'Reverse crunch', 'Cable crunch', 'Bird dog'], reps: '10\u201315' },
+    waist: { label: 'Waist and sides', side: 'front', modes: ['tone', 'slim'], core: true, coarseLose: 'waist', tape: 1, re: /pallof|side plank|woodchop|twist|suitcase|bicycle|copenhagen|landmine rotation|stir the pot/i, days: ['lower', 'posterior', 'upper', 'full', 'push', 'pull'], pool: ['Side plank', 'Pallof press', 'Bicycle crunch', 'Cable woodchop', 'Suitcase carry'], reps: '10/side' },
     quads: { label: 'Front of thighs', side: 'front', re: /squat|leg press|lunge|leg extension|step-up|hack|sit-to-stand|knee extension/i, not: /calf|jump|cossack|lateral lunge/i, days: ['lower', 'full'], pool: ['Leg extension', 'Leg press', 'Dumbbell goblet squat', 'Bodyweight squat'], reps: '10\u201315', coarse: 'legs', tape: 3, slimAs: 'thighs' },
     innerthigh: { label: 'Inner thighs', side: 'front', re: /adduct|copenhagen|sumo|cossack|lateral lunge/i, days: ['lower', 'posterior', 'full'], pool: ['Hip adduction machine', 'Cossack squat', 'Lateral lunge'], reps: '10\u201315', coarse: 'legs', tape: 3, slimAs: 'inner thighs' },
     calves: { label: 'Calves', side: 'back', re: /calf/i, days: ['lower', 'posterior', 'full'], pool: ['Calf raise', 'Standing machine calf raise', 'Seated calf raise'], reps: '12\u201320', coarse: 'legs', tape: 'calf' },
@@ -114,6 +115,8 @@
   var HARD_CORE = /crunch|sit-?up|leg raise|knee raise|v-up|ab wheel|rollout|russian twist|toes to bar|hollow|mountain climber|jackknife|bicycle|flutter|scissor|^plank( \d.*)?$|^plank$/i;
   var CORE = /crunch|sit-?up|leg raise|knee raise|v-up|ab wheel|rollout|twist|toes to bar|hollow|climber|jackknife|bicycle|flutter|scissor|plank|dead bug|bird dog|pallof|pelvic|heel slide|core breathing/i;
   function nm(r) { return String(r).split('|')[0]; }
+  var LOW = /calf|leg extension|lateral raise|fly|kickback|abduction|adduction|front raise|shrug|brisk walk|easy walk|step-up/i;
+  function beginner() { return safe(function () { return (S.train537 || {}).level === 'beginner'; }, false); }
   function lib(n) { return safe(function () { return self543._t.LIB.find(function (y) { return y[0] === n; }) || null; }, null); }
   /* the move suits the person's equipment and limits */
   function can(n) {
@@ -150,9 +153,23 @@
         if (!(s > 0)) return r;
         hits++; bumped[i] = 1; q[1] = String(Math.min(5, s + 1)); return q.join('|');
       });
-      if (hits || added >= 3) return;
+      if (hits || (added >= 3 && !a.core)) return;
       var pick = a.pool.filter(function (n) { return can(n) && !out.some(function (r) { return nm(r) === n; }); })[0];
-      if (pick) { out.push([pick, m === 'build' ? 3 : 2, a.reps].join('|')); bumped[out.length - 1] = 1; added++; }
+      if (!pick) return;
+      var CR = safe(function () { return coachMoves760.CORE_REPS; }, {}) || {};
+      var row = [pick, m === 'build' ? 3 : 2, CR[pick] || a.reps].join('|');
+      /* 7.6.2 in the coach's style: their version of the move and their rep targets */
+      row = safe(function () { return coachMoves760.styleRow(k, row, out); }, row);
+      if (out.some(function (r) { return nm(r) === nm(row); })) return;
+      /* while learning, keep sessions manageable: swap out a small finishing move instead of adding past 8 */
+      if (beginner() && out.length >= (a.core ? 9 : 8)) {
+        var focus = function (n) { return LIST.some(function (q) { return tr[q] && P[q].re && P[q].re.test(n) && !(P[q].not && P[q].not.test(n)); }); };
+        var j = -1;
+        for (var i2 = out.length - 1; i2 > 0; i2--) if (!bumped[i2] && LOW.test(nm(out[i2])) && !focus(nm(out[i2]))) { j = i2; break; }
+        if (j < 0) return;
+        out[j] = row; bumped[j] = 1; added++; return;
+      }
+      out.push(row); bumped[out.length - 1] = 1; added++;
     });
     // after a baby: deep core and pelvic floor instead of crunches and full planks
     if (pp) {

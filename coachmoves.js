@@ -66,7 +66,7 @@
   };
   /* moves that need experience: skipped for brand-new lifters and careful users */
   var HARD = /^(Nordic hamstring curl|Sissy squat|Front squat|Push press|Pendlay row|Renegade row|Copenhagen plank|Ab wheel rollout|Hanging leg raise|Good morning|Parallel bar dip|Cossack squat|Toes-to-bar|Turkish get-up|Stir the pot|Rack pull|Sumo deadlift|Decline barbell bench press|Power clean|Hang clean|Kettlebell snatch|Kettlebell clean and press|Burpee|Battle ropes|Sled push|Sled pull|Wall ball|Dumbbell thruster)$/;
-  var NOVICE = /^(Pull-up|Chin-up|Neutral-grip pull-up|Hollow hold|Hanging knee raise)$/;
+  var NOVICE = /^(Pull-up|Chin-up|Neutral-grip pull-up|Hollow hold|Hanging knee raise|Weighted plank|Decline sit-up)$/;
   var HEAVY = /^(Barbell back squat|Front squat|Deadlift|Trap bar deadlift|Barbell Romanian deadlift|Stiff-leg deadlift|Barbell row|Pendlay row|Barbell overhead press|Push press|Incline barbell press|Barbell hip thrust|Hack squat|Smith machine squat|T-bar row|Rack pull|Sumo deadlift|Decline barbell bench press|Weighted plank)$/;
   /* careful users: if a heavy barbell move is all that's left, these come next */
   var GENTLE = { quadMain: ['Dumbbell goblet squat', 'Leg press', 'Box squat'], hingeMain: ['Dumbbell Romanian deadlift', 'Kettlebell deadlift', 'Glute bridge'], hinge2: ['Dumbbell Romanian deadlift', 'Cable pull-through', 'Glute bridge'], glute: ['Glute bridge', 'Hip thrust'], rowA: ['Chest-supported row', 'Seated machine row', 'Resistance band row'], ohp: ['Dumbbell shoulder press', 'Seated shoulder press'], pressMain: ['Dumbbell bench press', 'Machine chest press', 'Push-up'], pressIncline: ['Incline dumbbell press', 'Incline push-up'] };
@@ -121,7 +121,43 @@
   }
   function parse(r) { var a = String(r).split('|'); return { n: a[0], s: a[1], r: a[2] || '', raw: r, ok: a.length >= 3 }; }
 
-  function swap(k, rows) {
+  /* 7.6.2 beginners and careful users get the easier version of moves that are too hard at the start */
+  var EASY = {
+    'Push-up': ['Incline push-up', 'Machine chest press', 'Dumbbell bench press'], 'Decline push-up': ['Incline push-up'],
+    'Close-grip push-up': ['Triceps pushdown', 'Band triceps extension', 'Overhead triceps extension'], 'Bench dip': ['Triceps pushdown', 'Band triceps extension'],
+    'Inverted row': ['Seated machine row', 'Cable row', 'Dumbbell row', 'Resistance band row'], 'Pike push-up': ['Dumbbell shoulder press', 'Band shoulder press'],
+    'Bulgarian split squat': ['Dumbbell split squat', 'Reverse lunge', 'Dumbbell step-up'], 'Hollow hold': ['Dead bug'], 'V-up': ['Dead bug', 'Reverse crunch'],
+    'Flutter kicks': ['Dead bug'], 'Hanging knee raise': ['Reverse crunch', 'Dead bug'], 'Mountain climber': ['Dead bug', 'Plank']
+  };
+  function easier(k, rows) {
+    if (!(level() === 'beginner' || careful())) return rows;
+    var used = {}, single = 0;
+    rows.forEach(function (r) { used[String(r).split('|')[0]] = 1; });
+    var out = [];
+    rows.forEach(function (r) {
+      var x = parse(r); if (!x.ok) { out.push(r); return; }
+      var alt = EASY[x.n];
+      if (alt) { var to = alt.filter(function (n) { return !used[n] && can(n); })[0]; if (to) { delete used[x.n]; used[to] = 1; r = to + '|' + x.s + '|' + reps(to, x); x = parse(r); } }
+      if (slotOf(x.n) === 'single' && ++single > 1) return; // one single-leg move a day while learning
+      out.push(r);
+    });
+    /* keep the session a manageable length while learning: at most 7 moves from the coach */
+    if (out.length > 7) { var core = out.filter(function (r) { return slotOf(parse(r).n) === 'core'; })[0]; out = out.slice(0, core && out.slice(0, 7).indexOf(core) < 0 ? 6 : 7).concat(core && out.slice(0, 7).indexOf(core) < 0 ? [core] : []); }
+    return out;
+  }
+  /* one row in the coach's style (used for body focus extras added later in the chain) */
+  function styleRow(k, row, others) {
+    var st = style(), base = (others || []).slice(), res = core(k, base.concat([row]), true);
+    var r = res[base.length] || row;
+    if (level() === 'beginner' || careful()) {
+      var x = parse(r), alt = EASY[x.n];
+      if (alt && x.ok) { var to = alt.filter(function (n) { return base.map(function (q) { return parse(q).n; }).indexOf(n) < 0 && can(n); })[0]; if (to) r = to + '|' + x.s + '|' + reps(to, x); }
+    }
+    return safe(function () { return coachMethod730.styleRow(st, r); }, r);
+  }
+
+  function swap(k, rows) { return LIFT.test(k) && Array.isArray(rows) && rows.length ? easier(k, core(k, rows)) : rows; }
+  function core(k, rows, noExtras) {
     if (!LIFT.test(k) || !Array.isArray(rows) || !rows.length) return rows;
     var st = style(), b = block(), used = {}, count = {};
     var xs = rows.map(parse);
@@ -150,7 +186,7 @@
         if (alt) { delete used[x.n]; used[alt] = 1; return alt + '|' + x.s + '|' + reps(alt, x); }
       }
       return x.raw;
-    }).concat(extras(k, st, b, used, xs.length));
+    }).concat(noExtras ? [] : extras(k, st, b, used, xs.length));
   }
   /* 7.6.1 extra work some coaches add: The Drill Sergeant's conditioning finisher, The Beast's shrugs on back days */
   var FINISH = [['Burpee', '3', '10'], ['Dumbbell thruster', '3', '10'], ['Battle ropes', '3', '30 sec'], ['Kettlebell clean and press', '3', '8/side'], ['Sled push', '3', '20 m'], ['Wall ball', '3', '12'], ['Mountain climber', '3', '30 sec'], ['Jump squat', '3', '10']];
@@ -174,7 +210,13 @@
   /* ---------- cardio and mobility days ---------- */
   function cardioDay(rows) {
     var st = style(), c = careful(), g = gear(), gym = g.has('machines') || g.has('cable');
-    var m = 20; (rows || []).some(function (r) { var mm = /\|(\d+)\s*min/.exec(r); if (mm && !/stretch/i.test(r)) { m = +mm[1]; return true; } return false; });
+    /* 7.6.2 the length comes from the weekly plan: a planned cardio day gets its full time; other cardio and mobility
+       days are optional, so they stay short (an easy walk and the stretches). Before, a coach's day could inherit a
+       5-minute entry and show a 5-minute 'cardio' day. */
+    var di = safe(function () { return (new Date(viewDate() + 'T12:00:00').getDay() + 6) % 7; }, 0);
+    var wd = safe(function () { return c537._t.weekPlan().plan[di]; }, null);
+    var planned = !wd || wd.main === 'C';
+    var m = wd && wd.main === 'C' ? Math.max(20, +wd.min || 30) : wd ? 10 : 25;
     var hard = !c && level() !== 'beginner';
     var occ = safe(function () {
       var w = schedule(), i = (new Date(viewDate() + 'T12:00:00').getDay() + 6) % 7, n = 0;
@@ -195,7 +237,8 @@
                                : ['Brisk walk|1|' + M].concat(c ? ['March in place|1|5 min'] : ['Jumping jacks|3|30 sec']).concat(['Hamstring stretch|2|30 sec/side', 'Chest stretch|2|30 sec']);
     else if (st === 6) D = occ ? [mach('Stationary bike', 'Easy walk') + '|1|' + M, 'Thoracic rotation|2|8/side', 'Pelvic tilt|2|10', 'Hip flexor stretch|2|30 sec/side', 'Calf stretch|2|30 sec']
                                : ['Easy walk|1|' + M, 'Cat cow|2|8', 'Child pose|2|30 sec', '90/90 hip stretch|2|30 sec/side', 'Gentle breathing|1|2 min'];
-    else D = occ ? [mach('Elliptical', 'Brisk walk') + '|1|' + M, 'Cat cow|2|8', 'Hamstring stretch|2|30 sec/side', 'Child pose|2|30 sec'] : null;
+    else D = occ ? [mach('Elliptical', 'Brisk walk') + '|1|' + M, 'Cat cow|2|8', 'Hamstring stretch|2|30 sec/side', 'Child pose|2|30 sec'] : ['Brisk walk|1|' + M, 'Hip flexor stretch|2|30 sec/side', 'Hamstring stretch|2|30 sec/side', 'Chest stretch|2|30 sec'];
+    if (!planned) D = ['Easy walk|1|' + M].concat(D.slice(1).filter(function (r) { return /stretch|pose|cow|swing|rotation|circles|breathing|tilt|balance/i.test(r); }));
     return D;
   }
 
@@ -209,7 +252,7 @@
   };
 
   window.coachMoves760 = {
-    P: P, SLOTS: SLOTS, block: block, blockEnds: blockEnds, slotOf: slotOf, swap: swap, cardioDay: cardioDay,
+    P: P, SLOTS: SLOTS, CORE_REPS: CORE_REPS, styleRow: styleRow, easier: easier, block: block, blockEnds: blockEnds, slotOf: slotOf, swap: swap, cardioDay: cardioDay,
     as: function (st, f) { var p = coachPrefs(), o = { auto: p.auto, style: p.style }; p.auto = false; p.style = st; try { return f(); } finally { p.auto = o.auto; p.style = o.style; } }
   };
 })();
