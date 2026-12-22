@@ -269,3 +269,8 @@ body.rd-on-progress #recordDate { display: none !important; }
 #app .gr770-tip span { color: #a5ef91; font-size: 14px; }
 .gr770-gains { list-style: none; padding: 0; margin: 4px 0 10px; }
 .gr770-gains li { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+
+/* 7.8.0 coach changes from your logs */
+#app .ad780-card { border: 1px solid #3f8f4e; }
+.ad780 { margin: 6px 0 0; padding-left: 18px; }
+.ad780 li { margin: 6px 0; line-height: 1.4; }
