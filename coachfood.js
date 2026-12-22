@@ -72,6 +72,7 @@
   function reasons(c, s, rc, slot, d, tot, habit) {
     if (habit === 'repeat') return 'Same breakfast every weekday: one less decision in the morning.';
     if (habit === 'leftovers') return 'Last night\u2019s dinner: cook once, eat twice.';
+    if (habit === 'favourite') return 'One you keep choosing, so it\u2019s back on the plan.';
     var r = c ? c.r : {}, names = rc[2].map(function (x) { return x[0]; }), text = (rc[1] + ' ' + names.join(' ')).toLowerCase();
     var p = tot[1], k = Math.max(1, tot[0]), carb = 4 * tot[2] / k, out = [];
     var treat = safe(function () { return __treat559.isTreatSlot(d, slot); }, false);
