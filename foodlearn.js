@@ -136,7 +136,7 @@
         for (var j = 0; j < SL.length; j++) {
           var slot = SL[j], k = d + '|' + slot, x = final[k];
           if (!x || !x.r || r[4].indexOf(slot) < 0 || x.habit === 'repeat' || x.habit === 'leftovers' || h.own(d, slot, x) || !h.ok(s, r, d, slot)) continue;
-          final[k] = { r: r, i: id, habit: 'favourite' }; placed++; have[name] = 1; return;
+          final[k] = { r: r, i: id, habit: 'favourite', base: x.base != null ? x.base : x.i }; placed++; have[name] = 1; return;
         }
       }
     });
@@ -158,7 +158,7 @@
     return o;
   }
   function card() {
-    var it = items(); if (!it.length) return '';
+    var it = foodLearn711.items(); if (!it.length) return ''; // the public list, so later layers can add to it
     return '<section class="rd-card fl711" id="fl711"><p class="rd-eyebrow">' + E(coachFirst()) + ' noticed</p>' + it.map(function (x) {
       var b = x.offer ? '<div class="fl711-btns"><button class="rd-primary" onclick="foodLearn711.quick(\'' + x.offer.slot + '\', true)">Plan quick ' + ord(x.offer.slot) + 's</button><button class="rd-secondary" onclick="foodLearn711.quick(\'' + x.offer.slot + '\', false)">Keep ' + ord(x.offer.slot) + ' as it is</button></div>'
         : x.btn ? ' <button class="rd-link" onclick="' + x.btn[1] + '">' + x.btn[0] + '</button>' : '';
@@ -176,7 +176,7 @@
   safe(function () { var r0 = render; window.render = render = function () { var x = r0.apply(this, arguments); safe(place); return x; }; });
 
   function seen(sec, P) {
-    var it = items(); if (!it.length) return '';
+    var it = foodLearn711.items(); if (!it.length) return '';
     return sec('What I\u2019ve learned about your eating', it.map(function (x) { return P(E(x.t)); }).join(''));
   }
   window.foodLearn711 = { back: back, quick: quick, disliked: disliked, liked: liked, skipped: skipped, skipOffer: skipOffer, drift: drift, items: items, seen: seen };

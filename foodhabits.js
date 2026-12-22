@@ -108,7 +108,7 @@
   var wcache = {}, building = {}, SL = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   function variety() { return safe(function () { return prefs().style === 'Variety'; }, false); }
   function choose(s, d, slot, x, final, inner) {
-    var cost = costOf(x.r, slot), used = {}, prot = {};
+    var cost = costOf(x.r, slot), kc = tot(x.r, slot)[0], used = {}, prot = {};
     var ws = weekStart(d), pws = add(ws, -7), prev = pws >= weekStart(safe(function () { return today(); }, pws)) ? weekMap(s, pws) : null;
     for (var n = -7; n <= 7; n++) {
       var dd = add(d, n);
@@ -127,6 +127,7 @@
       if (used[c.r[1]] || !ok(s, c.r, d, slot)) return false;
       if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
       if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
+      if (kc > 0 && Math.abs(tot(c.r, slot)[0] - kc) > kc * 0.15) return false; // keeps the day's calories on plan (some dishes have a fixed portion)
       if (cost > 0 && costOf(c.r, slot) > Math.max(cost * 1.25, cost + 1.5)) return false; // about the same cost, at most $1.50 more
       return true;
     });
@@ -135,6 +136,13 @@
     var top = list.slice(0, 5), seed = safe(function () { return dateSeed(d); }, 0);
     return top[((seed + slot.length) % top.length + top.length) % top.length];
   }
+  function T0() { return safe(function () { return today(); }, ''); }
+  function mem() {
+    var m = S.habit710 = S.habit710 || {}, cut = add(T0(), -7);
+    if (!m._pruned || m._pruned !== T0()) { Object.keys(m).forEach(function (k) { var d = k.split('|')[1]; if (d && d < cut) delete m[k]; }); m._pruned = T0(); }
+    return m;
+  }
+  function sameDay(final, d, name) { return SL.some(function (o) { var y = final[d + '|' + o]; return y && y.r && y.r[1] === name; }); }
   function weekStart(d) { return add(d, -((dow(d) + 6) % 7)); }
   function weekMap(s, ws) {
     var key = s + '|' + ws;
@@ -148,9 +156,15 @@
           var x = safe(function () { return p0(d, slot); }, null), k = d + '|' + slot;
           if (!x || !x.r || own(d, slot, x)) { final[k] = x; return; }
           var wd = dow(d) >= 2 && dow(d) <= 5, y = x;
-          if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast']) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat' }; }
-          else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, true)) y = { r: dn.r, i: dn.i, habit: 'leftovers' }; }
-          else if (!ok(s, x.r, d, slot)) { var c = choose(s, d, slot, x, final, p0); if (c !== x) y = { r: c.r, i: c.i, habit: 'coach' }; }
+          if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast']) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat', base: x.i }; }
+          else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, true)) y = { r: dn.r, i: dn.i, habit: 'leftovers', base: x.i }; }
+          else if (!ok(s, x.r, d, slot)) {
+            /* a swap, once chosen, stays put while the meal underneath is the same, so meals don't move about between screens */
+            var mk = s + '|' + k, m = mem()[mk], c = null;
+            if (m && m.b === x.i && recipes[m.i] && ok(s, recipes[m.i], d, slot) && !sameDay(final, d, recipes[m.i][1])) c = { r: recipes[m.i], i: m.i };
+            if (!c) { c = choose(s, d, slot, x, final, p0); if (c !== x && d >= T0()) mem()[mk] = { b: x.i, i: c.i }; }
+            if (c !== x) y = { r: c.r, i: c.i, habit: 'coach', base: x.i };
+          }
           final[k] = y;
         });
       }
@@ -168,7 +182,12 @@
       var s = st(), ws = weekStart(d);
       if (building[s + '|' + ws]) return x;
       var y = weekMap(s, ws)[d + '|' + slot];
-      if (!(y && y.r && y.habit) || own(d, slot, x)) return x; // untouched meals, and meals picked or logged since, come fresh from the plan
+      if (y && y.habit && y.base != null && y.base !== x.i) {
+        /* the plan underneath changed since this week was worked out: work it out again from what's there now */
+        delete wcache[s + '|' + ws]; pcache = {};
+        y = weekMap(s, ws)[d + '|' + slot];
+      }
+      if (!(y && y.r && y.habit) || own(d, slot, x) || (y.base != null && y.base !== x.i)) return x; // untouched meals, and meals picked or logged since, come fresh from the plan
       return y;
     } catch (e) { return x; }
   };
