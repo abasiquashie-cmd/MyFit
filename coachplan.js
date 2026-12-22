@@ -311,7 +311,9 @@
   function count(days) {
     var n = function (re) { return days.filter(function (k) { return re.test(k); }).length; };
     var a = n(LIFT), b = n(/^mobility$/), c = n(/^rest$/), o = [a + ' strength day' + (a === 1 ? '' : 's')];
-    if (b) o.push(b + ' cardio and mobility day' + (b === 1 ? '' : 's'));
+    var e = safe(function () { return days.filter(function (k, i) { if (k !== 'mobility') return false; var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + i); return coachMoves760.easyAt(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); }).length; }, 0);
+    if (b - e) o.push((b - e) + ' cardio day' + (b - e === 1 ? '' : 's'));
+    if (e) o.push(e + ' easy day' + (e === 1 ? '' : 's'));
     if (c) o.push(c + ' rest day' + (c === 1 ? '' : 's'));
     return list(o);
   }
@@ -337,7 +339,11 @@
     var days = sched();
     if (days.length) {
       h += sec('Your week', '<ul class="cp740-week">' + days.map(function (k, i) {
-        return '<li><b>' + DAYNAME[i] + ': ' + E(dayTitle(k)) + '</b><span>' + E(WHY[k] || '') + '</span></li>';
+        /* 7.6.3 an easy day is named by the coach, in their words */
+        var dt = (function () { var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+        var et = k === 'mobility' ? safe(function () { return coachMoves760.easyTitle(dt); }, null) : null;
+        var title = et || (k === 'mobility' ? safe(function () { return coachMoves760.mobBase(); }, dayTitle(k)) : dayTitle(k));
+        return '<li><b>' + DAYNAME[i] + ': ' + E(title) + '</b><span>' + E(et ? coachMoves760.easyLine(dt) : WHY[k] || '') + '</span></li>';
       }).join('') + '</ul>' +
       P('That\u2019s ' + count(days) + '.' + (spaced(days) ? ' Strength days are arranged so the same muscles aren\u2019t trained hard two days in a row; they need about 48 hours to recover.' : '')));
     }

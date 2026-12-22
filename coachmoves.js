@@ -242,6 +242,46 @@
     return D;
   }
 
+  /* ---------- 7.6.3 easy days, in the coach's own words ----------
+     Cardio and mobility days that aren't the week's planned cardio are easy days: a short walk and stretches.
+     Each coach names them their own way, with a line in their voice. */
+  var EASY_T = [
+    ['Recovery walk', 'Walk it off and stretch. Recovery is where the muscle gets built.'],
+    ['Active recovery', 'Ten minutes on your feet, then stretch. Rest days still have a plan.'],
+    ['Reset day', 'Easy walk and mobility, so your legs are fresh for the next session.'],
+    ['Easy movement', 'Light walking helps recovery more than sitting still.'],
+    ['Feel-good walk', 'A short walk and a stretch. Nothing hard today.'],
+    ['You time', 'A little walk, a little stretch, and a pat on the back. You\u2019ve earned it.'],
+    ['Slow and steady', 'Walk gently and breathe. Let your body catch up.']
+  ];
+  function dowOf(d) { return (new Date(d + 'T12:00:00').getDay() + 6) % 7; }
+  function easyAt(d) {
+    d = d || viewDate();
+    var i = dowOf(d);
+    if (safe(function () { return schedule()[i]; }, '') !== 'mobility') return false;
+    var wd = safe(function () { return c537._t.weekPlan().plan[i]; }, null);
+    return !!wd && wd.main !== 'C';
+  }
+  function easyTitle(d) { return easyAt(d) ? (EASY_T[style()] || EASY_T[4])[0] : null; }
+  function easyLine(d) { return easyAt(d) ? (EASY_T[style()] || EASY_T[4])[1] : null; }
+  var mobBase = safe(function () { return names.mobility; }, 'Cardio & mobility') || 'Cardio & mobility';
+  safe(function () {
+    Object.defineProperty(names, 'mobility', { configurable: true, enumerable: true,
+      get: function () { return easyTitle() || mobBase; }, set: function (v) { mobBase = v; } });
+  });
+  /* lists of several days (the Planner's workout week) name each day for its own date */
+  function fixLists() {
+    safe(function () {
+      [].forEach.call(document.querySelectorAll('#app [data-workout-date]'), function (b) {
+        var d = b.dataset.workoutDate, t = b.querySelector('b'); if (!t || schedule()[dowOf(d)] !== 'mobility') return;
+        var want = easyTitle(d) || mobBase; if (t.textContent !== want) t.textContent = want;
+      });
+      var det = document.querySelector('#plannerWorkoutDetails'), on = document.querySelector('#app [data-workout-date][aria-current]');
+      if (det && on) { var d = on.dataset.workoutDate, h3 = det.querySelector('h3'); if (h3 && schedule()[dowOf(d)] === 'mobility') { var w = easyTitle(d) || mobBase; if (h3.textContent !== w) h3.textContent = w; } }
+    });
+  }
+  safe(function () { var r0 = render; window.render = render = function () { var x = r0.apply(this, arguments); fixLists(); return x; }; });
+
   var el0 = exerciseList;
   window.exerciseList = exerciseList = function (k) {
     var r = el0.apply(this, arguments);
@@ -252,7 +292,7 @@
   };
 
   window.coachMoves760 = {
-    P: P, SLOTS: SLOTS, CORE_REPS: CORE_REPS, styleRow: styleRow, easier: easier, block: block, blockEnds: blockEnds, slotOf: slotOf, swap: swap, cardioDay: cardioDay,
+    P: P, SLOTS: SLOTS, CORE_REPS: CORE_REPS, EASY_T: EASY_T, easyAt: easyAt, easyTitle: easyTitle, easyLine: easyLine, mobBase: function () { return mobBase; }, styleRow: styleRow, easier: easier, block: block, blockEnds: blockEnds, slotOf: slotOf, swap: swap, cardioDay: cardioDay,
     as: function (st, f) { var p = coachPrefs(), o = { auto: p.auto, style: p.style }; p.auto = false; p.style = st; try { return f(); } finally { p.auto = o.auto; p.style = o.style; } }
   };
 })();
