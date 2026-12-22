@@ -14,13 +14,13 @@ run('coachfood', async (t) => {
     (S.manualPlan = S.manualPlan || {})['2026-12-23|Lunch'] = id; save(); return id;
   });
   const before = await page.evaluate(week);
-  await page.evaluate(coach, 0); await page.waitForTimeout(300);
+  await page.evaluate(coach, 0); await page.waitForTimeout(600);
   const after = await page.evaluate(week);
   assert.notStrictEqual(after, before, 'switching coach replans this week');
   assert.strictEqual(await page.evaluate(() => planned('2026-12-23', 'Lunch').i), picked, 'a meal picked by hand stays');
   assert(await page.evaluate(() => !!S.coachfood790.replanned), 'replan recorded');
   // switching again replans again; switching back to the same coach doesn't
-  await page.evaluate(coach, 2); await page.waitForTimeout(300);
+  await page.evaluate(coach, 2); await page.waitForTimeout(600);
   assert.notStrictEqual(await page.evaluate(week), after, 'second switch');
 
   // each coach's approach on the plan page

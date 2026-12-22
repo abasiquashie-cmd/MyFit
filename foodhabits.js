@@ -1,0 +1,177 @@
+/* MyFit 7.10.0 Coach-specific food, step 2: each coach's habits change the plan, not just the explanation.
+   Targets (same calories; own targets from My targets are never touched):
+     The Beast       protein +10%, up to 1 g per lb of body weight, from carbs.
+     The Athlete     carbs follow training: on lifting days 10% more carbs (from fat), on other days 10% fewer.
+   Meals (only the coach's automatic picks: never a meal the person picked, a logged meal, a treat meal,
+   a themed week they chose, or self-planned food):
+     The Beast       every main meal and the snack on lifting days has at least 25% of calories from protein.
+     Drill Sergeant  the same breakfast Monday to Friday, and lunch Tuesday to Friday is last night's dinner.
+     The Athlete     carb-rich lunch, dinner and snack on lifting days.
+     The Scientist   lunch and dinner with at least 5 g fibre.
+     The PT          no more than 8 ingredients.
+     The Cheerleader lunch and dinner with at least two fruits or vegetables.
+     The Zen Coach   no red or processed meat, and a lighter dinner (30% of the day, breakfast a little bigger).
+   A replacement must fit the person's cuisines (when the weekly fit says so), cost about the same and
+   not repeat the day's other meals. When nothing fits, the original pick stays. */
+(function () {
+  'use strict';
+  if (window.foodHabits7100 || typeof planned !== 'function') return;
+  var safe = function (f, d) { try { return f(); } catch (e) { return d; } };
+  var MAINS = ['Breakfast', 'Lunch', 'Dinner'];
+  function st() { return safe(function () { return coachMethod730.style(); }, 4); }
+  function selfFood() { return safe(function () { return !!(S.self543 && S.self543.food); }, false); }
+  function mine() { return safe(function () { var t = S.profile.myTargets660; return !!(t && t.k > 0); }, false); }
+  function liftOn(d) { return safe(function () { var i = (new Date(d + 'T12:00:00').getDay() + 6) % 7; return /^(push|pull|lower|upper|full|posterior)$/.test(schedule()[i]); }, false); }
+  function dow(d) { return new Date(d + 'T12:00:00').getDay(); } // 0 Sunday
+  function add(k, n) { var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  /* ---------- targets ---------- */
+  var t0 = targets;
+  window.targets = targets = function () {
+    var e = t0.apply(this, arguments);
+    try {
+      if (mine() || !(e && e[0] > 0) || selfFood()) return e;
+      var s = st(), k = e[0], p = e[1], c = e[2], f = e[3];
+      if (s === 0) {
+        var lb = +S.profile.weight || 0, np = Math.min(Math.round(p * 1.1), lb > 0 ? Math.round(lb) : Infinity);
+        if (np > p) { c = Math.max(0, c - Math.round((np - p))); p = np; }
+      } else if (s === 2) {
+        var dc = Math.round(c * 0.1);
+        if (liftOn(safe(function () { return today(); }, ''))) { c += dc; f = Math.max(0, Math.round(f - dc * 4 / 9)); }
+        else { c -= dc; f = Math.round(f + dc * 4 / 9); }
+      }
+      return [k, p, c, f];
+    } catch (err) { return e; }
+  };
+
+  /* Zen: lighter dinner, a slightly bigger breakfast (shares of the day used to size planned meals) */
+  var ri0 = recipeItems;
+  window.recipeItems = recipeItems = function (r, slot, planned_) {
+    var out = ri0.apply(this, arguments);
+    try {
+      if (st() !== 6 || selfFood() || !planned_ || !Array.isArray(out) || (slot !== 'Dinner' && slot !== 'Breakfast')) return out;
+      if (safe(function () { return __treat559.isTreatSlot(today(), slot); }, false)) return out;
+      var m = slot === 'Dinner' ? 0.30 / 0.35 : 0.30 / 0.25;
+      return out.map(function (x) { return Object.assign({}, x, { g: Math.max(1, Math.round(x.g * m)) }); });
+    } catch (err) { return out; }
+  };
+
+  /* ---------- meals ---------- */
+  var RED = /\b(beef|steak|pork|lamb|veal|bacon|ham|sausage|salami|pepperoni|chorizo|prosciutto|hot dog|smoked meat|brisket|ribs|bologna|goat|mutton|oxtail)\b/i;
+  var VEG = /broccoli|spinach|carrot|pepper|kale|cabbage|berr|tomato|apple|mango|peach|avocado|cucumber|green bean|peas|corn|banana|zucchini|squash|lettuce|onion|cauliflower|eggplant|mushroom|bok choy|orange|pineapple|grape|celery|asparagus|beet|sweet potato|okra|plantain|edamame/i;
+  /* per-dish numbers, kept for one draw */
+  var memo = new Map();
+  function M(r, slot, what, f) { var k = slot + what, m = memo.get(r); if (!m) memo.set(r, m = {}); return k in m ? m[k] : (m[k] = f()); }
+  function tot(r, slot) { return M(r, slot, 't', function () { return safe(function () { return totals(recipeItems(r, slot, true)); }, [0, 0, 0, 0]); }); }
+  function costOf(r, slot) { return M(r, slot, 'c', function () { return safe(function () { return recipeCost516(r, slot); }, 0); }); }
+  function names(r) { return r[2].map(function (x) { return x[0]; }); }
+  function fibre(r, slot) { return M(r, slot, 'f', function () { return safe(function () { return recipeItems(r, slot, true).reduce(function (a, x) { return a + (fibreReference5330.get(x.name) || 0) * x.g / 100; }, 0); }, 0); }); }
+  function share(r, slot, i) { var t = tot(r, slot), k = Math.max(1, t[0]); return (i === 3 ? 9 : 4) * t[i] / k; }
+  function veg(r) { var seen = {}; names(r).forEach(function (n) { var m = n.toLowerCase().match(VEG); if (m) seen[m[0]] = 1; }); return Object.keys(seen).length; }
+  /* does this recipe follow the coach's rule for this meal? */
+  function ok(s, r, d, slot) {
+    if (!r) return true;
+    var main = slot !== 'Snack';
+    switch (s) {
+      case 0: return !(main || liftOn(d)) || share(r, slot, 1) >= 0.25;
+      case 2: return !(liftOn(d) && slot !== 'Breakfast') || share(r, slot, 2) >= 0.45;
+      case 3: return !(slot === 'Lunch' || slot === 'Dinner') || fibre(r, slot) >= 5;
+      case 4: return r[2].length <= 8;
+      case 5: return !(slot === 'Lunch' || slot === 'Dinner') || veg(r) >= 2;
+      case 6: return !RED.test(r[1] + ' ' + names(r).join(' '));
+    }
+    return true;
+  }
+  function score(s, r, slot) {
+    switch (s) {
+      case 0: return share(r, slot, 1);
+      case 2: return share(r, slot, 2);
+      case 3: return fibre(r, slot) / 10;
+      case 4: return -r[2].length / 10;
+      case 5: return veg(r) / 4;
+    }
+    return 0;
+  }
+  function own(d, slot, x) {
+    var key = d + '|' + slot;
+    if (safe(function () { return S.manualPlan && S.manualPlan[key] != null; }, false)) return true;
+    if (safe(function () { return (S.meals[d] || []).some(function (m) { return m.planSlot === key; }); }, false)) return true;
+    if (safe(function () { return __treat559.isTreatSlot(d, slot); }, false)) return true;
+    var ws = safe(function () { return plannerPeriod(d, 'Week')[0]; }, null), w = ws && S.weekPlans && S.weekPlans[ws];
+    return !!(w && w.theme && w.theme !== 'Mixed cuisines' && w.slots && w.slots[key] != null);
+  }
+  /* Replacements are worked out a week at a time, in a fixed order, so no two replacements pick the same dish
+     and the result doesn't depend on which meal is looked at first. */
+  var wcache = {}, building = {}, SL = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+  function variety() { return safe(function () { return prefs().style === 'Variety'; }, false); }
+  function choose(s, d, slot, x, final, inner) {
+    var cost = costOf(x.r, slot), used = {}, prot = {};
+    var ws = weekStart(d), pws = add(ws, -7), prev = pws >= weekStart(safe(function () { return today(); }, pws)) ? weekMap(s, pws) : null;
+    for (var n = -7; n <= 7; n++) {
+      var dd = add(d, n);
+      SL.forEach(function (o) {
+        if (n === 0 && o === slot) return;
+        /* this week as worked out so far, and last week as shown; the next week checks back against this one */
+        var k = dd + '|' + o, y = dd < ws ? (prev ? prev[k] : null) : dd > add(ws, 6) ? null : (final[k] || safe(function () { return inner(dd, o); }, null));
+        if (!y || !y.r) return;
+        used[y.r[1]] = 1;
+        if (Math.abs(n) === 1 && (o === 'Lunch' || o === 'Dinner')) { var pk = safe(function () { return protein516(y.r); }, 'other'); if (pk !== 'other') prot[pk] = 1; }
+      });
+    }
+    var main = slot === 'Lunch' || slot === 'Dinner', styleOk = safe(function () { return weekfit682._t.styleOk; }, null);
+    var strict = styleOk && safe(function () { return styleOk(x.r, slot); }, false);
+    var list = safe(function () { return picks(slot); }, []).filter(function (c) {
+      if (used[c.r[1]] || !ok(s, c.r, d, slot)) return false;
+      if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
+      if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
+      if (cost > 0 && costOf(c.r, slot) > Math.max(cost * 1.25, cost + 1.5)) return false; // about the same cost, at most $1.50 more
+      return true;
+    });
+    if (!list.length) return x;
+    list.sort(function (a, b) { return score(s, b.r, slot) - score(s, a.r, slot) || a.i - b.i; });
+    var top = list.slice(0, 5), seed = safe(function () { return dateSeed(d); }, 0);
+    return top[((seed + slot.length) % top.length + top.length) % top.length];
+  }
+  function weekStart(d) { return add(d, -((dow(d) + 6) % 7)); }
+  function weekMap(s, ws) {
+    var key = s + '|' + ws;
+    if (wcache[key]) return wcache[key];
+    var final = {}, drill = s === 1 && !variety();
+    building[key] = 1;
+    try {
+      for (var i = 0; i < 7; i++) {
+        var d = add(ws, i);
+        SL.forEach(function (slot) {
+          var x = safe(function () { return p0(d, slot); }, null), k = d + '|' + slot;
+          if (!x || !x.r || own(d, slot, x)) { final[k] = x; return; }
+          var wd = dow(d) >= 2 && dow(d) <= 5, y = x;
+          if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast']) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat' }; }
+          else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, true)) y = { r: dn.r, i: dn.i, habit: 'leftovers' }; }
+          else if (!ok(s, x.r, d, slot)) { var c = choose(s, d, slot, x, final, p0); if (c !== x) y = { r: c.r, i: c.i, habit: 'coach' }; }
+          final[k] = y;
+        });
+      }
+    } finally { delete building[key]; }
+    return (wcache[key] = final);
+  }
+  var p00 = planned, pcache = {};
+  /* the plan underneath, asked once per meal per draw */
+  function p0(d, slot) { var k = d + '|' + slot; return k in pcache ? pcache[k] : (pcache[k] = p00(d, slot)); }
+  window.planned = planned = function (d, slot) {
+    var x = p00.apply(this, arguments);
+    try {
+      if (!x || !x.r || selfFood() || !d || !slot) return x;
+      var s = st(), ws = weekStart(d);
+      if (building[s + '|' + ws]) return x;
+      var y = weekMap(s, ws)[d + '|' + slot];
+      if (!(y && y.r && y.habit) || own(d, slot, x)) return x; // untouched meals, and meals picked or logged since, come fresh from the plan
+      return y;
+    } catch (e) { return x; }
+  };
+  /* picks follow the person's data, so the weeks are worked out again after each change */
+  var r0 = render;
+  window.render = render = function () { wcache = {}; memo = new Map(); pcache = {}; return r0.apply(this, arguments); };
+
+  function habit(d, slot) { var x = safe(function () { return planned(d, slot); }, null); return x && x.habit || ''; }
+  window.foodHabits7100 = { inner: function (d, s) { return p0(d, s); }, ok: ok, habit: habit, liftOn: liftOn, RED: RED, clear: function () { wcache = {}; memo = new Map(); pcache = {}; } };
+})();
