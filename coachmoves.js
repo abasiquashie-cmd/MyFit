@@ -39,6 +39,7 @@
     ['core', /^(Plank|Dead bug|Bird dog|Side plank)$/]
   ];
   var MAIN = { quadMain: 1, hingeMain: 1, pressMain: 1, vertMain: 1 };
+  var LIFTER5 = { quadMain: ['Barbell back squat', 'Hack squat', 'Leg press'], hingeMain: ['Trap bar deadlift', 'Deadlift', 'Barbell Romanian deadlift'], pressMain: ['Barbell bench press', 'Dumbbell bench press', 'Machine chest press'], vertMain: ['Pull-up', 'Chin-up', 'Lat pulldown'] };
   /* each coach's choices, in order. '=' keeps the standard plan's exercise.
      Order: The Beast, The Drill Sergeant, The Athlete, The Scientist, The Personal Trainer, The Cheerleader, The Zen Coach */
   var P = {
@@ -170,6 +171,8 @@
       var sl = slotOf(x.n); if (!sl || !P[sl]) return x.raw;
       if (strength && (MAIN[sl] || sl === 'ohp')) return x.raw;
       var list = (P[sl][st] || ['=']).map(function (n) { return n === '=' ? x.n : n; });
+      /* 7.6.4 The Cheerleader keeps short sessions, but an experienced lifter gets real main lifts */
+      if (st === 5 && MAIN[sl] && /^(exp|adv)$/.test(level()) && LIFTER5[sl]) list = LIFTER5[sl].slice();
       var c = careful() && st !== 4;
       if (c && HEAVY.test(x.n)) list = list.filter(function (n) { return n !== x.n; });
       var occ = count[sl] = (count[sl] || 0) + 1;

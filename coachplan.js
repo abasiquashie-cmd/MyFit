@@ -167,7 +167,7 @@
     } else if (c === 'muscle') {
       var m = { beginner: f ? '0.5\u20131' : '1\u20132', some: f ? '0.5\u20130.75' : '0.75\u20131.5', exp: f ? '0.25\u20130.5' : '0.5\u20131', adv: '0.25\u20130.5' }[l];
       o.rate = 'Honestly: about ' + m + ' lb of muscle a month is realistic for ' + lvlText() + '. It\u2019s slower than social media suggests, and that\u2019s fine; it adds up.';
-      o.w1 = 'Learning the moves and some soreness. Soreness isn\u2019t the goal, it fades.';
+      o.w1 = /^(exp|adv)$/.test(l) ? 'Settling into the new exercises and finding your working weights. Expect a little soreness from moves you haven\u2019t done in a while.' : 'Learning the moves and some soreness. Soreness isn\u2019t the goal, it fades.';
       o.w4 = l === 'beginner' ? 'Your weights will have gone up a lot; most of that early gain is your nervous system learning the moves.' : 'Steady increases in weight or reps on most moves.';
       o.w12 = 'Visible change in the mirror and in your arm, chest and thigh measurements.';
     } else if (c === 'strong') {
