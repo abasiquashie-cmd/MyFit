@@ -280,3 +280,8 @@ body.rd-on-progress #recordDate { display: none !important; }
 .cf790 { list-style: none; padding: 0; margin: 0; }
 .cf790 li { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
 .cf790 li span { opacity: .85; font-size: 14px; line-height: 1.4; }
+
+/* 7.11.0 what the coach learned from your food logs */
+#app .fl711 p { margin: 6px 0; line-height: 1.45; }
+#app .fl711-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+#app .fl711 .rd-link { background: none; border: 0; color: var(--rd-green, #a5ef91); padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }

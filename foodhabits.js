@@ -69,8 +69,11 @@
   function share(r, slot, i) { var t = tot(r, slot), k = Math.max(1, t[0]); return (i === 3 ? 9 : 4) * t[i] / k; }
   function veg(r) { var seen = {}; names(r).forEach(function (n) { var m = n.toLowerCase().match(VEG); if (m) seen[m[0]] = 1; }); return Object.keys(seen).length; }
   /* does this recipe follow the coach's rule for this meal? */
+  /* later layers (what the coach learns from logs) can add their own rule and touch up a worked-out week */
+  var hooks = { ok: [], week: [] };
   function ok(s, r, d, slot) {
     if (!r) return true;
+    for (var h = 0; h < hooks.ok.length; h++) if (safe(function () { return hooks.ok[h](r, d, slot); }, true) === false) return false;
     var main = slot !== 'Snack';
     switch (s) {
       case 0: return !(main || liftOn(d)) || share(r, slot, 1) >= 0.25;
@@ -151,6 +154,7 @@
           final[k] = y;
         });
       }
+      hooks.week.forEach(function (f) { safe(function () { f(final, s, ws, { own: own, ok: ok, cost: costOf, inner: p0, add: add }); }); });
     } finally { delete building[key]; }
     return (wcache[key] = final);
   }
@@ -173,5 +177,5 @@
   window.render = render = function () { wcache = {}; memo = new Map(); pcache = {}; return r0.apply(this, arguments); };
 
   function habit(d, slot) { var x = safe(function () { return planned(d, slot); }, null); return x && x.habit || ''; }
-  window.foodHabits7100 = { inner: function (d, s) { return p0(d, s); }, ok: ok, habit: habit, liftOn: liftOn, RED: RED, clear: function () { wcache = {}; memo = new Map(); pcache = {}; } };
+  window.foodHabits7100 = { hooks: hooks, inner: function (d, s) { return p0(d, s); }, ok: ok, habit: habit, liftOn: liftOn, RED: RED, clear: function () { wcache = {}; memo = new Map(); pcache = {}; } };
 })();
