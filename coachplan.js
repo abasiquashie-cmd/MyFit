@@ -378,6 +378,7 @@
     h += sec('Cardio and recovery', P('Aim for about <b>' + cm + ' minutes of cardio a week</b>' + (cat0 === 'muscle' || cat0 === 'strong' ? ', mostly easy, so it helps your heart and recovery without eating into your strength work' : cat0 === 'cardio' ? ', mostly at a pace where you can still talk, with some harder efforts' : '') + '. Walking counts.') + planned +
       P(E(ph.recover) + ' Most adults do best on 7\u20139 hours of sleep.'));
 
+    h += safe(function () { return window.growth770 ? growth770.seen(sec, P) : ''; }, ''); // 7.7.0
     h += sec('What to expect', '<ul class="cp740-exp"><li><b>Week 1</b><span>' + E(ex.w1) + '</span></li><li><b>Week 4</b><span>' + E(ex.w4) + '</span></li><li><b>Week 12</b><span>' + E(ex.w12) + '</span></li></ul>');
 
     h += sec('Checking progress', P('<b>What I watch:</b> ' + E(ph.check)) + P('Weigh in a few mornings a week and look at the weekly average; measure every 2 weeks; take photos every 4.') + P('<b>If it stalls:</b> ' + E(stall())));
