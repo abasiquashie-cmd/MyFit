@@ -18,6 +18,7 @@ run('goalmix', async (t) => {
   assert(r.t[1] > r.base[1], 'and raises protein');
   assert(/2nd goal, Lose fat/.test(r.why), r.why);
   await t.tab('Food');
+  await page.waitForSelector('#app .rd-kcal .gm683', { timeout: 3000 }).catch(() => {}); // the note is added just after the card draws
   assert(/2nd goal, Lose fat/.test(await page.locator('#app .rd-kcal').innerText()), 'Food tab says why');
   await t.tab('Profile');
   await page.evaluate(() => { const b = [...document.querySelectorAll('#app button')].find((x) => /^My plan$/.test(x.innerText.trim())); b && b.click(); });

@@ -60,7 +60,18 @@
     return out.slice(0, 2);
   }
   var VEG = /broccoli|spinach|carrot|pepper|kale|cabbage|berr|tomato|apple|mango|peach|avocado|cucumber|green bean|peas|corn|banana/;
-  function reasons(c, s, rc, slot, d, tot) {
+  var HAB = [
+    'Your protein target is 10% above standard (up to 1 g per lb of body weight), and every meal is at least a quarter protein.',
+    'The same breakfast Monday to Friday, and lunch Tuesday to Friday is last night\u2019s dinner, so you cook once and eat twice.',
+    'Carbs follow your training: more on lifting days and fewer on easy days, with the same calories. Meals on lifting days are carb-rich.',
+    'Lunch and dinner each have at least 5 g of fibre.',
+    'Every meal has 8 ingredients or fewer.',
+    'Lunch and dinner always have at least two kinds of fruit or veg.',
+    'No red or processed meat, and dinner is the lighter meal: about 30% of your calories, with a bigger breakfast.'
+  ];
+  function reasons(c, s, rc, slot, d, tot, habit) {
+    if (habit === 'repeat') return 'Same breakfast every weekday: one less decision in the morning.';
+    if (habit === 'leftovers') return 'Last night\u2019s dinner: cook once, eat twice.';
     var r = c ? c.r : {}, names = rc[2].map(function (x) { return x[0]; }), text = (rc[1] + ' ' + names.join(' ')).toLowerCase();
     var p = tot[1], k = Math.max(1, tot[0]), carb = 4 * tot[2] / k, out = [];
     var treat = safe(function () { return __treat559.isTreatSlot(d, slot); }, false);
@@ -87,7 +98,7 @@
     SLOTS.forEach(function (slot) {
       var x = safe(function () { return planned(d, slot); }, null); if (!x || !x.r) return;
       var tot = safe(function () { return totals(recipeItems(x.r, slot, true)); }, [0, 0, 0, 0]);
-      out.push('<li><b>' + E(slot) + ': ' + E(x.r[1]) + '</b><span>' + tot[0] + ' kcal \u00b7 ' + tot[1] + ' g protein. ' + E(reasons(c, s, x.r, slot, d, tot)) + '</span></li>');
+      out.push('<li><b>' + E(slot) + ': ' + E(x.r[1]) + '</b><span>' + tot[0] + ' kcal \u00b7 ' + tot[1] + ' g protein. ' + E(reasons(c, s, x.r, slot, d, tot, x.habit)) + '</span></li>');
     });
     return out.length ? '<ul class="cf790">' + out.join('') + '</ul>' : '';
   }
@@ -101,6 +112,7 @@
     h += P('<b>Timing:</b> ' + E(timing(s)));
     if (r) { var n = cut ? 1 : (r.treats || 1); h += P('<b>Treats:</b> ' + (n === 1 ? 'one treat meal a week' : n + ' treat meals a week') + (cut && r.treats > 1 ? ' while you\u2019re losing fat (' + r.treats + ' once you\u2019re maintaining)' : '') + '. Planned treats are part of the plan, not a slip.'); }
     if (like) h += P('<b>What I lean on:</b> ' + E(like[0]) + '.' + (like[1] ? ' <b>What I keep to a minimum:</b> ' + E(like[1]) + '.' : ''));
+    h += P('<b>In your plan:</b> ' + E(HAB[s] || '') + ' Meals you pick yourself and treat meals are never changed.');
     h += P('Your allergies, diet, chosen cuisines and budget always come first; my taste only decides between dishes that fit them.');
     var tm = todayMeals(c, s);
     if (tm) h += '<h3 class="cf790-h">Today\u2019s meals, and why</h3>' + tm;
