@@ -158,8 +158,10 @@
     var rows = lift ? safe(function () { return exerciseList(w); }, []) : [];
     rows = rows.map(function (r) { return String(r).split('|'); }).filter(function (r) { return r.length >= 3; });
     var tot = safe(function () { return fuller539.minutes(w); }, 0), ex = lift ? safe(function () { return fuller539.extras(w); }, 5) : 0;
-    var title = mx && mx.title || (lift ? safe(function () { return names[w]; }, w) : w === 'rest' ? 'Rest day' : 'Cardio & mobility');
-    return { w: w, lift: lift, mx: mx, rows: rows, tot: tot, wm: Math.round(ex / 2), sm: ex - Math.round(ex / 2), lm: Math.max(0, tot - ex), title: title,
+    var title = mx && mx.title || (lift ? safe(function () { return names[w]; }, w) : w === 'rest' ? 'Rest day' : safe(function () { return names.mobility; }, 'Cardio & mobility'));
+    var line = !lift && w === 'mobility' ? safe(function () { return coachMoves760.easyLine(); }, null) : null; // 7.6.3 the coach's words for an easy day
+    if (line) title = safe(function () { return coachMoves760.easyTitle(); }, title) || title;
+    return { w: w, lift: lift, mx: mx, rows: rows, tot: tot, wm: Math.round(ex / 2), sm: ex - Math.round(ex / 2), lm: Math.max(0, tot - ex), title: title, line: line,
       at: safe(function () { return clock(rhythm().work); }, ''), photo: rows[0] ? safe(function () { return visualMovementPhoto(rows[0][0]); }, null) : null };
   }
   function exRow(r) { return '<div class="rd-ex"><span>' + E(r[0]) + '</span><b>' + E(r[1]) + ' × ' + E(r[2]) + '</b></div>'; }
@@ -169,7 +171,7 @@
     var meta = [d.tot ? d.tot + ' min' : '', d.lift ? d.at : ''].filter(Boolean).join(' · ');
     var h = head('Workout') + past() +
       '<section class="rd-card rd-session"><div class="rd-session-top"><div><small class="rd-eyebrow">Today\u2019s session</small>' +
-      '<h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') +
+      '<h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') + (d.line ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') +
       (d.rows.length ? '<p class="rd-sub">' + d.rows.length + ' exercise' + (d.rows.length === 1 ? '' : 's') + '</p>' : '') + '</div>' +
       (d.photo ? '<img src="' + E(d.photo) + '" alt="' + E(d.rows[0][0]) + '" loading="lazy">' : '') + '</div>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.start()">' + (d.lift || d.mx ? 'Start workout' : 'See this week') + '</button>' +
@@ -267,7 +269,7 @@
     var meta = [d.tot ? d.tot + ' min' : '', d.lift || d.mx ? d.at : ''].filter(Boolean).join(' · ');
     var h = head('Today') +
       '<section class="rd-card rd-today-wo" style="background-image:url(\'img/workout-banner.bae51ff36e.webp\')"><div class="rd-today-in">' +
-      '<small class="rd-eyebrow">Today\u2019s workout</small><h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') +
+      '<small class="rd-eyebrow">Today\u2019s workout</small><h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') + (d.line ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') +
       '<p class="rd-note" id="rdNote" hidden></p>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.homeStart()">' + (d.lift ? 'Start workout' : d.mx ? 'Start' : 'See this week') + '</button>' +
       (d.lift && !busy ? '<button class="rd-secondary" onclick="busy522(true);dashboardStart()">20-min option</button>' : '') + '</div></div></section>' +
