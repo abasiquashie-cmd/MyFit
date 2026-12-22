@@ -43,7 +43,7 @@ run('setup-checkin', async (t) => {
   const c = await page.evaluate(() => ({ h: document.querySelector('#app .orientation-shell').offsetHeight, roster: document.querySelector('#app .roster5171').offsetHeight, small: [...document.querySelectorAll('#app .cl630-opt small')].filter((s) => s.offsetParent).length }));
   assert(c.roster < 400, 'roster is one row: ' + c.roster);
   assert.strictEqual(c.small, 1);
-  assert(c.h < 1500, 'coach step shorter: ' + c.h);
+  assert(c.h < 1750, 'coach step shorter: ' + c.h); // 7.5.0 room for the compact coach recommendation
 
   // One check-in, for a set-up user.
   await t.user({ name: 'Sam', coach: 16 });
