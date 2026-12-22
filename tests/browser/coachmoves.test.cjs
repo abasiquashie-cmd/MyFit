@@ -12,7 +12,9 @@ run('coachmoves', async (t) => {
     const names = (st) => coachMethod730.as(st, () => K.flatMap(k => exerciseList(k).map(x => x.split('|')[0])));
     const week = {}; for (let st = 0; st < 7; st++) week[st] = names(st);
     const all = new Set(Object.values(week).flat());
-    const mob = {}; for (let st = 0; st < 7; st++) mob[st] = coachMethod730.as(st, () => exerciseList('mobility'));
+    /* a planned cardio day (7.6.2: optional days are a short walk) */
+    const wp0 = c537._t.weekPlan; c537._t.weekPlan = () => ({ plan: [0, 1, 2, 3, 4, 5, 6].map(i => ({ i, main: 'C', min: 25 })) });
+    const mob = {}; try { for (let st = 0; st < 7; st++) mob[st] = coachMethod730.as(st, () => exerciseList('mobility')); } finally { c537._t.weekPlan = wp0; }
     /* the next block: the main lifts stay, others rotate */
     const g = goal518(), save = g.startDate;
     const lift = (st, b) => { const d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() - 28 * b - 1); g.startDate = d.toISOString().slice(0, 10); try { return coachMethod730.as(st, () => exerciseList('lower').map(x => x.split('|')[0])); } finally { g.startDate = save; } };
@@ -60,7 +62,8 @@ run('coachmoves', async (t) => {
     const beg = coachMethod730.as(2, () => K.flatMap(k => exerciseList(k).map(x => x.split('|')[0])));
     S.train537.level = 'exp'; S.profile.age = 68;
     const old = coachMethod730.as(0, () => K.flatMap(k => exerciseList(k).map(x => x.split('|')[0])));
-    const oldMob = coachMethod730.as(1, () => exerciseList('mobility'));
+    const wp1 = c537._t.weekPlan; c537._t.weekPlan = () => ({ plan: [0, 1, 2, 3, 4, 5, 6].map(i => ({ i, main: 'C', min: 25 })) });
+    let oldMob; try { oldMob = coachMethod730.as(1, () => exerciseList('mobility')); } finally { c537._t.weekPlan = wp1; }
     S.profile.age = 35;
     return { beg, old, oldMob };
   });

@@ -14,7 +14,7 @@ run('coachplan', async (t) => {
   let p = await txt();
   for (const re of [/From Carlos Reyes, The Personal Trainer · Balanced all-round/, /You want to build muscle\. We’ve set 16 weeks/, /you’re new to lifting/,
     /about 1–2 lb of muscle a month is realistic/, /Slimming one area comes from losing fat overall/, /while you’re eating to build muscle, your body fat won’t drop much/,
-    /Monday: Quads & calves/, /That’s 4 strength days, 2 cardio and mobility days and 1 rest day/, /about 72 working sets/, /2,950 calories and 159 g protein/,
+    /Monday: Quads & calves/, /That’s 4 strength days, 2 cardio and mobility days and 1 rest day/, /about 70 working sets/, /2,950 calories and 159 g protein/,
     /small surplus/, /about 75 minutes of cardio/, /Week 4[\s\S]*Week 12/, /If it stalls: If your weight hasn’t gone up/]) assert(re.test(p), 'missing ' + re + '\n' + p);
   assert(!/Your safety/.test(p), 'no safety section without flags');
   // Each exercise, with sets, reps and why.

@@ -133,6 +133,16 @@
     return xs.map(out);
   }
 
+  /* 7.6.2 one added row in the coach's style: rep targets and set caps */
+  function styleRow(st, row) {
+    var x = parse(row); if (x.keep || timed(x)) return row;
+    if (st === 1) x.r = fixed(x.r);
+    else if (st === 0 && x.r === '8\u201312') x.r = '10\u201315';
+    else if (st === 5) x.s = Math.min(x.s, 2);
+    else if (st === 6) { x.s = Math.min(x.s, 2); var a = range(x.r); if (a && a[0] < 10) x.r = '10\u201315'; }
+    return out(x);
+  }
+
   var EFFORT = [
     'Last set of each move about 1 rep from failure',
     'Hit the target reps on every set, and log every set',
@@ -223,7 +233,7 @@
     return r;
   };
 
-  window.coachMethod730 = { fix: fix, effort: effort, week: week, changes: changes, style: style, gentle: gentle, lighter: lighter, NAMES: NAMES, METHOD: METHOD,
+  window.coachMethod730 = { styleRow: styleRow, fix: fix, effort: effort, week: week, changes: changes, style: style, gentle: gentle, lighter: lighter, NAMES: NAMES, METHOD: METHOD,
     as: function (st, f) { var k = override; override = st; try { return f(); } finally { override = k; } } };
 
   document.head.insertAdjacentHTML('beforeend', '<style>' +
