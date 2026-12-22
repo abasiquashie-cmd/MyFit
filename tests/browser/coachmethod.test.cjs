@@ -47,7 +47,7 @@ run('coachmethod', async (t) => {
 
   // The coach picker shows what changes before switching.
   await page.evaluate(() => { tab = 'Coach'; render(); }); await page.waitForTimeout(300);
-  await page.locator('#app button', { hasText: 'Manage coach' }).first().click(); await page.waitForTimeout(300);
+  await page.locator('#app button:visible', { hasText: 'Manage coach' }).first().click(); await page.waitForTimeout(300);
   await page.locator('#app button', { hasText: /^Change coach$/ }).first().click(); await page.waitForTimeout(400);
   await page.locator('#coachAppearance .roster button', { hasText: 'The Zen Coach' }).click(); await page.waitForTimeout(400);
   const box = await page.evaluate(() => document.getElementById('cm730').innerText);
