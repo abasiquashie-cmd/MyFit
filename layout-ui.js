@@ -215,11 +215,12 @@
     // This week, Program and Progress: the app's own folds, renamed, with two bars on top.
     const folds = [...app.querySelectorAll(':scope > details.d538')];
     const named = (re) => folds.find((d) => re.test(clean(d.querySelector('summary b')?.textContent)));
-    const review = named(/^Weekly review/), style = named(/^Coaching style/), seven = named(/^Last seven days/);
+    const review = named(/^Weekly review/), style = named(/^Coaching style/),  seven = named(/^Last seven days/);
     if (style) { const b = style.querySelector('summary b'); if (b.textContent !== 'Program') b.textContent = 'Program'; }
     if (seven) { const b = seven.querySelector('summary b'); if (b.textContent !== 'Progress') b.textContent = 'Progress'; }
     if (review && !review.querySelector('.lu-week')) {
-      const s = clean(seven?.querySelector('summary small')?.textContent);
+      // 7.22.0 from the whole fold: polish.js may already have renamed its summary, which showed 0 / 0
+      const s = clean(document.querySelector('#app details[data-k538="seven"]')?.textContent);
       const w = s.match(/(\d+)\/(\d+) currently scheduled/) || [0, 0, 0];
       const f = s.match(/(\d+)\/(\d+) days with food/) || [0, 0, 7];
       const bar = (icon, name, a, b) => {

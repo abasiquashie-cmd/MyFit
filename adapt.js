@@ -242,7 +242,7 @@
     }
     if (tab === 'Coach' && !document.getElementById('ad780skip')) {
       var s = skipped(byName());
-      var at2 = app.querySelector('.rd-cweek') || app.querySelector('.rd-checkin');
+      var at2 = app.querySelector('.rd-checkin');
       if (s && at2) {
         var days = +safe(function () { return S.profile.days; }, 0), fewer = days > 3 ? (days === 6 ? 5 : days - 1) : 0;
         var name = safe(function () { return names[s.k]; }, s.k);

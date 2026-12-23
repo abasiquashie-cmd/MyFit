@@ -406,17 +406,16 @@
     try {
       if (tab === 'Plan') { var app = document.getElementById('app'); if (app) app.innerHTML = page(); }
       document.body.classList.toggle('cp740-on', tab === 'Plan');
-      // the Coach tab: a card for the plan, and a link at the top of Program
+      // the Coach tab: a card for the plan
       if (tab === 'Coach') {
-        var hero = document.querySelector('#app .rd-coach-hero');
+        var hero = document.getElementById('rdCoachPlan'); // 7.22.0 inside the Your plan pull-down
         if (hero && !document.getElementById('cp740-card')) {
           var g = goals(), ph = PHIL[st()] || PHIL[4];
-          hero.insertAdjacentHTML('afterend', '<section class="rd-card" id="cp740-card"><small class="rd-eyebrow">Your plan</small>' +
+          redesign596.foldHint('CoachPlan', ph.tag);
+          hero.insertAdjacentHTML('afterbegin', '<section class="rd-card" id="cp740-card">' +
             '<h3>How ' + E(first()) + ' will help you ' + E(GOAL[g.main][0].split(':')[0]) + '</h3><p class="rd-meta">' + E(ph.tag) + ': ' + E(ph.say.split('. ')[0]) + '.</p>' +
             '<button class="rd-primary" onclick="coachPlan740.open()">Read your plan</button></section>');
         }
-        var pg = document.getElementById('rdCP-program');
-        if (pg && !pg.querySelector('.cp740-plink')) pg.insertAdjacentHTML('afterbegin', '<button type="button" class="rd-link cp740-plink" onclick="coachPlan740.open()">Your plan, explained \u203a</button>');
       }
       // the Workout tab's method line links here
       var n = document.getElementById('cm730-note');
@@ -454,7 +453,7 @@
     '.cp740-s h2{margin:0 0 8px;font-size:1.05rem}.cp740-s p{margin:8px 0;line-height:1.5}.cp740-s small{color:#9fb3a4}' +
     '.cp740-week,.cp740-exp{list-style:none;margin:6px 0;padding:0}.cp740-week li,.cp740-exp li{padding:8px 0;border-bottom:1px solid #26392b}.cp740-week li:last-child,.cp740-exp li:last-child{border-bottom:0}' +
     '.cp740-week b,.cp740-exp b{display:block}.cp740-week span,.cp740-exp span{display:block;color:#b9cfbc;font-size:.92rem;margin-top:2px;line-height:1.45}' +
-    '#cp740-card h3{margin:4px 0 6px}#cp740-card p{font-size:.95rem!important;font-weight:400!important;color:#b9cfbc!important;line-height:1.45;margin:0}#cp740-card .rd-primary{margin-top:10px;width:100%}.cp740-plink{display:block;margin:0 0 10px}' +
+    '#cp740-card h3{margin:4px 0 6px}#cp740-card p{font-size:.95rem!important;font-weight:400!important;color:#b9cfbc!important;line-height:1.45;margin:0}#cp740-card .rd-primary{margin-top:10px;width:100%}' +
     '.cp740-day{margin:10px 0;border:1px solid #26392b;border-radius:12px;padding:10px 12px}.cp740-day summary{font-weight:600;cursor:pointer}.cp740-day summary small{color:#9fb3a4;font-weight:400;margin-left:6px}' +
     '.cp740-ex{margin:8px 0 0;padding-left:20px}.cp740-ex li{padding:8px 0;border-bottom:1px solid #26392b}.cp740-ex li:last-child{border-bottom:0}.cp740-ex b{display:block}.cp740-ex em{display:block;font-style:normal;color:#a5ef91;font-weight:600;margin:2px 0}.cp740-ex span{display:block;color:#b9cfbc;font-size:.92rem;line-height:1.45}' +
     '.cp740-foot{color:#9fb3a4;font-size:.9rem}.cp740-why{display:inline;width:auto!important;padding:0!important;margin:0 0 0 4px!important}' +
