@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
-const app=read('app.0e88dd83c2.js');
+const app=read('app.js');
 let slot=0, url, failed=false, notices=[];
 const ctx=vm.createContext({window:{},document:{baseURI:'https://example.org/'},URL,
   S:{},today:()=>'',activeCoach:()=>slot>>2,avatarChoice:()=>slot%4,coachPrefs:()=>({}),
@@ -14,8 +14,8 @@ vm.runInContext(read('voices.js')+';function recorded514(){return window.MYFIT_V
 vm.runInContext('var '+app.slice(app.indexOf('cast58=[')).split(']]')[0]+']];'+app.match(/const folder514=.*?;/)[0],ctx);
 for(const f of ['character58','coachName514','coachRecorded514','clipUrl514','previewVoice582','hearProgramReview'])
   vm.runInContext(app.match(new RegExp('function '+f+'\\(.*?\\)\\{.*?\\}(?=function |const |let |var |async function )'))[0],ctx);
-vm.runInContext(read('adrian.3ff09bf426.js'),ctx);
-vm.runInContext(read('coach-previews.4b80286f68.js'),ctx);
+vm.runInContext(read('adrian.js'),ctx);
+vm.runInContext(read('coach-previews.js'),ctx);
 (async()=>{
 const keys=new Set();
 for(slot=0;slot<ctx.cast58.length;slot++){

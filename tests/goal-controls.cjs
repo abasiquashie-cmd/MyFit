@@ -29,7 +29,7 @@ const ctx=vm.createContext({
     player.dispatchEvent(new Event('playing'));
   }
 });
-const m=read('moments.js').toString(),c=read('coach-audio.982e95b688.js').toString();
+const m=read('moments.js').toString(),c=read('coach-audio.js').toString();
 vm.runInContext(m.slice(m.indexOf('var base ='),m.indexOf('var lastPlay'))+
  m.slice(m.indexOf('function bankOf'),m.indexOf('function calm'))+
  'window.coachMoments={clip};',ctx);

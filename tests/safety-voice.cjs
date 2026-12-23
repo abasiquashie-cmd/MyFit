@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(__dirname+'/../'+p);
-const source=read('features.b30b9eaf5b.js').toString();
+const source=read('features.js').toString();
 const code=source.slice(source.indexOf('/* ===== safety.'),source.indexOf(';window.__myfitFeatures++'));
 const scripts=require('../voice/safety/scripts.json'),index=require('../voice/safety/index.json');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));

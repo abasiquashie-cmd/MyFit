@@ -7,7 +7,7 @@ run('goalmix', async (t) => {
   const legacy = (m) => ({ cut: 'cut', bulk: 'bulk', recomp: 'recomp', mobility: 'mobility' })[m] || 'maintain';
   let first = true;
   async function as(main, more, extra = {}) {
-    if (!first) await page.evaluate(() => localStorage.clear()); first = false;
+    if (!first) await t.reset(); first = false;
     await t.user({ age: '40', sex: 'female', weight: '185', goal: legacy(main), goal518: { dir: main, weeks: 16 }, otherTargets: more.map((d) => ({ dir: d, weeks: 16 })), ...extra });
     return page.evaluate(() => ({ t: targets(), base: goalmix683.without(), why: goalmix683.why() }));
   }
@@ -47,7 +47,7 @@ run('goalmix', async (t) => {
   await page.evaluate(() => { S.profile.pace559 = 'steady'; save(); });
   r = await page.evaluate(() => ({ t: targets(), base: goalmix683.without(), why: goalmix683.why() }));
   assert.strictEqual(r.why, '');
-  await page.evaluate(() => localStorage.clear()); first = true;
+  await t.reset(); first = true;
   r = await as('strong', ['cut']);
   await page.evaluate(() => { S.profile.myTargets660 = { k: 1900, p: 150, f: 60 }; save(); });
   r = await page.evaluate(() => ({ t: targets(), why: goalmix683.why() }));

@@ -7,6 +7,7 @@ run('myday', async (t) => {
   await t.at('2026-12-17T10:00:00'); // Thursday
   await t.user();
   await t.tab('Profile');
+  await page.waitForSelector('.lu-seg button[data-pane=plan]');
   await page.evaluate(() => document.querySelector('.lu-seg button[data-pane=plan]')?.click());
   assert(/^My day/.test(await page.locator('#row5924').innerText()), 'Profile → My plan lists My day');
   await page.locator('#row5924').click();

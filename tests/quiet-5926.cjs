@@ -15,7 +15,7 @@ assert.strictEqual(ctx.pickKind({ tz: 0, sched: [{ kind: 'checkin', t: '00:10' }
 assert.strictEqual(ctx.pickKind({ tz: 0, sched: [{ kind: 'meal', t: '12:00' }] }, utc(18, 0)), null);
 assert(/st\.date === cal \|\| st\.cal === cal/.test(sw), 'a night shift counts as today after midnight');
 
-const app = fs.readFileSync(path.join(root, 'app.0e88dd83c2.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 assert(app.includes('const l=(window.quiet5926?window.quiet5926(e):[e.quietFrom,e.quietTo]).map(n);'), 'schedule uses quiet5926');
 assert(app.includes('/^quiet/.test(e)&&(pushPrefs527().quietEdited5926=1)'), 'editing quiet hours marks them as your own');
 assert(app.includes('stateWrite527({date:e,cal:dateKey(new Date),'), 'calendar date saved for the offline worker');
@@ -33,7 +33,7 @@ assert.deepStrictEqual(q({ quietFrom: '23:00', quietTo: '06:00' }), ['23:00', '0
 assert.deepStrictEqual(q({ quietFrom: '21:30', quietTo: '07:00', quietEdited5926: 1 }), ['21:30', '07:00'], 'chosen on purpose, even if they match the old default');
 
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const f of ['app.0e88dd83c2.js', 'myday.js']) {
+for (const f of ['app.js', 'myday.js']) {
   const v = s => +((s.match(new RegExp(f.replace(/\./g, '\\.') + '\\?v=(\\d+)')) || [])[1] || 0);
   assert(v(idx) >= 5926 && v(idx) === v(sw), f + ' version bumped');
 }

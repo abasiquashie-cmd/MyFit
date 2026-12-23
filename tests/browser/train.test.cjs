@@ -47,7 +47,7 @@ run('train', async (t) => {
 
   // 5.92.9: set up on a Wednesday. Monday and Tuesday keep their plan; nothing moves onto them.
   await t.at('2026-12-23T09:00:00'); // Wednesday of the next week
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ days: 4 }); // 4 lift days; with nights Tue–Thu there are exactly 4 free days left
   const plan = await page.evaluate(() => schedule().join(' '));
   await page.evaluate(() => { myday5924.open(); myday5925.add('night'); });

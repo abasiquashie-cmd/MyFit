@@ -7,7 +7,7 @@ run('training', async (t) => {
   const { page, assert } = t;
   await t.at('2026-12-21T09:00:00');
   const plan = async (extra, goal) => {
-    await t.open(); await page.evaluate(() => localStorage.clear());
+    await t.open(); await t.reset();
     await t.user(extra);
     return page.evaluate((goal) => {
       if (goal) S.train537 = { ...(S.train537 || {}), main: goal, goals: [goal] };

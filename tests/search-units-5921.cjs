@@ -1,9 +1,9 @@
 // 5.92.1: Health Canada food search puts the plain food first, and workout and weight tips use pounds like the rest of the app.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
-const app=read('app.0e88dd83c2.js'),feat=read('features.b30b9eaf5b.js'),html=read('index.html'),sw=read('sw.js');
+const app=read('app.js'),feat=read('features.js'),html=read('index.html'),sw=read('sw.js');
 
-for(const f of ['app.0e88dd83c2.js','features.b30b9eaf5b.js']){
+for(const f of ['app.js','features.js']){
  const tag=(html.match(new RegExp(f.replace(/\./g,'\\.')+'\\?v=(\\d+)'))||[])[1];
  assert.ok(tag&&+tag>=5921,'index.html loads '+f+' at 5921 or later');
  assert.ok(sw.includes('"'+f+'?v='+tag+'"'),'sw.js caches '+f+'?v='+tag);

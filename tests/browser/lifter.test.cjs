@@ -38,11 +38,11 @@ run('lifter', async (t) => {
   assert.strictEqual(await page.locator('#entryPanel .wu687').count(), 0, 'gone after the first work set');
 
   // A muscle goal keeps hypertrophy ranges on the other moves; beginners aren't changed.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ ...U, goal518: { dir: 'bulk', weeks: 16 }, otherTargets: [] });
   const mus = await page.evaluate(() => exerciseList('lower'));
   assert(mus.slice(1).every((row) => { const p = R(row); return !/^\d/.test(p[2]) || /back-off/.test(p[0]) || +p[2].split('–')[0] >= 8; }), 'muscle goal: other moves 8+ reps: ' + mus);
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ ...U, level680: 'beginner' });
   const beg = await page.evaluate(() => exerciseList('lower'));
   assert(beg.every((row) => { const p = R(row); return !/^\d/.test(p[2]) || parseInt(p[2], 10) >= 5; }), 'beginner: no heavy triples: ' + beg);

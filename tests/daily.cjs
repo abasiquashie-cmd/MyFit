@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),crypto=require('node:crypto'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p);
-const src=read('coach-audio.982e95b688.js').toString();
+const src=read('coach-audio.js').toString();
 const addDays518=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
 const ctx=vm.createContext({Blob,addDays518,save:()=>true,clipBlob514:async path=>new Blob([read(path)])});
 vm.runInContext(src.slice(src.indexOf('function hasTrainingSet'),src.indexOf('function conversation')),ctx);

@@ -58,7 +58,7 @@ assert.strictEqual(night.starts[0], '15:30');
 assert(hm(night.starts[4]) < hm('07:30'), 'night-shift dinner lands after midnight, before bed');
 
 // App wiring: today(), weekday, clock helpers and reminders.
-const app = fs.readFileSync(path.join(root, 'app.0e88dd83c2.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 assert(app.includes('today=()=>window.logicalDay5925?.()||dateKey(new Date)'));
 assert(!app.includes('((new Date).getDay()+6)%7'), 'weekday follows the logical day');
 assert(app.includes('function minute58(e){return v5925(hm5925(e))}') && app.includes('function now58(){let e=new Date;return window.myday5925?window.myday5925.now()'));
@@ -66,12 +66,12 @@ assert(app.includes('function nowMinutes514(){return now58()}'));
 assert(app.includes('clock522=()=>now58()/60') && app.includes('now58()<720&&coachPrefs().voice') && app.includes('Math.floor(now58()/60)'));
 assert(!app.includes('{kind:"meal",t:"13:00"},{kind:"meal",t:"18:30"}'), 'meal reminders follow lunch and dinner');
 assert(app.includes('n=e=>validTime58(e)?hm5925(e):null'), 'reminders are scheduled on the real clock');
-assert(/function hrs\(\)\{return typeof now58==='function'/.test(fs.readFileSync(path.join(root, 'features.b30b9eaf5b.js'), 'utf8')), 'morning/bedtime stretch follows the personal clock');
-assert(fs.readFileSync(path.join(root, 'coach-audio.982e95b688.js'), 'utf8').includes("const hour=typeof now58==='function'?Math.floor(now58()/60)"));
-assert(fs.readFileSync(path.join(root, 'layout-ui.c88480e6e3.js'), 'utf8').includes('items.sort((x, y) => vk(x.t) - vk(y.t))'));
-assert(fs.readFileSync(path.join(root, 'coach-sync.5630.js'), 'utf8').includes('const diff=((time-t+720)%1440+1440)%1440-720'));
+assert(/function hrs\(\)\{return typeof now58==='function'/.test(fs.readFileSync(path.join(root, 'features.js'), 'utf8')), 'morning/bedtime stretch follows the personal clock');
+assert(fs.readFileSync(path.join(root, 'coach-audio.js'), 'utf8').includes("const hour=typeof now58==='function'?Math.floor(now58()/60)"));
+assert(fs.readFileSync(path.join(root, 'layout-ui.js'), 'utf8').includes('items.sort((x, y) => vk(x.t) - vk(y.t))'));
+assert(fs.readFileSync(path.join(root, 'coach-sync.js'), 'utf8').includes('const diff=((time-t+720)%1440+1440)%1440-720'));
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-for (const f of ['app.0e88dd83c2.js', 'myday.js', 'features.b30b9eaf5b.js', 'layout-ui.c88480e6e3.js', 'coach-audio.982e95b688.js', 'coach-sync.5630.js']) {
+for (const f of ['app.js', 'myday.js', 'features.js', 'layout-ui.js', 'coach-audio.js', 'coach-sync.js']) {
   const v = s => +((s.match(new RegExp(f.replace(/\./g, '\\.') + '\\?v=(\\d+)')) || [])[1] || 0);
   assert(v(idx) >= 5925 && v(idx) === v(sw), f + ' version bumped');
 }

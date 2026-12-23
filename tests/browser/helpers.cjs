@@ -52,6 +52,11 @@ async function run(name, body) {
     async at(iso) { await page.clock.setFixedTime(new Date(iso)); },
     async open() { await page.goto(url); await page.waitForFunction(() => typeof render === 'function' && typeof setup596 === 'function'); await page.waitForTimeout(400); },
     /* A finished setup for a 32-year-old, 5′10″, 185 lb, 5 days a week at 5 PM, up 7:00, bed 10:00 PM. */
+    /* Wipe saved data for a fresh profile. The old page is stopped from saving first: otherwise it can
+       write its state back as it closes and the next profile starts with the last one's settings. */
+    async reset() {
+      await page.evaluate(() => { try { Storage.prototype.setItem = function () { }; window.save = function () { }; } catch (e) { } localStorage.clear(); });
+    },
     async user(extra = {}) {
       await t.open();
       await page.evaluate((extra) => {

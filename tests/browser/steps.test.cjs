@@ -29,6 +29,7 @@ run('steps', async (t) => {
 
   // Profile → My plan has the setup row, and the sheet shows the link to use.
   await t.tab('Profile');
+  await page.waitForSelector('.lu-seg button[data-pane=plan]'); // the section switcher is added just after the tab draws
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /My plan/.test(x.textContent)); if (b) b.click(); });
   await page.waitForTimeout(300);
   const row = page.locator('#row5950');

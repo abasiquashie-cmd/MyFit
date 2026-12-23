@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const app = fs.readFileSync(path.join(root, 'app.0e88dd83c2.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
 assert(!app.includes('Height (cm)'), 'no cm height label left');
 assert(!/height\)?\}? cm/.test(app), 'no height shown in cm');
@@ -40,6 +40,6 @@ assert.strictEqual(sync('5', '14'), '0', 'bad inches fail validation');
 
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-const v = s => +((s.match(/app\.0e88dd83c2\.js\?v=(\d+)/) || [])[1] || 0);
+const v = s => +((s.match(/app\.js\?v=(\d+)/) || [])[1] || 0);
 assert(v(idx) >= 5922 && v(idx) === v(sw), 'app version bumped in page and cache');
 console.log('height-imperial-5922: ok');

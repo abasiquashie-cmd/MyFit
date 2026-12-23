@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p);
-const ui=read('layout-ui.c88480e6e3.js').toString(),src=read('coach-audio.982e95b688.js').toString();
+const ui=read('layout-ui.js').toString(),src=read('coach-audio.js').toString();
 const day='2026-12-14',player=new EventTarget(),document=new EventTarget();
 let coach='carlos',audio,played=0,kind='legs',blocked=false,oldClicks=0;
 const state={meals:{},recovery:{}},rows=[];
