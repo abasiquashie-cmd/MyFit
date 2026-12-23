@@ -107,7 +107,7 @@
      and the result doesn't depend on which meal is looked at first. */
   var wcache = {}, building = {}, SL = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   function variety() { return safe(function () { return prefs().style === 'Variety'; }, false); }
-  function choose(s, d, slot, x, final, inner) {
+  function choose(s, d, slot, x, final, inner, wide) {
     var cost = costOf(x.r, slot), kc = tot(x.r, slot)[0], used = {}, prot = {};
     var ws = weekStart(d), pws = add(ws, -7), prev = pws >= weekStart(safe(function () { return today(); }, pws)) ? weekMap(s, pws) : null;
     for (var n = -7; n <= 7; n++) {
@@ -141,8 +141,8 @@
       if (eggDay && safe(function () { return egg(c.r); }, false)) return false;
       if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
       if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
-      if (kc > 0 && Math.abs(tot(c.r, slot)[0] - kc) > kc * 0.15) return false; // keeps the day's calories on plan (some dishes have a fixed portion)
-      if (cost > 0 && costOf(c.r, slot) > Math.max(cost * 1.25, cost + 1.5)) return false; // about the same cost, at most $1.50 more
+      if (kc > 0 && Math.abs(tot(c.r, slot)[0] - kc) > kc * (wide ? 0.25 : 0.15)) return false; // keeps the day's calories on plan (some dishes have a fixed portion)
+      if (cost > 0 && costOf(c.r, slot) > Math.max(cost * 1.25, cost + 1.5) * (wide ? 1.3 : 1)) return false; // about the same cost, at most $1.50 more
       return true;
     });
     if (!list.length) return x;
@@ -163,6 +163,19 @@
     if (wcache[key]) return wcache[key];
     var final = {}, drill = s === 1 && !variety();
     building[key] = 1;
+    /* 7.16.1 The same meal again within 7 days. The week's own check can move a dish after next week was planned, and a
+       remembered coach swap can meet a dish planned since, so this looks at what is really shown, last week included. */
+    var pws = add(ws, -7), vary = !/^(Strict|Meal prep)$/.test(safe(function () { return prefs().style; }, ''));
+    var prev = vary && pws >= weekStart(T0()) && !building[s + '|' + pws] ? weekMap(s, pws) : null;
+    var again = function (name, d, slot, ahead) {
+      for (var n = 1; vary && n <= 6; n++) {
+        var b = add(d, -n), y = (b < ws ? prev : final) && (b < ws ? prev : final)[b + '|' + slot];
+        if (y && y.r && y.r[1] === name) return true;
+        var f = add(d, n); y = ahead && f <= add(ws, 6) ? p0(f, slot) : null;
+        if (y && y.r && y.r[1] === name) return true;
+      }
+      return false;
+    };
     try {
       for (var i = 0; i < 7; i++) {
         var d = add(ws, i);
@@ -172,12 +185,12 @@
           var wd = dow(d) >= 2 && dow(d) <= 5, y = x;
           if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast']) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat', base: x.i }; }
           else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, true)) y = { r: dn.r, i: dn.i, habit: 'leftovers', base: x.i }; }
-          else if (!ok(s, x.r, d, slot)) {
+          else if (!ok(s, x.r, d, slot) || (d >= T0() && again(x.r[1], d, slot))) {
             /* a swap, once chosen, stays put while the meal underneath is the same, so meals don't move about between screens */
             var mk = s + '|' + k, m = mem()[mk], c = null;
-            if (m && m.b === x.i && recipes[m.i] && ok(s, recipes[m.i], d, slot) && !sameDay(final, d, recipes[m.i][1])) c = { r: recipes[m.i], i: m.i };
-            if (!c) { c = choose(s, d, slot, x, final, p0); if (c !== x && d >= T0()) mem()[mk] = { b: x.i, i: c.i }; }
-            if (c !== x) y = { r: c.r, i: c.i, habit: 'coach', base: x.i };
+            if (m && m.b === x.i && recipes[m.i] && ok(s, recipes[m.i], d, slot) && !sameDay(final, d, recipes[m.i][1]) && !again(recipes[m.i][1], d, slot, true)) c = { r: recipes[m.i], i: m.i };
+            if (!c) { c = choose(s, d, slot, x, final, p0); if (c === x && again(x.r[1], d, slot)) c = choose(s, d, slot, x, final, p0, true); /* a slightly looser match beats a repeat */ if (c !== x && d >= T0()) mem()[mk] = { b: x.i, i: c.i }; }
+            if (c !== x) y = { r: c.r, i: c.i, habit: ok(s, x.r, d, slot) ? 'variety' : 'coach', base: x.i };
           }
           final[k] = y;
         });
@@ -186,10 +199,14 @@
     } finally { delete building[key]; }
     return (wcache[key] = final);
   }
-  var p00 = planned, pcache = {};
+  /* Some layers underneath ask for the finished plan (planned) to avoid a repeat in the day. While they work, they get the
+     plan without coach swaps: otherwise the plan would depend on swaps that depend on it, and move between two looks. */
+  var pIn = planned, under = 0, pcache = {};
+  function p00() { under++; try { return pIn.apply(this, arguments); } finally { under--; } }
   /* the plan underneath, asked once per meal per draw */
   function p0(d, slot) { var k = d + '|' + slot; return k in pcache ? pcache[k] : (pcache[k] = p00(d, slot)); }
   window.planned = planned = function (d, slot) {
+    if (under) return pIn.apply(this, arguments);
     var x = p00.apply(this, arguments);
     try {
       if (!x || !x.r || selfFood() || !d || !slot) return x;
