@@ -1,0 +1,94 @@
+// 7.25.0 Live workout with quick taps: one tap on the reps logs the set, the coach sets the effort to aim for,
+// and asking for hard sets never holds the weights back.
+const { run } = require('./helpers.cjs');
+
+run('livequick', async (t) => {
+  const { page, assert } = t;
+  page.setDefaultTimeout(6000);
+  await t.at('2026-12-21T17:30:00'); // Monday, quads and calves
+  await t.user({ coach: 16 });
+  const seed = (reps, extra = {}) => page.evaluate(([reps, extra]) => {
+    S.setDetails = {}; S.work = {}; S.detailUnified = {};
+    exerciseList('lower').forEach((r) => { const [n, s, q] = r.split('|'); if (/^\d/.test(q) && !/sec|min/.test(q)) S.setDetails['2026-12-14|' + n] = Array.from({ length: +s }, () => ({ load: 50, reps, effort: 7, ...extra })); });
+    save(); render();
+  }, [reps, extra]);
+  const sets = (n) => page.evaluate((n) => (S.setDetails[today() + '|' + n] || []), n);
+  const now = () => page.evaluate(() => entryExercise);
+  const chip = async (n) => { await page.locator('.lq-chips button', { hasText: new RegExp('^' + n + '$') }).click(); await page.waitForTimeout(850); };
+  const txt = (q) => page.evaluate((q) => (document.querySelector(q) || { innerText: '' }).innerText.replace(/\s+/g, ' ').trim(), q);
+  const start = async () => {
+    await page.evaluate(() => { entryMode = ''; tab = 'Workout'; render(); });
+    await page.evaluate(() => { entryStart('live'); tab = 'Home'; render(); }); await page.waitForTimeout(400);
+    await page.evaluate(() => { try { const b = document.querySelector('#sheet517 .go'); if (b) b.click(); } catch (e) { } }); await page.waitForTimeout(900);
+    { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click(); } await page.waitForTimeout(400);
+  };
+  await seed(9);
+  await start();
+  const first = await now();
+  assert.strictEqual(first, 'Leg press');
+  assert.strictEqual(await page.locator('#entryReps:visible').count(), 0, 'no typing needed');
+  assert(/^Carlos: effort 8\. Stop with 2 reps left\.$/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert.strictEqual(await txt('.lq-chips .on'), '10', 'one more rep than last time is highlighted');
+
+  // Weight by tapping, then one tap logs the set and starts the rest timer. A double tap is one set.
+  await page.locator('.lq-step').last().click();
+  assert.strictEqual(await page.inputValue('#entryLoad'), '55');
+  await page.locator('.lq-step').first().click();
+  await page.evaluate(() => { const b = () => document.querySelector('.lq-chips [data-r="10"]'); b().click(); b() && b().click(); });
+  await page.waitForTimeout(850);
+  let l = await sets(first);
+  assert.deepStrictEqual(l, [{ load: 50, reps: 10, effort: 8, aim: 8, auto: 1 }]);
+  assert(await page.evaluate(() => restUntil > Date.now()), 'rest timer runs');
+
+  // How it felt changes the next set's advice; well short of the reps reads as hard without asking.
+  await page.locator('.lq-felt button', { hasText: 'Harder' }).click(); await page.waitForTimeout(100);
+  assert(/effort 7\..*That last set was hard\. Drop 5 lb/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert.strictEqual((await sets(first))[0].effort, 9);
+  await page.locator('.lq-felt button', { hasText: 'Easier' }).click(); await page.waitForTimeout(100);
+  assert(/You had more in you\. Add 5 lb/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert.strictEqual(await page.evaluate(() => liveQuick725.guess(8, 6, 10, 8)), 10);
+  assert.strictEqual(await page.evaluate(() => liveQuick725.guess(8, 9, 10, 8)), 8, 'one rep short is still on target');
+
+  // The next exercise opens by itself; Undo brings the last set back.
+  await chip(9); await chip(9); await page.waitForTimeout(1700);
+  assert.strictEqual(await now(), 'Leg extension');
+  await page.locator('.lq-feel [data-undo]').click(); await page.waitForTimeout(400);
+  assert.strictEqual(await now(), first); assert.strictEqual((await sets(first)).length, 2);
+  await page.locator('.lq-other').click(); await page.fill('#entryReps', '15'); await page.locator('.wo-log').click(); await page.waitForTimeout(2500);
+  assert.strictEqual((await sets(first))[2].reps, 15, 'Other takes any number');
+
+  // One tap for the whole exercise, and Finish once everything is done.
+  await page.locator('.lq-all').click(); await page.waitForTimeout(2300);
+  assert.strictEqual((await sets('Leg extension')).length, 3);
+  assert.strictEqual((await page.evaluate(() => S.work[today() + '|Leg extension'].sets)), 3, 'counted as done');
+  assert.deepStrictEqual(t.alerts, []);
+  await page.evaluate(() => { const p = livePlan(); p.forEach((r) => { if (r[0] !== p[2][0]) S.work[today() + '|' + r[0]] = { ...S.work[today() + '|' + r[0]], sets: +r[1] }; }); save(); entryExercise = p[2][0]; render(); });
+  await page.waitForTimeout(400); await page.locator('.lq-all').click(); await page.waitForTimeout(900);
+  assert.strictEqual(await txt('.lq-all'), 'Finish workout');
+
+  // Each coach's effort, and the data that changes it.
+  const aims = (extra) => page.evaluate((extra) => {
+    S.setDetails = { '2026-12-14|Leg press': [1, 2, 3].map(() => ({ load: 50, reps: 9, effort: 7, ...(extra || {}) })) }; S.train537 = { ...S.train537, level: 'exp' };
+    return Object.fromEntries([0, 4, 8, 12, 16, 20, 24].map((c) => { S.coachPrefs = { ...S.coachPrefs }; const m = coachMethod730, s = m.style; m.style = () => c / 4; const L = m.lighter; m.lighter = () => false; const o = [0, 1, 2].map((i) => { return liveQuick725.aim('Leg press', i).n; }); m.style = s; m.lighter = L; return [c / 4, o.join()]; }));
+  }, extra);
+  assert.deepStrictEqual(await aims(), { 0: '8,8,9', 1: '8,8,8', 2: '8,8,8', 3: '7,7,8', 4: '8,8,8', 5: '7,7,7', 6: '6,6,6' });
+  assert.strictEqual((await aims({ effort: 9 }))[4], '7,7,7', 'eases off after a grind');
+  assert.strictEqual((await aims({ effort: 6, aim: 8, felt: -1 }))[4], '9,9,9', 'pushes more after an easy one');
+  const rec = await page.evaluate(() => { S.recovery = { [today()]: { sleep: 4, energy: 2, soreness: 4, pain: false } }; const a = liveQuick725.aim('Leg press', 0); S.recovery = {}; return a; });
+  assert.strictEqual(rec.n, 5); assert(/check-in/.test(rec.why));
+  assert(await page.evaluate(() => { S.setDetails = {}; return /New to you/.test(liveQuick725.aim('Leg press', 0).why); }));
+
+  // A coach who asks for effort 9 doesn't stop the weight going up; a real grind still does.
+  const next = (s) => page.evaluate((s) => lasttime555._t.target('Leg press', { date: '2026-12-14', a: [s, s, s] }, { lo: 8, hi: 12 }, 'normal').kind, s);
+  assert.strictEqual(await next({ load: 50, reps: 12, effort: 9, aim: 9, auto: 1 }), 'up');
+  assert.strictEqual(await next({ load: 50, reps: 12, effort: 10, aim: 9 }), 'hold');
+  assert.strictEqual(await next({ load: 50, reps: 12, effort: 9 }), 'hold', 'older logs as before');
+
+  // On my own: no coach line, effort stays the person's, nothing extra is saved.
+  await page.evaluate(() => coachLevel630.set('own')); await seed(9);
+  await page.evaluate(() => { closeSheet517(); entryMode = 'live'; tab = 'Home'; entryExercise = 'Leg press'; entryWorkout = 'lower'; render(); }); await page.waitForTimeout(400);
+  assert.strictEqual(await txt('.lq-coach'), '');
+  await chip(10);
+  assert.deepStrictEqual(await sets('Leg press'), [{ load: 50, reps: 10, effort: 7 }]);
+  assert.deepStrictEqual(t.errors, []);
+});

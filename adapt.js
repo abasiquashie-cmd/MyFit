@@ -99,7 +99,7 @@
       var planned = Math.max(1, (+r.p[1] || 3) + (v ? v.d : 0)), tp = top(r.p[2]);
       var effort = [], allDone = true, topped = 0, shortN = 0;
       recent.forEach(function (x) {
-        x.sets.forEach(function (s) { if (+s.effort > 0) effort.push(+s.effort); });
+        x.sets.forEach(function (s) { if (+s.effort > 0) effort.push(s.auto && s.effort <= s.aim ? 7 : +s.effort); });
         if (x.sets.length < planned) { allDone = false; shortN++; }
         if (tp && x.sets.every(function (s) { return +s.reps >= tp; })) topped++;
       });

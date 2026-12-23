@@ -34,6 +34,7 @@ run('workout', async (t) => {
     // wait for the set form (the rest timer can still be closing), and for each set to save before the next
     await page.waitForSelector('#entryLoad', { state: 'visible' });
     await page.fill('#entryLoad', '95');
+    { const o = page.locator('#entryPanel .lq-other'); if (await o.getAttribute('aria-expanded') === 'false') await o.click(); } // 7.25.0 typing is under Other
     await page.fill('#entryReps', '10');
     await page.locator('button:visible', { hasText: /^Log set$/ }).click();
     await page.waitForFunction((n) => Object.entries(S.work).filter(([k]) => k.startsWith(today() + '|')).reduce((a, [, r]) => a + (+r.sets || 0), 0) >= n, i + 1, { timeout: 5000 }).catch(() => {});

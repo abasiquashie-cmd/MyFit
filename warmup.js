@@ -89,7 +89,9 @@
     if (!box) { box = document.createElement('div'); box.className = 'wu687'; }
     // right above the weight and reps boxes (other layers redraw parts of the panel, so check each time)
     var host = (load && (load.closest('.wo-pair') || load.closest('label'))) || p.querySelector('.wo-live');
-    if (host && host.parentNode) { if (host.previousElementSibling !== box) host.parentNode.insertBefore(box, host); }
+    var fold = p.querySelector('.lq-warm'); // 7.25.0 folded in the quick-tap screen
+    if (fold) { if (box.parentNode !== fold) fold.append(box); }
+    else if (host && host.parentNode) { if (host.previousElementSibling !== box) host.parentNode.insertBefore(box, host); }
     else if (!box.parentNode) p.insertBefore(box, p.firstChild);
     var E = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var h;

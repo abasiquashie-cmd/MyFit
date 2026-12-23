@@ -615,7 +615,7 @@
     snap:'.rd-addfood [aria-label="Snap meal"]',search:'.rd-addfood .rd-primary',more:'.rd-addfood .rd-primary',barcode:'.rd-addfood [aria-label="Barcode"]',gallery:'.rd-addfood .rd-primary',label:'.rd-addfood .rd-primary',hungry:/i.m hungry/i,
     date:'button[onclick^="selectPlanDate"][aria-pressed="true"]',meal:'.meal517 summary',recipe:/view recipe/i,change:/change recipe/i,mealsettings:/planner settings|^settings/i,mealcoach:/^meals$/i,
     groceries:/^groceries$/i,week:/^this week/i,aisle:'.aisle541 summary',budget:/budget details|budget, variety/i,schedule:/workout schedule/i,
-    start:'.wo-start',how:/how to do it/i,exercise:/swap exercise/i,reps:'.wo-pair',log:/log set|save completed set/i,rest:'#entryRest',finish:/finish workout/i,past:/log past workout/i,
+    start:'.wo-start',how:/how to do it/i,exercise:/swap exercise/i,reps:'.wo-pair',log:'#entryPanel .lq-chips',rest:'#entryRest',finish:/finish workout/i,past:/log past workout/i,
     talk:/talk to/i,manage:/manage coach/i,program:/^program/i,review:/this week/i,checkin:/how are you today/i,
     report:'.entry560 button',strength:/^strength/i,body:/^body/i,nutrition:/^food/i,endurance:/^endurance/i,flexibility:/^flexibility/i,preview:/preview report/i,photos:/progress photos/i,
     myplan:'[data-more="ProfilePlan"] > summary',goals:/goals & targets/i,gym:/my gym/i,app:'[data-more="ProfileApp"] > summary',reminders:'.setrow541 button',switch:/switch profile/i,backup:/data & backup/i,help:/help & tours/i,safety:'.setrow541 button'

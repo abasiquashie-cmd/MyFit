@@ -17,12 +17,14 @@ run('gymflow', async (t) => {
   // Machine warm-ups: 50% x 10 and 75% x 5, one tap to log, kept apart from work sets.
   assert.strictEqual(await page.evaluate(() => entryExercise), 'Leg press');
   await page.fill('#entryLoad', '270'); await page.waitForTimeout(300);
+  await page.locator('#entryPanel .lq-warm > summary').click(); // 7.25.0 warm-up sets are a pull-down
   const chips = await page.locator('.wu687 button.wu693').allInnerTexts();
   assert.deepStrictEqual(chips.map((c) => c.trim()), ['135 lb × 10', '205 lb × 5']);
   await page.locator('.wu687 button.wu693', { hasText: '135 lb × 10' }).click(); await page.waitForTimeout(200);
   await page.locator('.wu687 button.wu693', { hasText: '205 lb × 5' }).click(); await page.waitForTimeout(200);
   await page.locator('.wu687 button.wu693', { hasText: '205 lb × 5' }).click(); await page.waitForTimeout(200); // tap again to undo
   // Own warm-up from the boxes.
+  await page.locator('.wu687 button.wu693-own').click(); // the first tap opens the reps box
   await page.fill('#entryLoad', '225'); await page.fill('#entryReps', '6'); await page.waitForTimeout(150);
   await page.locator('.wu687 button.wu693-own').click(); await page.waitForTimeout(200);
   let s = await page.evaluate(() => ({ w: S.warmup693['2026-12-21|Leg press'], sets: (S.setDetails || {})['2026-12-21|Leg press'] }));
@@ -32,6 +34,7 @@ run('gymflow', async (t) => {
   // A work set: warm-ups stay listed, without the buttons.
   await page.fill('#entryLoad', '270'); await page.fill('#entryReps', '10'); await page.fill('#entryEffort', '7');
   await page.locator('#entryPanel button', { hasText: 'Log set' }).click(); await page.waitForTimeout(400);
+  await page.locator('#entryPanel .lq-warm > summary').click();
   s = await page.evaluate(() => ({ n: S.setDetails['2026-12-21|Leg press'].length, card: (document.querySelector('.wu687') || {}).innerText || '', chips: document.querySelectorAll('.wu687 button').length }));
   assert.strictEqual(s.n, 1, 'one work set counted');
   assert(/Warm-ups[\s\S]*135 lb × 10[\s\S]*225 lb × 6/.test(s.card), s.card);

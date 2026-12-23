@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.24.2**.
+Current version: **7.25.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (97 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (98 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
@@ -73,6 +73,7 @@ See `tests/README.md`. In short:
 ## Groceries
 
 - `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
+- Live workout with quick taps (7.25.0, `livequick.js`, loads last): rearranges `.wo-live` and still saves through `entrySave`/`entryCommit`, so `#entryLoad`, `#entryReps` and `#entryEffort` must stay in the page (reps sit under Other). Tapping a rep number logs the set; the next exercise opens 1.5 s after the last one. **Two efforts are kept apart:** `aim` is what the coach asked for (`liveQuick725.aim`), `effort` is how it felt. `auto: 1` means nobody answered "How did that set feel?" and the effort was worked out from the reps. Progression (`features.js` target, `adapt.js`) must never count a set that only met its `aim` as a grind, or demanding coaches would hold the weights back. "On my own" gets no coach line, `aim` or `auto`.
 - Protein on short days (7.24.2, `proteinfit.js`, after `weeklimit.js`): a day planned under 95% of its protein gets a higher-protein snack; still under 90%, breakfast too. Same calories, diet, weekly limits and budget; own picks, favourites, treats and Strict are left alone. Same profiles before and after (1,500 kcal): 89% to 94% of target, days under 85% from 34% to 15%, about 40 cents more a day; on a $60 budget 87% to 89% at no extra cost.
 - Produce amounts (7.21.0): one meal has at most 2 potatoes, 2 carrots or 1 banana unless the recipe itself uses more (`CAP` in `portions.js`), and `weeklimit.js` swaps a dish when a week would pass 12 potatoes, 12 carrots or 8 bananas. Own picks, treats and the Strict style are left alone; when nothing fits, the meal stays. Measured over 32 weeks: the most in a week went from 22 potatoes, 22 carrots and 21 bananas to 12, 9 and 10; calories 99.2% to 98.4% of target, protein 113.7% to 112.8%.
 - `bags.js` (7.21.0, loaded last): potatoes, onions and carrots are listed and priced by the bag or loose, whichever costs less. Statistics Canada's figures for these are bag prices; the loose prices are in the file. A saved price for a bag wins.
