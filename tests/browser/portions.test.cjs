@@ -52,7 +52,14 @@ run('portions', async (t) => {
   assert(r.slot && /^\+ \d/.test(r.label), 'a planned meal today has a side: ' + r.label);
   r.names.forEach((n) => assert(r.groc.includes(n), n + ' is on the grocery list'));
   await t.tab('Home');
-  assert((await page.evaluate(() => document.body.textContent)).includes(r.label), 'Today shows the side');
+  // In the evening Today shows only the next meal; the rest of the day is under Full plan.
+  await page.locator('#app button:visible', { hasText: 'Full plan' }).first().click(); await page.waitForTimeout(300);
+  assert((await page.locator('#rdPlan').innerText()).includes(r.label), 'Today shows the side: ' + r.label);
+  await page.evaluate(() => render()); await page.waitForTimeout(300);
+  assert((await page.locator('#rdPlan').innerText()).includes(r.label), 'the full plan stays open when Today redraws');
+  await page.locator('#rdPlanBtn').click(); await page.waitForTimeout(200);
+  assert.strictEqual(await page.locator('#rdPlan').innerText(), '', 'Show less closes it');
+  await page.locator('#rdNext').waitFor({ state: 'visible', timeout: 3000 }).catch(() => assert.fail('the next meal is back'));
   await t.tab('Planner');
   assert((await page.evaluate(() => document.body.textContent)).includes(r.label), 'Planner shows the side');
   await page.evaluate((r) => openPlanned(r.i, r.slot), r); await page.waitForTimeout(400);
@@ -92,6 +99,19 @@ run('portions', async (t) => {
   await t.user(SMALL);
   f = await page.evaluate(fortnight);
   assert(Math.max(...f.pct) <= 110 && Math.min(...f.pct) >= 92, 'small plan days within 92–110%: ' + f.pct);
+  // 7.24.1: no snack or fixed portion is left more than 10% over its share, unless it is already at its smallest.
+  const heavy = await page.evaluate(() => {
+    const share = { Breakfast: .25, Lunch: .3, Dinner: .35, Snack: .1 }, H = window.__treat559.HEAVY, T = targets()[0], out = []; let seen = 0;
+    recipes.forEach((x, i) => {
+      if (H.has(x[1])) return;
+      const fixed = sourcedBreakfastRecipes.has(x) || (isQuickRecipe(i) && !TAGS521[x[1]]);
+      const own = x[2].reduce((s, [n, g]) => s + foods.find((f) => f[0] === n)[1] * g / 100, 0);
+      for (const m of x[4]) { if (!fixed && m !== 'Snack') continue; seen++; const k = totals(recipeItems(x, m, true).filter((y) => !y.side))[0]; if (k > T * share[m] * 1.1 + 40 && k > own * (m === 'Snack' ? .35 : .5) + 40) out.push(m + ' ' + x[1] + ' ' + Math.round(k)); }
+    });
+    return { out, seen };
+  });
+  assert(heavy.seen > 20, 'fixed portions checked: ' + heavy.seen);
+  assert.deepStrictEqual(heavy.out, [], 'snacks and fixed portions fit a small plan');
   const fixedSnack = await page.evaluate(() => {
     const x = recipes.find((y) => y[1] === 'Hard-boiled eggs');
     return x ? Math.round(totals(recipeItems(x, 'Snack', true))[0]) : 0;
