@@ -19,7 +19,7 @@
   function openMore(t, key) {
     goThen(t, function () {
       var d = document.querySelector('#app [data-rd="' + key + '"]');
-      if (d) { if ('open' in d) d.open = true; var s = d.querySelector('summary'); d.scrollIntoView({ block: 'start' }); if (s && !d.open) s.click(); }
+      if (d) { var up = d.closest('.rd-more'); if (up) up.open = true; if ('open' in d) d.open = true; var s = d.querySelector('summary'); d.scrollIntoView({ block: 'start' }); if (s && !d.open) s.click(); }
     });
   }
 

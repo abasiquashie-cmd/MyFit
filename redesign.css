@@ -154,9 +154,10 @@ body.rd-on-home #app > :not(.rd) { display: none !important; }
 
 /* ---------- Coach ---------- */
 body.rd-on-coach #app > :not(.rd) { display: none !important; }
-#app .rd-coach-top { display: grid; grid-template-columns: 1fr 46%; gap: 12px; align-items: start; }
-#app .rd-coach-top h3 { font: 700 40px/1.02 "MyFit Title", "Arial Narrow", system-ui; color: #fff; margin: 10px 0 0; }
-#app .rd-coach-top img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 16px; }
+#app .rd-coach-top { display: flex; gap: 14px; align-items: center; }
+#app .rd-coach-top > div { flex: 1; min-width: 0; }
+#app .rd-coach-top h3 { font: 700 32px/1.05 "MyFit Title", "Arial Narrow", system-ui; color: #fff; margin: 4px 0 0; }
+#app .rd-coach-top img { flex: none; width: 76px; height: 76px; object-fit: cover; border-radius: 16px; }
 #app .rd-coach-hero .rd-actions { margin-top: 14px; }
 #app .rd-brief-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 #app .rd-brief h3, #app .rd-cweek h3, #app .rd-checkin h3 { font: 700 20px/1.25 system-ui; color: #fff; margin: 6px 0 4px; }
@@ -180,7 +181,11 @@ body.rd-on-coach #app > :not(.rd) { display: none !important; }
 #app .rd-more-list > details > :not(summary) { padding: 0 16px 14px; }
 #app .rd-brief .rd-meta, #app .rd-checkin .rd-meta { color: var(--rd-muted); font-weight: 400; font-size: 15px; margin: 0; }
 #app #rdCP-review > details > summary, #app #rdCP-program > details > summary, #app #rdCP-progress > details > summary { display: none !important; }
-#app .rd-coach .rd-pair { margin: 0 0 12px; }
+#app .rd-coach .rd-fold { margin: 0; }
+#app .rd-coach .rd-fold .rd-tilebtn { width: 100%; min-height: 50px; margin-top: 12px; background: var(--rd-tile); font-size: 16px; }
+#app .rd-coach .rd-brief { padding-bottom: 8px; }
+#app .rd-coach .rd-brief .rd-link { margin-top: 0; }
+#app .rd-coach #cp740-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 #app .rd-coach-top img[hidden] { display: none; }
 
 /* ---------- Planner ---------- */

@@ -138,7 +138,7 @@
     var old = document.getElementById('gr770');
     if (!e) { if (old) old.remove(); return; }
     if (typeof tab !== 'undefined' && tab === 'Coach' && !old) {
-      var at = app.querySelector('.rd-cweek') || app.querySelector('.rd-checkin');
+      var at = app.querySelector('.rd-checkin');
       if (at) at.insertAdjacentHTML('beforebegin', cardHTML(e));
     }
   }

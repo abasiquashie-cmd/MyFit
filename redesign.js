@@ -36,9 +36,12 @@
   }
   /* 7.17.0 "More" is a pull-down on every tab: closed to start with, and it stays as you left it until the app is reopened. */
   var moreOpen = {};
-  function moreTop(k, hint) {
-    return '<details class="rd-more" data-more="' + k + '"' + (moreOpen[k] ? ' open' : '') + '><summary onclick="redesign596.moreSet(this.parentNode)"><span><b>More</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></summary>';
+  function moreTop(k, hint) { return foldTop(k, 'More', hint); }
+  // 7.22.0 the Coach tab has named pull-downs beside More; k is the key that remembers whether each is open
+  function foldTop(k, title, hint) {
+    return '<details class="rd-more" data-more="' + k + '"' + (moreOpen[k] ? ' open' : '') + '><summary onclick="redesign596.moreSet(this.parentNode)"><span><b>' + title + '</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></summary>';
   }
+  function foldHint(k, text) { var el = document.querySelector('#app [data-more="' + k + '"] > summary small'); if (el && text) el.textContent = text; }
   function moreSet(el) { moreOpen[el.dataset.more] = !el.open; } // at the tap, before it opens or closes
   function past() {
     var d = safe(function () { return day(); }, today());
@@ -349,8 +352,8 @@
     var photo = safe(function () { return oldC('.hrow538 img').getAttribute('src'); }, '');
     var style = STYLES[safe(function () { return activeCoach(); }, 4)] || 'Your coach';
     var h = head('Coach') +
-      '<section class="rd-card rd-coach-hero"><div class="rd-coach-top"><div><small class="rd-eyebrow">' + E(style) + '</small><h3 id="rdCName">' + E(name).replace(' ', '<br>') + '</h3></div>' +
-      '<img id="rdCPhoto" alt=""' + (photo ? ' src="' + E(photo) + '"' : ' hidden') + '></div>' +
+      '<section class="rd-card rd-coach-hero"><div class="rd-coach-top"><img id="rdCPhoto" alt=""' + (photo ? ' src="' + E(photo) + '"' : ' hidden') + '>' +
+      '<div><small class="rd-eyebrow">' + E(style) + '</small><h3 id="rdCName">' + E(name) + '</h3></div></div>' +
       '<div class="rd-actions"><button class="rd-primary" id="rdCTalk" onclick="redesign596.proxy(\'.lu-talk\')">Talk to ' + E(first) + '</button>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'manage\')">Manage coach</button></div>' +
       '<div class="rd-cpanel" id="rdCP-manage" hidden></div></section>' +
@@ -360,15 +363,14 @@
       '<small class="rd-listen-status" id="rdListenStatus"></small>' +
       '<button class="rd-link" onclick="redesign596.cpanel(\'brief\')">See today\u2019s plan ›</button>' +
       '<div class="rd-cpanel" id="rdCP-brief" hidden></div></section>' +
-      '<section class="rd-card rd-cweek"><h3>This week</h3><div id="rdWeekBars"></div>' +
-      '<button class="rd-link" onclick="redesign596.cpanel(\'review\')">Weekly review ›</button>' +
-      '<div class="rd-cpanel" id="rdCP-review" hidden></div></section>' +
-      '<div class="rd-pair"><button class="rd-tilebtn" onclick="redesign596.cpanel(\'program\')">Program ›</button>' +
-      '<button class="rd-tilebtn" onclick="redesign596.cpanel(\'progress\')">Progress ›</button></div>' +
-      '<div class="rd-cpanel rd-card" id="rdCP-program" hidden></div><div class="rd-cpanel rd-card" id="rdCP-progress" hidden></div>' +
       '<section class="rd-card rd-checkin"><div><h3>Daily check-in</h3><p class="rd-meta">How are you feeling today, energy, sleep and food</p></div>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'checkin\')">Check in</button>' +
       '<div class="rd-cpanel" id="rdCP-checkin" hidden></div></section>' +
+      foldTop('CoachPlan', 'Your plan', 'How ' + E(first) + ' coaches you') + '<div class="rd-card rd-fold" id="rdCoachPlan">' +
+      '<button class="rd-tilebtn" onclick="redesign596.cpanel(\'program\')">Program ›</button><div class="rd-cpanel" id="rdCP-program" hidden></div></div></details>' +
+      foldTop('CoachWeek', 'This week', 'Weekly review and progress') + '<div class="rd-card rd-fold rd-cweek"><div id="rdWeekBars"></div>' +
+      '<button class="rd-link" onclick="redesign596.cpanel(\'review\')">Weekly review ›</button><div class="rd-cpanel" id="rdCP-review" hidden></div>' +
+      '<button class="rd-tilebtn" onclick="redesign596.cpanel(\'progress\')">Progress ›</button><div class="rd-cpanel" id="rdCP-progress" hidden></div></div></details>' +
       moreTop('Coach', 'Follow-ups, notes, voice') + '<div class="rd-more-list" id="rdCoachMore"></div></details>';
     var box = document.createElement('div'); box.className = 'rd rd-coach'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild);
@@ -404,12 +406,13 @@
         bars.insertAdjacentHTML('beforeend', '<div class="rd-wbar"><span>' + E(clean(r.querySelector('span'))) + '</span><b>' + E(v.replace('/', ' / ')) + '</b><i><em style="width:' + pc + '%;background:' + (i ? '#7cc8ef' : '#a5ef91') + '"></em></i></div>');
       });
     }
+    if (bars && bars.firstChild) foldHint('CoachWeek', [].map.call(bars.children, function (r) { return clean(r.querySelector('span')) + ' ' + clean(r.querySelector('b')); }).join(' · '));
     if (rv && !box.contains(rv)) { rv.open = true; into('review', rv); }
     // Manage coach: the old head's coach picker
     var hd = oldC('section.head538');
     if (hd && !box.contains(hd)) {
       var nm = clean(hd.querySelector('.hrow538 h2')), im = hd.querySelector('.hrow538 img'), ph = document.getElementById('rdCPhoto');
-      if (nm) { document.getElementById('rdCName').innerHTML = E(nm).replace(' ', '<br>'); document.getElementById('rdCTalk').textContent = 'Talk to ' + nm.split(' ')[0]; }
+      if (nm) { document.getElementById('rdCName').innerHTML = E(nm); document.getElementById('rdCTalk').textContent = 'Talk to ' + nm.split(' ')[0]; }
       if (im && ph) { ph.src = im.getAttribute('src'); ph.hidden = false; } hd.classList.add('lu-manage'); into('manage', hd); }
     // Program and Progress folds
     secs.forEach(function (n) {
@@ -427,7 +430,9 @@
     }
     var voice = oldC('details.pl-voice');
     if (voice && !box.contains(voice)) foldTo('rdCoachMore', 'voice', 'Coach voice and Sunday recap', 'Hear your coach and the weekly recap', voice);
-    var ab = box.querySelector('#rdCP-manage .acts538 details.visual-disclosure');
+    // 7.22.0 it is not always in its place yet, and where it starts is hidden in this layout
+    var ab = box.querySelector('#rdCP-manage .acts538 details.visual-disclosure'), early = !ab && box.querySelector('#rdCP-manage .hrow538 details.visual-disclosure'), acts = box.querySelector('#rdCP-manage .acts538');
+    if (early && acts) { acts.insertBefore(early, acts.firstChild); ab = early; }
     if (ab && !box.querySelector('[data-rd="about"]')) { var c = ab.cloneNode(true); var kids = document.createElement('div'); while (c.childNodes.length > 1) kids.appendChild(c.childNodes[1]); foldTo('rdCoachMore', 'about', 'About ' + clean(box.querySelector('#rdCTalk')).replace('Talk to ', ''), 'Where they\u2019re from and how they coach', kids); }
     // Listen status mirrors the old one
     var st = brief && brief.querySelector('.lu-listen-status'), mine = document.getElementById('rdListenStatus');
@@ -594,6 +599,6 @@
     return out;
   };
   window.redesign596 = {
-    moreSet: moreSet, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    moreSet: moreSet, foldHint: foldHint, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

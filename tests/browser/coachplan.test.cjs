@@ -9,6 +9,7 @@ run('coachplan', async (t) => {
 
   // The Coach tab has a plan card that opens the plan.
   await page.evaluate(() => { S.bodyFocus700 = { parts: { chest: 'build', belly: 'slim' } }; tab = 'Coach'; render(); }); await page.waitForTimeout(300);
+  await page.locator('#app [data-more="CoachPlan"] > summary').click(); // 7.22.0 in a pull-down
   assert(/How Carlos will help you build muscle/.test(await page.evaluate(() => document.getElementById('cp740-card').innerText)));
   await page.locator('#cp740-card button').click(); await page.waitForTimeout(300);
   let p = await txt();
