@@ -51,7 +51,7 @@ run('health', async (t) => {
   assert((await t.text()).includes('Check with your doctor before training'), 'doctor warning after chest pain');
 
   // A 30-year-old with no limits keeps their plan; no balance work added.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ level680: 'adv' });
   const y = await page.evaluate(() => ({ full: exerciseList('full'), lv: S.train537.level, adv: S.train537.adv, salt: !!(S.prep && S.prep.lowSalt680) }));
   assert.strictEqual(y.lv, 'exp'); assert.strictEqual(y.adv, 1); assert.strictEqual(y.salt, false);

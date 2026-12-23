@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const source=require('node:fs').readFileSync(__dirname+'/../coach-audio.982e95b688.js','utf8');
+const source=require('node:fs').readFileSync(__dirname+'/../coach-audio.js','utf8');
 const add=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
 const {goalWin,nextReply,hasTrainingSet}=new Function('addDays518',
   source.slice(source.indexOf('function nextReply'),source.indexOf('function conversation'))+

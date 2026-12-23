@@ -29,7 +29,7 @@ run('weekfit', async (t) => {
   assert.strictEqual(r.off, 0, 'only chosen cuisines');
 
   // 40, Canadian and Italian: no main meal from another cuisine.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ age: '40', weight: '185', goal: 'cut', days: 3, budget: '150', likes: { Cuisines: ['Canadian', 'Italian'] } });
   r = await look();
   assert.strictEqual(r.offMain, 0, 'meals in Canadian or Italian');
@@ -38,7 +38,7 @@ run('weekfit', async (t) => {
   assert.strictEqual(r.dupDays, 0, JSON.stringify([r.cur, r.dup]));
 
   // 60, Caribbean and Canadian, $80: can't fit without cutting protein, so the Planner says so and offers everyday dishes.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ age: '60', sex: 'male', weight: '210', goal: 'cut', days: 3, budget: '80', likes: { Cuisines: ['Caribbean', 'Canadian'] } });
   r = await look();
   assert.strictEqual(r.offMain, 0, 'meals in Caribbean or Canadian');

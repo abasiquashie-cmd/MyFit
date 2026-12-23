@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),crypto=require('node:crypto');
 const read=file=>fs.readFileSync(__dirname+'/../'+file);
-const source=read('coach-audio.982e95b688.js').toString();
+const source=read('coach-audio.js').toString();
 const opts=new Function(source.slice(source.indexOf('function replyOptions'),source.indexOf('function nextReply'))+'return replyOptions')();
 const index=require('../voice/replies/index.json');
 const scripts=require('../voice/replies/scripts.json');

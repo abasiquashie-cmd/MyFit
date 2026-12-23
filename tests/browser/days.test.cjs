@@ -18,7 +18,7 @@ run('days', async (t) => {
   ];
   let first = true;
   for (const [days, train, s, c] of cases) {
-    if (!first) await page.evaluate(() => localStorage.clear());
+    if (!first) await t.reset();
     first = false;
     await t.user({ days, goal: 'cut' });
     await page.evaluate((train) => { S.train537 = Object.assign(S.train537 || {}, train); save(); }, train);
@@ -29,7 +29,7 @@ run('days', async (t) => {
   }
 
   // The 40-year-old: 3 days to lose fat. The Workout tab explains, and one tap trades cardio for strength.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ days: 3, goal: 'cut' });
   await page.evaluate(() => { S.train537 = Object.assign(S.train537 || {}, { goals: ['fat', 'heart'], main: 'fat' }); save(); });
   await t.tab('Workout');

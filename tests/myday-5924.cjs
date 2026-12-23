@@ -66,7 +66,7 @@ M.keep(0);
 assert.strictEqual(M.suggestion(), null, 'snoozed');
 
 // Wiring: retro flag set when logging a past window; module loaded and cached.
-const app = fs.readFileSync(path.join(root, 'app.0e88dd83c2.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 assert(app.includes('null!=slot58&&slot58!==current58()&&(t.retro5924=1)'));
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const v = (s, f) => +((s.match(new RegExp(f.replace(/\./g, '\\.') + '\\?v=(\\d+)')) || [])[1] || 0);

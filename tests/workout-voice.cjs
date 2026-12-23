@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p);
-const source=read('coach-audio.982e95b688.js').toString();
+const source=read('coach-audio.js').toString();
 const tick=()=>new Promise(r=>setImmediate(r));
 class Element{
   style={};isConnected=true;

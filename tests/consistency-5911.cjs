@@ -2,11 +2,11 @@
 // Enter searches food, and the chat composer covers what scrolls under it.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
-const app=read('app.0e88dd83c2.js'),feat=read('features.b30b9eaf5b.js'),ai=read('aichat.js'),html=read('index.html'),sw=read('sw.js');
+const app=read('app.js'),feat=read('features.js'),ai=read('aichat.js'),html=read('index.html'),sw=read('sw.js');
 
 // Changed files are re-downloaded by installed apps.
 // (tags are checked as "at least this release, and the same in both files", so later releases don't break this test)
-for(const [f,min] of [['app.0e88dd83c2.js',5911],['features.b30b9eaf5b.js',5911],['aichat.js',5911],['fitfix2.js',5912]]){
+for(const [f,min] of [['app.js',5911],['features.js',5911],['aichat.js',5911],['fitfix2.js',5912]]){
  const tag=(html.match(new RegExp(f.replace(/\./g,'\\.')+'\\?v=(\\d+)'))||[])[1];
  assert.ok(tag&&+tag>=min,'index.html loads '+f+' at '+min+' or later');
  assert.ok(sw.includes('"'+f+'?v='+tag+'"'),'sw.js caches '+f+'?v='+tag);

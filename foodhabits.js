@@ -130,8 +130,15 @@
       if (!mp) continue;
       for (var j = 0; j < 7; j++) { var dj = add(mw, j); if (dj < from || dj >= d) continue; var yj = mp[dj + '|' + slot]; if (yj && yj.r) month[yj.r[1]] = (month[yj.r[1]] || 0) + 1; }
     }
+    /* one egg dish a day at most, like the rest of the plan */
+    var egg = safe(function () { return weekfit682._t.egg; }, null), eggDay = !!egg && SL.some(function (o) {
+      if (o === slot) return false;
+      var y = final[d + '|' + o] || safe(function () { return inner(d, o); }, null);
+      return !!(y && y.r && safe(function () { return egg(y.r); }, false));
+    });
     var list = safe(function () { return picks(slot); }, []).filter(function (c) {
       if (used[c.r[1]] || (month[c.r[1]] || 0) >= 2 || !ok(s, c.r, d, slot)) return false;
+      if (eggDay && safe(function () { return egg(c.r); }, false)) return false;
       if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
       if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
       if (kc > 0 && Math.abs(tot(c.r, slot)[0] - kc) > kc * 0.15) return false; // keeps the day's calories on plan (some dishes have a fixed portion)

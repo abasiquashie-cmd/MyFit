@@ -2,12 +2,12 @@
 // one per-set clock for planning and display, and the Health Canada food list is kept on the phone.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
-const app=read('app.0e88dd83c2.js'),feat=read('features.b30b9eaf5b.js'),cr=read('coachrules.37f9732a8c.js'),html=read('index.html'),sw=read('sw.js');
+const app=read('app.js'),feat=read('features.js'),cr=read('coachrules.js'),html=read('index.html'),sw=read('sw.js');
 const fn=(src,name)=>{const i=src.indexOf('function '+name+'(');assert.ok(i>=0,name+' found');let d=0,j=src.indexOf('{',i);for(;j<src.length;j++){if(src[j]==='{')d++;else if(src[j]==='}'&&!--d)break}return src.slice(i,j+1)};
 
 // Changed files are re-downloaded by installed apps.
 // (at least this release, and the same tag in both files, so later releases don't break this test)
-for(const f of ['app.0e88dd83c2.js','features.b30b9eaf5b.js','coachrules.37f9732a8c.js']){
+for(const f of ['app.js','features.js','coachrules.js']){
  const tag=(html.match(new RegExp(f.replace(/\./g,'\\.')+'\\?v=(\\d+)'))||[])[1];
  assert.ok(tag&&+tag>=5920,'index.html loads '+f+' at 5920 or later');
  assert.ok(sw.includes('"'+f+'?v='+tag+'"'),'sw.js caches '+f+'?v='+tag);

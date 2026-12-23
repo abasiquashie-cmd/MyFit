@@ -22,7 +22,7 @@ run('care', async (t) => {
   await t.tab('Profile');
 
   // Protein from an adjusted weight: 6 ft, 260 lb isn't asked for 230 g.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ sex: 'male', age: '52', height: '183', weight: '260', goal: 'cut', goal518: { dir: 'cut', weeks: 16 } });
   const big = await page.evaluate(() => ({ t: targets(), adj: protein686.adjusted(), kg: 260 / 2.20462 }));
   assert(big.adj < big.kg - 10, 'adjusted weight is lower');
@@ -30,7 +30,7 @@ run('care', async (t) => {
   assert(Math.abs(4 * big.t[1] + 4 * big.t[2] + 9 * big.t[3] - big.t[0]) < 20, 'macros still add up');
 
   // A vegetarian meal short on protein gets Greek yogurt; a vegan one soy milk.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.open(); await page.evaluate(() => { S.prep = Object.assign(S.prep || {}, { diet526: 'vegetarian' }); save(); });
   await t.user({ sex: 'female', age: '28', weight: '165', goal: 'cut', goal518: { dir: 'cut', weeks: 16 } });
   const veg = await page.evaluate(() => {
@@ -43,7 +43,7 @@ run('care', async (t) => {
   assert(Math.min(...veg.pct) >= 75, 'vegetarian protein days ' + veg.pct);
 
   // Pregnancy follow-up: breastfeeding adds calories and protein, and Workout says to get an OK first.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user({ sex: 'female', age: '34', weight: '170', goal: 'cut', goal518: { dir: 'cut', weeks: 16 }, health680: ['preg'], care686: { preg: 'bf' } });
   const bf = await page.evaluate(() => { const a = targets(); const c = S.care686; S.care686 = { preg: 'post' }; const b = targets(); S.care686 = c; return { a, b, care: c }; });
   assert.strictEqual(bf.care.preg, 'bf', 'setup answer kept');
@@ -64,7 +64,7 @@ run('care', async (t) => {
   assert(/glucose tablets/.test(await t.text()), 'workout reminder about lows');
 
   // No dish 7 times: a narrow vegan, Japanese/Thai/Vietnamese week repeats nothing more than 4 times.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.open(); await page.evaluate(() => { S.prep = Object.assign(S.prep || {}, { vegan: true, diet526: 'vegan', likes: { Cuisines: ['Japanese', 'Thai', 'Vietnamese'] } }); save(); });
   await t.user({ sex: 'female', age: '24', weight: '140' });
   const most = await page.evaluate(() => { const c = {}; plannerPeriod(today(), 'Week').forEach((d) => ['Breakfast', 'Lunch', 'Snack', 'Dinner'].forEach((s) => { const x = planned(d, s); if (x) c[x.r[1]] = (c[x.r[1]] || 0) + 1; })); return Math.max(...Object.values(c)); });

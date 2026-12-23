@@ -88,7 +88,7 @@ run('portions', async (t) => {
   assert(!diet.glutenFree.includes('bread'), 'no toast sides when gluten-free');
 
   // A small plan: oversized fixed portions shrink, so days no longer run far over.
-  await page.evaluate(() => localStorage.clear());
+  await t.reset();
   await t.user(SMALL);
   f = await page.evaluate(fortnight);
   assert(Math.max(...f.pct) <= 110 && Math.min(...f.pct) >= 92, 'small plan days within 92–110%: ' + f.pct);
