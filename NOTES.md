@@ -26,7 +26,7 @@ Current version: **7.21.0**.
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (94 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (95 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` fails now and then: on a small plan about 1 day in 20 lands at 111–122% of the calorie target with some coaches (14 of 294 days, the same in 7.16.0 and 7.18.0). Not fixed yet.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
@@ -72,6 +72,7 @@ See `tests/README.md`. In short:
 ## Groceries
 
 - `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
+- Produce amounts (7.21.0): one meal has at most 2 potatoes, 2 carrots or 1 banana unless the recipe itself uses more (`CAP` in `portions.js`), and `weeklimit.js` swaps a dish when a week would pass 12 potatoes, 12 carrots or 8 bananas. Own picks, treats and the Strict style are left alone; when nothing fits, the meal stays. Measured over 32 weeks: the most in a week went from 22 potatoes, 22 carrots and 21 bananas to 12, 9 and 10; calories 99.2% to 98.4% of target, protein 113.7% to 112.8%.
 - `bags.js` (7.21.0, loaded last): potatoes, onions and carrots are listed and priced by the bag or loose, whichever costs less. Statistics Canada's figures for these are bag prices; the loose prices are in the file. A saved price for a bag wins.
 - A ticked food keeps its tick while what was bought covers the shop, even if the same food is needed on days before it (7.20.0, `shoppingBag` in `basket.js`).
 - Opens on the period the person shops for (`S.cycle582`). That moves only Planner's own date, which goes back to today on leaving.
