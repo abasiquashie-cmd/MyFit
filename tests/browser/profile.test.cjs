@@ -18,7 +18,7 @@ run('profile', async (t) => {
 
   await t.user({ wake5924: '06:00', bed5924: '22:30', time: '17:30' });
   const r = await page.evaluate(() => rhythm());
-  assert.deepStrictEqual([r.wake, r.bed, r.starts[0], r.starts[2], r.starts[4]], ['06:00', '22:30', '06:30', '11:00', '19:30'], 'meals built from the day');
+  assert.deepStrictEqual([r.wake, r.bed, r.starts[0], r.starts[2], r.starts[4]], ['06:00', '22:30', '06:30', '12:00', '19:30'], 'meals built from the day');
 
   await t.tab('Profile');
   await page.evaluate(() => profileEdit597());

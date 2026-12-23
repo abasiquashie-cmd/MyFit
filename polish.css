@@ -54,3 +54,10 @@ body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
 .meal517 summary .side5930 { display: block; white-space: normal; }
 /* 5.93.7 barcode listing that doesn't add up */
 .warn5937 { color: #ffd28a; font-size: .85rem; margin: .4rem 0; }
+
+/* 7.24.0 meal times the person picks (setup and My day) */
+.grid7240 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.grid7240 label { margin: 0; font-size: 14px; min-width: 0; }
+.grid7240 input { width: 100%; min-width: 0; padding-left: 8px; padding-right: 4px; }
+.meals7240 { margin: 16px 0; }
+.meals7240 small { display: block; color: #a6b9ad; }

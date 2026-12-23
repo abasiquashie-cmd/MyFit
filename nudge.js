@@ -23,7 +23,8 @@
     var o = [], m = safe(function () { return adapt780.skipped(); }, null), l = safe(function () { return growth770.offer(); }, null), t = safe(function () { return myday5924.suggestion(); }, null);
     if (m) o.push({ key: 'missed:' + m.from, coach: 'ad780skip', title: DAY[m.from] + 's keep getting missed', text: 'That workout was missed in ' + m.miss + ' of the last ' + m.weeks + ' weeks. Let\u2019s make the plan fit your week.' });
     if (l) o.push({ key: 'level:' + l.to, coach: 'gr770', title: 'You\u2019ve earned a new level', text: 'Your training shows you\u2019re ready for a step up.' });
-    if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
+    if (window.myday5924 && myday5924.fitNow && myday5924.fitNow()) o.push({ key: 'time:fit', node: 'learn5924' });
+    else if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
     return o;
   }
   /* Longest unseen first, so one that is ignored can't keep the others from showing. */
