@@ -159,11 +159,15 @@
   }
   function card() {
     var it = foodLearn711.items(); if (!it.length) return ''; // the public list, so later layers can add to it
-    return '<section class="rd-card fl711" id="fl711"><p class="rd-eyebrow">' + E(coachFirst()) + ' noticed</p>' + it.map(function (x) {
+    // 7.14.0 one at a time: a question first, then a change that can be undone, then the rest behind a tap
+    var rank = function (x) { return x.offer ? 0 : x.btn ? 1 : 2; };
+    var h = it.slice().sort(function (p, q) { return rank(p) - rank(q); }).map(function (x) {
       var b = x.offer ? '<div class="fl711-btns"><button class="rd-primary" onclick="foodLearn711.quick(\'' + x.offer.slot + '\', true)">Plan quick ' + ord(x.offer.slot) + 's</button><button class="rd-secondary" onclick="foodLearn711.quick(\'' + x.offer.slot + '\', false)">Keep ' + ord(x.offer.slot) + ' as it is</button></div>'
         : x.btn ? ' <button class="rd-link" onclick="' + x.btn[1] + '">' + x.btn[0] + '</button>' : '';
       return '<p>' + E(x.t) + b + '</p>';
-    }).join('') + '</section>';
+    });
+    return '<section class="rd-card fl711" id="fl711"><p class="rd-eyebrow">' + E(coachFirst()) + ' noticed</p>' + h[0] +
+      (h.length > 1 ? '<details class="fl711-more"><summary>' + (h.length - 1) + ' more</summary>' + h.slice(1).join('') + '</details>' : '') + '</section>';
   }
   function place() {
     if (typeof tab === 'undefined' || tab !== 'Food') return;

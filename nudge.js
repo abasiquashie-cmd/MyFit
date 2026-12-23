@@ -1,0 +1,133 @@
+/* MyFit 7.14.0 - One nudge at a time.
+   Today has a single place for prompts, above the workout card. What shows there, in order:
+     1. time-sensitive: move meat to the fridge tonight, then a meal or workout check-in;
+     2. one suggestion a day: a training day that keeps getting missed, a level-up, a meal-time change.
+   Once the day's suggestion is answered or put off, the next one waits until tomorrow. "Not now" rests a
+   suggestion for a week; it stays on the Coach tab, which also shows one at a time.
+   While a card is up, the coach button in the header doesn't pulse as well.
+   The doctor warning, the shift line and the update banner are not nudges and always show. */
+(function () {
+  'use strict';
+  if (window.nudge714) return;
+  var safe = function (f, d) { try { return f(); } catch (e) { return d; } };
+  var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var DAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var REST = 7; // days a suggestion rests after "Not now"
+  function store() { var n = S.nudge714 = S.nudge714 || {}; n.snooze = n.snooze || {}; return n; }
+  function plus(k, n) { var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return dateKey(d); }
+  function dateKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function resting(key) { var u = store().snooze[key]; return !!u && u > today(); }
+
+  /* ---------- suggestions, most useful first ---------- */
+  function suggestions() {
+    var o = [], m = safe(function () { return adapt780.skipped(); }, null), l = safe(function () { return growth770.offer(); }, null), t = safe(function () { return myday5924.suggestion(); }, null);
+    if (m) o.push({ key: 'missed:' + m.from, coach: 'ad780skip', title: DAY[m.from] + 's keep getting missed', text: 'That workout was missed in ' + m.miss + ' of the last ' + m.weeks + ' weeks. Let\u2019s make the plan fit your week.' });
+    if (l) o.push({ key: 'level:' + l.to, coach: 'gr770', title: 'You\u2019ve earned a new level', text: 'Your training shows you\u2019re ready for a step up.' });
+    if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
+    return o;
+  }
+  /* The one suggestion for today, or null. */
+  function pick() {
+    var all = suggestions(), sh = store().shown;
+    if (sh && sh.date === today()) return all.filter(function (x) { return x.key === sh.key && !resting(x.key); })[0] || null;
+    return all.filter(function (x) { return !resting(x.key); })[0] || null;
+  }
+  function mark(key) {
+    var n = store(); if (n.shown && n.shown.date === today() && n.shown.key === key) return;
+    n.shown = { date: today(), key: key }; safe(function () { save(); });
+  }
+  function later(key) {
+    var n = store(), t = today(), urgent = /^thaw/.test(key);
+    Object.keys(n.snooze).forEach(function (k) { if (n.snooze[k] <= t) delete n.snooze[k]; });
+    n.snooze[key] = plus(t, urgent ? 1 : REST);
+    if (!n.shown || n.shown.date !== t) n.shown = { date: t, key: key };
+    save(); render();
+  }
+  function options(id) {
+    tab = 'Coach'; render();
+    var c = document.getElementById(id); if (c) c.scrollIntoView({ block: 'center' });
+  }
+
+  /* A check-in that has been answered by logging the meal or workout goes away by itself. */
+  var seen = null;
+  function checkinOpen() {
+    var c = typeof openCheckin514 !== 'undefined' ? openCheckin514 : null;
+    if (!c) { seen = null; return false; }
+    var meals = safe(function () { return (S.meals[today()] || []).filter(function (x) { return !x.drink5326; }).length; }, 0), id = today() + c.key + safe(function () { return activeProfileId; }, '');
+    if (!seen || seen.id !== id) seen = { id: id, meals: meals };
+    if (c.kind === 'meal-check-in' ? meals > seen.meals : safe(function () { return workDone522(today()); }, false)) { openCheckin514 = null; seen = null; return false; }
+    return true;
+  }
+
+  /* ---------- drawing ---------- */
+  function adopt(node, eyebrow, key) {
+    node.classList.add('rd-card', 'nd714');
+    if (eyebrow && !node.querySelector('.rd-eyebrow')) node.insertAdjacentHTML('afterbegin', '<small class="rd-eyebrow">' + E(eyebrow) + '</small>');
+    if (key) node.insertAdjacentHTML('beforeend', '<button class="rd-secondary" onclick="nudge714.later(\'' + E(key) + '\')">Not now</button>');
+    return node;
+  }
+  function own(x) {
+    var s = document.createElement('section'); s.className = 'rd-card nd714'; s.setAttribute('data-key', x.key);
+    s.innerHTML = '<small class="rd-eyebrow">From your coach</small><h3>' + E(x.title) + '</h3><p>' + E(x.text) + '</p>' +
+      '<div class="rd-actions"><button class="rd-primary" onclick="nudge714.options(\'' + x.coach + '\')">See options</button>' +
+      '<button class="rd-secondary" onclick="nudge714.later(\'' + E(x.key) + '\')">Not now</button></div>';
+    return s;
+  }
+  function homeCard(app) {
+    var th = app.querySelector(':scope > .th582'), thaw = 'thaw:' + today();
+    if (th && !resting(thaw)) return adopt(th, 'Tonight', thaw);
+    var open = checkinOpen(), ci = app.querySelector(':scope > .checkin514');
+    if (open && ci) {
+      // The old Reschedule button opened a panel that is folded away in this layout.
+      var rs = ci.querySelector('[onclick*="reschedule"]'); if (rs) rs.setAttribute('onclick', 'closeCheckin514();openWorkoutSchedule()');
+      return adopt(ci, 'Check-in');
+    }
+    if (safe(function () { return coachLevel630.level(); }, '') === 'own' || app.querySelector('.hc680-warn')) return null;
+    var x = pick(); if (!x) return null;
+    var n = x.node ? document.getElementById(x.node) : null;
+    if (x.node && !n) return null;
+    mark(x.key);
+    return n ? adopt(n) : own(x);
+  }
+  function home(app) {
+    var box = app.querySelector(':scope > .rd-home'), wo = box && box.querySelector('.rd-today-wo');
+    if (!wo || box.querySelector('.nd714')) return;
+    var c = homeCard(app); if (c) box.insertBefore(c, wo);
+  }
+  function coach(app) {
+    var cards = suggestions().filter(function (x) { return x.coach && document.getElementById(x.coach); }); if (!cards.length) return;
+    var sh = store().shown, now = sh && sh.date === today() ? sh.key : '';
+    var keep = cards.filter(function (x) { return x.key === now; })[0] || cards.filter(function (x) { return !resting(x.key); })[0] || cards[0];
+    // today's suggestion was answered: the next one waits until tomorrow
+    if (now && keep.key !== now && !suggestions().some(function (x) { return x.key === now; }) && /^(missed|level)/.test(now)) keep = null;
+    cards.forEach(function (x) { if (x !== keep) document.getElementById(x.coach).remove(); });
+    if (keep && !now) mark(keep.key);
+  }
+  function place() {
+    var app = document.getElementById('app'); if (!app || typeof tab === 'undefined') return;
+    if (tab === 'Home') safe(function () { home(app); });
+    if (tab === 'Coach') safe(function () { coach(app); });
+    safe(function () { updateFab522(); });
+  }
+
+  /* No pulsing coach button on top of a card that is already asking something. */
+  if (typeof updateFab522 === 'function') {
+    var f0 = updateFab522;
+    window.updateFab522 = updateFab522 = function () {
+      var x = f0.apply(this, arguments);
+      if (document.querySelector('#app .nd714, #app #gr770, #app #ad780skip, #app #fl711 .rd-primary')) {
+        var b = document.getElementById('ask517'), h = document.getElementById('hint522');
+        if (b) { b.classList.remove('nudge522'); var d = b.querySelector('.dot522'); if (d) d.remove(); }
+        if (h) h.remove();
+      }
+      return x;
+    };
+  }
+  var r0 = render;
+  window.render = render = function () { var x = r0.apply(this, arguments); safe(place); return x; };
+
+  document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid #3f8f4e;color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
+    '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .fl711-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
+  window.nudge714 = { pick: pick, suggestions: suggestions, later: later, options: options, place: place };
+  safe(place);
+})();

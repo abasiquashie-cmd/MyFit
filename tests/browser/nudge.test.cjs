@@ -1,0 +1,86 @@
+// 7.14.0 One nudge at a time: a single prompt on Today, one suggestion a day, urgent things first.
+const { run } = require('./helpers.cjs');
+const U = { name: 'Dana', sex: 'female', age: '38', height: '170', weight: '170', days: 4, time: '10:00', equipment: 'gym', level680: 'beginner', goal: 'cut', goal518: { dir: 'cut', weeks: 16 }, otherTargets: [] };
+/* 14 weeks of training with the last lifting day missed for 4 weeks, and lunch eaten at 3:15 PM instead of noon. */
+function seed() {
+  S.setDetails = {}; S.work = {}; S.meals = {}; S.nudge714 = undefined; S.adapt780 = undefined; S.growth770 = undefined; S.mealLearn5924 = undefined;
+  const key = (d) => d.toISOString().slice(0, 10), lift = schedule().map((k, i) => /^(push|pull|lower|upper|full|posterior)$/.test(k) ? i : -1).filter((i) => i >= 0);
+  for (let w = 14; w >= 1; w--) for (const i of lift) {
+    if (w <= 4 && i === lift[lift.length - 1]) continue;
+    const d = new Date('2026-12-21T12:00:00'); d.setDate(d.getDate() - 7 * w + i);
+    for (const n of ['Barbell back squat', 'Barbell bench press']) S.setDetails[key(d) + '|' + n] = [1, 2, 3].map(() => ({ load: 95 + (14 - w) * 5, reps: 8, effort: 7 }));
+  }
+  for (let i = 1; i <= 10; i++) {
+    const d = new Date('2026-12-22T12:00:00'); d.setDate(d.getDate() - i); const k = key(d);
+    S.meals[k] = [[2, '15:15:00', 'Lunch'], [4, '19:30:00', 'Dinner']].map(([s, h, n]) => ({ type: n, time: new Date(k + 'T' + h).toISOString(), rhythmSlot: s, name: n, items: [{ name: 'Rice bowl', g: 300, n: [900, 30, 100, 30] }] }));
+  }
+  save();
+}
+
+run('nudge', async (t) => {
+  const { page, assert } = t, cards = page.locator('#app .nd714');
+  const home = async () => { await t.tab('Home'); return (await cards.count()) ? cards.first().innerText() : ''; };
+  const dot = () => page.locator('#ask517 .dot522').count();
+  await t.at('2026-12-22T13:30:00');
+  await t.user(U);
+  await page.evaluate(() => { dueCheckin514 = () => null; }); // the app's own timer would open a check-in mid-test
+  await page.evaluate(seed);
+  assert.deepStrictEqual(await page.evaluate(() => nudge714.suggestions().map((x) => x.key.split(':')[0])), ['missed', 'level', 'time'], 'three things to suggest');
+
+  // Today: one readable card, and the coach button doesn't pulse as well (it does on other tabs)
+  assert(/keep getting missed/.test(await home()), await home());
+  assert.strictEqual(await cards.count(), 1, 'one card');
+  assert(await cards.first().isVisible(), 'and it can be seen');
+  assert.strictEqual(await dot(), 0, 'no dot next to the card');
+  await t.tab('Planner');
+  assert.strictEqual(await dot(), 1, 'dot still shows where there is no card');
+
+  // See options goes to that card on Coach, the only one there
+  await t.tab('Home');
+  await cards.locator('button', { hasText: 'See options' }).click(); await page.waitForTimeout(250);
+  assert.deepStrictEqual(await page.evaluate(() => [!!document.getElementById('ad780skip'), !!document.getElementById('gr770')]), [true, false], 'one coach card');
+
+  // Not now: nothing else today, still on Coach, a different suggestion tomorrow
+  await t.tab('Home');
+  await cards.locator('button', { hasText: 'Not now' }).click(); await page.waitForTimeout(250);
+  assert.strictEqual(await home(), '', 'quiet for the rest of the day');
+  await t.tab('Coach');
+  assert(await page.locator('#ad780skip').isVisible(), 'kept on Coach');
+  await t.at('2026-12-23T09:00:00');
+  assert(/earned a new level/.test(await home()), 'next one the day after');
+  await page.evaluate(() => growth770.decline('some')); await page.waitForTimeout(250);
+  assert.strictEqual(await home(), '', 'answered: done for the day');
+  await t.tab('Coach');
+  assert.strictEqual(await page.locator('#gr770, #ad780skip').count(), 0, 'and Coach waits too');
+  await t.at('2026-12-24T09:00:00');
+  assert(/usually have lunch around 3:15 PM/.test(await home()) && await cards.first().isVisible(), 'meal time suggestion is visible');
+  await t.at('2026-12-30T09:00:00');
+  assert(await page.evaluate(() => nudge714.suggestions().some((x) => x.key.startsWith('missed')) ? nudge714.pick().key.startsWith('missed') : true), 'back after a week');
+
+  // Urgent things come before suggestions
+  await t.at('2026-12-22T13:30:00');
+  await page.evaluate(seed);
+  await page.evaluate(() => { openCheckin514 = { key: 'meal2', kind: 'meal-check-in' }; });
+  assert(/Log meal/.test(await home()) && await cards.count() === 1 && await cards.first().isVisible(), 'check-in first');
+  await page.evaluate(() => { S.meals[today()] = [{ type: 'Lunch', time: new Date().toISOString(), rhythmSlot: 2, name: 'Lunch', items: [] }]; save(); });
+  assert(/keep getting missed/.test(await home()), 'logging the meal answers the check-in');
+
+  // A freezer reminder comes first of all, and "Not now" clears it for today
+  await page.evaluate(() => { document.getElementById('app').querySelector('.rd-home').remove(); document.getElementById('app').insertAdjacentHTML('afterbegin', '<section class="th582"><p>Move the chicken</p></section>'); redesign596.apply(); nudge714.place(); });
+  assert(/Move the chicken/.test(await cards.first().innerText()) && await cards.count() === 1, 'freezer reminder first');
+  await cards.locator('button', { hasText: 'Not now' }).click(); await page.waitForTimeout(250);
+  assert(await page.evaluate(() => S.nudge714.snooze['thaw:' + today()] === '2026-12-23'), 'rests until tomorrow');
+
+  // On my own: no suggestions on Today
+  await page.evaluate(() => { S.coachLevel630 = 'own'; save(); });
+  assert.strictEqual(await home(), '', 'on my own is quiet');
+  await page.evaluate(() => { S.coachLevel630 = 'full'; save(); });
+
+  // Food: one thing the coach noticed, the rest behind a tap
+  await page.evaluate(() => { foodLearn711.items = () => [{ t: 'A fact.' }, { t: 'A change.', btn: ['Undo', ''] }, { offer: { slot: 'Breakfast', n: 5 }, t: 'A question?' }]; });
+  await t.tab('Food');
+  const fl = page.locator('#fl711');
+  assert(/A question\?/.test(await fl.innerText()) && /2 more/.test(await fl.innerText()) && !/A fact|A change/.test(await fl.innerText()), await fl.innerText());
+  await fl.locator('summary').click();
+  assert(/A fact/.test(await fl.innerText()), 'the rest opens');
+});

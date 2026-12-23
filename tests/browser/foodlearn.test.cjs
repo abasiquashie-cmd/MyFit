@@ -49,14 +49,14 @@ run('foodlearn', async (t) => {
     save(); tab = 'Food'; foodPage = 'Today'; render();
   });
   await page.waitForTimeout(300);
-  const cardTxt = await page.evaluate(() => (document.getElementById('fl711') || {}).innerText || '');
+  const cardTxt = await page.evaluate(() => { const c = document.getElementById('fl711'); if (!c) return ''; const d = c.querySelector('details'); if (d) d.open = true; return c.innerText; });
   assert(/You skipped breakfast on 5 of the last 7 days/.test(cardTxt), cardTxt);
   assert(/averaged about 2,700 kcal, against a plan of/.test(cardTxt), 'calorie note: ' + cardTxt);
   assert(new RegExp('Not planning ' + no.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(cardTxt) && /is back on the plan/.test(cardTxt), cardTxt);
   await page.click('#fl711 .rd-primary'); await page.waitForTimeout(300);
   const long = await page.evaluate(() => ['2026-12-23', '2026-12-24', '2026-12-26', '2026-12-29'].map(d => planned(d, 'Breakfast')).filter(x => x.r[2].length > 5 && !(S.manualPlan || {})[x.d]).map(x => x.r[1]));
   assert(long.length <= 1, 'quick breakfasts: ' + long);
-  assert(/Planning quick breakfasts/.test(await page.evaluate(() => document.getElementById('fl711').innerText)), 'quick noted');
+  assert(/Planning quick breakfasts/.test(await page.evaluate(() => { const c = document.getElementById('fl711'), d = c.querySelector('details'); if (d) d.open = true; return c.innerText; })), 'quick noted');
 
   // Bring it back
   await page.evaluate((no) => foodLearn711.back(no), no); await page.waitForTimeout(200);

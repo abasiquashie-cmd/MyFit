@@ -318,7 +318,7 @@
       if (!shoppingSlotNeeded(tm, m)) return;
       var p = planned(tm, m); if (!p) return;
       Object.keys(shoppingRecipeParts(p.r, m)).forEach(function (n) {
-        if (rawMeat(n) && !(S.thaw582 && S.thaw582[tm + '|' + n])) items.push({ n: n, m: m, r: p.r[1] });
+        if (rawMeat(n) && !items.some(function (x) { return x.n === n; }) && !(S.thaw582 && S.thaw582[tm + '|' + n])) items.push({ n: n, m: m, r: p.r[1] });
       });
     });
     if (!items.length) return '';
