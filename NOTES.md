@@ -1,0 +1,58 @@
+# MyFit: notes for picking up the work
+
+Read this first in a new session. It covers how the app is built, how to change it safely, and what is still open.
+
+## How it's built
+
+- **No build step.** GitHub Pages serves the repo's `main` branch as is. Editing a file and merging to `main` is the release.
+- **Plain JavaScript in layers.** `index.html` loads about 90 scripts in order. `app.js` is the original app. Each later file adds or changes behaviour by wrapping a global function, e.g.:
+  ```js
+  var r0 = render;
+  window.render = render = function () { var x = r0.apply(this, arguments); /* add things */ return x; };
+  ```
+  The file loaded last runs outermost. Order matters: add new layers at the end of `index.html`.
+- **The redesigned tabs** (`redesign.js`, `redesign.css`) draw over the original screens. The originals stay in the page, hidden, because many buttons in the new layout press the old ones. Code that searches the page should skip elements with class `rd` (see the 7.12.1 fix in `features.js`).
+- **Data** lives in `localStorage` under `myfit-` keys, in the global `S`; `save()` writes it.
+
+## Releasing a change
+
+Do all three every time, or phones keep the old file:
+1. Bump the file's `?v=` number in **both** `index.html` and `sw.js` (the offline cache list).
+2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
+3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
+
+Current version: **7.13.0**.
+
+## Tests
+
+See `tests/README.md`. In short:
+- `node tests/run.cjs`: everything (86 tests, about 12–14 minutes). Run it in the background.
+- `node tests/browser/<name>.test.cjs`: one browser test.
+- To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
+- When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
+- Delete `tests/browser/failed-*.png` before committing.
+
+## Coaches and food (the newest work)
+
+- Seven coach styles, from `coachMethod730.style()`: 0 Beast, 1 Drill Sergeant, 2 Athlete, 3 Scientist, 4 Personal Trainer, 5 Cheerleader, 6 Zen.
+- **Workouts:**
+  - `coachmethod.js`: each coach's training method.
+  - `coachmoves.js`: each coach's exercises.
+  - `coachplan.js`: the "Read your plan" page.
+  - `growth.js` and `adapt.js`: the plan adapts as the person logs.
+- **Food:**
+  - `coachfood.js`: the coach's approach, explained.
+  - `foodhabits.js`: coach habits and swaps in the meal plan.
+  - `foodlearn.js`: learns from logged swaps and skips.
+  - `foodtrend.js`: calories follow the weight trend, plus protein tracking.
+- Meal plan order, innermost first: the planner, then `variety.js` (each dish a week apart, about twice a month), then `weekfit.js` (budget and cuisines), then the coach layers above.
+
+## Still open
+
+- **MyFit Pro server:**
+  - The trainer dashboard (`pro/`) talks to a Cloudflare Worker, `myfit-pro`, whose code isn't in the repo yet. The owner plans to add it as `pro/worker.js`.
+  - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
+- **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
+- **French**, later. Canada is the focus.
+- **Tour audio:** two recorded tour lines still say "Dashboard".
+- **Simplifying pass:** a redesigned food logging page, quick swap on Today, and one nudge at a time.
