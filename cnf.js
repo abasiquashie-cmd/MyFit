@@ -48,7 +48,7 @@
     'ice cream,vanilla ice cream|4163|70', 'chocolate ice cream|4288|70', 'strawberry ice cream|4289|70', 'frozen yogurt,frozen yogourt|164|90', 'eggnog|55|260', 'whipped cream|6639|15',
     'chocolate milk|70|264', 'skim milk|114|259', 'myfitonemilk|63|258', 'myfittwomilk,partly skimmed milk|61|258', 'myfitwholemilk,whole milk,homogenized milk,homo milk|113|258', 'myfithalfcream|150|15', 'buttermilk|124|259', 'kefir|6291|175',
     'veal|3508|75', 'ground veal|3562|75', 'pork rib,back rib,baby back rib|1894|100', 'duck|665|75', 'goose|672|75', 'rabbit|3593|75', 'bison|3572|75', 'ground bison,bison burger|5716|75', 'venison,deer,deer meat|3580|75', 'ground venison|5729|75',
-    'moose,moose meat|3588|75', 'elk,elk meat|3582|75', 'caribou|3578|75', 'liver,beef liver|2657|75', 'corned beef|2790|75', 'pastrami|2792|55', 'salami|1200|30', 'pepperoni|7164|30', 'bologna|7287|30',
+    'moose,moose meat|3588|75', 'elk,elk meat|3582|75', 'caribou|3578|75', 'liver,beef liver|2657|75', 'corned beef|2791|75', 'pastrami|2792|55', 'salami|1200|30', 'pepperoni|7164|30', 'bologna|7287|30',
     'chicken drumstick,drumstick|845|52', 'tilapia|5967|75', 'halibut|3012|75', 'haddock|3199|75', 'sole,flounder|3007|75', 'trout,rainbow trout|3187|75', 'arctic char|5838|75', 'mackerel|3022|75', 'herring|3015|75', 'pickled herring|3016|45',
     'pickerel,walleye|3151|75', 'perch|3035|75', 'pike|3037|75', 'whitefish|3169|75', 'anchovy|2985|20|4', 'crab|3097|75', 'lobster|3210|75', 'scallop|3213|75|15', 'mussel|3116|75|8', 'clam|3111|75|10', 'oyster|3120|75|15', 'raw oyster|3118|75|15', 'octopus|3176|75', 'calamari,fried calamari|3126|75', 'fish stick|3006|28',
     'croissant|3882|57', 'muffin,blueberry muffin|3916|113', 'chocolate chip muffin|6632|113', 'carrot muffin|6631|113', 'cream of wheat|1400|240', 'rice cake|4124|9', 'popcorn,air popped popcorn|4110|16', 'potato chip,chip,crisp|4407|50|2', 'tortilla chip|4127|50|2.5', 'pretzel|4394|50|3',
@@ -151,6 +151,8 @@
     }
     draft.forEach(function (x) {
       if (x.g > 0) x.g = Math.round(x.g * 10) / 10;
+      var own = window.foodValues720 && foodValues720[x.name]; // MyFit's own food with Health Canada values
+      if (own && Math.abs(x.k - own[1]) < 0.01 && /^(Generic estimate|Prepared food estimate)/.test(x.source || '')) { x.source = 'Health Canada CNF'; added.fix = 1; }
       if (/USDA/.test(x.source || '') && /typical estimate/.test(x.name)) { x.source = 'Whole-dish estimate · typical recipe'; added.fix = 1; }
       if (/USDA/.test(x.source || '') && /Canadian Nutrient File/.test(x.name)) { x.source = 'Whole-dish estimate · Health Canada CNF'; added.fix = 1; }
     });

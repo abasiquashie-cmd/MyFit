@@ -193,8 +193,11 @@
           var x = safe(function () { return p0(d, slot); }, null), k = d + '|' + slot;
           if (!x || !x.r || own(d, slot, x)) { final[k] = x; return; }
           var wd = dow(d) >= 2 && dow(d) <= 5, y = x;
+          /* 7.20.0 Meal prep: a batch is one dish, so the coach's swap for its first day goes for the whole batch */
+          var lead = safe(function () { return mealstyle620.follower(d, slot) && final[mealstyle620.lead(d) + '|' + slot]; }, null);
           if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast']) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat', base: x.i }; }
           else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, true)) y = { r: dn.r, i: dn.i, habit: 'leftovers', base: x.i }; }
+          else if (lead && lead.r && (lead.habit ? lead.base : lead.i) === x.i) { if (lead.habit) y = { r: lead.r, i: lead.i, habit: lead.habit, base: x.i }; }
           else if (!ok(s, x.r, d, slot) || (d >= T0() && (again(x.r[1], d, slot) || often(x.r[1], d, slot)))) {
             /* a swap, once chosen, stays put while the meal underneath is the same, so meals don't move about between screens */
             var mk = s + '|' + k, m = mem()[mk], c = null;

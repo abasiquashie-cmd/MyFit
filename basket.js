@@ -206,7 +206,8 @@
         Object.keys(bag).forEach(function (n) {
           var left = st[n] ? st[n].g - (before[n] || 0) : 0;
           // 7.18.0 ticked for this shop (bought early): it stays on the list, ticked, so it can be unticked
-          if (left >= bag[n] - 0.5 && ticks[n]) out[n] = ticks[n];
+          // 7.20.0 also when the same food is needed before the shop: what was ticked covers this list
+          if (ticks[n] && st[n] && st[n].g >= bag[n] - 0.5) out[n] = ticks[n];
           else if (left >= bag[n] - 0.5) have[n] = bag[n];
           else out[n] = left > 0 ? bag[n] - left : bag[n];
         });

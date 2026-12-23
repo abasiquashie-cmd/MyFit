@@ -47,6 +47,14 @@ run('groclist', async (t) => {
   assert(await page.evaluate((n) => !!S.kitchen582[n], before[0]), 'added to My kitchen');
   await page.evaluate(() => render()); await page.waitForTimeout(300);
   assert.strictEqual((await names()).at(-1), before[0], 'still last after a redraw');
+  // A food that is also needed before the shop keeps its tick too (7.20.0: apples came back unticked)
+  const early = await page.evaluate(() => {
+    const c = plannerPeriod(day(), 'Cycle'), gap = []; for (let d = new Date(today() + 'T12:00:00'); dateKey(d) < c[0]; d.setDate(d.getDate() + 1)) gap.push(dateKey(d));
+    const keep = [S.kitchen582, S.shoppingChecksByRange]; S.kitchen582 = {}; S.shoppingChecksByRange = {};
+    const b = shoppingBag(gap), a = shoppingBag(c), n = Object.keys(a).filter((x) => b[x]); const bad = n.filter((x) => { const g = shoppingBag(c)[x]; if (!(g > 0)) return false; shopCheck(x, g, true); return Math.abs(shoppingBag(c)[x] - g) > 0.01; });
+    [S.kitchen582, S.shoppingChecksByRange] = keep; save(); return { n: n.length, bad };
+  });
+  assert(early.n > 0 && !early.bad.length, 'ticks hold: ' + JSON.stringify(early));
   assert(await a.locator('.item517 input').last().isChecked() && await a.locator('.item517').count() === before.length, 'bought early, still listed and ticked');
   await a.locator('.item517 input').last().click(); await page.waitForTimeout(1300);
   assert.deepStrictEqual(await names(), before, 'unticking puts it back');
