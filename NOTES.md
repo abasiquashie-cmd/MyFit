@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.13.0**.
+Current version: **7.15.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (86 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (88 tests, about 12–14 minutes). Run it in the background.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -47,6 +47,13 @@ See `tests/README.md`. In short:
   - `foodtrend.js`: calories follow the weight trend, plus protein tracking.
 - Meal plan order, innermost first: the planner, then `variety.js` (each dish a week apart, about twice a month), then `weekfit.js` (budget and cuisines), then the coach layers above.
 
+## Prompts and nudges
+
+- `nudge.js` (loaded last) decides what asks for attention. Today has one slot above the workout card: freezer reminder, then meal or workout check-in, then **one suggestion a day** (missed training day, level-up, meal time). Coach opens one suggestion and keeps the others a tap away. Suggestions take turns.
+- Add a new prompt to `suggestions()` in `nudge.js`; don't draw another card. Anything put straight into `#app` on Today is hidden by the redesign, so it won't be seen.
+- **Simplifying must not remove anything.** When something is folded away, keep it reachable, and compare the buttons on every tab with `main` before releasing.
+- State is in `S.nudge714`: what was shown today, and what is resting after "Not now" (7 days).
+
 ## Still open
 
 - **MyFit Pro server:**
@@ -55,4 +62,4 @@ See `tests/README.md`. In short:
 - **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
 - **French**, later. Canada is the focus.
 - **Tour audio:** two recorded tour lines still say "Dashboard".
-- **Simplifying pass:** a redesigned food logging page, quick swap on Today, and one nudge at a time.
+- **Simplifying pass:** a redesigned food logging page, and more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`.)

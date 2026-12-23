@@ -132,18 +132,14 @@
   }
   function decline(to) { G().declined[to] = todayK(); safe(function () { save(); }); safe(function () { render(); }); }
 
-  /* the card goes on the Coach tab; Today gets a one-line pointer */
+  /* the card goes on the Coach tab; nudge.js points to it from Today */
   function place() {
     var e = offer(), app = document.getElementById('app'); if (!app) return;
-    var old = document.getElementById('gr770'), tip = document.getElementById('gr770tip');
-    if (!e) { if (old) old.remove(); if (tip) tip.remove(); return; }
+    var old = document.getElementById('gr770');
+    if (!e) { if (old) old.remove(); return; }
     if (typeof tab !== 'undefined' && tab === 'Coach' && !old) {
       var at = app.querySelector('.rd-cweek') || app.querySelector('.rd-checkin');
       if (at) at.insertAdjacentHTML('beforebegin', cardHTML(e));
-    }
-    if (typeof tab !== 'undefined' && tab === 'Home' && !tip) {
-      var wo = app.querySelector('.rd-today-wo');
-      if (wo) wo.insertAdjacentHTML('beforebegin', '<button class="rd-card gr770-tip" id="gr770tip" onclick="tab=\'Coach\';render()"><b>Your coach has news</b><span>You\u2019ve earned a new level \u203a</span></button>');
     }
   }
   safe(function () { var r0 = render; window.render = render = function () { var x = r0.apply(this, arguments); safe(place); return x; }; });

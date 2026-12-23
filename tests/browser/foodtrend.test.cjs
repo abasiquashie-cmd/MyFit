@@ -24,7 +24,7 @@ run('foodtrend', async (t) => {
   await page.evaluate(() => { render(); render(); }); await page.waitForTimeout(300);
   assert.strictEqual(await page.evaluate(() => S.foodtrend712.adj), -100, 'no second step within 2 weeks');
   await page.evaluate(() => { tab = 'Food'; foodPage = 'Today'; render(); }); await page.waitForTimeout(300);
-  const card = await page.evaluate(() => (document.getElementById('fl711') || {}).innerText || '');
+  const card = await page.evaluate(() => { const c = document.getElementById('fl711'); if (!c) return ''; const d = c.querySelector('details'); if (d) d.open = true; return c.innerText; });
   assert(/Your weigh-ins show you losing about 0\.\d lb a week[\s\S]*Taking 100 kcal a day off/.test(card), card);
   await page.click('#fl711 button:has-text("Undo")'); await page.waitForTimeout(300);
   assert.deepStrictEqual(await page.evaluate(() => targets()), base, 'Undo restores the targets');
@@ -47,7 +47,7 @@ run('foodtrend', async (t) => {
     save(); tab = 'Food'; foodPage = 'Today'; render();
   });
   await page.waitForTimeout(300);
-  const pc = await page.evaluate(() => (document.getElementById('fl711') || {}).innerText || '');
+  const pc = await page.evaluate(() => { const c = document.getElementById('fl711'); if (!c) return ''; const d = c.querySelector('details'); if (d) d.open = true; return c.innerText; });
   assert(/You reached your protein target \(\d+ g\) on 3 of the last 10 logged days\. Easiest fix/.test(pc), pc);
 
   // The Beast doesn't plan tofu for a non-vegetarian; a vegetarian still gets it

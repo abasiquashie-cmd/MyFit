@@ -29,7 +29,7 @@ run('growth', async (t) => {
   const card = await page.evaluate(() => document.getElementById('gr770').innerText);
   assert(/You’re not a recruit anymore/.test(card) && /14 weeks of training/.test(card), card);
   await page.evaluate(() => { tab = 'Home'; render(); }); await page.waitForTimeout(300);
-  assert(await page.evaluate(() => !!document.getElementById('gr770tip')), 'Today pointer');
+  assert(/earned a new level/.test(await page.locator('#app .nd714').innerText()), 'Today pointer');
 
   // keeping the level hides the card for 8 weeks
   await page.evaluate(() => { tab = 'Coach'; render(); }); await page.waitForTimeout(300);
