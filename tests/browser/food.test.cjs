@@ -1,4 +1,4 @@
-// Food search: Enter searches, plain whole foods rank first, logging a result lowers calories left,
+// Food search: typing searches, plain whole foods rank first, logging a result lowers calories left,
 // and the food list is kept on the phone after the first download. Health Canada is answered from a fixture.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,21 +26,20 @@ run('food', async (t) => {
   const before = await left();
 
   await t.tab('Food');
-  await page.locator('button:visible').filter({ hasText: 'Search food' }).first().click();
-  await page.locator('button:visible').filter({ hasText: /^Search food$/ }).last().click();
+  await page.locator('.rd-addfood .rd-primary').click();
   const search = async (q) => {
-    await page.locator('#lookup').fill(q);
-    await page.locator('#lookup').press('Enter');
-    await page.locator('#lookupResults button').first().waitFor({ timeout: 10000 });
-    return page.$$eval('#lookupResults button', (b) => b.map((x) => x.textContent));
+    await page.locator('#mealtext').fill(q);
+    const rows = page.locator('#flRows .fl-list').last().locator('.fl-row b');
+    await page.locator('#flRows .fl-h', { hasText: 'Health Canada foods' }).waitFor({ timeout: 10000 });
+    return rows.allTextContents();
   };
-  assert.strictEqual((await search('banana'))[0], 'Banana, raw', 'Enter searches; plain banana first');
+  assert.strictEqual((await search('banana'))[0], 'Banana, raw', 'typing searches; plain banana first');
   assert(/^Salmon|^Fish, salmon, [a-z]/.test((await search('salmon'))[0]) && !/oil/i.test((await search('salmon'))[0]), 'salmon the fish, not fish oil');
   assert(/^Yogourt/.test((await search('yogurt'))[0]), 'yogurt finds the Canadian spelling');
   assert.strictEqual(listDownloads, 1, 'food list downloaded once and kept');
 
   await search('banana');
-  await page.locator('#lookupResults button', { hasText: 'Banana, raw' }).first().click();
+  await page.locator('[aria-label="Add Banana, raw"]').click();
   await page.waitForFunction(() => /Added 100 g/.test(document.getElementById('lookupResults')?.textContent || ''));
   await page.evaluate(() => logMeal());
   await page.waitForTimeout(300);
@@ -50,8 +49,7 @@ run('food', async (t) => {
   await t.open(); // reload: saved, and the food list comes from the phone, not the network
   assert.strictEqual(before - (await left()), 89, 'still logged after reload');
   await t.tab('Food');
-  await page.locator('button:visible').filter({ hasText: 'Search food' }).first().click();
-  await page.locator('button:visible').filter({ hasText: /^Search food$/ }).last().click();
+  await page.locator('.rd-addfood .rd-primary').click();
   assert.strictEqual((await search('apple'))[0].startsWith('Apple'), true, 'apple the fruit first');
   assert.strictEqual(listDownloads, 1, 'no second download after reload');
 });

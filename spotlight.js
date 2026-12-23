@@ -526,7 +526,7 @@
   const quick=new Set('home cal macros water add filled plan ate swap food snap portion more barcode hungry planner meal recipe steps change groceries aisle item workout start reps log rest finish coach talk manage profile report strength preview myplan backup help return'.split(' '));
   const prompts={
     cal:'Tap Calories',water:'Tap Hydration',add:'Tap +250 ml',ate:'Tap I ate this',
-    snap:'Tap Snap meal',more:'Tap More ways to log',meal:'Tap a meal',recipe:'Tap View recipe',
+    snap:'Tap Snap meal',more:'Tap Add food',meal:'Tap a meal',recipe:'Tap View recipe',
     groceries:'Tap Groceries',aisle:'Open the aisle',item:'Check the item',start:'Tap Start workout',
     log:'Tap Log set',talk:'Tap Talk to your coach',report:'Open Progress report',app:'Tap App',help:'Tap Help & tours'
   };
@@ -582,7 +582,7 @@
       const label=panel.querySelector('.dash-rings button:nth-child(3) small');
       if(label)label.textContent='Example · 2 L';
     }
-    if(key==='portion') return demoCard(find(/snap meal/i)?.closest('section'),'<h3>Review meal</h3><p>Rice · <b id="mt-serving">1 cup</b></p><p>Broccoli · ½ cup</p><button>Adjust portion</button>');
+    if(key==='portion') return demoCard(document.querySelector('#app .rd-addfood'),'<h3>Review meal</h3><p>Rice · <b id="mt-serving">1 cup</b></p><p>Broccoli · ½ cup</p><button>Adjust portion</button>');
     if(key==='talk'){
       const talk=find(/^talk to/i);
       if(talk) return talk;
@@ -609,7 +609,7 @@
   const queries={
     cal:'.dash-rings button:nth-child(1)',training:'.dash-rings button:nth-child(2)',water:'.dash-rings button:nth-child(3)',filled:'.dash-rings button:nth-child(3)',
     macros:'.mt-open',sets:'.mt-open',add:'button[onclick="waterChange(250)"]',
-    snap:/snap meal/i,search:/search food/i,more:/more ways to log/i,barcode:/^barcode/i,gallery:/^gallery/i,label:/nutrition label/i,hungry:/i.m hungry/i,
+    snap:'.rd-addfood [aria-label="Snap meal"]',search:'.rd-addfood .rd-primary',more:'.rd-addfood .rd-primary',barcode:'.rd-addfood [aria-label="Barcode"]',gallery:'.rd-addfood .rd-primary',label:'.rd-addfood .rd-primary',hungry:/i.m hungry/i,
     date:'button[onclick^="selectPlanDate"][aria-pressed="true"]',meal:'.meal517 summary',recipe:/view recipe/i,change:/change recipe/i,mealsettings:/planner settings|^settings/i,mealcoach:/^meals$/i,
     groceries:/^groceries$/i,week:/^this week/i,aisle:'.aisle541 summary',budget:/budget details|budget, variety/i,schedule:/workout schedule/i,
     start:'.wo-start',how:/how to do it/i,exercise:/swap exercise/i,reps:'.wo-pair',log:/log set|save completed set/i,rest:'#entryRest',finish:/finish workout/i,past:/log past workout/i,

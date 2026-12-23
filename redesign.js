@@ -82,21 +82,20 @@
       '<div class="rd-macros">' + [[s[1], 'Protein'], [s[2], 'Carbs'], [s[3], 'Fat'], [fib, 'Fibre']].map(function (m) {
         return '<div><b>' + (m[0] == null ? '–' : fmt(m[0]) + ' g') + '</b><small>' + m[1] + '</small></div>';
       }).join('') + '</div></section>' +
-      '<div class="rd-row-head"><h2 class="rd-h2">Log food</h2><button class="rd-link" onclick="redesign596.moreWays()">More ways ›</button></div>' +
-      '<div class="rd-tiles">' +
-      '<button class="rd-tile" onclick="foodStart(\'camera\')">' + ICON.camera + '<span>Snap meal</span></button>' +
-      '<button class="rd-tile" onclick="foodStart(\'barcode\')">' + ICON.barcode + '<span>Barcode</span></button>' +
-      '<button class="rd-tile" onclick="foodStart(\'search\')">' + ICON.search + '<span>Search foods</span></button></div>' +
-      '<div id="rdWays" class="rd-ways"></div>' +
-      '<div class="rd-row-head"><h2 class="rd-h2">Next meal</h2><button class="rd-link" onclick="nutritionAsk()">I\'m hungry ›</button></div>' +
+      '<div class="rd-addfood"><button class="rd-primary" onclick="foodlog716.open()">+ Add food</button>' +
+      '<button class="rd-tile" aria-label="Snap meal" onclick="foodStart(\'camera\')">' + ICON.camera + '</button>' +
+      '<button class="rd-tile" aria-label="Barcode" onclick="foodStart(\'barcode\')">' + ICON.barcode + '</button></div>' +
+      '<div class="rd-row-head"><h2 class="rd-h2">Next meal</h2></div>' +
       (id ? '<section class="rd-card rd-idea"><div><small class="rd-eyebrow">' + E(id.slot) + (id.time ? ' \u00b7 ' + E(id.time) : '') + '</small><h3>' + E(id.name) + '</h3>' +
-        '<p>' + fmt(id.k) + ' kcal · ' + fmt(id.p) + ' g protein</p><div class="rd-idea-btns"><button class="rd-secondary" onclick="plannedEat(\'' + E(id.slot) + '\')">I ate this</button><button class="rd-link" onclick="redesign596.recipe(' + id.i + ')">View recipe ›</button></div></div>' +
-        (id.photo ? '<img src="' + E(id.photo) + '" alt="" loading="lazy">' : '') + '</section>'
+        '<p>' + fmt(id.k) + ' kcal · ' + fmt(id.p) + ' g protein</p></div>' +
+        (id.photo ? '<img src="' + E(id.photo) + '" alt="" loading="lazy">' : '') +
+        '<div class="rd-idea-btns fl-3"><button class="rd-primary" onclick="plannedEat(\'' + E(id.slot) + '\')">I ate this</button><button class="rd-secondary" onclick="swap630.open(\'' + E(id.slot) + '\')">Swap</button><button class="rd-secondary" onclick="redesign596.recipe(' + id.i + ')">Recipe</button></div></section>'
         : '<section class="rd-card"><p>No planned meal right now.</p><button class="rd-link" onclick="nutritionAsk(autoMeal(),true)">Quick meal ideas ›</button></section>') +
       '<section class="rd-card rd-log"><h2 class="rd-h2">Logged today</h2>' + safe(function () { return foodRows(day()); }, '') + '</section>' +
       '<section class="rd-card rd-water"><span class="rd-ico">' + ICON.water + '</span><div><b>Water</b><small>' + fmt(w) + ' ml of ' + fmt(wg) + ' ml</small></div>' +
       '<button class="rd-mini" aria-label="Remove 250 ml" onclick="waterChange(-250)">−</button><button class="rd-mini rd-plus" onclick="waterChange(250)">+250 ml</button></section>' +
       '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list">' +
+      '<button onclick="nutritionAsk()"><span>I\'m hungry<small>Ideas for right now</small></span>›</button>' +
       '<button onclick="tab=\'Planner\';render()"><span>Meal planner<small>Plan the week and swap meals</small></span>›</button>' +
       '<button onclick="nutritionAsk(autoMeal(),true)"><span>Quick meal ideas<small>Something that fits what\u2019s left today</small></span>›</button>' +
       '</div></div>';
@@ -113,7 +112,7 @@
   function adoptFood() {
     var box = document.querySelector('#app > .rd-food'), old = document.querySelector('#app > .rd-old');
     if (!box || !old) return;
-    var list = box.querySelector('.rd-more-list'), ways = box.querySelector('#rdWays');
+    var list = box.querySelector('.rd-more-list');
     ['details.sync563', 'details.daily-disclosure'].forEach(function (sel) {
       var d = old.querySelector(sel); if (!d) return;
       d.classList.add('rd-more-details'); list.appendChild(d);
@@ -125,9 +124,8 @@
         if (!sec) return null;
         var d = document.createElement('details'), su = document.createElement('summary'); d.appendChild(su); d.appendChild(sec); return d;
       })();
-      if (nd) { nd.classList.add('rd-more-details', 'rd-nd'); var su0 = nd.querySelector('summary'); if (su0) su0.textContent = 'Nutrition details'; list.insertBefore(nd, list.children[2] || null); }
+      if (nd) { nd.classList.add('rd-more-details', 'rd-nd'); var su0 = nd.querySelector('summary'); if (su0) su0.textContent = 'Nutrition details'; list.insertBefore(nd, list.children[3] || null); }
     }
-    var m = old.querySelector('details.visual-food-methods'); if (m && !ways.firstChild) { m.classList.add('rd-ways-details'); ways.appendChild(m); }
     // keep the order: planner, quick ideas, nutrition details, then the rest
   }
 
@@ -141,11 +139,6 @@
     app.insertBefore(box, app.firstChild);
   }
 
-  function moreWays() {
-    adoptFood();
-    var d = document.querySelector('#rdWays details'); if (!d) return;
-    d.open = !d.open; if (d.open) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
   function recipe(i) { tab = 'Planner'; render(); safe(function () { openRecipeDetail(i); }); }
 
   /* ---------- Workout ---------- */
@@ -592,6 +585,6 @@
     return out;
   };
   window.redesign596 = {
-    allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, moreWays: moreWays, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

@@ -28,12 +28,10 @@ run('lookup', async (t) => {
 
   // 2. Adding it offers Health Canada's serving sizes; "1 slice" sets 36 g.
   await t.tab('Food');
-  await page.locator('button:visible').filter({ hasText: 'Search food' }).first().click();
-  await page.locator('button:visible').filter({ hasText: /^Search food$/ }).last().click();
+  await page.locator('.rd-addfood .rd-primary').click();
   await page.evaluate(() => { draft.length = 0; });
-  await page.locator('#lookup').fill('white bread');
-  await page.locator('#lookup').press('Enter');
-  await page.locator('#lookupResults button', { hasText: 'Bread, white, commercial' }).first().click();
+  await page.locator('#mealtext').fill('white bread');
+  await page.locator('.fl-row', { hasText: 'Bread, white, commercial' }).locator('.fl-add').click();
   await page.locator('[data-serving5937]').first().waitFor({ timeout: 5000 });
   const btn = page.locator('[data-serving5937]').filter({ hasText: '1 slice' });
   assert.strictEqual(await btn.count(), 1, 'serving buttons shown');

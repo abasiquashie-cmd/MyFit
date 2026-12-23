@@ -141,7 +141,7 @@
     save(); var y0 = scrollY; render(); scrollTo(0, y0);
   }
   function undoLine() {
-    var c = document.querySelector('#rdNext .rd-next'); if (!c || !last || c.querySelector('.sw715-undo')) return;
+    var c = document.querySelector('#rdNext .rd-next, #app .rd-idea'); if (!c || !last || c.querySelector('.sw715-undo')) return;
     if (last.day !== today() || last.who !== safe(function () { return activeProfileId; }, '') || safe(function () { return planned(today(), last.slot).i; }, -1) !== last.i) return;
     if ((c.querySelector('h3') || {}).textContent !== recipes[last.i][1]) return;
     c.insertAdjacentHTML('beforeend', '<p class="sw715-undo"><span>Swapped from ' + E(last.was) + '</span><button class="rd-link" onclick="swap630.undo()">Undo</button></p>');

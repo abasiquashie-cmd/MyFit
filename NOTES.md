@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.15.0**.
+Current version: **7.16.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (88 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (89 tests, about 12–14 minutes). Run it in the background.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -47,6 +47,13 @@ See `tests/README.md`. In short:
   - `foodtrend.js`: calories follow the weight trend, plus protein tracking.
 - Meal plan order, innermost first: the planner, then `variety.js` (each dish a week apart, about twice a month), then `weekfit.js` (budget and cuisines), then the coach layers above.
 
+## Adding food
+
+- `foodlog.js` + `foodlog.css` draw one Add food page (`foodPage === 'Log'`) with steps: add, photo, barcode, label, review, done. It **moves** the app's own controls (`#mealtext`, `#lookupResults`, the photo and barcode tools, `#draft`) into the new layout; it doesn't replace them. Parts with no place wait in the hidden `#flStore`.
+- `foodlog716.open()` starts adding. `foodOpen('Log')` with foods already in `draft` opens "Check and log", so recipes and saved meals land on the review.
+- Describing a meal **adds to** `draft` (it used to replace it). `slot58` is the meal being logged, `#date` the day.
+- "Eaten before" comes from `S.meals` for the last 90 days, usual foods for this meal first. Nothing new is stored.
+
 ## Prompts and nudges
 
 - `nudge.js` (loaded last) decides what asks for attention. Today has one slot above the workout card: freezer reminder, then meal or workout check-in, then **one suggestion a day** (missed training day, level-up, meal time). Coach opens one suggestion and keeps the others a tap away. Suggestions take turns.
@@ -61,5 +68,5 @@ See `tests/README.md`. In short:
   - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
 - **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
 - **French**, later. Canada is the focus.
-- **Tour audio:** two recorded tour lines still say "Dashboard".
-- **Simplifying pass:** a redesigned food logging page, and more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`.)
+- **Tour audio:** two recorded tour lines still say "Dashboard", and one says "More ways to log" (now **Add food**).
+- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`.)
