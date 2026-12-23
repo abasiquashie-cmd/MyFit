@@ -1428,8 +1428,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   }
 
   function coachTab() {
-    var row = qa(':scope > div').filter(function (d) { return btn(d, /^Change coach$/) && q('img', d); })[0];
-    var card = qa(':scope > section').filter(function (s) { return q(':scope > h2', s) && /Fictional coach/.test(txt(s)); })[0];
+    var row = qa(':scope > div').filter(function (d) { return !d.classList.contains('rd') && btn(d, /^Change coach$/) && q('img', d); })[0]; // 7.12.1 never the redesigned Coach layout
+    var card = qa(':scope > section').filter(function (s) { return !s.classList.contains('rd') && q(':scope > h2', s) && /Fictional coach/.test(txt(s)); })[0];
     var brief = qa(':scope > section').filter(function (s) { return /^Daily briefing/.test(txt(q(':scope > h3', s))); })[0];
     if ((!brief && !card) || q(':scope > .head538')) return;
     var it = intro();
@@ -1481,7 +1481,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function planner() {
     var seg = q(':scope > .seg517'); if (!seg) return;
     // The coach line shrinks to one short sentence; Change coach lives on Coach and Profile.
-    var row = qa(':scope > div').filter(function (d) { return btn(d, /^Change coach$/) && q('img', d); })[0];
+    var row = qa(':scope > div').filter(function (d) { return !d.classList.contains('rd') && btn(d, /^Change coach$/) && q('img', d); })[0]; // 7.12.1 never the redesigned Coach layout
     if (row) row.remove();
     var cs = qa(':scope > section').filter(function (s) { return q(':scope > .pill', s) && q(':scope > p.muted', s); })[0];
     if (cs) { q(':scope > p.muted', cs).style.display = 'none'; cs.classList.add('one538'); }

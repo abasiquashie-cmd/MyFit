@@ -123,8 +123,15 @@
     }
     var main = slot === 'Lunch' || slot === 'Dinner', styleOk = safe(function () { return weekfit682._t.styleOk; }, null);
     var strict = styleOk && safe(function () { return styleOk(x.r, slot); }, false);
+    /* the past 4 weeks of this meal, as worked out (so a swap never makes a dish more than twice a month) */
+    var month = {}, from = add(d, -27), tw = weekStart(safe(function () { return today(); }, ws));
+    for (var w = 0; w <= 3; w++) {
+      var mw = add(ws, -7 * w), mp = w === 0 ? final : (mw >= tw && !building[s + '|' + mw] ? weekMap(s, mw) : null);
+      if (!mp) continue;
+      for (var j = 0; j < 7; j++) { var dj = add(mw, j); if (dj < from || dj >= d) continue; var yj = mp[dj + '|' + slot]; if (yj && yj.r) month[yj.r[1]] = (month[yj.r[1]] || 0) + 1; }
+    }
     var list = safe(function () { return picks(slot); }, []).filter(function (c) {
-      if (used[c.r[1]] || !ok(s, c.r, d, slot)) return false;
+      if (used[c.r[1]] || (month[c.r[1]] || 0) >= 2 || !ok(s, c.r, d, slot)) return false;
       if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
       if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
       if (kc > 0 && Math.abs(tot(c.r, slot)[0] - kc) > kc * 0.15) return false; // keeps the day's calories on plan (some dishes have a fixed portion)
@@ -182,12 +189,15 @@
       var s = st(), ws = weekStart(d);
       if (building[s + '|' + ws]) return x;
       var y = weekMap(s, ws)[d + '|' + slot];
-      if (y && y.habit && y.base != null && y.base !== x.i) {
+      x = p00.apply(this, arguments) || x; // read after the week is worked out: a first look can settle the week (budget fit)
+      var was = function (y) { return y ? (y.habit ? y.base : y.i) : null; };
+      if (y && was(y) != null && was(y) !== x.i) {
         /* the plan underneath changed since this week was worked out: work it out again from what's there now */
-        delete wcache[s + '|' + ws]; pcache = {};
+        wcache = {}; memo = new Map(); pcache = {};
         y = weekMap(s, ws)[d + '|' + slot];
+        x = p00.apply(this, arguments) || x;
       }
-      if (!(y && y.r && y.habit) || own(d, slot, x) || (y.base != null && y.base !== x.i)) return x; // untouched meals, and meals picked or logged since, come fresh from the plan
+      if (!(y && y.r && y.habit) || own(d, slot, x) || (was(y) != null && was(y) !== x.i)) return x; // untouched meals, and meals picked or logged since, come fresh from the plan
       return y;
     } catch (e) { return x; }
   };

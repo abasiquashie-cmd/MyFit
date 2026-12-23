@@ -41,8 +41,8 @@ run('coachplan', async (t) => {
 
   // The coach picker shows each coach's full approach, for this user's goal.
   await page.evaluate(() => { tab = 'Coach'; render(); }); await page.waitForTimeout(300);
-  await page.locator('#app button', { hasText: 'Manage coach' }).first().click(); await page.waitForTimeout(300);
-  await page.locator('#app button', { hasText: /^Change coach$/ }).first().click(); await page.waitForTimeout(400);
+  await page.locator('#app button:visible', { hasText: 'Manage coach' }).first().click(); await page.waitForTimeout(300);
+  await page.locator('#app button:visible', { hasText: /^Change coach$/ }).first().click(); await page.waitForTimeout(400);
   await page.locator('#coachAppearance .roster button', { hasText: 'The Athlete' }).click(); await page.waitForTimeout(400);
   const ph = await page.evaluate(() => { const d = document.querySelector('.cp740-phil'); d.open = true; return d.innerText; });
   assert(/The Athlete’s full approach[\s\S]*Train for what your body can do[\s\S]*Training:[\s\S]*Recovery:[\s\S]*For your goal \(lose fat\): We train for performance/.test(ph), ph);
