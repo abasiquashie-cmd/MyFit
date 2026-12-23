@@ -311,7 +311,7 @@
       if (id) it = [].slice.call(tl.querySelectorAll('.lu-tli')).filter(function (x) { var b = x.querySelector('b'); return b && b.textContent.trim() === id.name; })[0] || null;
       if (id && !it) { // a snack: the timeline lists main meals only
         nx.innerHTML = '<section class="rd-card rd-next">' + (id.photo ? '<img src="' + E(id.photo) + '" alt="">' : '') + '<div><small class="rd-eyebrow">' + E(id.slot) + (id.time ? ' \u00b7 ' + E(id.time) : '') + '</small><h3>' + E(id.name) + '</h3></div>' +
-          '<div class="rd-next-btns"><button onclick="plannedEat(\'' + E(id.slot) + '\')">I ate this</button><button class="alt" onclick="redesign596.recipe(' + id.i + ')">View recipe</button></div></section>';
+          '<div class="rd-next-btns"><button onclick="plannedEat(\'' + E(id.slot) + '\')">I ate this</button><button class="alt" onclick="swap630.open(\'' + E(id.slot) + '\')">Swap</button><button class="alt nx-recipe" onclick="redesign596.recipe(' + id.i + ')">View recipe</button></div></section>';
         it = 'done';
       }
       // no meal left to eat: only a workout still ahead can show here

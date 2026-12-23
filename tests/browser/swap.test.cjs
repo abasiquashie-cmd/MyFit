@@ -8,9 +8,10 @@ run('swap', async (t) => {
   await t.tab('Home');
   const before = await page.evaluate(() => ({ name: planned(today(), 'Breakfast').r[1], meals: (S.meals[today()] || []).length }));
   await page.locator('#rdNext button', { hasText: 'Swap' }).click();
+  await page.locator('#sheet517 button', { hasText: 'Browse all recipes' }).click();
   await page.waitForTimeout(500);
   const finder = await page.locator('#app').innerText();
-  assert(/RECIPE FINDER/i.test(finder), 'Swap on Today opens the recipe finder: ' + finder.slice(0, 120));
+  assert(/RECIPE FINDER/i.test(finder), 'Browse all recipes opens the recipe finder: ' + finder.slice(0, 120));
   assert(!/Describe your meal/.test(finder), 'not the log food screen');
   // Pick a different breakfast
   const cards = page.locator('[onclick*="openRecipeDetail"]');

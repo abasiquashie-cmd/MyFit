@@ -38,7 +38,10 @@ run('nudge', async (t) => {
   // See options goes to that card on Coach, the only one there
   await t.tab('Home');
   await cards.locator('button', { hasText: 'See options' }).click(); await page.waitForTimeout(250);
-  assert.deepStrictEqual(await page.evaluate(() => [!!document.getElementById('ad780skip'), !!document.getElementById('gr770')]), [true, false], 'one coach card');
+  assert.deepStrictEqual([await page.locator('#ad780skip').isVisible(), await page.locator('#gr770').isVisible()], [true, false], 'one coach card open');
+  // the level-up is one tap away, never gone
+  await page.locator('.nd715-more summary', { hasText: '1 more suggestion' }).click();
+  assert(await page.locator('#gr770 .rd-primary').isVisible(), 'level-up still reachable');
 
   // Not now: nothing else today, still on Coach, a different suggestion tomorrow
   await t.tab('Home');
@@ -51,11 +54,20 @@ run('nudge', async (t) => {
   await page.evaluate(() => growth770.decline('some')); await page.waitForTimeout(250);
   assert.strictEqual(await home(), '', 'answered: done for the day');
   await t.tab('Coach');
-  assert.strictEqual(await page.locator('#gr770, #ad780skip').count(), 0, 'and Coach waits too');
+  assert.strictEqual(await page.locator('#ad780skip').isVisible(), false, 'Coach waits too');
+  await page.locator('.nd715-more summary').click();
+  assert(await page.locator('#ad780skip .rd-primary').isVisible(), 'but keeps it a tap away');
   await t.at('2026-12-24T09:00:00');
   assert(/usually have lunch around 3:15 PM/.test(await home()) && await cards.first().isVisible(), 'meal time suggestion is visible');
   await t.at('2026-12-30T09:00:00');
   assert(await page.evaluate(() => nudge714.suggestions().some((x) => x.key.startsWith('missed')) ? nudge714.pick().key.startsWith('missed') : true), 'back after a week');
+
+  // An ignored suggestion takes turns with the others
+  await t.at('2026-12-22T13:30:00');
+  await page.evaluate(seed);
+  const order = [];
+  for (const d of ['22', '23', '24']) { await t.at(`2026-12-${d}T13:30:00`); await home(); order.push(await page.evaluate(() => S.nudge714.shown.key.split(':')[0])); }
+  assert.strictEqual(new Set(order).size, 3, 'each gets a turn: ' + order);
 
   // Urgent things come before suggestions
   await t.at('2026-12-22T13:30:00');

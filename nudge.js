@@ -3,7 +3,7 @@
      1. time-sensitive: move meat to the fridge tonight, then a meal or workout check-in;
      2. one suggestion a day: a training day that keeps getting missed, a level-up, a meal-time change.
    Once the day's suggestion is answered or put off, the next one waits until tomorrow. "Not now" rests a
-   suggestion for a week; it stays on the Coach tab, which also shows one at a time.
+   suggestion for a week; it stays on the Coach tab, which opens one and keeps any others a tap away.
    While a card is up, the coach button in the header doesn't pulse as well.
    The doctor warning, the shift line and the update banner are not nudges and always show. */
 (function () {
@@ -26,15 +26,20 @@
     if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
     return o;
   }
+  /* Longest unseen first, so one that is ignored can't keep the others from showing. */
+  function turns(list) {
+    var l = store().last || {};
+    return list.map(function (x, i) { return [l[x.key] || '', i, x]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; }).map(function (x) { return x[2]; });
+  }
   /* The one suggestion for today, or null. */
   function pick() {
     var all = suggestions(), sh = store().shown;
     if (sh && sh.date === today()) return all.filter(function (x) { return x.key === sh.key && !resting(x.key); })[0] || null;
-    return all.filter(function (x) { return !resting(x.key); })[0] || null;
+    return turns(all).filter(function (x) { return !resting(x.key); })[0] || null;
   }
   function mark(key) {
     var n = store(); if (n.shown && n.shown.date === today() && n.shown.key === key) return;
-    n.shown = { date: today(), key: key }; safe(function () { save(); });
+    n.shown = { date: today(), key: key }; (n.last = n.last || {})[key] = today(); safe(function () { save(); });
   }
   function later(key) {
     var n = store(), t = today(), urgent = /^thaw/.test(key);
@@ -94,13 +99,19 @@
     if (!wo || box.querySelector('.nd714')) return;
     var c = homeCard(app); if (c) box.insertBefore(c, wo);
   }
+  /* Coach: one suggestion open, any others one tap away, so nothing is out of reach. */
   function coach(app) {
-    var cards = suggestions().filter(function (x) { return x.coach && document.getElementById(x.coach); }); if (!cards.length) return;
+    var all = suggestions(), cards = all.filter(function (x) { return x.coach && document.getElementById(x.coach); }); if (!cards.length || app.querySelector('.nd715-more')) return;
     var sh = store().shown, now = sh && sh.date === today() ? sh.key : '';
-    var keep = cards.filter(function (x) { return x.key === now; })[0] || cards.filter(function (x) { return !resting(x.key); })[0] || cards[0];
-    // today's suggestion was answered: the next one waits until tomorrow
-    if (now && keep.key !== now && !suggestions().some(function (x) { return x.key === now; }) && /^(missed|level)/.test(now)) keep = null;
-    cards.forEach(function (x) { if (x !== keep) document.getElementById(x.coach).remove(); });
+    var answered = /^(missed|level)/.test(now) && !all.some(function (x) { return x.key === now; });
+    var keep = answered ? null : cards.filter(function (x) { return x.key === now; })[0] || turns(cards).filter(function (x) { return !resting(x.key); })[0] || cards[0];
+    var rest = cards.filter(function (x) { return x !== keep; });
+    if (rest.length) {
+      var d = document.createElement('details'), last = document.getElementById(cards[cards.length - 1].coach);
+      d.className = 'rd-card nd715-more'; d.innerHTML = '<summary>' + rest.length + (keep ? ' more' : '') + ' suggestion' + (rest.length > 1 ? 's' : '') + '</summary>';
+      (keep ? document.getElementById(keep.coach) : last).insertAdjacentElement('afterend', d);
+      rest.forEach(function (x) { d.appendChild(document.getElementById(x.coach)); });
+    }
     if (keep && !now) mark(keep.key);
   }
   function place() {
@@ -127,7 +138,7 @@
   window.render = render = function () { var x = r0.apply(this, arguments); safe(place); return x; };
 
   document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid #3f8f4e;color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
-    '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .fl711-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
+    '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
   window.nudge714 = { pick: pick, suggestions: suggestions, later: later, options: options, place: place };
   safe(place);
 })();
