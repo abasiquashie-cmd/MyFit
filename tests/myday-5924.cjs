@@ -26,8 +26,10 @@ const lunchLift = M.derive('07:00', '23:00', '12:30', 75);
 assert.strictEqual(lunchLift[3], '14:00', 'snack placed right after a lunchtime workout');
 const night = M.derive('18:00', '10:00', '', 0);
 assert.strictEqual(night[0], '18:30'); assert.strictEqual(night[4], '07:00', 'night-shift dinner after midnight'); assert(ok(night, '18:00'));
+// 7.24.0: training within 90 minutes of waking comes before breakfast.
+const soon = (w, t) => t && m(t) >= m(w) && m(t) < m(w) + 90;
 for (const w of ['04:30', '06:00', '08:15', '11:00']) for (const b of ['20:30', '22:00', '23:30', '01:00']) for (const t of ['', '06:00', '12:00', '18:30'])
-  { const s = M.derive(w, b, t, 60); assert(s && ok(s, w) && s[0] === M.derive(w, b, '', 0)[0], [w, b, t, s].join(' ')); }
+  { const s = M.derive(w, b, t, 60); assert(s && ok(s, w) && (soon(w, t) ? m(s[0]) >= m(t) + 60 : s[0] === M.derive(w, b, '', 0)[0]), [w, b, t, s].join(' ')); }
 
 // Step 2: learning from logs
 const day = k => { const d = new Date(); d.setDate(d.getDate() - k); return d; };

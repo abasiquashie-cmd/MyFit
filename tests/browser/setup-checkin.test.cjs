@@ -11,7 +11,7 @@ run('setup-checkin', async (t) => {
   let h = await page.evaluate(() => ({ boxes: document.querySelectorAll('#app .hc680 input[type=checkbox]').length, gate: !!document.querySelector('#app .hc693'), times: document.querySelectorAll('#app .sl693-times input[type=time]').length }));
   assert.strictEqual(h.boxes, 0, 'no checkboxes before the question is answered');
   assert(h.gate, 'health gate shows');
-  assert.strictEqual(h.times, 3, 'wake, bed and training on one row');
+  assert.strictEqual(h.times, 4, 'wake, bed, lunch and training together');
   await page.locator('#app .hc693 button', { hasText: 'None of these' }).click();
   h = await page.evaluate(() => ({ d: setup596().draft.health680, on: document.querySelector('#app .hc693 button.on') && document.querySelector('#app .hc693 button.on').textContent }));
   assert.deepStrictEqual(h.d, ['none']);

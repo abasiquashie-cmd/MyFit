@@ -21,17 +21,18 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.23.0**.
+Current version: **7.24.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (95 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (96 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` fails now and then: on a small plan about 1 day in 20 lands at 111–122% of the calorie target with some coaches (14 of 294 days, the same in 7.16.0 and 7.18.0). Not fixed yet.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
 - `mealstyle.test.cjs` can fail on back-to-back proteins in a Balanced week (once in 42 runs of 7.19.0). Cause unknown.
 - `foodlearn.test.cjs` failed 2 of 37 runs on 7.20.0 (a turned-down dish still planned), 0 of 34 on 7.19.0. Too few to say it is new. Likely cause, not confirmed: `choose()` in `foodhabits.js` keeps the dish when no replacement is close enough in calories and cost.
+- `quickswap` ("moves the day off target") and `coachfood` ("replan recorded") each failed about 1 run in 5 on 7.23.0 too.
 - Also unsteady, about equally in 7.19.0 and 7.20.0: `weekfit` ("meals in Canadian or Italian", about 1 run in 2) and `lookup` ("warning when calories and macros disagree", about 1 in 3). `meals` too ("kitchen measure shown" or "solid bar", about 1 in 5 on 7.20.0, 7.22.0 and 7.23.0). Measured with four tests running at once. Causes not found yet.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
@@ -86,6 +87,7 @@ See `tests/README.md`. In short:
 - **Simplifying must not remove anything.** When something is folded away, keep it reachable, and compare the buttons on every tab with `main` before releasing.
 - **Pull-down menus first (owner's rule).** When a tab is cluttered, fold secondary things into a pull-down. Keep the main action and moving between sections one tap away.
 - Coach tab (7.22.0, `redesign.js`): Talk, today's briefing and the daily check-in first, suggestions above the check-in, then pull-downs **Your plan** (summary, Read your plan, Program), **This week** (bars, Weekly review, Progress) and **More**. `foldTop(key, title, hint)` makes a named pull-down, and `foldHint` changes its small line.
+- Meal times (7.24.0, `myday.js` `derive`): training within 90 minutes of waking puts breakfast after the workout; people up from 3:00 to 7:00 have lunch around noon. Times MyFit worked out itself (`auto5924` = 1) are redone once (`refit`); times a person set are only offered (`fit`, a Today suggestion). Lunch has its own field in My day and setup, kept in `lunch7240` and respected by every rebuild. `nextMeal522` now follows the person's meal times.
 - Profile (7.23.0): You card, weight and Goals & targets first, then pull-downs **My progress**, **My plan** and **App and data**. `layout-ui.js` marks each block with `data-lu-pane`, and `foldProfile()` in `redesign.js` moves it into its pull-down; it runs after every change, so it must change nothing once all is in place. Coach reminders, the music button, the coach and trainer icons, About, the safety guide and update checks are only in Settings; their old blocks stay in the page, hidden, because other layers look for them.
 - Every tab's **More** is one (`moreTop()` in `redesign.js`): closed at first, then stays as the person left it. Add rows to its `.rd-more-list`. Planner's month calendar opens from the date range, and **How you like to eat** (`mealstyle.js`) is folded unless the week is over budget.
 - State is in `S.nudge714`: what was shown today, and what is resting after "Not now" (7 days).
