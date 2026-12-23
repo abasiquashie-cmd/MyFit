@@ -32,6 +32,17 @@ run('mealstyle', async (t) => {
   assert.strictEqual(new Set(mp.dinners.slice(0, 4)).size, 1, 'Mon–Thu dinner is one batch: ' + mp.dinners.join(', '));
   assert.strictEqual(new Set(mp.dinners.slice(4)).size, 1, 'Fri–Sun dinner is one batch');
   assert.notStrictEqual(mp.dinners[0], mp.dinners[4], 'the two batches are different dishes');
+  // 7.20.0 also when the coach turns down a batch's dish: one replacement for the whole batch, not one a day
+  const sw = await page.evaluate(() => {
+    const wk = plannerPeriod(addDays518(today(), 7), 'Week'), out = {};
+    for (const slot of ['Breakfast', 'Lunch', 'Dinner']) {
+      const base = foodHabits7100.inner(wk[0], slot).r[1], rule = (r) => r[1] !== base; foodHabits7100.hooks.ok.push(rule); foodHabits7100.clear();
+      const got = wk.slice(0, 4).map((d) => planned(d, slot).r[1]); foodHabits7100.hooks.ok.splice(foodHabits7100.hooks.ok.indexOf(rule), 1); foodHabits7100.clear();
+      out[slot] = { base, got };
+    }
+    return out;
+  });
+  for (const [slot, x] of Object.entries(sw)) assert(new Set(x.got).size === 1, slot + ' batch stays one dish after a swap: ' + JSON.stringify(x));
   assert(mp.unique < bal.unique, 'meal prep repeats more (' + mp.unique + ' vs ' + bal.unique + ')');
   // Variety: every dish at most once a week, no protein two days running
   await page.locator('#app .ms620 button', { hasText: 'Variety' }).click();
