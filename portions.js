@@ -19,7 +19,7 @@
     'bread': [30, 4], 'whole wheat toast': [30, 4], 'crusty bread': [30, 4],
     'tortilla': [30, 3], 'pita': [60, 2], 'roti': [60, 2], 'english muffin': [57, 2],
     'bagel': [100, 1], 'montreal bagel': [100, 1], 'burger bun': [55, 1], 'hot dog bun': [50, 1],
-    'banana': [118, 2], 'apple': [182, 2], 'pear': [178, 2], 'orange': [130, 2]
+    'banana': [118, 1], 'potato': [150, 2], 'sweet potato': [130, 2], 'carrots': [60, 2], 'carrot': [60, 2], 'apple': [182, 2], 'pear': [178, 2], 'orange': [130, 2]
   };
   var WHOLE = { 'egg': 1, 'bread': 1, 'whole wheat toast': 1, 'tortilla': 1, 'fried egg': 1, 'fried eggs': 1 };
   var BREADY = /\b(bread|toast|tortilla|pita|roti|bagel|bun|muffin|naan|wrap|sandwich)\b/i;
@@ -31,7 +31,7 @@
     rice: ['white rice', 90, 3, 'half cup rice', 'half cups rice'],
     milk: ['milk', 250, 2, 'cup milk', 'cups milk'],
     soy: ['soy milk', 250, 2, 'cup soy milk', 'cups soy milk'],
-    banana: ['banana', 118, 2, 'banana', 'bananas']
+    banana: ['banana', 118, 1, 'banana', 'bananas']
   };
   /* 5.93.6 Seasonings, herbs, sauces and juices grow with the portion only up to 1½ times the recipe's own amount. */
   var SEASON = /^(garlic|ginger|cumin|turmeric|garam masala|thyme|oregano|cinnamon|curry powder|cardamom|chili powder|black pepper|cloves|berbere|sumac|basil|cilantro|parsley|dill|green onion|soy sauce|fish sauce|vinegar|lime juice|lemon juice|miso|gochujang|chili bean paste|chipotle|capers|mustard|hot sauce|baking powder|serrano pepper)$/;
@@ -103,13 +103,20 @@
     /* 4. Seasonings stop at 1½ times the recipe's amount. */
     out.forEach(function (x) { if (SEASON.test(x.name) && base[x.name] && x.g > base[x.name] * 1.5) x.g = Math.round(base[x.name] * 1.5); });
     /* 1. Realistic counts. */
+    var cut = 0;
     out.forEach(function (x) {
       var c = CAP[x.name]; if (!c) return;
       var most = Math.max(c[0] * c[1], base[x.name] || 0);
-      if (x.g > most) x.g = most;
+      if (x.g > most) { cut += x.k * (x.g - most) / 100; x.g = most; }
       if (WHOLE[x.name] && x.g >= c[0] * .75) x.g = Math.max(c[0], Math.round(x.g / c[0]) * c[0]);
     });
     now = kcal(out);
+    /* 7.21.0 A snack has no side, so what a cap takes off comes back from the rest of the dish, up to twice the recipe's amount. */
+    if (slot === 'Snack' && cut > 0 && !treat(r) && now < target) {
+      var grow = out.filter(function (x) { return !CAP[x.name] && !SEASON.test(x.name) && base[x.name]; }), gk = kcal(grow);
+      if (gk > 0) { var up = 1 + Math.min(cut, target - now) / gk; grow.forEach(function (x) { x.g = Math.round(Math.max(x.g, Math.min(x.g * up, base[x.name] * 2))); }); }
+      now = kcal(out);
+    }
 
     /* 5. A vegetable side dish as a lunch or dinner: the dish takes about 60% of the meal, a protein the rest. */
     if ((slot === 'Lunch' || slot === 'Dinner') && !treat(r) && lowProtein(r)) {

@@ -52,7 +52,7 @@
       if (st() !== 6 || selfFood() || !planned_ || !Array.isArray(out) || (slot !== 'Dinner' && slot !== 'Breakfast')) return out;
       if (safe(function () { return __treat559.isTreatSlot(today(), slot); }, false)) return out;
       var m = slot === 'Dinner' ? 0.30 / 0.35 : 0.30 / 0.25;
-      return out.map(function (x) { return Object.assign({}, x, { g: Math.max(1, Math.round(x.g * m)) }); });
+      return out.map(function (x) { return Object.assign({}, x, { g: m > 1 && safe(function () { return !!__portions5930.CAP[x.name]; }, false) ? x.g : Math.max(1, Math.round(x.g * m)) }); }); // counts stay within their caps
     } catch (err) { return out; }
   };
 
@@ -107,7 +107,7 @@
      and the result doesn't depend on which meal is looked at first. */
   var wcache = {}, building = {}, SL = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   function variety() { return safe(function () { return prefs().style === 'Variety'; }, false); }
-  function choose(s, d, slot, x, final, inner, wide) {
+  function choose(s, d, slot, x, final, inner, wide, also) {
     var cost = costOf(x.r, slot), kc = tot(x.r, slot)[0], used = {}, prot = {};
     var ws = weekStart(d), pws = add(ws, -7), prev = pws >= weekStart(safe(function () { return today(); }, pws)) ? weekMap(s, pws) : null;
     for (var n = -7; n <= 7; n++) {
@@ -137,7 +137,7 @@
       return !!(y && y.r && safe(function () { return egg(y.r); }, false));
     });
     var list = safe(function () { return picks(slot); }, []).filter(function (c) {
-      if (used[c.r[1]] || (month[c.r[1]] || 0) >= 2 || !ok(s, c.r, d, slot)) return false;
+      if (used[c.r[1]] || (month[c.r[1]] || 0) >= 2 || !ok(s, c.r, d, slot) || (also && !also(c.r))) return false;
       if (eggDay && safe(function () { return egg(c.r); }, false)) return false;
       if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
       if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
@@ -208,7 +208,7 @@
           final[k] = y;
         });
       }
-      hooks.week.forEach(function (f) { safe(function () { f(final, s, ws, { own: own, ok: ok, cost: costOf, inner: p0, add: add }); }); });
+      hooks.week.forEach(function (f) { safe(function () { f(final, s, ws, { own: own, ok: ok, cost: costOf, inner: p0, add: add, choose: choose, mem: mem }); }); });
     } finally { delete building[key]; }
     return (wcache[key] = final);
   }
