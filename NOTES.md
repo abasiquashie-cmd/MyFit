@@ -21,13 +21,14 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.17.0**.
+Current version: **7.18.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (90 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (91 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
+- `portions.test.cjs` fails now and then: on a small plan about 1 day in 20 lands at 111–122% of the calorie target with some coaches (14 of 294 days, the same in 7.16.0 and 7.18.0). Not fixed yet.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -55,6 +56,13 @@ See `tests/README.md`. In short:
 - Describing a meal **adds to** `draft` (it used to replace it). `slot58` is the meal being logged, `#date` the day.
 - "Eaten before" comes from `S.meals` for the last 90 days, usual foods for this meal first. Nothing new is stored.
 
+## Groceries
+
+- `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
+- Opens on the period the person shops for (`S.cycle582`). That moves only Planner's own date, which goes back to today on leaving.
+- An item's page (`priceSheet517`) also shows its meals (`basket583.meals`) and its amount. The page's own **Adjust a shopping quantity** form does the saving, so keep that form.
+- Ticks are saved per range, so a tick on "This week" doesn't show on "2 weeks" (as before).
+
 ## Prompts and nudges
 
 - `nudge.js` (loaded last) decides what asks for attention. Today has one slot above the workout card: freezer reminder, then meal or workout check-in, then **one suggestion a day** (missed training day, level-up, meal time). Coach opens one suggestion and keeps the others a tap away. Suggestions take turns.
@@ -72,4 +80,4 @@ See `tests/README.md`. In short:
 - **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
 - **French**, later. Canada is the focus.
 - **Redo the tour, after the design is settled (owner's plan).** Don't shape the design around the current tour (`spotlight.js`). Until then two recorded lines still say "Dashboard", one says "More ways to log" (now **Add food**), and the Planner and More steps predate the pull-downs.
-- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`, Planner meals first and the More pull-downs in 7.17.0.)
+- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`, Planner meals first and the More pull-downs in 7.17.0, the grocery list first in 7.18.0.)

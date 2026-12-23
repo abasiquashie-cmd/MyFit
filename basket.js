@@ -182,6 +182,14 @@
     stock: stock
   };
 
+  // What was ticked on the list for exactly these days.
+  function ticksFor(ds) {
+    var all = S.shoppingChecksByRange || {}, out = {};
+    ['Week', 'Cycle', 'Month'].forEach(function (r) {
+      var c = all[r + '|' + ds[0]]; if (c && plannerPeriod(ds[0], r).length === ds.length) Object.assign(out, c);
+    });
+    return out;
+  }
   // A future shop skips what is already in the kitchen (after what you'll eat before then).
   if (typeof shoppingBag === 'function') {
     var baseBag = shoppingBag;
@@ -194,10 +202,12 @@
         var gap = [], k = today(); while (k < ds[0] && gap.length < 40) { gap.push(k); k = add(k, 1); }
         var before = {};
         slotsOf(gap).forEach(function (s) { var pp = parts(s.p.r, s.p.i, s.meal); Object.keys(pp).forEach(function (n) { before[n] = (before[n] || 0) + pp[n]; }); });
-        var out = {}, have = {};
+        var out = {}, have = {}, ticks = ticksFor(ds);
         Object.keys(bag).forEach(function (n) {
           var left = st[n] ? st[n].g - (before[n] || 0) : 0;
-          if (left >= bag[n] - 0.5) have[n] = bag[n];
+          // 7.18.0 ticked for this shop (bought early): it stays on the list, ticked, so it can be unticked
+          if (left >= bag[n] - 0.5 && ticks[n]) out[n] = ticks[n];
+          else if (left >= bag[n] - 0.5) have[n] = bag[n];
           else out[n] = left > 0 ? bag[n] - left : bag[n];
         });
         lastHave = have;
@@ -289,7 +299,12 @@
       S.basket582[start] = { undone: 1 }; save(); render();
     },
     redo: function (start) { if (S.basket582) delete S.basket582[start]; render(); },
-    item: function (n) { openItem = openItem === n ? null : n; render(); }
+    item: function (n) { openItem = openItem === n ? null : n; render(); },
+    meals: function (n, ds) { // 7.18.0 the meals an item is for, on its own page
+      return slotsOf(ds).filter(function (s) { return parts(s.p.r, s.p.i, s.meal)[n]; }).map(function (s) {
+        return { when: short(s.day), meal: s.meal, name: s.p.r[1], thaw: rawMeat(n) && diff(ds[0], s.day) > 1 ? d(add(s.day, -1)).toLocaleDateString('en-CA', { weekday: 'short' }) : '' };
+      });
+    }
   };
 
   function basketHtml(ds) {
