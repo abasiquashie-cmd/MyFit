@@ -1,6 +1,6 @@
 /* 5.96.0 Layout redesign: the app's darker greens, one soft green accent, condensed titles. */
 @font-face { font-family: "MyFit Title"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-#app .rd { --rd-card: #1b2721; --rd-line: #2d3d33; --rd-tile: #22302a; --rd-text: #eef5ef; --rd-muted: #a9bcb0; --rd-accent: #a5ef91; --rd-ink: #101714; color: var(--rd-text); }
+#app .rd, #app .ph524 { --rd-card: #1b2721; --rd-line: #2d3d33; --rd-tile: #22302a; --rd-text: #eef5ef; --rd-muted: #a9bcb0; --rd-accent: #a5ef91; --rd-ink: #101714; color: var(--rd-text); }
 
 /* Header: page title and date on one line */
 #app .rd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 6px 0 14px; }
@@ -243,8 +243,7 @@ body.rd-on-plsub #app > h2.lu-banner, body.rd-on-plsub #app > .seg517 { display:
 /* ---------- Profile and top bar ---------- */
 #activeProfileButton { display: none !important; }
 body.rd-on-profile #app > h2.lu-banner { display: none !important; }
-#app .rd-hero > div:has(> .rd-switch) { align-items: flex-start; }
-#app .rd-switch { min-height: 44px; padding: 0 16px; background: rgba(27,39,33,.85); }
+#app .rd-head .rd-switch { min-height: 44px; margin: 0; }
 #app .ph524 .who524 { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 22px !important; padding: 18px !important; }
 #app .ph524 .who524 .face517 { width: 60px !important; height: 60px !important; border-radius: 50% !important; overflow: hidden; }
 #app .ph524 .who524 .face517 svg rect { rx: 24; }
@@ -253,11 +252,25 @@ body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 #app .rd-pstats > div { text-align: center; background: none !important; border: 0 !important; padding: 0 !important; }
 #app .rd-pstats b { display: block; font-size: 20px !important; color: #fff; }
 #app .rd-pstats span { display: block; color: #a9bcb0; font-size: 13px !important; margin-top: 2px; }
-#app .ph524 .lu-seg { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 18px !important; padding: 5px !important; display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-#app .ph524 .lu-seg button { background: none !important; border: 0 !important; color: #a9bcb0 !important; border-radius: 13px !important; min-height: 46px; font: 700 16px system-ui; box-shadow: none !important; }
-#app .ph524 .lu-seg button.on { background: #22302a !important; color: #a5ef91 !important; }
 #app .ph524 .lu-wcard { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 22px !important; }
-#app .ph524 .entry560 { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 18px !important; }
+/* 7.23.0 pull-downs; what is only in Settings now stays hidden here because other layers look for it */
+#app .ph524.lu-sorted { display: flex; flex-direction: column; gap: 12px; margin-top: 0; }
+#app .ph524.lu-sorted > * { margin: 0 !important; }
+#app .ph524.lu-sorted > .gh538, #app .ph524.lu-sorted > .upd524, #app .pf-list .gh538, #app .pf-list .upd524, #app .pf-list .eat522, #app .pf-list details[data-k538="icons"], #app .pf-list .mu591-set, #app .pf-list button[onclick*="'Profiles'"] { display: none !important; }
+#app .pf-list > div { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+#app .pf-list button { border-radius: 0 !important; }
+#app .pf-list > div > button, #app .pf-list > button { width: 100%; min-height: 60px; padding: 12px 16px !important; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+#app .pf-list .list524 > button + button { border-top: 1px solid var(--rd-line) !important; }
+#app .pf-list > div:not(:first-child) { border-top: 1px solid var(--rd-line) !important; }
+#app .pf-list.pf-list .entry560 > button.alt { padding: 12px 16px !important; margin: 0 !important; border: 0 !important; background: none !important; color: var(--rd-text) !important; }
+#app .ph524.lu-sorted > .lu-wcard { padding: 14px 16px; }
+#app .ph524.lu-sorted > .who524 { padding: 14px 18px !important; }
+#app .pf-goals > button { justify-content: space-between; text-align: left; font-size: 17px; font-weight: 700; color: var(--rd-text); }
+#app .pf-goals > button > div { flex: 1; }
+#app .pf-goals > button span { display: block; margin-top: 2px; color: var(--rd-muted); font-size: 14px; font-weight: 400; }
+#app .pf-goals > button::after { content: "›"; color: var(--rd-muted); font-size: 22px; }
+#app .pf-list details.d538 { margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+#app .pf-list details.d538, #app .pf-list details.d538 > summary { background-color: transparent !important; }
 #app .rd-budget small.rd-shop { margin: 8px 0 0; font-size: 13px; }
 
 /* 6.8.1 how the days chosen were split */

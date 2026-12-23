@@ -28,7 +28,7 @@
 
   /* ---------- shared pieces ---------- */
   // A tab with a banner photo gets its title and date on the photo; the others get a plain title line.
-  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp', Profile: 'img/hdr-profile.4dfc2e419c.webp' };
+  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp' };
   function head(title, extra) {
     var img = BANNER[title], side = extra || '<span class="rd-date">' + E(nice(today())) + '</span>';
     if (img) return '<div class="rd-head rd-hero' + (title === 'Planner' ? ' rd-slim' : '') + '" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
@@ -531,7 +531,7 @@
   function profileTab(app) {
     var ph = app.querySelector(':scope > .ph524'); if (!ph || app.querySelector(':scope > .rd-profile')) return;
     var box = document.createElement('div'); box.className = 'rd rd-profile';
-    box.innerHTML = head('Profile', '<button class="rd-secondary rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile</button>');
+    box.innerHTML = head('Profile', '<button class="rd-link rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile ›</button>');
     app.insertBefore(box, app.firstChild);
     adoptProfile(); setTimeout(adoptProfile, 60); setTimeout(adoptProfile, 400);
   }
@@ -545,6 +545,28 @@
     var food = past.filter(function (d) { return safe(function () { return (S.meals[d] || []).length > 0; }, false); }).length;
     var w = safe(function () { return latestWeight518(); }, 0);
     return [[w ? (Math.round(w * 10) / 10) + ' lb' : '\u2013', 'Latest weight'], [done + ' / ' + planned, 'Workouts'], [food + ' / 7', 'Food logs']];
+  }
+  /* 7.23.0 One page: the You card, weight and goals, then pull-downs. layout-ui.js marks what each block is part of and
+     calls this again whenever something is added, so it must change nothing when all is in place. */
+  var PF = [['progress', 'ProfileProgress', 'My progress', 'History, photos, strength, report'], ['plan', 'ProfilePlan', 'My plan', 'Coaching, coach, gym and your day'], ['app', 'ProfileApp', 'App and data', 'Settings, backup and help']];
+  function foldProfile() {
+    var ph = document.querySelector('#app > .ph524.lu-sorted'); if (!ph) return;
+    var wc = ph.querySelector(':scope > .lu-wcard'), clean = function (n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); };
+    var hint = function (k, v) { var el = ph.querySelector('[data-more="' + k + '"] > summary small'); if (el && v && el.textContent !== v) el.textContent = v; };
+    if (!ph.querySelector(':scope > [data-more]')) ph.insertAdjacentHTML('beforeend', PF.map(function (f) { return foldTop(f[1], f[2], f[3]) + '<div class="rd-more-list pf-list" data-pf="' + f[0] + '"></div></details>'; }).join(''));
+    var goals = ph.querySelector('.list524 > button[onclick*="\'Goals\'"]');
+    if (goals) { var g = document.createElement('div'); g.className = 'rd-more-list pf-list pf-goals'; g.appendChild(goals); wc.after(g); }
+    [].slice.call(ph.querySelectorAll(':scope > [data-lu-pane], :scope > .entry560, :scope > .lvrow550')).forEach(function (n) {
+      if (n === wc || n.classList.contains('gh538') || n.classList.contains('upd524')) return;
+      var level = n.classList.contains('lvrow550'), pane = level ? 'plan' : n.classList.contains('entry560') ? 'progress' : n.dataset.luPane; // these two arrive late, unmarked
+      var slot = ph.querySelector('[data-pf="' + pane + '"]'), mode = slot && slot.querySelector('.mode543');
+      if (level && mode) mode.after(n); else if (slot) slot.appendChild(n);
+    });
+    var photo = ph.querySelector('[data-pf="plan"] .list524 > button[onclick*="profilePhotoInput"]');
+    if (photo && photo.nextElementSibling) photo.parentNode.appendChild(photo);
+    hint('ProfilePlan', [rowName('.mode543'), rowName('.lvrow550'), clean(ph.querySelector('[data-pf="plan"] button[onclick^="openCoachAppearance"] span')).split(' · ')[0]].filter(Boolean).join(' · '));
+    hint('ProfileApp', clean(ph.querySelector('[data-pf="app"] button[onclick*="\'Data\'"] span')));
+    function rowName(sel) { var d = ph.querySelector(sel + ' button > div'); if (!d) return ''; var c = d.cloneNode(true); [].forEach.call(c.querySelectorAll('span'), function (x) { x.remove(); }); return clean(c).split(': ')[1] || ''; }
   }
   function adoptProfile() {
     var who = document.querySelector('#app .ph524 .who524'); if (!who) return;
@@ -599,6 +621,6 @@
     return out;
   };
   window.redesign596 = {
-    moreSet: moreSet, foldHint: foldHint, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

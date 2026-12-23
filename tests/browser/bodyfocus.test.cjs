@@ -108,14 +108,12 @@ run('bodyfocus', async (t) => {
     S.measure.push({ date: '2026-11-23', v: ['', '34', '', '24', '12.5'] }); save(); tab = 'Profile'; render(); });
   await page.waitForTimeout(500);
   let card = await page.evaluate(() => { const c = document.getElementById('bf701'); return c && c.offsetParent ? c.innerText.replace(/\s+/g, ' ') : ''; });
-  assert(/Body focus progress/.test(card), 'card on Profile → Progress: ' + card);
+  assert(/Body focus progress/.test(card), 'card on Profile: ' + card);
   assert(/Waist 34 in first measurement[\s\S]*Hips 40 in[\s\S]*Arm 12.5 in/.test(card) && !/Chest|Thigh/.test(card), card);
   assert(/Front[\s\S]*Side[\s\S]*Back/.test(card), 'photo views for belly, glutes and back fat');
   assert(/Measure now · due/.test(card), 'due after 2 weeks');
-  // Switching to My plan hides it with the rest of Progress.
-  await page.locator('#app .lu-seg button', { hasText: 'My plan' }).click(); await page.waitForTimeout(150);
-  assert.strictEqual(await page.evaluate(() => !!document.getElementById('bf701').offsetParent), false, 'hidden under My plan');
-  await page.locator('#app .lu-seg button', { hasText: 'Progress' }).click(); await page.waitForTimeout(150);
+  // 7.23.0 it sits on the page itself, under the weight and goals cards, so a due measurement is not folded away.
+  assert(await page.evaluate(() => { const w = document.querySelector('.ph524 > .lu-wcard'), c = document.getElementById('bf701'); return c.parentElement === w.parentElement && !!(w.compareDocumentPosition(c) & 4); }), 'below the weight card');
   // Measure: only the fitting boxes; the change shows in the right colour.
   await page.locator('#bf701 button', { hasText: 'Measure now' }).click(); await page.waitForTimeout(200);
   assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('#sheet517 input')].map((i) => i.id)), ['bf701-m1', 'bf701-mhips', 'bf701-m4']);

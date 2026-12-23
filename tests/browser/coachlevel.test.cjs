@@ -21,7 +21,7 @@ run('coachlevel', async (t) => {
   assert(!quiet.kinds.includes('checkin'), 'no check-in reminder');
   // Profile shows the level and opens the sheet
   await t.tab('Profile');
-  await page.locator('#app .lu-seg button', { hasText: 'My plan' }).click();
+  await page.locator('#app [data-more="ProfilePlan"] > summary').click();
   await page.waitForTimeout(300);
   const row = page.locator('button', { hasText: 'Coaching: On my own' });
   assert(await row.count() > 0, 'Profile shows Coaching: On my own');

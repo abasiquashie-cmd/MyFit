@@ -21,7 +21,7 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.22.0**.
+Current version: **7.23.0**.
 
 ## Tests
 
@@ -32,7 +32,7 @@ See `tests/README.md`. In short:
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
 - `mealstyle.test.cjs` can fail on back-to-back proteins in a Balanced week (once in 42 runs of 7.19.0). Cause unknown.
 - `foodlearn.test.cjs` failed 2 of 37 runs on 7.20.0 (a turned-down dish still planned), 0 of 34 on 7.19.0. Too few to say it is new. Likely cause, not confirmed: `choose()` in `foodhabits.js` keeps the dish when no replacement is close enough in calories and cost.
-- Also unsteady, about equally in 7.19.0 and 7.20.0: `weekfit` ("meals in Canadian or Italian", about 1 run in 2) and `lookup` ("warning when calories and macros disagree", about 1 in 3). Measured with four tests running at once. Causes not found yet.
+- Also unsteady, about equally in 7.19.0 and 7.20.0: `weekfit` ("meals in Canadian or Italian", about 1 run in 2) and `lookup` ("warning when calories and macros disagree", about 1 in 3). `meals` too ("kitchen measure shown" or "solid bar", about 1 in 5 on 7.20.0, 7.22.0 and 7.23.0). Measured with four tests running at once. Causes not found yet.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -86,6 +86,7 @@ See `tests/README.md`. In short:
 - **Simplifying must not remove anything.** When something is folded away, keep it reachable, and compare the buttons on every tab with `main` before releasing.
 - **Pull-down menus first (owner's rule).** When a tab is cluttered, fold secondary things into a pull-down. Keep the main action and moving between sections one tap away.
 - Coach tab (7.22.0, `redesign.js`): Talk, today's briefing and the daily check-in first, suggestions above the check-in, then pull-downs **Your plan** (summary, Read your plan, Program), **This week** (bars, Weekly review, Progress) and **More**. `foldTop(key, title, hint)` makes a named pull-down, and `foldHint` changes its small line.
+- Profile (7.23.0): You card, weight and Goals & targets first, then pull-downs **My progress**, **My plan** and **App and data**. `layout-ui.js` marks each block with `data-lu-pane`, and `foldProfile()` in `redesign.js` moves it into its pull-down; it runs after every change, so it must change nothing once all is in place. Coach reminders, the music button, the coach and trainer icons, About, the safety guide and update checks are only in Settings; their old blocks stay in the page, hidden, because other layers look for them.
 - Every tab's **More** is one (`moreTop()` in `redesign.js`): closed at first, then stays as the person left it. Add rows to its `.rd-more-list`. Planner's month calendar opens from the date range, and **How you like to eat** (`mealstyle.js`) is folded unless the week is over budget.
 - State is in `S.nudge714`: what was shown today, and what is resting after "Not now" (7 days).
 
@@ -97,4 +98,4 @@ See `tests/README.md`. In short:
 - **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
 - **French**, later. Canada is the focus.
 - **Redo the tour, after the design is settled (owner's plan).** Don't shape the design around the current tour (`spotlight.js`). Until then two recorded lines still say "Dashboard", one says "More ways to log" (now **Add food**), and the Planner and More steps predate the pull-downs.
-- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`, Planner meals first and the More pull-downs in 7.17.0, the grocery list first in 7.18.0, the Coach tab in 7.22.0.)
+- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`, Planner meals first and the More pull-downs in 7.17.0, the grocery list first in 7.18.0, the Coach tab in 7.22.0, Profile in 7.23.0.)
