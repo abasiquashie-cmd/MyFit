@@ -27,6 +27,7 @@ Current version: **7.16.1**.
 
 See `tests/README.md`. In short:
 - `node tests/run.cjs`: everything (90 tests, about 12–14 minutes). Run it in the background.
+- `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -45,7 +46,7 @@ See `tests/README.md`. In short:
   - `foodhabits.js`: coach habits and swaps in the meal plan.
   - `foodlearn.js`: learns from logged swaps and skips.
   - `foodtrend.js`: calories follow the weight trend, plus protein tracking.
-- Meal plan order, innermost first: the planner, then `variety.js` (each dish a week apart, about twice a month), then `weekfit.js` (budget and cuisines), then the coach layers above. `weekMap()` in `foodhabits.js` sees the plan as shown, so it also makes the last check that a meal doesn't come back within 7 days (7.16.1). While layers underneath work out a meal, `planned()` gives them the plan without coach swaps, so the plan does not move between two looks.
+- Meal plan order, innermost first: the planner, then `variety.js` (each dish a week apart, about twice a month), then `weekfit.js` (budget and cuisines), then the coach layers above. `weekMap()` in `foodhabits.js` sees the plan as shown, so it also makes the last check that a meal doesn't come back within 7 days, or more than about twice in four weeks (7.16.1). While layers underneath work out a meal, `planned()` gives them the plan without coach swaps, so the plan does not move between two looks.
 
 ## Adding food
 

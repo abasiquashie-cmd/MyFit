@@ -39,8 +39,10 @@ run('repeats', async (t) => {
     const scan = () => days.map((d) => mealTypes.map((m) => planned(d, m).r[1]));
     const first = scan(); foodHabits7100.clear(); const second = scan(), bad = [];
     mealTypes.forEach((m, j) => days.forEach((d, i) => { for (let k = 1; k < 7 && i >= k; k++) if (first[i][j] === first[i - k][j]) bad.push(d + ' ' + first[i][j]); }));
-    return { first, second, bad };
+    const most = Math.max(...['Breakfast', 'Lunch', 'Dinner'].map((m) => { const j = mealTypes.indexOf(m), c = {}; first.forEach((x) => { c[x[j]] = (c[x[j]] || 0) + 1; }); return Math.max(...Object.values(c)); }));
+    return { first, second, bad, most };
   });
   assert.deepStrictEqual(look.first, look.second, 'meals do not move between two looks');
+  assert(look.most <= 2, 'about twice in four weeks at most: ' + look.most);
   assert.deepStrictEqual(look.bad, [], 'no meal again within 7 days');
 });

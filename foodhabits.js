@@ -176,6 +176,16 @@
       }
       return false;
     };
+    /* and about twice in four weeks (more when there are few to choose from), counting the coach's swaps */
+    var often = function (name, d, slot) {
+      var c = 0, tw = weekStart(T0()), max = Math.max(2, Math.ceil(28 / Math.max(1, safe(function () { return picks(slot).length; }, 1))));
+      for (var n = 1; vary && n <= 27; n++) {
+        var b = add(d, -n), bw = weekStart(b); if (bw < tw) break;
+        var m = bw === ws ? final : building[s + '|' + bw] ? null : weekMap(s, bw), y = m && m[b + '|' + slot];
+        if (y && y.r && y.r[1] === name) c++;
+      }
+      return c >= max;
+    };
     try {
       for (var i = 0; i < 7; i++) {
         var d = add(ws, i);
@@ -185,10 +195,10 @@
           var wd = dow(d) >= 2 && dow(d) <= 5, y = x;
           if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast']) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat', base: x.i }; }
           else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, true)) y = { r: dn.r, i: dn.i, habit: 'leftovers', base: x.i }; }
-          else if (!ok(s, x.r, d, slot) || (d >= T0() && again(x.r[1], d, slot))) {
+          else if (!ok(s, x.r, d, slot) || (d >= T0() && (again(x.r[1], d, slot) || often(x.r[1], d, slot)))) {
             /* a swap, once chosen, stays put while the meal underneath is the same, so meals don't move about between screens */
             var mk = s + '|' + k, m = mem()[mk], c = null;
-            if (m && m.b === x.i && recipes[m.i] && ok(s, recipes[m.i], d, slot) && !sameDay(final, d, recipes[m.i][1]) && !again(recipes[m.i][1], d, slot, true)) c = { r: recipes[m.i], i: m.i };
+            if (m && m.b === x.i && recipes[m.i] && ok(s, recipes[m.i], d, slot) && !sameDay(final, d, recipes[m.i][1]) && !again(recipes[m.i][1], d, slot, true) && !often(recipes[m.i][1], d, slot)) c = { r: recipes[m.i], i: m.i };
             if (!c) { c = choose(s, d, slot, x, final, p0); if (c === x && again(x.r[1], d, slot)) c = choose(s, d, slot, x, final, p0, true); /* a slightly looser match beats a repeat */ if (c !== x && d >= T0()) mem()[mk] = { b: x.i, i: c.i }; }
             if (c !== x) y = { r: c.r, i: c.i, habit: ok(s, x.r, d, slot) ? 'variety' : 'coach', base: x.i };
           }
