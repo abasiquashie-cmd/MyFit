@@ -11,6 +11,7 @@ const PRODUCT = (k) => JSON.stringify({ status: 1, product: { code: '00000000000
 run('lookup', async (t) => {
   const { page, assert } = t;
   let kcal = 92;
+  await page.route(/cnf\.1\.json/, (r) => r.abort()); // the online lookup, used when the phone's copy is missing (cnf.test covers the copy)
   await page.route(/food-nutrition\.canada\.ca\/api\/canadian-nutrient-file\//, (r) => {
     const u = r.request().url();
     if (/\/food\//.test(u)) return r.fulfill({ contentType: 'application/json', body: LIST });

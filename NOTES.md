@@ -21,14 +21,15 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.18.0**.
+Current version: **7.19.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (91 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (92 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` fails now and then: on a small plan about 1 day in 20 lands at 111–122% of the calorie target with some coaches (14 of 294 days, the same in 7.16.0 and 7.18.0). Not fixed yet.
+- `mealstyle.test.cjs` failed once in a full 7.19.0 run (the same protein two dinners in a row), then passed 8 of 8 on both 7.18.0 and 7.19.0. Cause unknown.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -55,6 +56,13 @@ See `tests/README.md`. In short:
 - `foodlog716.open()` starts adding. `foodOpen('Log')` with foods already in `draft` opens "Check and log", so recipes and saved meals land on the review.
 - Describing a meal **adds to** `draft` (it used to replace it). `slot58` is the meal being logged, `#date` the day.
 - "Eaten before" comes from `S.meals` for the last 90 days, usual foods for this meal first. Nothing new is stored.
+
+## Food values
+
+- `cnf.js` (loaded last) + `cnf.1.json`: Health Canada's Canadian Nutrient File (2015), 5,690 foods with calories, protein, carbs, fat, fibre and servings, as published. Kept on the phone with the app (170 KB compressed), so search works offline. It answers the app's own `cnf()`; if the file is missing the app goes online as before. A new file needs a new number in its name.
+- Typed foods: `LIST` in `cnf.js` says which Health Canada food a name means. Choose each match by hand: automatic matching is what made "duck" find duck sauce. Foods not in `LIST` use MyFit's own list, then USDA (`foods-world.1.json`), which is mostly dishes.
+- `amounts()` rewrites "150g", "250 ml", "1 lb", "2 apples" and "7 almonds" before `parse()` reads them.
+- MyFit's own 302 foods still use their own values ("Generic estimate"). 28 of 112 differ from Health Canada by 5% or more on calories. Changing them shifts recipes and meal plans, so do that as its own release.
 
 ## Groceries
 

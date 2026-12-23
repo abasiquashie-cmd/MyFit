@@ -14,6 +14,7 @@ const BANANA = JSON.stringify([{ nutrient_name_id: 606, nutrient_web_name: 'Fatt
 run('food', async (t) => {
   const { page, assert } = t;
   let listDownloads = 0;
+  await page.route(/cnf\.1\.json/, (r) => r.abort()); // the online lookup, used when the phone's copy is missing (cnf.test covers the copy)
   await page.route(/food-nutrition\.canada\.ca\/api\/canadian-nutrient-file\//, (r) => {
     const u = r.request().url();
     if (/\/food\//.test(u)) { listDownloads++; return r.fulfill({ contentType: 'application/json', body: FOODS }); }
