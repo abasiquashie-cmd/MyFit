@@ -14,7 +14,7 @@ run('profile', async (t) => {
   assert.strictEqual(await page.evaluate(() => setup596().draft.height), '170.2', '5′7″ saved as 170.2 cm');
   await page.evaluate(() => { const s = setup596(); s.step = 5; render(); });
   const asks = await page.evaluate(() => [...document.querySelectorAll('label[data-myday]')].map((l) => l.getAttribute('aria-label') || l.innerText));
-  assert.deepStrictEqual(asks.map((s) => s.trim()), ['What time do you usually wake up?', 'What time do you usually go to bed?', 'What time do you usually have lunch? (optional)']);
+  assert.deepStrictEqual(asks.map((s) => s.trim()), ['What time do you usually wake up?', 'What time do you usually go to bed?']);
 
   await t.user({ wake5924: '06:00', bed5924: '22:30', time: '17:30' });
   const r = await page.evaluate(() => rhythm());

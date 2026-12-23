@@ -16,7 +16,7 @@
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var MAINS = [0, 2, 4];
   var DAY = 1440, WAKE_V = 420, LATEST = 23 * 60 + 45; // personal-clock wake-up is 7:00
-  var FIELDS = ['starts', 'wake', 'bed', 'review', 'work', 'auto5924', 'train5927', 'lunch7240'];
+  var FIELDS = ['starts', 'wake', 'bed', 'review', 'work', 'auto5924', 'train5927', 'own7240'];
   var TEMPLATES = {
     night: { name: 'Night shift', wake: '15:00', bed: '07:30', work: '16:30', train5927: 'move' },
     off: { name: 'Days off', wake: '08:30', bed: '23:30', work: '11:00' },
@@ -143,8 +143,7 @@
     if (s[0] < 0 || s[5] > LATEST) return null;
     return s;
   }
-  /* lunch: the time the person chose, kept to the minute; the other meals are placed around it. */
-  function derive(wake, bed, work, length, lunch) {
+  function derive(wake, bed, work, length) {
     if (mins(wake) == null) wake = '07:00';
     var B = mins(bed), W = mins(wake);
     var awake = B == null ? 15 * 60 : (wrap(B - W) || DAY);
@@ -155,11 +154,6 @@
     // 7.24.0: early risers (up 3:00 to 7:00) still have lunch around noon, not five hours after waking.
     var noon = W >= 180 && W < 420 ? V(720, wake) : 0;
     var l = clamp(Math.max(WAKE_V + 300, noon), b + 180, d - 180);
-    var own = mins(lunch) != null ? V(mins(lunch), wake) : null;
-    if (own != null) {
-      if (own < WAKE_V + 120 || own > Bv - 150) return null;
-      l = own; b = Math.min(b, l - 90); d = Math.max(d, l + 120);
-    }
     var s = [b, (b + l) / 2, l, (l + d) / 2, d, d + (Bv - d) * 2 / 3];
     if (T != null) {
       T = V(T, wake);
@@ -178,9 +172,37 @@
       }
     }
     var o = order(s);
-    if (o && own != null) { if (own <= o[1] || own >= o[3]) return null; o[2] = own; }
     return o ? o.map(function (v) { return fromV(v, wake); }) : null;
   }
+  /* 7.24.0: the person picks meal times. own = { slot: 'HH:MM' } holds their picks, kept to the minute;
+     meals they haven't picked start from `starts` and only move when a pick is in the way. */
+  function place(starts, own, wake) {
+    if (!starts) return null;
+    var s = starts.map(function (t) { return V(mins(t), wake); }), pin = [];
+    for (var i = 0; i < 6; i++) if (own && mins(own[i]) != null) { s[i] = V(mins(own[i]), wake); pin[i] = 1; }
+    for (var a = 0; a < 6; a++) {
+      if (pin[a]) continue;
+      var z = a; while (z < 5 && !pin[z + 1]) z++;
+      var lo = a ? s[a - 1] : null, hi = z < 5 ? s[z + 1] : null, ok = true;
+      for (var k = a; k <= z; k++) if ((lo != null && s[k] < lo + 30) || (hi != null && s[k] > hi - 30)) ok = false;
+      if (!ok) {
+        var n = z - a + 1;
+        if (lo == null) lo = Math.min(WAKE_V, hi - 60 * (n + 1));
+        if (hi == null) hi = Math.min(LATEST + 14, Math.max(lo + 120 * (n + 1), s[z]));
+        for (var q = a; q <= z; q++) s[q] = r15(lo + (hi - lo) * (q - a + 1) / (n + 1));
+      }
+      a = z;
+    }
+    for (var j = 0; j < 6; j++) if (s[j] < 0 || s[j] >= DAY || (j && s[j] <= s[j - 1])) return null;
+    return s.map(function (v) { return fromV(v, wake); });
+  }
+  /* Their picks. Times set by hand before 7.24.0 all count as picked. */
+  function picks(p) {
+    if (p.own7240) return Object.assign({}, p.own7240);
+    var o = {}; if (p.auto5924 === 0) (p.starts || []).forEach(function (t, i) { o[i] = t; });
+    return o;
+  }
+  function mainsOf(st) { return { 0: st[0], 2: st[2], 4: st[4] }; }
   function apply(r, starts) {
     if (!starts) return false;
     r.starts = starts;
@@ -195,22 +217,29 @@
     r.fit7240 = 1;
     var s = sched(), all = [r].concat(s ? Object.keys(s.list).filter(function (k) { return k !== s.active; }).map(function (k) { return s.list[k]; }) : []), changed = false;
     all.forEach(function (p) {
-      if (p.auto5924 !== 1 || !p.starts) return;
-      var n = derive(p.wake, p.bed, p.work, sessionLen(), p.lunch7240);
+      if (p.auto5924 !== 1 || !p.starts || p.own7240 || !guessed(p)) return;
+      var n = derive(p.wake, p.bed, p.work, sessionLen());
       if (n && MAINS.some(function (m) { return n[m] !== p.starts[m]; })) changed = apply(p, n) || changed;
     });
     save();
     if (changed) sendTimes();
   }
+  /* Do the main meals still sit where the old rules put them? If not, someone moved them. */
+  function guessed(p) {
+    var W = mins(p.wake), B = mins(p.bed); if (W == null || B == null) return false;
+    var d = WAKE_V + clamp(wrap(B - W) || DAY, 12 * 60, 19 * 60) - 180, b = WAKE_V + 30, l = clamp(WAKE_V + 300, b + 180, d - 180);
+    return [b, l, d].every(function (v, i) { return p.starts[i * 2] === fromV(r15(v), p.wake); });
+  }
   function sendTimes() { setTimeout(function () { try { if (typeof pushPrefs527 === 'function' && pushPrefs527().on && typeof pushSync527 === 'function') pushSync527(); } catch (e) { } }, 0); }
   /* Breakfast under an hour before training, in times the person set: offer times that fit. */
   function fit() {
     if (!(typeof setup596 === 'function' && setup596().completed)) return null;
+    if ((base().own7240 || {})[0]) return null; // they picked this breakfast time
     var r = rhythm(), T = mins(r.work), B = mins(r.starts && r.starts[0]), W = mins(r.wake);
     if (T == null || B == null || W == null || blocked(logicalDay()) || (store().snooze || {})[snoozeKey('fit')] > logicalDay()) return null;
     var gap = wrap(T - B); if (gap >= 60) return null;
     // Training or breakfast before the saved wake-up time: the wake-up time is out of date.
-    var first = V(B, r.wake) < WAKE_V ? B - 30 : W, wake = hhmm(first), starts = derive(wake, r.bed, r.work, sessionLen(), r.lunch7240);
+    var first = V(B, r.wake) < WAKE_V ? B - 30 : W, wake = hhmm(first), starts = derive(wake, r.bed, r.work, sessionLen());
     if (!starts || starts[0] === r.starts[0]) return null;
     return { gap: gap, wake: wake, starts: starts };
   }
@@ -224,9 +253,19 @@
   }
   function fitAnswer(yes) {
     var r = rhythm(), f = fit(); if (!f) return;
-    if (yes) { r.wake = f.wake; apply(r, f.starts); r.auto5924 = 1; sendTimes(); save(); render(); }
+    if (yes) { r.wake = f.wake; apply(r, f.starts); r.own7240 = mainsOf(f.starts); sendTimes(); save(); render(); }
     else keep('fit');
   }
+  /* Meal times MyFit guessed, never picked: ask once. */
+  function ask() {
+    if (!(typeof setup596 === 'function' && setup596().completed)) return null;
+    var r = rhythm(); return r.own7240 || r.auto5924 === 0 || !r.starts ? null : r.starts;
+  }
+  function askCard(st) {
+    return '<section id="learn5924" class="learn5924"><small>YOUR MEAL TIMES</small><p>MyFit guessed these. Are they right for you? Breakfast <b>' + nice(st[0]) + '</b>, lunch <b>' + nice(st[2]) + '</b>, dinner <b>' + nice(st[4]) + '</b>.</p>' +
+      '<div class="line"><button onclick="myday5924.open()">Pick my times</button><button class="alt" onclick="myday5924.asked()">Keep these</button></div></section>';
+  }
+  function asked() { var r = rhythm(); r.own7240 = mainsOf(r.starts); save(); render(); }
   function sessionLen() { try { return typeof sessionMinutes516 === 'function' ? sessionMinutes516() : 0; } catch (e) { return 0; } }
 
   /* Setup: ask about the day */
@@ -240,28 +279,68 @@
       if (!mins(d.bed5924)) d.bed5924 = '22:00';
       var f = function (k, label) { return '<label data-myday>' + label + '<input type="time" value="' + E(d[k] || '') + '" oninput="setupField596(\'' + k + '\',this.value)"></label>'; };
       var add = '<p class="say5924">Your coach plans meals around your day. Work shifts or different hours on some days? Set them up in Profile → My day.</p>' +
-        f('wake5924', 'What time do you usually wake up?') + f('bed5924', 'What time do you usually go to bed?') + f('lunch7240', 'What time do you usually have lunch? (optional)');
-      return h.replace('<label>Usual training time', add + '<label>Usual training time');
+        f('wake5924', 'What time do you usually wake up?') + f('bed5924', 'What time do you usually go to bed?');
+      var sm = setupMeals(d);
+      return h.replace(/<label>Usual training time[\s\S]*?<\/label>/, function (x) { return add + x + sm; });
     } catch (e) { return h; }
+  };
+  /* Setup: a time for every meal, suggested until the person changes it. */
+  function setupTimes(d) {
+    var g = derive(d.wake5924, d.bed5924, d.time, +d.duration || sessionLen()) || derive('07:00', '22:00', '17:00', 60);
+    return place(g, d.own7240, d.wake5924) || g.map(function (t, i) { return (d.own7240 || {})[i] || t; });
+  }
+  function setupMeals(d) {
+    var st = setupTimes(d), f = function (i) { return '<label>' + NAMES[i] + '<input type="time" data-sm="' + i + '" value="' + E(st[i]) + '" onchange="myday5924.setupMeal(' + i + ',this.value)"></label>'; };
+    return '<div class="meals7240"><b>When do you eat?</b><small>Pick your usual times. These are suggestions until you change them.</small><div class="grid7240">' + MAINS.map(f).join('') + '</div>' +
+      '<details><summary>Snack times</summary><div class="grid7240">' + [1, 3, 5].map(f).join('') + '</div></details></div>';
+  }
+  function setupShow() {
+    var d = setup596().draft, st = setupTimes(d);
+    document.querySelectorAll('[data-sm]').forEach(function (x) { x.value = st[+x.dataset.sm]; });
+  }
+  function setupMeal(i, v) {
+    var d = setup596().draft, was = d.own7240; d.own7240 = Object.assign({}, was);
+    if (mins(v) != null) d.own7240[i] = v; else delete d.own7240[i];
+    if (!place(derive(d.wake5924, d.bed5924, d.time, 60), d.own7240, d.wake5924)) { d.own7240 = was; alert('Meal times need to go in order through your day, from breakfast to evening snack.'); }
+    save(); setupShow();
+  }
+  var field0 = typeof setupField596 === 'function' ? setupField596 : null;
+  if (field0) setupField596 = function (k) {
+    var out = field0.apply(this, arguments);
+    try { if (/^(wake5924|bed5924|time|duration)$/.test(k)) setupShow(); } catch (e) { }
+    return out;
   };
   var finish0 = setupFinish596;
   setupFinish596 = function () {
     var st = setup596(), was = st.completed, d = st.draft;
+    // Set first: finishing draws Today, which would otherwise ask about times just picked.
+    if (!was) try { rhythm().own7240 = Object.assign({}, d.own7240); } catch (e) { }
     var out = finish0.apply(this, arguments);
     try {
       if (!was && setup596().completed) {
         var r = rhythm(), W = mins(d.wake5924) != null ? d.wake5924 : '07:00', B = mins(d.bed5924) != null ? d.bed5924 : '22:00';
         r.wake = W; r.bed = B;
-        var L = mins(d.lunch7240) != null ? d.lunch7240 : null, n = L && derive(W, B, r.work, +d.duration || sessionLen(), L);
-        if (n) r.lunch7240 = L;
-        if (apply(r, n || derive(W, B, r.work, +d.duration || sessionLen()))) { r.auto5924 = 1; save(); render(); }
+        var g = derive(W, B, r.work, +d.duration || sessionLen()), n = place(g, d.own7240, W);
+        if (!n) delete r.own7240; // Today asks about the times
+        if (apply(r, n || g)) { r.auto5924 = 1; save(); render(); }
       }
     } catch (e) { console.warn('myday setup', e); }
     return out;
   };
 
   /* ---------- Profile → My day ---------- */
-  var editKey = null;
+  var editKey = null, form = { own: {}, base: [] };
+  /* The form always shows what Save will keep: meals not picked move on screen as the day changes. */
+  function show() {
+    var st = place(form.base, form.own, val('wake')); if (!st) return;
+    st.forEach(function (t, i) { var x = document.getElementById('md_s' + i); if (x) x.value = t; });
+  }
+  function dayEdit() {
+    if (![val('wake'), val('bed'), val('work')].every(function (t) { return mins(t) != null; })) return;
+    form.base = derive(val('wake'), val('bed'), val('work'), sessionLen()) || form.base; show();
+  }
+  function mealEdit(i) { var v = val('s' + i); if (mins(v) == null) return; form.own[i] = v; show(); }
+  function suggest() { form.own = {}; dayEdit(); }
   function ensureSched() {
     var r = rhythm();
     if (!r.sched5925 || !r.sched5925.list) r.sched5925 = { active: 'usual', list: { usual: { name: 'Usual' } }, week: DAYS.map(function () { return 'usual'; }), override: {} };
@@ -273,7 +352,7 @@
     var r = rhythm(), s = sched(), today0 = logicalDay(), cur = s ? s.active : 'usual';
     if (!editKey || (s ? !s.list[editKey] : editKey !== 'usual')) editKey = cur;
     var P = profileOf(editKey);
-    var row = function (k, label, v, extra) { return '<label>' + label + '<input id="md_' + k + '" type="time" value="' + E(v || '') + '"' + (extra || '') + '></label>'; };
+    var row = function (k, label, v) { return '<label>' + label + '<input id="md_' + k + '" type="time" value="' + E(v || '') + '" onchange="myday5924.day()"></label>'; };
     var keys = s ? Object.keys(s.list) : ['usual'];
     var h = '<div class="sheet522 md5924"><h2>My day</h2>';
     if (s) {
@@ -282,16 +361,15 @@
         '</div><small>Hours change week to week? Tap today\'s schedule here, or set your usual week below.</small>' +
         '<h3 class="edit5925">Edit the hours for</h3><div class="tabs5925">' + keys.map(function (k) { return '<button class="' + (k === editKey ? 'on' : '') + '" onclick="myday5925.edit(\'' + k + '\')">' + E(nameOf(k)) + '</button>'; }).join('') + '</div>';
     } else {
-      h += '<p>Your coach places meals around when you wake up, train and go to bed. Change your day and your meal times follow.</p>';
+      h += '<p>Set your day and pick a time for each meal. Meals you haven\'t picked a time for move with your day.</p>';
     }
     if (s && editKey !== 'usual') h += '<label>Name<input id="md_name" maxlength="24" value="' + E(nameOf(editKey)) + '"></label>';
-    h += row('wake', 'Wake up', P.wake) + row('work', 'Usual training time', P.work) + row('s2', 'Lunch', (P.starts || [])[2]) + row('bed', 'Bedtime', P.bed) +
+    h += row('wake', 'Wake up', P.wake) + row('work', 'Usual training time', P.work) + row('bed', 'Bedtime', P.bed) +
       (s ? '<label>Workouts on ' + E(nameOf(editKey)) + ' days<select id="md_train"><option value="">Train as usual, at the training time above</option><option value="move"' + (P.train5927 === 'move' ? ' selected' : '') + '>Move workouts to other days</option></select></label>' : '') +
-      '<h3>Meal times</h3><ul class="list5924">' + (P.starts || []).map(function (t, i) { return '<li><span>' + NAMES[i] + '</span><b>' + nice(t) + '</b></li>'; }).join('') + '</ul>' +
-      (P.starts && mins(P.work) != null && wrap(mins(P.starts[0]) - mins(P.work)) < 240 ? '<small>Breakfast comes after your workout. If you like something first, keep it light, like a banana.</small>' : '') +
-      '<details><summary>Set the other meal times yourself</summary>' + (P.starts || []).map(function (t, i) { return i === 2 ? '' : row('s' + i, NAMES[i], t); }).join('') + '</details>' +
-      '<button class="wide" onclick="myday5924.save()">Save</button>' +
-      '<button class="alt wide" onclick="myday5924.rebuild()">Rebuild meal times from my day</button>';
+      '<h3>Meal times</h3><div class="grid7240">' + (P.starts || []).map(function (t, i) { return '<label>' + NAMES[i] + '<input id="md_s' + i + '" type="time" value="' + E(t) + '" onchange="myday5924.meal(' + i + ')"></label>'; }).join('') + '</div>' +
+      '<button class="alt wide" onclick="myday5924.suggest()">Suggest times for me</button>' +
+      '<button class="wide" onclick="myday5924.save()">Save</button>';
+    form = { own: picks(P), base: (P.starts || []).slice() };
     if (s) {
       h += '<h3>My week</h3><div class="week5925">' + DAYS.map(function (d, i) {
         return '<label>' + d + '<select id="md_w' + i + '">' + keys.map(function (k) { return '<option value="' + k + '"' + (s.week[i] === k ? ' selected' : '') + '>' + E(nameOf(k)) + '</option>'; }).join('') + '</select></label>';
@@ -316,39 +394,26 @@
     var s = sched(); if (s && dates.map(blocked).join() !== was) s.since5929 = logicalDay();
     return r;
   }
-  function saveSheet(rebuild) { return stamp(function () { return saveSheet0(rebuild); }); }
-  function saveSheet0(rebuild) {
+  function saveSheet() { return stamp(saveSheet0); }
+  function saveSheet0() {
     var P = profileOf(editKey || 'usual'), wake = val('wake'), bed = val('bed'), work = val('work');
     if (![wake, bed, work].every(function (t) { return mins(t) != null; })) return alert('Enter a wake-up time, training time and bedtime.');
     if (wrap(mins(bed) - mins(wake)) < 8 * 60) return alert('Check your wake-up time and bedtime. MyFit plans for at least 8 hours awake.');
     var typed = NAMES.map(function (_, i) { return val('s' + i); });
-    var mealsEdited = typed.some(function (t, i) { return i !== 2 && t !== (P.starts || [])[i]; });
-    var lunchEdited = typed[2] !== (P.starts || [])[2], lunch = lunchEdited ? typed[2] || null : P.lunch7240;
-    var dayChanged = wake !== P.wake || bed !== P.bed || work !== P.work;
-    if (mealsEdited && !rebuild) {
-      if (!typed.every(function (t) { return mins(t) != null; }) || typed.some(function (t, i) { return i && V(mins(t), wake) <= V(mins(typed[i - 1]), wake); }))
-        return alert('Meal times need to go in order through your day, from breakfast to evening snack.');
-    }
+    if (!typed.every(function (t) { return mins(t) != null; }) || typed.some(function (t, i) { return i && V(mins(t), wake) <= V(mins(typed[i - 1]), wake); }))
+      return alert('Meal times need to go in order through your day, from breakfast to evening snack.');
     var nm = document.getElementById('md_name'); if (nm && nm.value.trim()) { var s = sched(); if (s && s.list[editKey]) s.list[editKey].name = nm.value.trim().slice(0, 24); }
     P.wake = wake; P.bed = bed; P.work = work;
     var tr = document.getElementById('md_train'); if (tr) { if (tr.value) P.train5927 = tr.value; else delete P.train5927; }
-    if (mealsEdited && !rebuild) { P.starts = typed; P.auto5924 = 0; if (lunchEdited) P.lunch7240 = typed[2]; }
-    else if (rebuild || dayChanged || lunchEdited) {
-      // Only lunch changed, in times the person set: keep their other meals where they are.
-      var kept = lunchEdited && lunch && !rebuild && !dayChanged && !P.auto5924 ? moved(P.starts, 2, V(mins(lunch), wake), null, P) : null;
-      if (kept) { kept[2] = lunch; P.starts = kept; P.lunch7240 = lunch; rhythm(); save(); closeSheet517(); render(); return; }
-      var n = derive(wake, bed, work, sessionLen(), lunch);
-      if (n) { if (lunch) P.lunch7240 = lunch; else delete P.lunch7240; }
-      if (!apply(P, n)) return alert("Those times don't leave room for meals. Check your wake-up time, lunch and bedtime.");
-      P.auto5924 = 1;
-    }
+    apply(P, typed); P.own7240 = Object.assign({}, form.own); P.auto5924 = 1;
+    sendTimes();
     rhythm(); save(); closeSheet517(); render();
   }
   function addSchedule(k) { return stamp(function () { return addSchedule0(k); }); }
   function addSchedule0(k) {
     var s = ensureSched(), t = TEMPLATES[k]; if (!t || s.list[k]) return;
     var p = { name: t.name, wake: t.wake, bed: t.bed, work: t.work }; if (t.train5927) p.train5927 = t.train5927;
-    apply(p, derive(t.wake, t.bed, t.work, sessionLen())); p.auto5924 = 1;
+    apply(p, derive(t.wake, t.bed, t.work, sessionLen())); p.auto5924 = 1; p.own7240 = {};
     s.list[k] = p;
     if (k === 'off') { s.week[5] = 'off'; s.week[6] = 'off'; }
     editKey = k; rhythm(); save(); sheet(); render();
@@ -483,8 +548,8 @@
   function card() {
     var app = document.getElementById('app');
     if (!app || tab !== 'Home' || (typeof entryMode !== 'undefined' && entryMode === 'live') || document.getElementById('learn5924')) return;
-    var f = fit(), s = f ? null : suggestion(); if (!f && !s) return;
-    if (f) { var top = app.firstElementChild; if (top && top.nextSibling) top.insertAdjacentHTML('afterend', fitCard(f)); else app.insertAdjacentHTML('afterbegin', fitCard(f)); return; }
+    var f = fit(), g = f ? null : ask(), s = f || g ? null : suggestion(); if (!f && !g && !s) return;
+    if (f || g) { var top = app.firstElementChild; if (top && top.nextSibling) top.insertAdjacentHTML('afterend', f ? fitCard(f) : askCard(g)); else app.insertAdjacentHTML('afterbegin', f ? fitCard(f) : askCard(g)); return; }
     var wake = rhythm().wake, n = NAMES[s.slot].toLowerCase(), from = nice(fromV(s.from, wake)), to = nice(fromV(s.to, wake));
     var h = '<section id="learn5924" class="learn5924"><small>YOUR MEAL TIMES</small>' +
       '<p>You usually have ' + n + ' around <b>' + to + '</b>. Your plan says ' + from + '.' +
@@ -496,7 +561,8 @@
   }
   function accept(slot, to, also) {
     var r = rhythm(), starts = moved(r.starts, slot, to, also); if (!starts) return;
-    r.starts = starts; r.auto5924 = 0; if (r.lunch7240 && (slot === 2 || (also != null && slot === 0))) r.lunch7240 = starts[2];
+    var own = picks(r); own[slot] = starts[slot]; if (also != null) own[slot + 2] = starts[slot + 2];
+    r.starts = starts; r.own7240 = own;
     var st = store(); (st.moves || (st.moves = [])).push({ date: logicalDay(), slot: slot, to: starts[slot], also: also == null ? null : starts[slot + 2] });
     save(); render();
   }
@@ -548,6 +614,16 @@
     return null;
   };
 
+  /* The older meal-times form: times changed there are picks too. */
+  if (typeof saveRhythm58 === 'function') {
+    var saveRhythm0 = saveRhythm58;
+    saveRhythm58 = function () {
+      var r = rhythm(), was = r.starts, own = picks(r), out = saveRhythm0.apply(this, arguments);
+      if (r.starts !== was) { r.starts.forEach(function (t, i) { if (t !== was[i]) own[i] = t; }); r.own7240 = own; save(); }
+      return out;
+    };
+  }
+
   /* Reminder quiet hours: from 30 minutes before bedtime to wake-up, unless the person set their own. */
   function quiet(prefs) {
     prefs = prefs || {};
@@ -561,8 +637,8 @@
 
   var api = {
     schedule: moveSessions, v: V, now: function () { rhythm(); return vAt(new Date()); }, at: vAt, logicalDay: logicalDay, logicalDayAt: logicalDayAt, keyFor: keyFor, derive: derive, observed: observed, suggestion: suggestion, moved: moved,
-    open: function () { editKey = null; sheet(); }, save: function () { saveSheet(false); }, rebuild: function () { saveSheet(true); },
-    accept: accept, keep: keep, fit: fitAnswer, fitNow: fit, refit: refit, add: addSchedule, remove: removeSchedule, today: setToday, week: saveWeek,
+    open: function () { editKey = null; sheet(); }, save: saveSheet, meal: mealEdit, day: dayEdit, suggest: suggest, setupMeal: setupMeal, place: place, asked: asked,
+    accept: accept, keep: keep, fit: fitAnswer, fitNow: function () { return fit() || ask(); }, refit: refit, add: addSchedule, remove: removeSchedule, today: setToday, week: saveWeek,
     edit: function (k) { editKey = k; sheet(); }
   };
   window.myday5924 = api;

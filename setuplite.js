@@ -89,12 +89,12 @@
         fold('limits', 'Movement limits <span class="sl684-n">' + (k ? k + ' ticked' : 'optional') + '</span>', le, k > 0);
       }
     }
-    if (step === 5) { // 6.9.3 wake, bed, lunch and training time together, with short labels
+    if (step === 5) { // 6.9.3 wake, bed and training time on one row, with short labels
       var times = [].slice.call(shell.querySelectorAll(':scope > label')).filter(function (l) { var i = l.querySelector('input[type=time]'); return !!i; });
-      if (times.length === 4 && !shell.querySelector('.sl693-times')) {
+      if (times.length === 3 && !shell.querySelector('.sl693-times')) {
         var row = document.createElement('div'); row.className = 'sl693-times';
         times[0].parentNode.insertBefore(row, times[0]);
-        var short = ['Wake up', 'Bedtime', 'Lunch (optional)', 'Training'];
+        var short = ['Wake up', 'Bedtime', 'Training'];
         times.forEach(function (l, i) {
           var tn = [].slice.call(l.childNodes).filter(function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0];
           if (tn) { l.setAttribute('aria-label', tn.textContent.trim()); tn.textContent = short[i]; }
