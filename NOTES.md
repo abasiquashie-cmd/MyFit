@@ -67,6 +67,7 @@ See `tests/README.md`. In short:
   - The trainer dashboard (`pro/`) talks to a Cloudflare Worker, `myfit-pro`, whose code isn't in the repo yet. The owner plans to add it as `pro/worker.js`.
   - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
 - **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
+- **Repeats in a new user's first week:** now and then a snack or breakfast comes back within 7 days (seen with Banana yogurt cup). It makes `variety.test.cjs` fail about one run in three; 7.15.0 does it too.
 - **French**, later. Canada is the focus.
 - **Tour audio:** two recorded tour lines still say "Dashboard", and one says "More ways to log" (now **Add food**).
 - **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`.)
