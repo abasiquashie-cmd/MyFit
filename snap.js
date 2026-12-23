@@ -298,7 +298,7 @@
     var fo = foodOpen;
     foodOpen = function (pg, meth) {
       var out = fo.apply(this, arguments);
-      if (pg === 'Log' && (meth === undefined || meth === 'text')) {
+      if (!window.foodlog716 && pg === 'Log' && (meth === undefined || meth === 'text')) {
         setTimeout(function () {
           var t = document.getElementById('mealtext');
           if (t && t.offsetParent !== null) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { t.focus({ preventScroll: true }); } catch (e) {} }

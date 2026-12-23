@@ -27,6 +27,7 @@ run('redesign-workout', async (t) => {
   await page.evaluate(() => { try { closeSheet517(); } catch (e) {} });
 
   // More keeps every old tool
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   const more = await page.locator('.rd-more-list').innerText();
   for (const s of ['This week\u2019s schedule', 'Log a past workout', 'Plan my own workouts', 'Cardio ideas', 'Stretch library', 'Music', 'My Gym equipment', 'Warm-up and stretch', 'Voice during workouts']) assert(more.includes(s), s);
   // Goals and weekly mix: on the mix card when it shows, otherwise in More (6.8.5)

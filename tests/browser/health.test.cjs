@@ -42,6 +42,7 @@ run('health', async (t) => {
   await t.tab('Workout');
   const wo = await t.text();
   assert(wo.includes('Don\u2019t hold your breath'), 'breathing cue on the session');
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   await page.click('[data-hc680]');
   await page.waitForSelector('#sheet517 .hc680');
   assert(await page.isChecked('#sheet517 .hc680 input[value=heart]'), 'saved answers shown');

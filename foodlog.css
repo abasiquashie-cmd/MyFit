@@ -1,0 +1,107 @@
+/* 7.16.0 Add food page (foodlog.js) */
+body.fl716-on #app > :not(.fl716), body.fl716-on #recordDate, body.fl716-on .lu-banner, body.fl716-on main > header { display: none !important; }
+#app .fl716 [hidden] { display: none !important; }
+#app .fl716 { padding-bottom: 110px; }
+#app .fl716 button { cursor: pointer; margin: 0; }
+#app .fl-top { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+#app .fl-top h1 { flex: 1; min-width: 0; margin: 0; font: 700 32px/1 "MyFit Title", "Arial Narrow", system-ui, sans-serif; color: #fff; }
+#app .fl-sq { flex: none; width: 46px; height: 46px; min-height: 0; border-radius: 14px; border: 1px solid var(--rd-line); background: var(--rd-card); color: var(--rd-text); display: flex; align-items: center; justify-content: center; padding: 0; }
+#app .fl716 svg { width: 22px; height: 22px; flex: none; }
+#app .fl-whenbtn { min-height: 46px; max-width: 52%; border-radius: 23px; border: 1px solid #3f8f4e; background: var(--rd-card); color: var(--rd-accent); font: 700 15px system-ui; padding: 0 14px; display: flex; align-items: center; gap: 6px; }
+#app .fl-whenbtn svg { width: 14px; height: 14px; }
+#app .fl-whenbtn:disabled { opacity: 1; border-color: var(--rd-line); color: var(--rd-muted); }
+#app .fl-when { padding: 12px; }
+#app .fl-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#app .fl-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+#app .fl-when button, #app .fl-when label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px; border: 1px solid var(--rd-line); background: var(--rd-tile); color: var(--rd-text); font: 700 14px system-ui; padding: 0 2px; margin: 0; }
+#app .fl-when .on { border-color: var(--rd-accent); color: var(--rd-accent); }
+#app .fl-when input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; }
+#app .fl-when input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
+#app .fl-when label:focus-within { outline: 3px solid var(--rd-accent); outline-offset: 2px; }
+#app .fl-box { display: flex; align-items: center; gap: 8px; background: var(--rd-card); border: 2px solid var(--rd-accent); border-radius: 18px; padding: 4px 6px 4px 14px; margin: 0 0 12px; color: var(--rd-accent); }
+#app .fl-box #flText { flex: 1; min-width: 0; display: flex; }
+#app .fl-box textarea { width: 100%; min-height: 46px; height: 46px; margin: 0; padding: 12px 0; border: 0; outline: 0; box-shadow: none; background: transparent; color: var(--rd-text); font: 500 17px/22px system-ui; resize: none; }
+#app .fl-box textarea::placeholder { color: var(--rd-muted); opacity: 1; }
+#app .fl-mic { border: 0; background: var(--rd-tile); color: var(--rd-accent); }
+#app .fl716 .fl-way { min-height: 70px !important; height: auto; border-radius: 16px; border: 1px solid var(--rd-line); background: var(--rd-card); color: var(--rd-text); font: 700 14px system-ui; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+#app .fl-way svg { width: 24px; height: 24px; color: var(--rd-accent); }
+#app .fl-way.on { border-color: var(--rd-accent); }
+#app .fl-opts { display: grid; gap: 8px; margin-top: 8px; }
+#app .fl-opts button { min-height: 50px; border-radius: 14px; border: 1px solid #3f8f4e; background: var(--rd-tile); color: var(--rd-text); font: 600 16px system-ui; text-align: left; padding: 0 14px; }
+#app #flWays { margin: 0 0 12px; }
+#app .fl-plan { padding: 12px; display: flex; align-items: center; gap: 12px; }
+#app .fl-plan img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; flex: none; }
+#app .fl-plan div { flex: 1; min-width: 0; }
+#app .fl-plan small { display: block; color: var(--rd-accent); font-weight: 700; font-size: 14px; }
+#app .fl-plan b { display: block; font-size: 17px; line-height: 1.2; margin: 2px 0; }
+#app .fl-plan span { color: var(--rd-muted); font-size: 14px; }
+#app .fl-plan .rd-primary { flex: none; min-height: 48px; font-size: 15px; padding: 0 12px; }
+#app .fl-list { padding: 2px 8px 2px 14px; }
+#app .fl-row { display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 6px 0; }
+#app .fl-row + .fl-row { border-top: 1px solid var(--rd-line); }
+#app .fl-row span { flex: 1; min-width: 0; }
+#app .fl-row b { display: block; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+#app .fl-row small { display: block; color: var(--rd-muted); font-size: 14px; margin-top: 2px; }
+#app .fl-add { flex: none; width: 48px; height: 48px; min-height: 0; border-radius: 14px; border: 1px solid #3f8f4e; background: var(--rd-tile); color: var(--rd-accent); padding: 0; display: flex; align-items: center; justify-content: center; }
+#app .fl-add.on { background: var(--rd-accent); color: var(--rd-ink); }
+#app .fl-est { display: block; width: 100%; text-align: left; border: 0; border-radius: 18px; background: var(--rd-accent); color: var(--rd-ink); padding: 14px 16px; margin: 0 0 12px; }
+#app .fl-est b { display: block; font: 700 17px system-ui; }
+#app .fl-est span { font: 500 15px system-ui; overflow-wrap: anywhere; }
+#app .fl-h { font: 700 15px system-ui; color: var(--rd-muted); margin: 14px 2px 8px; }
+#app .fl-note { color: #c5d6c9; font-size: 16px; line-height: 1.45; margin: 8px 2px; }
+#app #flFound:not(:empty) > #lookupResults:not(:empty) { background: var(--rd-card); border: 1px solid var(--rd-line); border-radius: 18px; padding: 14px; margin: 0 0 12px; color: var(--rd-text); font-size: 16px; }
+#app #flFound p { margin-top: 0; }
+#app #flFound label, #app #flPanel label { display: block; margin: 10px 0 4px; font-size: 16px; }
+#app #flPanel h3 { display: none; }
+#app #flPanel button { min-height: 50px; margin: 0 0 8px; }
+#app #flPanel input:not([type=checkbox]), #app #flPanel select, #app #flFound input, #app #flFound select { min-height: 48px; font-size: 17px; }
+#app .fl716[data-step=label] #flPanel { display: none; }
+#app #flPanel small, #app #flPanel p { font-size: 15px; line-height: 1.45; }
+/* review */
+#app .fl-items { padding: 2px 14px; }
+#app .fl-items .line { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; padding: 12px 0; margin: 0; border: 0; border-top: 1px solid var(--rd-line); }
+#app .fl-items .line:first-child { border-top: 0; }
+#app .fl-items .line b { display: inline-block; font-size: 17px; line-height: 1.25; }
+#app .fl-items .line b::first-letter { text-transform: uppercase; }
+#app .fl-items .line small { color: var(--rd-muted); font-size: 14px; }
+#app .fl-items .line > button { grid-column: 2; grid-row: 1; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 12px; border: 1px solid var(--rd-line); background: transparent; color: var(--rd-muted); font-size: 20px; }
+#app .fl-qty { grid-column: 1 / -1; display: flex; gap: 8px; }
+#app .fl-qty button { width: 52px; height: 46px; min-height: 0; padding: 0; border-radius: 12px; border: 1px solid var(--rd-line); background: var(--rd-tile); color: var(--rd-text); font: 700 22px system-ui; }
+#app .fl-amt { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--rd-line); border-radius: 12px; background: #131c18; }
+#app .fl-amt input { width: 72px; min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--rd-text); font: 700 18px system-ui; text-align: right; -moz-appearance: textfield; appearance: textfield; }
+#app .fl-amt input::-webkit-inner-spin-button { display: none; }
+#app .fl-amt i { font-style: normal; color: var(--rd-muted); font-size: 16px; min-width: 40px; }
+#app .fl-another { width: 100%; min-height: 50px; border-radius: 14px; border: 1px solid #3f8f4e; background: transparent; color: var(--rd-accent); font: 700 16px system-ui; }
+#app .fl-extra h2 { font: 700 18px system-ui; margin: 18px 2px 2px; color: var(--rd-text); }
+#app .fl-extra p { margin: 0 2px 10px; color: var(--rd-muted); font-size: 15px; }
+#app .fl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#app .fl-chips button { width: auto; min-height: 46px; border-radius: 23px; border: 1px solid var(--rd-line); background: var(--rd-card); color: var(--rd-text); font: 600 15px system-ui; padding: 0 14px; }
+#app .fl-save { width: 100%; min-height: 54px; margin: 16px 0 12px !important; border-radius: 16px; border: 1px solid var(--rd-line); background: var(--rd-card); color: var(--rd-text); font: 600 16px system-ui; text-align: left; padding: 0 16px; }
+#app .fl-fold { padding: 0 16px; }
+#app .fl-fold > summary { min-height: 54px; display: flex; align-items: center; justify-content: space-between; font: 600 16px system-ui; cursor: pointer; list-style: none; }
+#app .fl-fold > summary::-webkit-details-marker { display: none; }
+#app .fl-fold > summary::after { content: "Show"; color: var(--rd-accent); font-weight: 700; }
+#app .fl-fold[open] > summary::after { content: "Hide"; }
+#app .fl-fold > section { margin: 0 0 14px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+#app .fl-fold > section > h3 { display: none; }
+/* done, and the bar */
+#app #flDone { text-align: center; padding: 60px 16px 0; }
+#app #flDone svg { width: 76px; height: 76px; }
+#app #flDone h2 { font: 700 34px/1.05 "MyFit Title", "Arial Narrow", system-ui, sans-serif; margin: 14px 0 8px; color: #fff; }
+#app #flDone p { font-size: 17px; line-height: 1.45; color: #c5d6c9; margin: 0 0 20px; }
+#app #flDone div { display: flex; gap: 10px; }
+#app .fl-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #17211c; border-top: 1px solid var(--rd-line); padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+#app .fl-bar span { flex: 1; min-width: 0; }
+#app .fl-bar b { display: block; font-size: 20px; }
+#app .fl-bar small { color: var(--rd-muted); font-size: 14px; }
+#app .fl-bar .rd-primary { flex: none; padding: 0 24px; }
+/* Food tab: one way in, with photo and barcode beside it */
+#app .rd-addfood { display: flex; gap: 10px; margin: 0 0 12px; }
+#app .rd-addfood button { min-height: 60px !important; border-radius: 18px; cursor: pointer; margin: 0; }
+#app .rd-addfood .rd-primary { font-size: 19px; }
+#app .rd-addfood .rd-tile { flex: none; width: 60px; padding: 0; justify-content: center; border-color: #3f8f4e; }
+#app .rd-idea .rd-idea-btns.fl-3 button { width: 100%; min-height: 48px; font-size: 15px; padding: 0; margin: 0; }
+#app .rd-idea:has(.fl-3) { flex-wrap: wrap; }
+#app .rd-idea:has(.fl-3) > div:first-child { flex: 1 1 50%; }
+#app .rd-idea .rd-idea-btns.fl-3 { flex: 1 0 100%; display: grid; margin: 0; }
+@media (max-width: 370px) { #app .fl-when button, #app .fl-when label { font-size: 13px; } #app .fl-when .fl-4 { gap: 6px; } }

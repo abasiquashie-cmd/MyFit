@@ -21,12 +21,13 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.15.0**.
+Current version: **7.17.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (88 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (90 tests, about 12–14 minutes). Run it in the background.
+- `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -45,13 +46,22 @@ See `tests/README.md`. In short:
   - `foodhabits.js`: coach habits and swaps in the meal plan.
   - `foodlearn.js`: learns from logged swaps and skips.
   - `foodtrend.js`: calories follow the weight trend, plus protein tracking.
-- Meal plan order, innermost first: the planner, then `variety.js` (each dish a week apart, about twice a month), then `weekfit.js` (budget and cuisines), then the coach layers above.
+- Meal plan order, innermost first: the planner, then `variety.js` (each dish a week apart, about twice a month), then `weekfit.js` (budget and cuisines), then the coach layers above. `weekMap()` in `foodhabits.js` sees the plan as shown, so it also makes the last check that a meal doesn't come back within 7 days, or more than about twice in four weeks (7.16.1). While layers underneath work out a meal, `planned()` gives them the plan without coach swaps, so the plan does not move between two looks.
+
+## Adding food
+
+- `foodlog.js` + `foodlog.css` draw one Add food page (`foodPage === 'Log'`) with steps: add, photo, barcode, label, review, done. It **moves** the app's own controls (`#mealtext`, `#lookupResults`, the photo and barcode tools, `#draft`) into the new layout; it doesn't replace them. Parts with no place wait in the hidden `#flStore`.
+- `foodlog716.open()` starts adding. `foodOpen('Log')` with foods already in `draft` opens "Check and log", so recipes and saved meals land on the review.
+- Describing a meal **adds to** `draft` (it used to replace it). `slot58` is the meal being logged, `#date` the day.
+- "Eaten before" comes from `S.meals` for the last 90 days, usual foods for this meal first. Nothing new is stored.
 
 ## Prompts and nudges
 
 - `nudge.js` (loaded last) decides what asks for attention. Today has one slot above the workout card: freezer reminder, then meal or workout check-in, then **one suggestion a day** (missed training day, level-up, meal time). Coach opens one suggestion and keeps the others a tap away. Suggestions take turns.
 - Add a new prompt to `suggestions()` in `nudge.js`; don't draw another card. Anything put straight into `#app` on Today is hidden by the redesign, so it won't be seen.
 - **Simplifying must not remove anything.** When something is folded away, keep it reachable, and compare the buttons on every tab with `main` before releasing.
+- **Pull-down menus first (owner's rule).** When a tab is cluttered, fold secondary things into a pull-down. Keep the main action and moving between sections one tap away.
+- Every tab's **More** is one (`moreTop()` in `redesign.js`): closed at first, then stays as the person left it. Add rows to its `.rd-more-list`. Planner's month calendar opens from the date range, and **How you like to eat** (`mealstyle.js`) is folded unless the week is over budget.
 - State is in `S.nudge714`: what was shown today, and what is resting after "Not now" (7 days).
 
 ## Still open
@@ -61,5 +71,5 @@ See `tests/README.md`. In short:
   - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
 - **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
 - **French**, later. Canada is the focus.
-- **Tour audio:** two recorded tour lines still say "Dashboard".
-- **Simplifying pass:** a redesigned food logging page, and more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`.)
+- **Redo the tour, after the design is settled (owner's plan).** Don't shape the design around the current tour (`spotlight.js`). Until then two recorded lines still say "Dashboard", one says "More ways to log" (now **Add food**), and the Planner and More steps predate the pull-downs.
+- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`, Planner meals first and the More pull-downs in 7.17.0.)

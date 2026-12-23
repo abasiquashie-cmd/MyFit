@@ -26,6 +26,7 @@ run('redesign-home', async (t) => {
   await page.waitForTimeout(200);
   assert(await page.locator('#rdPlan .lu-tli').count() > 2, 'full plan opens the day timeline');
   // More list keeps the old sections
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   const more = await page.locator('#rdHomeMore').innerText();
   for (const l of ['Goal', 'This week']) assert(more.includes(l), 'More has ' + l);
   // Rings go to their tabs

@@ -44,6 +44,7 @@ run('accuracy', async (t) => {
 
   // The Food card and recipe page show it.
   await t.tab('Food');
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   await page.getByRole('button', { name: "I'm hungry" }).first().click(); await page.waitForTimeout(300);
   assert.deepStrictEqual(t.errors, [], 'no page errors');
 });

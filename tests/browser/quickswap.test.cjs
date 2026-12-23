@@ -37,6 +37,7 @@ run('quickswap', async (t) => {
   assert.strictEqual(await plan('Lunch'), b[0]);
   assert.strictEqual(await plan('Dinner'), other, 'dinner unchanged');
   assert.deepStrictEqual(await page.evaluate(() => [tab, (S.meals[today()] || []).length, S.foodlearn711.swaps.length]), ['Home', 0, 1]);
+  await next.locator('.sw715-undo').waitFor({ timeout: 5000 }); // drawn again after each redraw, which is slower on a busy machine
   assert((await next.innerText()).includes(b[0]) && /Swapped from/.test(await next.innerText()), await next.innerText());
 
   // Undo puts everything back, and the coach forgets the swap

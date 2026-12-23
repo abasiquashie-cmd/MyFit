@@ -24,16 +24,15 @@ run('redesign-food', async (t) => {
   await page.locator('.rd-water .rd-plus').click();
   assert(/1,000 ml of 2,000 ml/.test(await page.locator('.rd-water').innerText()));
 
-  // More ways opens the other logging methods in place
+  // One way in, with photo and barcode beside it
+  for (const l of ['Snap meal', 'Barcode']) assert(await page.locator(`.rd-addfood [aria-label="${l}"]`).isVisible(), l + ' shortcut');
+  assert(await page.locator('.rd-addfood', { hasText: 'Add food' }).isVisible(), 'Add food button');
   await page.waitForTimeout(300); // let the redraw after the water tap settle, as a person would
-  await page.locator('.rd-row-head .rd-link', { hasText: 'More ways' }).click();
-  await page.waitForSelector('#rdWays details[open]', { timeout: 2000 }).catch(() => {});
-  assert(await page.locator('#rdWays details[open]').count(), 'more ways open');
-  assert(await page.locator('#rdWays button[onclick*="voice"]').isVisible(), 'voice logging reachable');
 
   // More list keeps the old extras
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   const more = await page.locator('.rd-more-list').innerText();
-  for (const s of ['Meal planner', 'Nutrition details', 'Daily meal schedule']) assert(more.includes(s), s + ' in More: ' + more);
+  for (const s of ['I\'m hungry', 'Meal planner', 'Quick meal ideas', 'Nutrition details', 'Daily meal schedule']) assert(more.includes(s), s + ' in More: ' + more);
 
   // Delete the logged meal with its own button
   await page.locator('.rd-log button', { hasText: '×' }).click();
@@ -41,11 +40,23 @@ run('redesign-food', async (t) => {
   assert(/No meals logged/.test(await page.locator('.rd-log').innerText()), 'meal deleted');
 
   // View recipe opens the planner recipe page
-  if (await page.locator('.rd-idea .rd-link').count()) {
-    await page.locator('.rd-idea .rd-link', { hasText: 'View recipe' }).click();
-    assert.strictEqual(await page.evaluate(() => [tab, plannerTab].join('/')), 'Planner/Detail');
-    await t.tab('Food');
-  }
+  await page.locator('.rd-idea button', { hasText: 'Recipe' }).click();
+  assert.strictEqual(await page.evaluate(() => [tab, plannerTab].join('/')), 'Planner/Detail');
+  await t.tab('Food');
+
+  // Swap works from here too, and stays on Food
+  const was = await page.locator('.rd-idea h3').innerText();
+  await page.locator('.rd-idea button', { hasText: 'Swap' }).click();
+  await page.locator('.sw715-row').first().click();
+  const sure = page.locator('#sheet517 button', { hasText: 'Swap anyway' });
+  if (await sure.count()) await sure.click();
+  await page.waitForTimeout(600);
+  assert.strictEqual(await page.evaluate(() => tab), 'Food');
+  assert.notStrictEqual(await page.locator('.rd-idea h3').innerText(), was, 'meal swapped');
+  await page.locator('.rd-idea .sw715-undo button').click();
+  await page.waitForTimeout(300);
+  assert.strictEqual(await page.locator('.rd-idea h3').innerText(), was, 'undone');
+
   // Diary tab
   await page.locator('.rd-seg button', { hasText: 'Diary' }).click();
   assert.strictEqual(await page.evaluate(() => foodPage), 'Diary');
