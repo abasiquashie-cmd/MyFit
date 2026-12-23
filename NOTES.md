@@ -21,14 +21,14 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.24.0**.
+Current version: **7.24.1**.
 
 ## Tests
 
 See `tests/README.md`. In short:
 - `node tests/run.cjs`: everything (96 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
-- `portions.test.cjs` fails now and then: on a small plan about 1 day in 20 lands at 111–122% of the calorie target with some coaches (14 of 294 days, the same in 7.16.0 and 7.18.0). Not fixed yet.
+- `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
 - `mealstyle.test.cjs` can fail on back-to-back proteins in a Balanced week (once in 42 runs of 7.19.0). Cause unknown.
 - `foodlearn.test.cjs` failed 2 of 37 runs on 7.20.0 (a turned-down dish still planned), 0 of 34 on 7.19.0. Too few to say it is new. Likely cause, not confirmed: `choose()` in `foodhabits.js` keeps the dish when no replacement is close enough in calories and cost.

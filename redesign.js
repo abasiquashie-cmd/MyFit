@@ -284,7 +284,7 @@
       '<button onclick="dashboardFoodMenu()">' + ICON.plate + '<span>Log food</span></button>' +
       '<button onclick="waterChange(250)">' + ICON.water + '<span>Add water</span></button>' +
       '<button onclick="openActivity5324()">' + ICON.run + '<span>Log activity</span></button></div>' +
-      '<div class="rd-row-head"><h2 class="rd-h2">Today\u2019s plan</h2><button class="rd-link" onclick="redesign596.fullPlan()">Full plan ›</button></div>' +
+      '<div class="rd-row-head"><h2 class="rd-h2">Today\u2019s plan</h2><button class="rd-link" id="rdPlanBtn" onclick="redesign596.fullPlan()">Full plan ›</button></div>' +
       '<div id="rdNext"></div><div id="rdPlan"></div>' +
       moreTop('Home', 'Your goal and this week') + '<div class="rd-more-list" id="rdHomeMore"></div></details>';
     var box = document.createElement('div'); box.className = 'rd rd-home'; box.innerHTML = h;
@@ -327,18 +327,27 @@
         nx.appendChild(c);
       } else nx.innerHTML = '<section class="rd-card"><p>That\u2019s everything planned for today.</p></section>';
     }
+    showPlan();
     fold('goal', 'Goal', 'Progress toward your goal', q('.gcard518'));
     fold('balance', 'Cardio, stretch and strength', 'This week\u2019s balance', q('section.c537'));
     fold('week', 'This week', 'Days trained so far', q('.week522'));
     fold('more', 'Schedule, recovery and check-in', 'Coach notes and your daily check-in', (function () { var m = q('details.more522'); if (!m) return null; var dv = document.createElement('div'); while (m.childNodes.length > 1) dv.appendChild(m.childNodes[1]); return dv.childNodes.length ? dv : null; })());
     fold('setup', 'How much coaching do you want?', 'Full coach, Partial or On my own', q('section.ask543'));
   }
-  function fullPlan() {
-    var slot = document.getElementById('rdPlan'); if (!slot) return;
-    if (slot.firstChild) { slot.textContent = ''; var n0 = document.getElementById('rdNext'); if (n0) n0.hidden = false; return; }
-    var tl = document.querySelector('#app > :not(.rd) .lu-tl, #app > .lu-tl'); if (!tl) return;
-    var c = tl.cloneNode(true); c.classList.add('rd-card'); var h3 = c.querySelector('h3'); if (h3) h3.remove();
-    slot.appendChild(c); var n1 = document.getElementById('rdNext'); if (n1) n1.hidden = true;
+  /* 7.24.1: stays open when Today redraws (after "I ate this", for example) until it's closed or the app is reopened. */
+  var planOpen = false;
+  function fullPlan() { planOpen = !planOpen; showPlan(); }
+  function showPlan() {
+    var slot = document.getElementById('rdPlan'), n = document.getElementById('rdNext'), b = document.getElementById('rdPlanBtn'); if (!slot) return;
+    var tl = planOpen && document.querySelector('#app > :not(.rd) .lu-tl, #app > .lu-tl');
+    if (!planOpen) slot.textContent = '';
+    else if (tl && !slot.firstChild) {
+      var c = tl.cloneNode(true); c.classList.add('rd-card'); var h3 = c.querySelector('h3'); if (h3) h3.remove();
+      slot.appendChild(c);
+    }
+    var open = !!slot.firstChild;
+    if (n) n.hidden = open;
+    if (b) { b.textContent = open ? 'Show less' : 'Full plan ›'; b.setAttribute('aria-expanded', open); }
   }
 
   /* ---------- Coach ---------- */

@@ -4,7 +4,7 @@
    scaled, so a 400 kcal snack filled a 150 kcal slot on a small plan.
    Now, for planned portions (the meal's share of the day):
    1. Foods eaten by the piece stop at a realistic count, but never below what the recipe itself uses.
-   2. Fixed-portion recipes shrink, down to half, when they are well over the meal's share.
+   2. Fixed-portion recipes shrink, down to half (a third for snacks), when they are over the meal's share.
    3. Calories still missing come from a simple side, its own line marked side: true, which the
       grocery list, logging and day totals pick up like any other ingredient.
    Treat meals keep their full portion. */
@@ -95,9 +95,11 @@
     var now = kcal(out);
     if (!(now > 0) || !(target > 0)) return items;
 
-    /* 2. Fixed portions well over their share shrink, down to half. */
-    if (fixed(r) && !treat(r) && now > target * 1.3) {
-      var f = Math.max(.5, target / now);
+    /* 2. Fixed portions over their share shrink to it, down to half (a third for snacks). 7.24.1: from 10% over, not 30%:
+       on a small plan two or three of them in one day added up to a day 11–22% over target. */
+    if ((fixed(r) || slot === 'Snack') && !treat(r) && now > target * 1.1) {
+      var whole = out.reduce(function (s, x) { return s + x.k * (base[x.name] || x.g) / 100; }, 0);
+      var f = Math.min(1, Math.max((slot === 'Snack' ? .35 : .5) * whole / now, target / now)); // a meal-sized recipe as a snack: about a third
       out.forEach(function (x) { x.g = Math.max(1, Math.round(x.g * f)); });
     }
     /* 4. Seasonings stop at 1½ times the recipe's amount. */
@@ -143,7 +145,7 @@
     if (slot !== 'Snack' && !treat(r)) {
       var have = {}; out.forEach(function (x) { have[x.name] = 1; });
       var keys = sideOrder(r, slot);
-      for (var i = 0; i < keys.length && added < 2 && gap >= Math.max(90, target * .1); i++) {
+      for (var i = 0; i < keys.length && added < 2 && gap >= Math.max(Math.min(90, target * .2), target * .1); i++) {
         var s = SIDE[keys[i]], fd = food(s[0]);
         if (!fd || have[s[0]] || !allowed(s)) continue;
         var per = fd[1] * s[1] / 100, n = Math.min(s[2], Math.round(gap / per));
