@@ -166,22 +166,25 @@
   var STY = [['Meal prep', 'Cook in batches and eat the same meals a few days running. Fewer ingredients to buy, so less goes to waste.'],
     ['Balanced', 'Different meals most days, with a few repeats.'],
     ['Variety', 'Something new at every meal. Often costs more.']];
+  var open717 = false; // stays open while a style is being chosen
   function card(cost, bud) {
     var st = style(), over = bud > 0 && cost > bud + 0.5;
     var tip = st === 'Variety' && over ? 'Variety keeps every meal different, so this week is about $' + Math.round(cost - bud) + ' over your budget. Balanced or Meal prep costs less.'
       : st === 'Meal prep' ? 'Batches of ' + size() + ' days. Change how often you cook in Planner settings.'
       : (STY.filter(function (s) { return s[0] === st; })[0] || [0, ''])[1];
-    return '<section class="rd-card ms620"><b>How you like to eat</b><div class="ms620-seg">' +
-      STY.map(function (s) { return '<button class="' + (s[0] === st ? 'on' : '') + '" onclick="prepSet(\'style\',\'' + s[0] + '\')">' + E(s[0]) + '</button>'; }).join('') +
-      '</div><small' + (st === 'Variety' && over ? ' class="ms620-warn"' : '') + '>' + E(tip) + '</small></section>';
+    // 7.17.0 folded, showing the style in use; open when the week is over budget, because a cheaper style helps
+    return '<details class="rd-card ms620"' + (open717 || (over && st !== 'Meal prep') ? ' open' : '') + '><summary><b>How you like to eat</b><span>' + E(st) + '</span></summary><div class="ms620-seg">' +
+      STY.map(function (s) { return '<button class="' + (s[0] === st ? 'on' : '') + '" onclick="mealstyle620.keep();prepSet(\'style\',\'' + s[0] + '\')">' + E(s[0]) + '</button>'; }).join('') +
+      '</div><small' + (st === 'Variety' && over ? ' class="ms620-warn"' : '') + '>' + E(tip) + '</small></details>';
   }
   var css = document.createElement('style');
-  css.textContent = '#app .ms620{display:block}#app .ms620>b{display:block;margin-bottom:8px}' +
+  css.textContent = '#app .ms620{display:block}#app .ms620>summary{display:flex;align-items:center;gap:10px;min-height:32px;list-style:none;cursor:pointer}#app .ms620>summary::-webkit-details-marker{display:none}' +
+    '#app .ms620[open]>summary{margin-bottom:8px}#app .ms620>summary span{margin-left:auto;color:#a5ef91;font-weight:700;font-size:15px}' +
     '#app .ms620-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#101714;border-radius:14px;padding:4px}' +
     '#app .ms620-seg button{border:0;border-radius:11px;padding:10px 4px;background:transparent;color:#c5d6c9;font-weight:800;font-size:15px}' +
     '#app .ms620-seg button.on{background:#a5ef91;color:#101714}' +
     '#app .ms620 small{display:block;margin-top:8px;color:#c5d6c9;font-size:14px;line-height:1.4}#app .ms620 small.ms620-warn{color:#f0b66e}';
   document.head.appendChild(css);
 
-  window.mealstyle620 = { follower: follower, lead: lead, fams: fams, clash: clash, check: check, card: card, tidy: tidy };
+  window.mealstyle620 = { follower: follower, lead: lead, fams: fams, clash: clash, check: check, card: card, tidy: tidy, keep: function () { open717 = true; } };
 })();

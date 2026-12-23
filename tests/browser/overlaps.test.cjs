@@ -25,6 +25,7 @@ run('overlaps', async (t) => {
 
   // Workout: "goals and weekly mix" only once; the voice row says what it's for.
   await t.tab('Workout');
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   const all = await page.locator('.rd-workout').innerText();
   assert.strictEqual((all.match(/weekly mix/gi) || []).length, 1, 'weekly mix once');
   assert(/Voice during workouts/.test(all));

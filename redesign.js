@@ -31,9 +31,15 @@
   var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp', Profile: 'img/hdr-profile.4dfc2e419c.webp' };
   function head(title, extra) {
     var img = BANNER[title], side = extra || '<span class="rd-date">' + E(nice(today())) + '</span>';
-    if (img) return '<div class="rd-head rd-hero" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
+    if (img) return '<div class="rd-head rd-hero' + (title === 'Planner' ? ' rd-slim' : '') + '" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
     return '<div class="rd-head"><h1>' + E(title) + '</h1>' + side + '</div>';
   }
+  /* 7.17.0 "More" is a pull-down on every tab: closed to start with, and it stays as you left it until the app is reopened. */
+  var moreOpen = {};
+  function moreTop(k, hint) {
+    return '<details class="rd-more" data-more="' + k + '"' + (moreOpen[k] ? ' open' : '') + '><summary onclick="redesign596.moreSet(this.parentNode)"><span><b>More</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span></summary>';
+  }
+  function moreSet(el) { moreOpen[el.dataset.more] = !el.open; } // at the tap, before it opens or closes
   function past() {
     var d = safe(function () { return day(); }, today());
     if (d === today()) return '';
@@ -94,11 +100,11 @@
       '<section class="rd-card rd-log"><h2 class="rd-h2">Logged today</h2>' + safe(function () { return foodRows(day()); }, '') + '</section>' +
       '<section class="rd-card rd-water"><span class="rd-ico">' + ICON.water + '</span><div><b>Water</b><small>' + fmt(w) + ' ml of ' + fmt(wg) + ' ml</small></div>' +
       '<button class="rd-mini" aria-label="Remove 250 ml" onclick="waterChange(-250)">−</button><button class="rd-mini rd-plus" onclick="waterChange(250)">+250 ml</button></section>' +
-      '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list">' +
+      moreTop('Food', 'I\u2019m hungry, meal planner, nutrition') + '<div class="rd-more-list">' +
       '<button onclick="nutritionAsk()"><span>I\'m hungry<small>Ideas for right now</small></span>›</button>' +
       '<button onclick="tab=\'Planner\';render()"><span>Meal planner<small>Plan the week and swap meals</small></span>›</button>' +
       '<button onclick="nutritionAsk(autoMeal(),true)"><span>Quick meal ideas<small>Something that fits what\u2019s left today</small></span>›</button>' +
-      '</div></div>';
+      '</div></details>';
     var box = document.createElement('div'); box.className = 'rd rd-food'; box.innerHTML = h;
     // Keep the old page in the document (other parts of the app look for it) but out of sight;
     // the parts the mockup has no place for move into More, unchanged.
@@ -184,7 +190,7 @@
     }
     if (mine) h += '<button class="rd-card rd-step rd-month" onclick="monthplan650.open()"><span class="rd-step-ico">' + ICON.list + '</span><b>My month<small>' + E(mine.planned ? 'Your plan, ' + mine.range : 'Plan four weeks of your own workouts') + '</small></b><small>Edit</small>›</button>';
     h += '<button class="rd-card rd-step" onclick="openWorkoutLog()"><span class="rd-step-ico">' + ICON.list + '</span><b>Workout history</b><small></small>›</button>' +
-      '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list">' +
+      moreTop('Workout', 'Schedule, cardio, equipment, health check') + '<div class="rd-more-list">' +
       '<button onclick="openWorkoutSchedule()"><span>This week\u2019s schedule<small>Lifting, cardio and stretch days</small></span>›</button>' +
       '<button onclick="entryStart(\'past\')"><span>Log a past workout<small>Add a session you did on another day</small></span>›</button>' +
       (mn ? '' : '<button onclick="redesign596.proxy(\'.wo-link\')"><span>Training goals and weekly mix<small>What your coach plans around</small></span>›</button>') +
@@ -195,7 +201,7 @@
       '<button onclick="profileSection598(\'Gym\')"><span>My Gym equipment<small>What you can train with</small></span>›</button>' +
       '<button onclick="fuller539.toggle()"><span>Warm-up and stretch<small>' + (safe(function () { return !(S.fuller539 && S.fuller539.off); }, true) ? 'On: added to each session' : 'Off') + '</small></span>›</button>' +
       '<button onclick="redesign596.proxy(\'#workout-voice button\')"><span>Voice during workouts<small>' + E(safe(function () { return document.querySelector('#workout-voice small').textContent; }, '')) + '</small></span>›</button>' +
-      '</div></div>';
+      '</div></details>';
     var box = document.createElement('div'); box.className = 'rd rd-workout'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild);
     // Warm-up and stretch lengths come from the warm-up layer once it has run: use its numbers.
@@ -277,7 +283,7 @@
       '<button onclick="openActivity5324()">' + ICON.run + '<span>Log activity</span></button></div>' +
       '<div class="rd-row-head"><h2 class="rd-h2">Today\u2019s plan</h2><button class="rd-link" onclick="redesign596.fullPlan()">Full plan ›</button></div>' +
       '<div id="rdNext"></div><div id="rdPlan"></div>' +
-      '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list" id="rdHomeMore"></div></div>';
+      moreTop('Home', 'Your goal and this week') + '<div class="rd-more-list" id="rdHomeMore"></div></details>';
     var box = document.createElement('div'); box.className = 'rd rd-home'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild);
     adoptHome(); setTimeout(adoptHome, 60); setTimeout(adoptHome, 400);
@@ -363,7 +369,7 @@
       '<section class="rd-card rd-checkin"><div><h3>Daily check-in</h3><p class="rd-meta">How are you feeling today, energy, sleep and food</p></div>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'checkin\')">Check in</button>' +
       '<div class="rd-cpanel" id="rdCP-checkin" hidden></div></section>' +
-      '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list" id="rdCoachMore"></div></div>';
+      moreTop('Coach', 'Follow-ups, notes, voice') + '<div class="rd-more-list" id="rdCoachMore"></div></details>';
     var box = document.createElement('div'); box.className = 'rd rd-coach'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild);
     adoptCoach(); setTimeout(adoptCoach, 60); setTimeout(adoptCoach, 400);
@@ -457,9 +463,13 @@
       return '<button class="' + cls + '" onclick="selectPlanDate(\'' + k + '\')"><small>' + x.toLocaleDateString(undefined, { weekday: 'narrow' }) + '</small><b>' + x.getDate() + '</b><i>' + (dots[k] ? '\u2022' : '') + '</i></button>';
     }).join('');
     var h = head('Planner', plGear()) + plSeg('Meals') +
-      '<section class="rd-card rd-week"><div class="rd-week-top"><button class="rd-arrow" aria-label="Previous week" onclick="selectPlanDate(coachDate(-7))">\u2039</button><b>' + E(range) + '</b><button class="rd-arrow" aria-label="Next week" onclick="selectPlanDate(coachDate(7))">\u203a</button>' +
-      '<div class="rd-mini"><button class="' + (plMonth ? '' : 'on') + '" onclick="redesign596.plMonth(false)">Week</button><button class="' + (plMonth ? 'on' : '') + '" onclick="redesign596.plMonth(true)">Month</button></div></div>' +
+      '<section class="rd-card rd-week"><div class="rd-week-top"><button class="rd-arrow" aria-label="Previous week" onclick="selectPlanDate(coachDate(-7))">\u2039</button><button class="rd-range" aria-label="' + E(range) + ', month calendar" aria-expanded="' + plMonth + '" onclick="redesign596.plMonth()"><b>' + E(range) + '</b></button><button class="rd-arrow" aria-label="Next week" onclick="selectPlanDate(coachDate(7))">\u203a</button>' +
+      '</div>' +
       '<div class="rd-days" id="rdDays"' + (plMonth ? ' hidden' : '') + '>' + days + '</div><div id="rdMonth"' + (plMonth ? '' : ' hidden') + '></div></section>' +
+      /* 7.17.0 The day's meals come first; the budget and eating style sit under them. */
+      '<div class="rd-row-head"><h2 class="rd-h2">' + E(nice(d)) + '</h2><button class="rd-link" onclick="plannerRange=\'Week\';render();scrollTo(0,0)">Whole week ›</button></div>' +
+      (over ? '<button class="rd-link rd-overline" onclick="document.querySelector(\'#app .rd-budget\').scrollIntoView({ block: \'center\' })">This week is over your budget \u203a</button>' : '') +
+      '<div id="rdMeals"></div>' +
       '<section class="rd-card rd-budget"><span class="rd-ico">' + ICON.cart + '</span><div><b>Food this week</b><small>About ' + money(cost) + ' of food' + (bud > 0 ? ' \u00b7 budget ' + money(bud) : '') + (over ? ' \u00b7 over' : '') + '</small>' +
       (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:#f0b66e' : '') + '"></em></i>' : '') +
       (shop > cost + 5 ? '<small class="rd-shop">' + money(shop) + ' at the store \u00b7 oil, spices and staples last past this week</small>' : '') +
@@ -467,11 +477,8 @@
       '<button class="rd-secondary" onclick="openPlannerSection517(\'Groceries\')">Grocery list</button>' +
       (over ? safe(function () { var n = weekfit682.note(week[0]); return n ? '<div class="rd-fitnote">' + n + '</div>' : ''; }, '') : '') + '</section>' +
       (window.mealstyle620 ? safe(function () { return mealstyle620.card(cost, bud); }, '') : '') +
-      '<div class="rd-row-head"><h2 class="rd-h2">' + E(nice(d)) + '</h2><button class="rd-link" onclick="plannerRange=\'Week\';render();scrollTo(0,0)">Whole week ›</button></div>' +
-      '<div id="rdMeals"></div>' +
-      '<div class="rd-more"><h2 class="rd-h2">More</h2><div class="rd-more-list" id="rdPlMore">' +
-      '<button onclick="redesign596.recipes()"><span>Browse recipes<small>Find a different meal for any slot</small></span>›</button>' +
-      '<button onclick="plannerTab=\'Settings517\';render();scrollTo(0,0)"><span>Planner settings<small>Budget, stores, cuisines and meal times</small></span>›</button></div></div>';
+      moreTop('Planner', 'Settings, diet, coach tip') + '<div class="rd-more-list" id="rdPlMore">' +
+      '<button onclick="plannerTab=\'Settings517\';render();scrollTo(0,0)"><span>Planner settings<small>Budget, stores, cuisines and meal times</small></span>›</button></div></details>';
     var box = document.createElement('div'); box.className = 'rd rd-planner'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild);
     adoptPlanner(); setTimeout(adoptPlanner, 60); setTimeout(adoptPlanner, 400);
@@ -500,14 +507,16 @@
     [].forEach.call(app.querySelectorAll(':scope > details.visual-disclosure'), function (dd) {
       var t = ((dd.querySelector('summary') || {}).textContent || '').trim(); var kids = document.createElement('div');
       while (dd.childNodes.length > 1) kids.appendChild(dd.childNodes[1]);
-      dd.classList.add('rd-hide'); foldTo('rdPlMore', t, t, /Diet/.test(t) ? 'Eating style and ingredients to avoid' : /tip/i.test(t) ? 'A note from your coach on this week' : '', kids);
+      dd.classList.add('rd-hide'); if (/^Diet/.test(t)) t = 'Diet & eating style'; // renamed by polish.js, sometimes after this runs
+      if (!kids.childNodes.length) return;
+      foldTo('rdPlMore', t, t, /Diet/.test(t) ? 'Eating style and ingredients to avoid' : /tip/i.test(t) ? 'A note from your coach on this week' : '', kids);
     });
   }
-  function plMonthSet(v) { plMonth = !!v; var a = document.getElementById('rdDays'), b = document.getElementById('rdMonth'); if (a) a.hidden = plMonth; if (b) b.hidden = !plMonth; [].forEach.call(document.querySelectorAll('.rd-week .rd-mini button'), function (x, i) { x.classList.toggle('on', i === (plMonth ? 1 : 0)); }); }
+  function plMonthSet(v) { plMonth = v === undefined ? !plMonth : !!v; var a = document.getElementById('rdDays'), b = document.getElementById('rdMonth'), c = document.querySelector('.rd-range'); if (a) a.hidden = plMonth; if (b) b.hidden = !plMonth; if (c) c.setAttribute('aria-expanded', plMonth); }
   function plannerSub(app) {
     if (app.querySelector(':scope > .rd-plsub')) return;
     [].forEach.call(app.querySelectorAll(':scope > h2.lu-banner, :scope > .seg517, :scope > p.cr61'), function (n) { n.classList.add('rd-hide'); });
-    var cur = safe(function () { return plannerSection517(); }, 'Meals');
+    var cur = safe(function () { return plannerTab === 'Recipes' ? 'Recipes' : plannerSection517(); }, 'Meals');
     var box = document.createElement('div'); box.className = 'rd rd-plsub';
     box.innerHTML = head('Planner', plGear()) + plSeg(cur);
     app.insertBefore(box, app.firstChild);
@@ -585,6 +594,6 @@
     return out;
   };
   window.redesign596 = {
-    allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    moreSet: moreSet, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

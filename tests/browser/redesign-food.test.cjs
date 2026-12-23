@@ -30,6 +30,7 @@ run('redesign-food', async (t) => {
   await page.waitForTimeout(300); // let the redraw after the water tap settle, as a person would
 
   // More list keeps the old extras
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   const more = await page.locator('.rd-more-list').innerText();
   for (const s of ['I\'m hungry', 'Meal planner', 'Quick meal ideas', 'Nutrition details', 'Daily meal schedule']) assert(more.includes(s), s + ' in More: ' + more);
 

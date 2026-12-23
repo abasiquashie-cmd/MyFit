@@ -8,6 +8,7 @@ run('mealstyle', async (t) => {
   await t.tab('Planner');
   const card = page.locator('#app .ms620');
   assert(await card.isVisible(), 'eating style card shows on Planner');
+  await card.locator('summary').click(); // 7.17.0 folded until tapped
   assert(/Balanced/.test(await card.locator('button.on').innerText()), 'Balanced is the default');
   const stats = (off) => page.evaluate((off) => {
     const wk = plannerPeriod(addDays518(today(), off), 'Week'), P = (d, s) => planned(d, s);
@@ -23,6 +24,7 @@ run('mealstyle', async (t) => {
   assert(await page.evaluate(() => !!S.budgetFit516?.[plannerPeriod(addDays518(today(), 7), 'Week')[0]]), 'next week was checked against the budget');
   // Meal prep: two batches, each a different dish, cheaper than Balanced
   const bal = await stats(7);
+  if (!(await card.locator('.ms620-seg').isVisible())) await card.locator('summary').click();
   await card.locator('button', { hasText: 'Meal prep' }).click();
   await page.waitForTimeout(400);
   assert(/Meal prep/.test(await page.locator('#app .ms620 button.on').innerText()), 'Meal prep selected');

@@ -31,6 +31,7 @@ run('redesign-coach', async (t) => {
   await page.evaluate(() => closeSheet517()); await page.waitForTimeout(150);
   await open('Manage coach', 'manage', /Change coach/);
   // More list
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   const more = await page.locator('#rdCoachMore').innerText();
   for (const l of ['Accountability notes', 'Coach follow-ups', 'Coach voice and Sunday recap', 'About Carlos']) assert(more.includes(l), 'More has ' + l);
   // Progress opens the seven-day fold, or the Progress page when there is none yet

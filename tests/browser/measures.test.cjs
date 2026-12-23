@@ -24,6 +24,7 @@ run('measures', async (t) => {
 
   // The Food tab's suggested meal lists the counts next to the grams.
   await t.tab('Food');
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   await page.getByRole('button', { name: "I'm hungry" }).first().click(); await page.waitForTimeout(400);
   const lines = await page.evaluate(() => [...document.querySelectorAll('.nutrition-suggestion details p')].map((x) => x.textContent));
   const ing = lines.filter((x) => / · \d+ g/.test(x));

@@ -21,7 +21,7 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.16.1**.
+Current version: **7.17.0**.
 
 ## Tests
 
@@ -60,6 +60,8 @@ See `tests/README.md`. In short:
 - `nudge.js` (loaded last) decides what asks for attention. Today has one slot above the workout card: freezer reminder, then meal or workout check-in, then **one suggestion a day** (missed training day, level-up, meal time). Coach opens one suggestion and keeps the others a tap away. Suggestions take turns.
 - Add a new prompt to `suggestions()` in `nudge.js`; don't draw another card. Anything put straight into `#app` on Today is hidden by the redesign, so it won't be seen.
 - **Simplifying must not remove anything.** When something is folded away, keep it reachable, and compare the buttons on every tab with `main` before releasing.
+- **Pull-down menus first (owner's rule).** When a tab is cluttered, fold secondary things into a pull-down. Keep the main action and moving between sections one tap away.
+- Every tab's **More** is one (`moreTop()` in `redesign.js`): closed at first, then stays as the person left it. Add rows to its `.rd-more-list`. Planner's month calendar opens from the date range, and **How you like to eat** (`mealstyle.js`) is folded unless the week is over budget.
 - State is in `S.nudge714`: what was shown today, and what is resting after "Not now" (7 days).
 
 ## Still open
@@ -69,5 +71,5 @@ See `tests/README.md`. In short:
   - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
 - **Rename to "Duora"** with the Linked-D logo, once the name checks are done. Keep the `myfit-` storage keys so saved data survives.
 - **French**, later. Canada is the focus.
-- **Tour audio:** two recorded tour lines still say "Dashboard", and one says "More ways to log" (now **Add food**).
-- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`.)
+- **Redo the tour, after the design is settled (owner's plan).** Don't shape the design around the current tour (`spotlight.js`). Until then two recorded lines still say "Dashboard", one says "More ways to log" (now **Add food**), and the Planner and More steps predate the pull-downs.
+- **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`, Planner meals first and the More pull-downs in 7.17.0.)

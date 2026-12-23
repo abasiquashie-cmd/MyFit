@@ -8,6 +8,7 @@ run('monthplan', async (t) => {
   await t.user();
   // Full coach: the Workout tab offers to plan your own, and the sheet asks before taking over
   await t.tab('Workout');
+  await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   await page.locator('#app .rd-more-list button', { hasText: 'Plan my own workouts' }).click();
   await page.locator('#sheet517 .mp650').waitFor();
   assert(/Right now .* plans your workouts/.test(await page.locator('#sheet517').innerText()), 'asks before taking over');

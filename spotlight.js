@@ -401,9 +401,20 @@
   secretaryTabs.splice(0,secretaryTabs.length,...chapters.map(([title,page,lines])=>
     [page,title,lines.map(line=>line[1]).join(' ')]));
   const $ = id => document.getElementById(id);
-  const find = (query,root=$('app')) => typeof query==='string' ? root.querySelector(query) :
+  const seek = (query,root) => typeof query==='string' ? root.querySelector(query) :
     [...root.querySelectorAll('summary,button,h2,h3,.ck,.lu-link,a,[role=button]')]
       .find(el=>el.offsetWidth && query.test(el.innerText.trim().replace(/^[^a-z0-9]+/i,'')));
+  // 7.17.0 "More" is a pull-down: open it when what the tour points at is inside, and leave it shut when it isn't.
+  const find = (query,root=$('app')) => {
+    const shown=seek(query,root);
+    if(shown && !shown.closest('.rd-more:not([open])')) return shown;
+    const shut=[...root.querySelectorAll('.rd-more:not([open])')];
+    if(!shut.length) return shown;
+    shut.forEach(el=>el.open=true);
+    const el=seek(query,root);
+    shut.forEach(more=>{ if(!el || !more.contains(el) || el===more.firstElementChild) more.open=false; });
+    return el;
+  };
   let run, saved, report, active, retry;
   // A delayed welcome or coach sample must never replace the tour's audio clock.
   const playOtherClips = playClips514;
