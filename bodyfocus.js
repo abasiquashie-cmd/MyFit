@@ -501,14 +501,11 @@
     var where = null;
     if (tab === 'Progress') where = app.querySelector(':scope > .rd-pghead');
     else if (tab === 'Profile') {
-      // Profile sorts its blocks into Progress / My plan / App by data-lu-pane; this card is a Progress block,
-      // placed above the weight card once that layout is in place.
+      // Under the weight card, once that layout is in place.
       var ph = app.querySelector(':scope > .ph524'), wc = ph && ph.querySelector(':scope > .lu-wcard');
       if (!wc) return;
       var h = progressCard(); if (!h) return;
-      wc.insertAdjacentHTML('beforebegin', h);
-      var c0 = document.getElementById('bf701'); c0.dataset.luPane = 'progress';
-      if (wc.classList.contains('lu-off')) c0.classList.add('lu-off');
+      wc.insertAdjacentHTML('afterend', h);
       loadPhotos(); return;
     }
     if (!where) return;

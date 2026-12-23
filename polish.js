@@ -66,21 +66,16 @@
     box.appendChild(d);
   }
 
-  /* 4. Profile: report on Progress pane only; help, legal and version on App pane only. */
+  /* 4. Profile: the report belongs to Progress; help, legal and version to App (data-lu-pane, see layout-ui.js). */
   function profile() {
     var ph = app.querySelector(':scope > .ph524');
     if (!ph) return;
-    var on = ph.querySelector('.lu-seg button.on');
-    var cur = on && on.dataset.pane;
     var report = ph.querySelector(':scope > .entry560');
     if (report) report.dataset.luPane = 'progress';
     var seenHelp = false;
     [].slice.call(ph.children).forEach(function (c) {
       if (c.classList.contains('gh538') && /HELP/i.test(txt(c))) { seenHelp = true; c.dataset.luPane = 'app'; }
       else if (seenHelp && (c.classList.contains('list524') || c.classList.contains('upd524'))) c.dataset.luPane = 'app';
-    });
-    if (cur) [].slice.call(ph.querySelectorAll('[data-lu-pane]')).forEach(function (e) {
-      e.classList.toggle('lu-off', e.dataset.luPane !== cur);
     });
     var pr = ph.querySelector('.visual-profile-progress button > div');
     if (pr && !pr.dataset.pl) {

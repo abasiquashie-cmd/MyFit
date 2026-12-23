@@ -503,15 +503,7 @@
     if (['Food','Home','Coach','Progress'].includes(route)) page(route);
     if (['app','plan','progress'].includes(route)) {
       page('Profile');
-      // Preview a pane without persisting it as the person's preferred Profile tab.
-      $('app').querySelectorAll('[data-lu-pane]').forEach(el=>{
-        el.classList.toggle('lu-off',el.dataset.luPane!==route);
-      });
-      $('app').querySelectorAll('.lu-seg [data-pane]').forEach(el=>{
-        const selected=el.dataset.pane===route;
-        el.classList.toggle('on',selected);
-        el.setAttribute('aria-pressed',String(selected));
-      });
+      // 7.23.0 the parts are pull-downs, filled a moment after the page draws; find() opens the one it needs.
     }
     if (route==='report' && !$('ov560')) {
       const hadSettings=!!S.report560;
@@ -626,7 +618,7 @@
     start:'.wo-start',how:/how to do it/i,exercise:/swap exercise/i,reps:'.wo-pair',log:/log set|save completed set/i,rest:'#entryRest',finish:/finish workout/i,past:/log past workout/i,
     talk:/talk to/i,manage:/manage coach/i,program:/^program/i,review:/this week/i,checkin:/how are you today/i,
     report:'.entry560 button',strength:/^strength/i,body:/^body/i,nutrition:/^food/i,endurance:/^endurance/i,flexibility:/^flexibility/i,preview:/preview report/i,photos:/progress photos/i,
-    myplan:'[data-pane="plan"]',goals:/goals & targets/i,gym:/my gym/i,app:'[data-pane="app"]',reminders:/^(set up|manage reminders|reminders)/i,switch:/switch profile/i,backup:/data & backup/i,help:/help & tours/i,safety:/safety guide/i
+    myplan:'[data-more="ProfilePlan"] > summary',goals:/goals & targets/i,gym:/my gym/i,app:'[data-more="ProfileApp"] > summary',reminders:'.setrow541 button',switch:/switch profile/i,backup:/data & backup/i,help:/help & tours/i,safety:'.setrow541 button'
   };
   const navTargets={home:'Dashboard',food:'Food',planner:'Planner',workout:'Workout',coach:'Coach',profile:'Profile',return:'Dashboard'};
   function locate(key,prepared){

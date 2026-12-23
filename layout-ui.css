@@ -187,16 +187,13 @@ body.lu-coach-tab #ask517 { display: none !important; }
 .lu-vmore .lu-vgo { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 6px 14px; border-radius: 14px;
   background: #a5ef91; color: #0d1a12 !important; font-size: 17px; font-weight: 800; text-decoration: none; text-align: center; }
 
-/* Profile 5.49.0: You card with 3 numbers, Progress / My plan / App switch, weight card */
+/* Profile 5.49.0: You card with 3 numbers, weight card */
 #app .ph524 .lu-off { display: none !important; }
 #app .ph524 > .who524.lu-who { flex-wrap: wrap; }
 #app .who524 .lu-pstats { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 #app .lu-pstats > div { background: #24322a; border-radius: 14px; padding: 10px 6px; text-align: center; }
 #app .lu-pstats b { display: block; font-size: 21px; color: #a5ef91; font-weight: 800; line-height: 1.2; }
 #app .lu-pstats span { display: block; font-size: 14px; color: #d3ddd5; line-height: 1.3; margin-top: 2px; }
-#app .ph524 > .lu-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #1b2721; border: 1px solid #2c3a32; border-radius: 16px; padding: 4px; margin: 14px 0 6px; }
-#app .lu-seg button { min-height: 48px; border: 0 !important; border-radius: 12px !important; background: transparent !important; color: #d3ddd5 !important; font-size: 17px !important; font-weight: 800; padding: 0 !important; width: auto !important; }
-#app .lu-seg button.on { background: #a5ef91 !important; color: #0d1a12 !important; }
 #app .ph524 > .lu-wcard { background: #1b2721; border: 1px solid #2c3a32; border-radius: 18px; padding: 16px; margin: 10px 0; }
 #app .lu-wcard h3 { margin: 0 0 6px; font-size: 20px; }
 #app .lu-wcard svg { display: block; width: 100%; height: auto; }
