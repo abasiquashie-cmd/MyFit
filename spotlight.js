@@ -1,970 +1,505 @@
-/* Continue setup into Maya's walkthrough of the actual app. */
+/* Rep Your World 7.32.0 - Maya's tour, tab by tab.
+   Six chapters in the order of the tab bar. Every line points at the real screen, and opens the page, pull-down
+   or live workout it talks about.
+   - Practice only: the tour runs on a copy of the person's data (`sandbox`), and nothing is written to the phone
+     or sent to a trainer until it closes. Meals eaten, sets logged and water added in the tour are gone after it.
+   - Three ways through: the full tour, a quick look (lines with `q`) and "Let me try it", where people tap
+     the highlighted button themselves.
+   - `takes`: null while Maya's lines have no recordings, so the words are shown and people tap Next. */
 (function () {
   'use strict';
-
-  const finishSetup = setupFinish596;
-  const previousStop = stopSecretaryTour;
-  const drawSetup = setupHTML596;
-  setupHTML596 = function () {
-    return drawSetup.apply(this, arguments).replace('>Save my program</button>', '>Save and start app tour</button>');
-  };
-  const chapters = [
- [
-  "Dashboard",
-  "Home",
-  [
-   [
-    "home",
-    "Here we are! This is your dashboard. When you've only got a minute, the rings show you how your day's going. Follow the green light.",
-    0
-   ],
-   [
-    "cal",
-    "Let's say you're wondering how much protein you've had. Tap Calories.",
-    7.83
-   ],
-   [
-    "macros",
-    "There it is, right alongside your carbs and fat.",
-    12.36
-   ],
-   [
-    "training",
-    "See that Training ring? Those are the strength sets you've got planned.",
-    15.62
-   ],
-   [
-    "sets",
-    "Open it and you'll see how many you've already saved.",
-    19.43
-   ],
-   [
-    "water",
-    "And the blue one? That's Hydration.",
-    22.54
-   ],
-   [
-    "add",
-    "Just finished a glass of water? Tap the plus sign.",
-    24.99
-   ],
-   [
-    "filled",
-    "See how it fills up? We're just practising, so nothing's been saved.",
-    28.14
-   ],
-   [
-    "plan",
-    "A little further down, here's today's plan.",
-    32.26
-   ],
-   [
-    "ate",
-    "Had the lunch your coach suggested? Tap I ate this. No need to enter each ingredient.",
-    35.17
-   ],
-   [
-    "swap",
-    "And if you're really not feeling that lunch today, tap Swap and see what else looks good.",
-    40.59
-   ]
-  ]
- ],
- [
-  "Food",
-  "Food",
-  [
-   [
-    "food",
-    "Now, what if you grab lunch while you're out? That's where Food comes in, down here at the bottom.",
-    0
-   ],
-   [
-    "snap",
-    "With Snap meal, you can take a picture of your plate.",
-    5.62
-   ],
-   [
-    "portion",
-    "Give the foods a quick look and adjust the portions before you save. You know how much you actually ate.",
-    8.59
-   ],
-   [
-    "search",
-    "If it's just an apple, you might find it quicker to search by name.",
-    14.83
-   ],
-   [
-    "more",
-    "There are a few shortcuts under More ways to log.",
-    18.75
-   ],
-   [
-    "barcode",
-    "For something packaged, try Barcode.",
-    21.96
-   ],
-   [
-    "gallery",
-    "Already took a picture? Grab it from your Gallery.",
-    24.57
-   ],
-   [
-    "label",
-    "You can scan the nutrition label too. Just double-check those numbers.",
-    27.48
-   ],
-   [
-    "hungry",
-    "And on those days when you open the fridge and nothing comes to mind, tap I'm hungry. You'll get ideas that fit your preferences.",
-    31.59
-   ]
-  ]
- ],
- [
-  "Meal planning",
-  "Planner",
-  [
-   [
-    "planner",
-    "Let's make dinner a little easier. In Planner, start with Meals.",
-    0
-   ],
-   [
-    "date",
-    "Pick a day. What's for dinner tomorrow?",
-    4.59
-   ],
-   [
-    "meal",
-    "Let's open a meal and take a look.",
-    7.21
-   ],
-   [
-    "recipe",
-    "Tap View recipe.",
-    9.28
-   ],
-   [
-    "steps",
-    "You've got the ingredients and the steps together, so you can check what's in the kitchen before you start.",
-    11.26
-   ],
-   [
-    "change",
-    "Too much work for a Tuesday? Change recipe lets you pick something else.",
-    16.52
-   ],
-   [
-    "mealsettings",
-    "In Planner settings, tell us which meals and cuisines you love so your plan feels more like you.",
-    21.02
-   ],
-   [
-    "mealcoach",
-    "I'll let your coach explain how those meals fit together.",
-    27.02
-   ]
-  ]
- ],
- [
-  "Groceries",
-  "Planner",
-  [
-   [
-    "groceries",
-    "Here's a little time saver. In Planner, switch to Groceries. Your meals become your shopping list.",
-    0
-   ],
-   [
-    "week",
-    "First, make sure you've got the right week.",
-    6.67
-   ],
-   [
-    "aisle",
-    "Open an aisle to see what you'll need in that part of the store.",
-    9.37
-   ],
-   [
-    "item",
-    "Check how much you need, then tick things off as they go into your cart.",
-    12.85
-   ],
-   [
-    "budget",
-    "Budget details give you a rough total before you head out. Prices at the store can vary.",
-    16.99
-   ],
-   [
-    "schedule",
-    "While we're here, Workouts shows your training and recovery days, so you can plan the rest of your week around them.",
-    22.61
-   ]
-  ]
- ],
- [
-  "Workouts",
-  "Workout",
-  [
-   [
-    "workout",
-    "Ready to see what a session looks like? Open Workout. Your coach will get us started.",
-    0
-   ],
-   [
-    "start",
-    "Tap Start workout. We'll practise together so you know what to do when you get to the gym.",
-    5.22
-   ],
-   [
-    "how",
-    "New to a movement? How to do it gives you a demonstration and a few pointers on form.",
-    10.92
-   ],
-   [
-    "exercise",
-    "Someone using the machine you need? Try Swap exercise instead of waiting around.",
-    16.52
-   ],
-   [
-    "reps",
-    "After a strength set, pop in the weight and how many reps you did.",
-    21.66
-   ],
-   [
-    "log",
-    "Tap Log set. Next time, you'll have a number to build on.",
-    25.43
-   ],
-   [
-    "rest",
-    "Now you can catch your breath. The rest timer keeps an eye on the clock for you.",
-    29.75
-   ],
-   [
-    "finish",
-    "When you're done, tap Finish workout to wrap up the session.",
-    34.55
-   ],
-   [
-    "past",
-    "And if you left your phone at home, you can still add it later. Look for Log past workout in your workout log.",
-    38.49
-   ]
-  ]
- ],
- [
-  "Your coach",
-  "Coach",
-  [
-   [
-    "coach",
-    "Some days, the plan looks great on paper and life gets in the way. That's when I'd open Coach.",
-    0
-   ],
-   [
-    "talk",
-    "Tap Talk to your coach and ask something like, “I've only got twenty minutes. What should I focus on?”",
-    6.79
-   ],
-   [
-    "manage",
-    "If you'd like a different coaching style, take a look at Manage coach.",
-    12.73
-   ],
-   [
-    "program",
-    "Curious why you're training this way? Program walks you through the thinking behind your plan.",
-    17.02
-   ],
-   [
-    "review",
-    "This week shows how consistently you've been showing up.",
-    22.43
-   ],
-   [
-    "checkin",
-    "And back on your dashboard, How are you today is where you can check in about sleep, energy and recovery.",
-    25.67
-   ]
-  ]
- ],
- [
-  "Progress",
-  "Profile",
-  [
-   [
-    "profile",
-    "It can be hard to see a change from one day to the next. That's why I like Progress, inside Profile.",
-    0
-   ],
-   [
-    "report",
-    "Open Progress report and choose what matters to you.",
-    6.49
-   ],
-   [
-    "strength",
-    "Under Strength, you might notice a weight that used to be a challenge is now your starting point.",
-    9.9
-   ],
-   [
-    "body",
-    "Body lets you compare your measurements and weight over time.",
-    15.53
-   ],
-   [
-    "nutrition",
-    "Food helps you spot patterns in how you've been eating.",
-    19.32
-   ],
-   [
-    "endurance",
-    "Endurance brings your cardio sessions together.",
-    22.55
-   ],
-   [
-    "flexibility",
-    "And Flexibility tracks the mobility work you've put in.",
-    25.5
-   ],
-   [
-    "preview",
-    "Preview the report, then print it, save a PDF or share it if you like.",
-    28.83
-   ],
-   [
-    "photos",
-    "Your progress photos stay separate. What you share is up to you.",
-    33.75
-   ]
-  ]
- ],
- [
-  "Profile and help",
-  "Profile",
-  [
-   [
-    "myplan",
-    "One last thing. When life changes, you don't have to start over. In Profile, open My plan.",
-    0
-   ],
-   [
-    "goals",
-    "You can revisit your goals here.",
-    7.53
-   ],
-   [
-    "gym",
-    "Switched gyms? Update My Gym so your equipment list matches what's available.",
-    9.62
-   ],
-   [
-    "app",
-    "For everyday settings, head over to App.",
-    14.88
-   ],
-   [
-    "reminders",
-    "You can decide whether a reminder would help.",
-    17.77
-   ],
-   [
-    "switch",
-    "Sharing a device? Switch profile keeps everyone's records separate.",
-    20.3
-   ],
-   [
-    "backup",
-    "Getting a new phone? Visit Data and backup first so you can take your history with you.",
-    24.98
-   ],
-   [
-    "help",
-    "If you ever want me to walk you through this again, you'll find me in Help and tours.",
-    30.35
-   ],
-   [
-    "safety",
-    "That's also where you'll find the Safety guide.",
-    35.2
-   ],
-   [
-    "return",
-    "You're all set. Let's head back to your dashboard. I'll leave you with your coach.",
-    37.59
-   ]
-  ]
- ]
-];
-  secretaryTabs.splice(0,secretaryTabs.length,...chapters.map(([title,page,lines])=>
-    [page,title,lines.map(line=>line[1]).join(' ')]));
   const $ = id => document.getElementById(id);
-  const seek = (query,root) => typeof query==='string' ? root.querySelector(query) :
-    [...root.querySelectorAll('summary,button,h2,h3,.ck,.lu-link,a,[role=button]')]
-      .find(el=>el.offsetWidth && query.test(el.innerText.trim().replace(/^[^a-z0-9]+/i,'')));
-  // 7.17.0 "More" is a pull-down: open it when what the tour points at is inside, and leave it shut when it isn't.
-  const find = (query,root=$('app')) => {
-    const shown=seek(query,root);
-    if(shown && !shown.closest('.rd-more:not([open])')) return shown;
-    const shut=[...root.querySelectorAll('.rd-more:not([open])')];
-    if(!shut.length) return shown;
-    shut.forEach(el=>el.open=true);
-    const el=seek(query,root);
-    shut.forEach(more=>{ if(!el || !more.contains(el) || el===more.firstElementChild) more.open=false; });
-    return el;
+  const safe = (f, d) => { try { return f(); } catch (e) { return d; } };
+
+  // Recordings: voice/tour4/0.mp3 to 5.mp3, one per chapter. List here when each line starts, in seconds, one list per
+  // chapter ([[0, 7.8, ...], ...]), and the tour plays them. Setup's switch is in tour.js.
+  const takes = null;
+
+  /* ---------- finding things on the screen ---------- */
+  const app = () => $('app');
+  const seen = el => !!el && el.offsetWidth > 0 && (!el.closest('details:not([open])') || !!shutBy(el));
+  // the closed pull-down a summary belongs to is still in view; anything deeper inside is not
+  function shutBy(el) { const d = el.closest('details:not([open])'); return d && el.closest('summary') && el.closest('summary').parentElement === d && !(d.parentElement.closest('details:not([open])')) ? d : null; }
+  const one = (sel, root) => { const all = [...(root || app()).querySelectorAll(sel)]; return all.find(seen) || all[0]; };
+  const all = (sel, root) => [...(root || app()).querySelectorAll(sel)].filter(seen);
+  const say = (re, root) => { const l = [...(root || app()).querySelectorAll('summary,button,h2,h3')].filter(e => re.test(e.textContent.trim().replace(/^[^a-z0-9]+/i, ''))); return l.find(seen) || l[0]; };
+  const more = k => one('[data-more="' + k + '"] > summary');
+  const inMore = (k, re) => { const d = one('[data-more="' + k + '"]'); return d && say(re, d.querySelector('.rd-more-list') || d); };
+  const navTo = name => [...$('nav').querySelectorAll('button')].find(b => (b.getAttribute('onclick') || '').includes("'" + name + "'"));
+  const seg = name => all('.rd-seg button').find(b => b.textContent.trim() === name);
+  const sheet = () => { const s = $('sheet517'); return s && !s.hidden ? s : null; };
+  const panel = () => sheet() && sheet().querySelector('.panel517');
+
+  /* ---------- the pages the tour stands on ---------- */
+  function openPage(name) { if (typeof entryMode !== 'undefined') entryMode = ''; if (name === 'Food') foodPage = 'Today'; tab = name; render(); }
+  function planner(area) { openPage('Planner'); area === 'Recipes' ? redesign596.recipes() : openPlannerSection517(area); }
+  /* a strength session from the person's own plan, or a full-body one on a rest day */
+  function live() {
+    const own = safe(() => workout(), 'full');
+    tab = 'Home'; entryMode = 'live'; entryNotice = ''; // the live workout is drawn on Today entryExercise = ''; restUntil = 0;
+    entryWorkout = /^(rest|cardio|mobility)$/.test(own) || !safe(() => exerciseList(own).length, 0) ? 'full' : own;
+    S.gym695 = Object.assign(S.gym695 || {}, { warm: today() }); // the warm-up has its own line
+    const lifts = safe(() => livePlan(), []).filter(r => !/\b(?:sec|min)\b/.test(r[2] || '')).map(r => r[0]);
+    entryExercise = lifts.find(n => /barbell|bench press|dumbbell|leg press|pulldown|row|curl/i.test(n) && !/inverted|assisted/i.test(n)) || lifts[0] || '';
+    render();
+  }
+  const stages = {
+    today: () => openPage('Home'),
+    food: () => openPage('Food'),
+    add: () => { openPage('Food'); foodlog716.open(); },
+    review: () => {
+      openPage('Food'); foodlog716.open();
+      const box = $('mealtext'); if (!box) return;
+      box.value = '2 eggs and 1 slice of toast'; box.dispatchEvent(new Event('input', { bubbles: true }));
+      foodlog716.estimate();
+    },
+    workout: () => openPage('Workout'),
+    warm: () => { live(); gymflow695.start(gymflow695.warmId()); let left = 5; const tick = setInterval(() => { if (!run || stage !== 'warm' || --left < 0) { clearInterval(tick); if (run && stage === 'warm') safe(() => c537.spause()); } }, 1000); },
+    live,
+    coach: () => openPage('Coach'),
+    meals: () => { $('date').value = today(); safe(() => selectPlanDate(today())); planner('Meals'); },
+    schedule: () => planner('Workouts'),
+    groceries: () => planner('Groceries'),
+    recipes: () => planner('Recipes'),
+    profile: () => openPage('Profile')
   };
-  let run, saved, report, active, retry;
+  let stage = '', dirty = false;
+  function stand(name) {
+    app().querySelectorAll('.mt-example').forEach(x => x.remove());
+    if (stage === name && !dirty) { if (name !== 'warm' && sheet()) closeSheet517(); return; }
+    closeSheet517(); restUntil = 0; safe(() => stopBarcode());
+    stage = name; dirty = false;
+    safe(() => stages[name]());
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!reduced519()) app().animate?.([{ opacity: .35 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+  }
+
+  /* ---------- small examples, for things that aren't on the screen today ---------- */
+  function example(anchor, html, how) {
+    const old = app().querySelector('.mt-example'); if (old) return old;
+    const el = document.createElement('section');
+    el.className = 'mt-example'; el.inert = true;
+    el.innerHTML = '<small>Example · nothing is saved</small>' + html;
+    if (anchor) anchor[how || 'after'](el); else app().prepend(el);
+    return el;
+  }
+  const mealBtn = re => {
+    const card = one('#rdNext .rd-next'), b = card && say(re, card); if (b) return b;
+    return say(re, example(one('#rdNext'), '<h3>Your next meal</h3><div class="mt-pair"><button>I ate this</button><button class="alt">Swap</button></div>'));
+  };
+  const session = (sel, re) => one(sel) || say(re, example(one('.rd-workout .rd-session') || one('.rd-workout'), '<h3>A training day</h3><div class="mt-pair"><button>Start workout</button><button class="alt">20-min option</button></div>'));
+  const slot = b => ((b.getAttribute('onclick') || '').match(/open\('(\w+)'/) || [])[1];
+  function logSet() {
+    const w = $('entryLoad'), chip = one('#entryPanel .lq-chips .on'); if (!chip) return;
+    if (w && !(+w.value > 0)) { w.value = /barbell/i.test(entryExercise) ? 65 : 30; w.dispatchEvent(new Event('input', { bubbles: true })); }
+    chip.click();
+  }
+  const plan = open => { const p = $('rdPlan'); if (p && !!p.firstElementChild !== open) redesign596.fullPlan(); };
+  const hasSet = () => (S.setDetails?.[today() + '|' + entryExercise] || []).length > 0;
+
+  /* ---------- the script ----------
+     [key, title, words, {on: page, at: what to point at, tap: the prompt in "Let me try it",
+      act: what the tap does, then: what to point at afterwards, q: part of the quick look}] */
+  const chapters = [
+    ['Today', 'Home', [
+      ['home', 'Your day at a glance', 'Here we are! We’ll go through Rep Your World one tab at a time, starting with Today. When you’ve only got a minute, it shows you how your day’s going. Follow the green light.', { on: 'today', at: () => navTo('Home'), q: 1 }],
+      ['cal', 'Calories left', 'These are the calories you’ve got left for today.', { on: 'today', at: () => all('.rd-ring')[0], q: 1 }],
+      ['sets', 'Sets today', 'This one’s your training: the sets you’ve planned, and how many you’ve done.', { on: 'today', at: () => all('.rd-ring')[1] }],
+      ['water', 'Add water', 'Just finished a glass of water? Tap Add water. We’re only practising, so nothing gets saved.', { on: 'today', at: () => one('.rd-quick [onclick^="waterChange"]'), tap: 'Tap Add water', act: () => waterChange(250), then: () => all('.rd-ring')[2], q: 1 }],
+      ['ate', 'Your next meal', 'Here’s your next meal. Had what your coach suggested? Tap I ate this. No need to enter each ingredient.', { on: 'today', at: () => mealBtn(/^i ate this/i), tap: 'Tap I ate this', act: el => { el.textContent = '✓ Logged'; el.classList.add('mt-done'); }, then: () => one('.mt-done'), q: 1 }],
+      ['swap', 'Swap a meal', 'Not feeling that meal? Tap Swap. You’ll get three good matches, and one tap changes it.', { on: 'today', at: () => mealBtn(/^swap/i), tap: 'Tap Swap', act: el => swap630.open(slot(el) || 'Dinner'), then: () => panel() && all('.sw715-row', panel()), q: 1 }],
+      ['plan', 'Your whole day', 'Want to see the whole day? Open Full plan.', { on: 'today', at: () => $('rdPlanBtn'), tap: 'Tap Full plan', act: () => plan(true), then: () => $('rdPlan')?.firstElementChild ? $('rdPlan') : $('rdPlanBtn') }],
+      ['more', 'More', 'Everything else is tucked under More. You’ll find a More on most tabs.', { on: 'today', at: () => more('Home'), tap: 'Tap More', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="Home"]'), q: 1 }]
+    ]],
+    ['Food', 'Food', [
+      ['food', 'Track what you eat', 'Next is Food. This is where you keep track of what you eat.', { on: 'food', at: () => navTo('Food'), q: 1 }],
+      ['macros', 'Protein, carbs and fat', 'Wondering how much protein you’ve had? It’s right here, alongside your carbs and fat.', { on: 'food', at: () => one('.rd-macros') || one('.rd-kcal') }],
+      ['addfood', 'Add food', 'Had something to eat? Tap Add food.', { on: 'food', at: () => one('.rd-addfood .rd-primary'), tap: 'Tap Add food', act: () => stand('add'), then: () => $('flTitle'), q: 1 }],
+      ['type', 'Type it or say it', 'Just type what you had, or tap the microphone and say it.', { on: 'add', at: () => one('.fl-box') || $('mealtext')?.parentElement, q: 1 }],
+      ['photo', 'Photo', 'You can also take a picture of your plate, or use one you already have.', { on: 'add', at: () => say(/^photo/i, $('flWays')) }],
+      ['hand', 'By hand', 'Eating something packaged? Tap By hand and copy the numbers from the label. You can scan the barcode too.', { on: 'add', at: () => say(/^by hand/i, $('flWays')), tap: 'Tap By hand', act: () => foodlog716.way('hand'), then: () => one('#flWays .fl-opts'), q: 1 }],
+      ['before', 'Eaten before', 'Have the same breakfast most days? Find it under Eaten before.', { on: 'add', at: () => say(/^eaten before/i) }],
+      ['portion', 'Check the portions', 'Give the foods a quick look and adjust the portions before you save. You know how much you actually ate.', { on: 'review', at: () => $('draft')?.firstElementChild || $('flReview'), q: 1 }],
+      ['hungry', 'I’m hungry', 'And on those days when you open the fridge and nothing comes to mind, open More and tap I’m hungry. You’ll get ideas that fit your preferences.', { on: 'food', at: () => inMore('Food', /i.m hungry/i) }]
+    ]],
+    ['Workout', 'Workout', [
+      ['workout', 'Your session', 'Now for Workout. Today’s session is ready when you are.', { on: 'workout', at: () => navTo('Workout'), q: 1 }],
+      ['short', '20-minute option', 'Short on time? There’s a twenty-minute option, and we’ll tell you what it means for your goal.', { on: 'workout', at: () => session('.rd-workout [onclick^="shortday728"]', /^20-min/i) }],
+      ['start', 'Start workout', 'Tap Start workout. We’ll practise together so you know what to do when you get to the gym.', { on: 'workout', at: () => session('.rd-workout [onclick="redesign596.start()"]', /^start workout/i), tap: 'Tap Start workout', act: () => {}, q: 1 }],
+      ['warm', 'Warm up', 'You’ll warm up first. A countdown gives you time to get into position for each move.', { on: 'warm', at: () => [panel()?.querySelector('.top726'), ...(panel()?.querySelectorAll('.top726 ~ .bar537') || [])].filter(Boolean) }],
+      ['how', 'How to do it', 'If a movement is new to you, How to do it gives you a few pointers on form.', { on: 'live', at: () => say(/^how to do it/i), tap: 'Tap How to do it', act: el => { el.parentElement.open = true; }, then: () => say(/^how to do it/i)?.parentElement }],
+      ['exercise', 'Swap exercise', 'Someone using the machine you need? Try Swap exercise instead of waiting around.', { on: 'live', at: () => say(/^swap exercise/i) }],
+      ['effort', 'How hard to push', 'Your coach suggests how hard each set should feel, based on how you’ve been doing.', { on: 'live', at: () => { const c = one('#entryPanel .lq-coach'); return c?.textContent ? c : $('entryEffort')?.closest('label'); } }],
+      ['weight', 'Set your weight', 'Set your weight with the plus and minus. On barbell lifts, just tap the plates you’ve added to each side.', { on: 'live', at: () => { const w = one('#entryPanel .lq-weight'), r = one('#entryPanel .lq-rack'); return seen(r) ? [w, r] : w || one('#entryPanel .lq-chips'); }, q: 1 }],
+      ['reps', 'Tap your reps', 'Do your set, then tap how many reps you did. That’s it, it’s logged.', { on: 'live', at: () => one('#entryPanel .lq-chips'), tap: 'Tap how many reps you did', act: logSet, then: () => one('#entryPanel .lq-lines') || one('#entryPanel .lq-chips'), q: 1 }],
+      ['spotter', 'Get a spotter', 'Going really heavy with free weights? Get a spotter. We’ll ask you to confirm before you log that set.', { on: 'live', at: () => example(one('#entryPanel .lq-coach') || one('#entryPanel .wo-sethead') || one('#entryPanel'), '<label class="mt-check"><i>✓</i> I have a spotter for this set</label>') }],
+      ['rest', 'Rest timer', 'Now you can catch your breath. The rest timer keeps an eye on the clock, and beeps when it’s time for your next set.', { on: 'live', go: () => { if (!hasSet()) logSet(); else if (!(restUntil > Date.now() + 5000)) restUntil = Date.now() + 90000; }, at: () => $('entryRest'), q: 1 }],
+      ['finish', 'Finish workout', 'When you’re done, tap Finish workout.', { on: 'live', at: () => one('#entryPanel [onclick="finishLiveWorkout()"]') || say(/^finish workout/i) }],
+      ['past', 'Log a past workout', 'And if you left your phone at home, add it later. Open More, then Log a past workout.', { on: 'workout', at: () => one('[data-more="Workout"] [onclick="entryStart(\'past\')"]') || more('Workout') }]
+    ]],
+    ['Coach', 'Coach', [
+      ['coach', 'Your coach', 'Some days, the plan looks great on paper and life gets in the way. That’s when I’d open Coach.', { on: 'coach', at: () => navTo('Coach'), q: 1 }],
+      ['talk', 'Talk to your coach', 'Ask something like, “I’ve only got twenty minutes. What should I focus on?”', { on: 'coach', at: () => $('rdCTalk'), q: 1 }],
+      ['checkin', 'Daily check-in', 'Check in about your sleep, energy and recovery, so your coach knows how you’re really doing.', { on: 'coach', at: () => one('.rd-checkin') || say(/^check in/i), q: 1 }],
+      ['why', 'Read your plan', 'Curious why you’re training this way? Read your plan explains it in plain words.', { on: 'coach', at: () => one('[data-more="CoachPlan"] [onclick="coachPlan740.open()"]') || more('CoachPlan'), tap: 'Tap Read your plan', act: () => { dirty = true; coachPlan740.open(); window.scrollTo({ top: 0, behavior: 'instant' }); }, then: () => say(/^your goal/i)?.closest('section,.rd-card') || one('h1') }],
+      ['week', 'This week', 'This week shows how consistently you’ve been showing up.', { on: 'coach', at: () => more('CoachWeek'), tap: 'Tap This week', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="CoachWeek"]') }],
+      ['manage', 'Manage coach', 'Every coach trains and feeds you a little differently. If you’d like a change, tap Manage coach.', { on: 'coach', at: () => say(/^manage coach/i), q: 1 }]
+    ]],
+    ['Planner', 'Planner', [
+      ['planner', 'Four parts', 'Let’s make the week a little easier. Planner has four parts, and it opens on Meals.', { on: 'meals', at: () => one('.rd-seg'), q: 1 }],
+      ['date', 'Pick a day', 'Pick a day. What’s for dinner tomorrow?', { on: 'meals', at: () => $('rdDays') }],
+      ['recipe', 'Open a meal', 'Open a meal and you’ve got the ingredients and the steps together.', { on: 'meals', at: () => one('#rdMeals details.meal517 > summary') || $('rdMeals'), tap: 'Tap a meal', act: () => { const b = one('#rdMeals [onclick^="openPlanned("]'); if (b) { dirty = true; b.click(); window.scrollTo({ top: 0, behavior: 'instant' }); } }, then: () => one('.r77-tabs') || one('#fullRecipe'), q: 1 }],
+      ['change', 'Swap a meal', 'Too much work for a Tuesday? Swap it for something else.', { on: 'meals', at: () => one('#rdMeals .rd-swap') || $('rdMeals') }],
+      ['style', 'How you like to eat', 'Do you like variety, or cooking once for the whole week? Tell us in How you like to eat.', { on: 'meals', at: () => one('details.ms620 > summary'), tap: 'Tap How you like to eat', act: el => { el.parentElement.open = true; }, then: () => one('details.ms620') }],
+      ['schedule', 'Workouts', 'Next door, Workouts shows your training and recovery days, so you can plan the rest of your week around them.', { on: 'schedule', at: () => seg('Workouts') }],
+      ['groceries', 'Groceries', 'Here’s a little time saver. Switch to Groceries, and your meals become your shopping list.', { on: 'groceries', at: () => seg('Groceries'), q: 1 }],
+      ['dates', 'Your shopping dates', 'Tap the dates to choose which days you’re shopping for.', { on: 'groceries', at: () => one('.gl-drop > summary'), tap: 'Tap the dates', act: el => { el.parentElement.open = true; }, then: () => one('.gl-drop') }],
+      ['cost', 'What you’ll pay', 'Here’s about what you’ll pay, next to your food budget. Prices at the store can vary.', { on: 'groceries', at: () => all('.gl-drop > summary').find(e => /at the till|budget|\$/.test(e.textContent)) || one('.gl-drop > summary'), q: 1 }],
+      ['tick', 'Tick things off', 'Tick things off as they go into your cart.', { on: 'groceries', at: () => one('.aisle541[open] .item517') || one('.aisle541 > summary'), tap: 'Tick the first item', act: el => { const c = el.querySelector('input'); if (c) c.checked = true; }, q: 1 }],
+      ['item', 'What it’s for', 'Wondering what the carrots are for? Tap an item to see its meals, or to put in your store’s price.', { on: 'groceries', at: () => all('.aisle541[open] .name517').find(e => /carrot/i.test(e.textContent)) || one('.aisle541[open] .name517') || one('.aisle541 > summary'), tap: 'Tap the item', act: el => el.click(), then: () => panel() }],
+      ['kitchen', 'My kitchen', 'Already have some at home? Add it to My kitchen.', { on: 'groceries', at: () => say(/^my kitchen/i) }],
+      ['recipes', 'Recipes', 'And when you want something new, browse Recipes.', { on: 'recipes', at: () => seg('Recipes'), q: 1 }]
+    ]],
+    ['Profile', 'Profile', [
+      ['profile', 'Your goals', 'Last stop, Profile. This is where Rep Your World gets to know you. When life changes, update your goals here.', { on: 'profile', at: () => say(/^goals & targets/i), q: 1 }],
+      ['progress', 'My progress', 'It can be hard to see a change from one day to the next. My progress shows your weight, strength, measurements and photos over time.', { on: 'profile', at: () => more('ProfileProgress'), tap: 'Tap My progress', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="ProfileProgress"]'), q: 1 }],
+      ['report', 'Progress report', 'You can print a report or share it. You choose what goes in.', { on: 'profile', at: () => inMore('ProfileProgress', /report/i) || more('ProfileProgress') }],
+      ['gym', 'My Gym', 'Now open My plan. Switched gyms? Update My Gym so your workouts match the equipment you have.', { on: 'profile', at: () => inMore('ProfilePlan', /my gym/i) || more('ProfilePlan'), q: 1 }],
+      ['day', 'My day', 'If your hours change, My day lets you move your meal times, or add another schedule for those days.', { on: 'profile', at: () => $('row5924') || more('ProfilePlan'), q: 1 }],
+      ['switch', 'Profiles', 'Sharing a device? Everyone can have their own profile.', { on: 'profile', at: () => one('.rd-switch') }],
+      ['backup', 'Data & backup', 'Getting a new phone? Back up first, so you can take your history with you.', { on: 'profile', at: () => inMore('ProfileApp', /data & backup/i) || more('ProfileApp'), q: 1 }],
+      ['settings', 'Settings', 'Reminders and the Safety guide are in Settings, up here at the top.', { on: 'profile', at: () => $('set711') }],
+      ['help', 'Help & tours', 'If you ever want me to walk you through this again, you’ll find me in Help and tours.', { on: 'profile', at: () => inMore('ProfileApp', /help & tours/i) || more('ProfileApp'), q: 1 }],
+      ['return', 'You’re all set', 'You’re all set. Let’s head back to Today. I’ll leave you with your coach.', { on: 'today', at: () => navTo('Home'), q: 1 }],
+      ['bye', 'Your coach', '', { on: 'today', at: () => $('ask517') && seen($('ask517')) ? $('ask517') : navTo('Coach'), coach: 1, q: 1 }]
+    ]]
+  ];
+  // Help & tours lists the same chapters.
+  secretaryTabs.splice(0, secretaryTabs.length, ...chapters.map(([title, page, lines]) => [page, title, lines.map(l => l[2]).join(' ').trim()]));
+
+  /* ---------- practice only ---------- */
+  const store = Storage.prototype, put = store.setItem, drop = store.removeItem;
+  const mine = k => String(k).startsWith('myfit.maya.');
+  let kept = null;
+  const held = () => kept && $('mt-root');
+  function practice() {
+    save();
+    kept = {
+      S, date: $('date').value, foodPage, foodMethod, draft, slot58, groceryRange, dashDetail, mealsOpen517, plannerArea, plannerTab, plannerRange, plannerDate,
+      workoutScheduleRange, entryMode, entryExercise, entryWorkout, entryNotice, restUntil, beep: timer551._t.beep
+    };
+    S = JSON.parse(JSON.stringify(S)); // from here every change lands on the copy
+    draft = []; $('date').value = today();
+    if (S.meals) S.meals[today()] = []; // a fresh day, so there is a next meal and a first set to show
+    Object.keys(S.setDetails || {}).filter(k => k.startsWith(today() + '|')).forEach(k => { delete S.setDetails[k]; if (S.sets) delete S.sets[k]; });
+    timer551._t.beep = () => {};
+    store.setItem = function (k) { if (held() && !mine(k)) return; return put.apply(this, arguments); };
+    store.removeItem = function (k) { if (held() && !mine(k)) return; return drop.apply(this, arguments); };
+  }
+  function handBack() {
+    if (!kept) return;
+    safe(() => { if (stage === 'today') plan(false); });
+    const k = kept; kept = null;
+    store.setItem = put; store.removeItem = drop;
+    S = k.S;
+    safe(() => { timer551._t.beep = k.beep; });
+    safe(() => closeSheet517());
+    safe(() => foodlog716.close());
+    $('date').value = k.date;
+    foodPage = k.foodPage; foodMethod = k.foodMethod; draft = k.draft; slot58 = k.slot58; groceryRange = k.groceryRange; dashDetail = k.dashDetail; mealsOpen517 = k.mealsOpen517;
+    plannerArea = k.plannerArea; plannerTab = k.plannerTab; plannerRange = k.plannerRange; plannerDate = k.plannerDate; workoutScheduleRange = k.workoutScheduleRange;
+    entryMode = k.entryMode; entryExercise = k.entryExercise; entryWorkout = k.entryWorkout; entryNotice = k.entryNotice; restUntil = k.restUntil;
+    save(); // the same data; this clears what other layers worked out from the copy
+  }
+
+  /* ---------- the spotlight ---------- */
+  let run = null, active = [], motion, raf, clock, later, retry, waitAct, generation = 0;
+  const previousStop = stopSecretaryTour, finishSetup = setupFinish596, drawSetup = setupHTML596;
+  setupHTML596 = function () { return drawSetup.apply(this, arguments).replace('>Save my program</button>', '>Save and start app tour</button>'); };
   // A delayed welcome or coach sample must never replace the tour's audio clock.
   const playOtherClips = playClips514;
-  playClips514 = function() {
-    if (run) return Promise.resolve();
-    return playOtherClips.apply(this,arguments);
-  };
-  let motion;
-  function glide(scroller,distance) {
+  playClips514 = function () { return run ? Promise.resolve() : playOtherClips.apply(this, arguments); };
+
+  const current = () => chapters[run.chapter][2][run.tip];
+  const key = () => current()[0], title = () => current()[1], step = () => current()[3];
+  const words = () => step().coach ? safe(() => character58()[3], '') : current()[2];
+  const list = t => (Array.isArray(t) ? t : [t]).filter(Boolean);
+  function reveal(els) { els.forEach(el => { for (let d = el.closest('details:not([open])'); d; d = d.closest('details:not([open])')) { if (el.closest('summary')?.parentElement === d) { d = d.parentElement; if (!d) break; continue; } d.open = true; } }); }
+  function look() {
+    const s = step(); let t = list(safe(() => (run.after && s.then ? s.then() : s.at()), null));
+    if (run.after && !t.length) t = list(safe(() => s.at(), null));
+    reveal(t);
+    return t.filter(el => el.isConnected && el.offsetWidth);
+  }
+  const bounds = els => els.map(e => e.getBoundingClientRect()).reduce((a, b) => ({ left: Math.min(a.left, b.left), top: Math.min(a.top, b.top), right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) }));
+  function follow() {
+    if (!run || !active.length) return;
+    if (!active.every(e => e.isConnected)) { retry = setTimeout(() => highlight(), 80); return; } // the page was drawn again
+    const b = bounds(active), spot = $('mt-spot'), pad = 5, top = Math.max(3, b.top - pad);
+    const floor = active[0].closest('#nav') ? innerHeight - 2 : $('mt-bar').getBoundingClientRect().top - 9;
+    const left = Math.max(4, b.left - pad);
+    const rect = [left, top, Math.min(innerWidth - 4 - left, b.right - b.left + 2 * pad), Math.max(0, Math.min(floor, b.bottom + pad) - top)].map(Math.round);
+    if (spot.dataset.box !== rect.join(',')) { spot.dataset.box = rect.join(','); ['left', 'top', 'width', 'height'].forEach((v, i) => { spot.style[v] = rect[i] + 'px'; }); }
+    raf = requestAnimationFrame(follow);
+  }
+  function scroller(el) {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
+    return document.scrollingElement;
+  }
+  function glide(box, distance) {
     cancelAnimationFrame(motion);
-    const start=scroller.scrollTop;
-    const duration=Math.min(620,320+Math.abs(distance)*.35);
-    const begin=performance.now();
-    function frame(now) {
-      const t=Math.max(0,Math.min(1,(now-begin)/duration));
-      scroller.scrollTo({top:start+distance*t*t*(3-2*t),behavior:'instant'});
-      if(t<1) motion=requestAnimationFrame(frame);
-    }
-    if(reduced519()) scroller.scrollTo({top:start+distance,behavior:'instant'});
-    else motion=requestAnimationFrame(frame);
+    if (reduced519()) return box.scrollTo({ top: box.scrollTop + distance, behavior: 'instant' });
+    const start = box.scrollTop, time = Math.min(620, 320 + Math.abs(distance) * .35), begin = performance.now();
+    (function frame(now) {
+      const t = Math.max(0, Math.min(1, (now - begin) / time));
+      box.scrollTo({ top: start + distance * t * t * (3 - 2 * t), behavior: 'instant' });
+      if (t < 1) motion = requestAnimationFrame(frame);
+    })(begin);
   }
-  function enterPage() {
-    const app=$('app');
-    window.scrollTo({top:0,behavior:'instant'});
-    if(!reduced519()) app.animate?.([{opacity:.35},{opacity:1}],{duration:300,easing:'ease-out'});
+  function position() {
+    if (!active.length || !active[0].isConnected || active[0].closest('#nav')) return;
+    const b = bounds(active), floor = $('mt-bar').getBoundingClientRect().top - 18, room = floor - 70;
+    if (b.top >= 58 && b.bottom <= floor) return;
+    glide(scroller(active[0]), b.bottom - b.top > room ? b.top - 70 : b.bottom - floor > 0 || b.top < 58 ? b.top - (70 + (room - (b.bottom - b.top)) / 2) : 0);
   }
-  function mealGuide() {
-    const app=$('app'), timeline=app.querySelector('.lu-tl');
-    const buttons=timeline?.querySelector('.lu-tlb');
-    const ate=buttons && find(/^i ate this/i,buttons);
-    const swap=buttons && find(/^swap/i,buttons);
-    if(ate && swap) {
-      $('maya-meal-example')?.remove();
-      return {row:buttons.closest('.lu-tlc')||buttons,ate,swap};
-    }
-    // A snack, workout or completed day may leave no next meal actions.
-    let example=$('maya-meal-example');
-    if(!example) {
-      example=document.createElement('section');
-      example.id='maya-meal-example';
-      example.inert=true;
-      example.innerHTML='<small>Example only · nothing is logged</small><h3>Planned lunch</h3><div class="lu-tlb"><button type="button">I ate this</button><button type="button" class="alt">Swap</button></div>';
-      if(timeline) timeline.querySelector('h3')?.after(example);
-      else app.querySelector('.dash-rings')?.after(example);
-      if(!example.isConnected) app.prepend(example);
-    }
-    return {row:example,ate:example.querySelector('button'),swap:example.querySelector('.alt')};
+  function highlight(attempt = 0) {
+    if (!run) return;
+    clearTimeout(retry); cancelAnimationFrame(raf);
+    const t = look();
+    if (!t.length && attempt < 14) { retry = setTimeout(() => highlight(attempt + 1), 70); return; }
+    active = t.length ? t : [example(null, '<h3>' + esc(title()) + '</h3>')];
+    run.real = t.length > 0 && !t[0].closest('.mt-example');
+    const spot = $('mt-spot'); spot.hidden = false; spot.setAttribute('aria-label', title());
+    spot.classList.toggle('mt-wait', !!run.waiting);
+    spot.classList.toggle('mt-tap', !!step().act && !run.after); // the hand shows only where there is something to tap
+    position(); follow();
   }
-  function clearFocus() {
-    cancelAnimationFrame(motion);
-    clearTimeout(retry);
-    active?.classList.remove('maya-focus');
-    active=null;
+  function act() { // what tapping the highlighted button does
+    if (!run || run.after || !step().act) return;
+    const el = active[0]; run.after = true;
+    if (el) safe(() => step().act(el));
+    const token = generation; setTimeout(() => { if (token === generation) highlight(); }, 120);
   }
-  function closeReport() {
-    if (report) { report560.close(); report=false; }
-  }
-  function page(name) {
-    if (tab===name) return;
-    if (name==='Food') foodPage='Today';
-    tab=name;
-    render();
-    enterPage();
-  }
-  function fold(key) {
-    const button=find('[data-wo-fold="'+key+'"]');
-    if (button?.getAttribute('aria-expanded')==='false') button.click();
-  }
-  function livePreview() {
-    if ($('maya-live')) return;
-    const before=entryExercise, workoutBefore=entryWorkout;
-    try {
-      const preview=document.createElement('div');
-      preview.id='maya-live';
-      preview.inert=true;
-      // Use a strength example so the set and rest controls exist on recovery days.
-      entryWorkout='full';
-      entryExercise='';
-      preview.innerHTML='<b>Strength workout preview · nothing is logged</b>'+liveEntryPanel();
-      $('app').prepend(preview);
-    } finally {entryExercise=before;entryWorkout=workoutBefore;}
-  }
-  function navigate(route) {
-    if (route!=='report') closeReport();
-    if (route!=='live' && route!=='demo') $('maya-live')?.remove();
-    if (['Food','Home','Coach','Progress'].includes(route)) page(route);
-    if (['app','plan','progress'].includes(route)) {
-      page('Profile');
-      // 7.23.0 the parts are pull-downs, filled a moment after the page draws; find() opens the one it needs.
-    }
-    if (route==='report' && !$('ov560')) {
-      const hadSettings=!!S.report560;
-      report560.open();report=true;
-      if (!hadSettings) delete S.report560;
-      $('ov560').inert=true;
-    }
-    if (route==='records') fold('records');
-    if (route==='live'||route==='demo') {
-      livePreview();
-      const demo=find(/^how to do it/i,$('maya-live'));
-      if (demo) demo.parentElement.open=route==='demo';
-    }
-    if (route==='Workouts' && plannerArea!=='Workouts') openPlannerSection517(route);
-    if ((route==='Groceries'||route==='aisle') && plannerTab!=='Groceries') openPlannerSection517('Groceries');
-    const expand={more:/more ways to log/i,meal:/^(breakfast|lunch|dinner|snack) ·/i,
-      aisle:/^(produce|meat &|pantry|dairy &)/i,program:/^program\b/i}[route];
-    if (expand) {
-      const item=find(expand)?.closest('details');
-      if (item) item.open=true;
-    }
-  }
-  const quick=new Set('home cal macros water add filled plan ate swap food snap portion more barcode hungry planner meal recipe steps change groceries aisle item workout start reps log rest finish coach talk manage profile report strength preview myplan backup help return'.split(' '));
-  const prompts={
-    cal:'Tap Calories',water:'Tap Hydration',add:'Tap +250 ml',ate:'Tap I ate this',
-    snap:'Tap Snap meal',more:'Tap Add food',meal:'Tap a meal',recipe:'Tap View recipe',
-    groceries:'Tap Groceries',aisle:'Open the aisle',item:'Check the item',start:'Tap Start workout',
-    log:'Tap Log set',talk:'Tap Talk to your coach',report:'Open Progress report',app:'Tap App',help:'Tap Help & tours'
-  };
-  const actions={
-    home:'Dashboard',cal:'Calories',macros:'Daily nutrition',training:'Training',sets:'Sets saved',water:'Hydration',add:'Add water',filled:'Water preview',plan:'Today’s plan',ate:'I ate this',swap:'Swap',
-    food:'Food',snap:'Snap meal',portion:'Review portions',search:'Search food',more:'More ways to log',barcode:'Barcode',gallery:'Gallery',label:'Nutrition label',hungry:'I’m hungry',
-    planner:'Planner · Meals',date:'Choose a day',meal:'Open a meal',recipe:'View recipe',steps:'Cooking instructions',change:'Change recipe',mealsettings:'Planner settings',mealcoach:'Your meal plan',
-    groceries:'Groceries',week:'Shopping week',aisle:'Open an aisle',item:'Shopping list',budget:'Budget details',schedule:'Workouts',
-    workout:'Workout',start:'Start workout',how:'How to do it',exercise:'Swap exercise',reps:'Weight & reps',log:'Log set',rest:'Rest timer',finish:'Finish workout',past:'Log past workout',
-    coach:'Coach',talk:'Talk to coach',manage:'Manage coach',program:'Program',review:'This week',checkin:'Daily check-in',
-    profile:'Profile · Progress',report:'Progress report',strength:'Strength',body:'Body',nutrition:'Food',endurance:'Endurance',flexibility:'Flexibility',preview:'Preview report',photos:'Progress photos',
-    myplan:'My plan',goals:'Goals & targets',gym:'My Gym',app:'App',reminders:'Reminders',switch:'Switch profile',backup:'Data & backup',help:'Help & tours',safety:'Safety guide',return:'Dashboard'
-  };
-  const coachWords={"leah": {"orientation-workout": "Review the demo and move at your pace. Log your sets or timed practice. Then use the timer or rest a little longer if you need to.", "why-meals": "I favor varied plant-forward meals when they fit your preferences. Beans, grains, vegetables, and nuts can give you plenty of options."}, "kenji": {"orientation-workout": "Review the movement. Record each set or timed practice when you finish, then rest and breathe before you continue.", "why-meals": "I favor balanced Japanese-inspired meals when they suit you. Rice, tofu, fish, and vegetables are some of the options."}, "jasmine": {"orientation-workout": "Tap the demo if you need it, log the set, and take your rest. If a move feels off, choose a swap.", "why-meals": "I look for colorful, satisfying meals that fit your preferences and budget. Let's give you something you're happy to eat."}, "carlos": {"orientation-workout": "Start the workout, check the demo, enter your reps and weight and save. The timer will tell you when your rest is up.", "why-meals": "I like everyday meals with ingredients you can find and afford. Your preferences and schedule help decide what fits."}, "priya": {"orientation-workout": "Open the demo, review the setup and use a manageable load. Enter what you did and save the set before resting.", "why-meals": "I favor balanced plant forward options like lentils or tofu when they fit your diet and preferences."}, "simone": {"orientation-workout": "Review the demo, then log the reps you complete. Take your rest. If a movement doesn't suit you, use swap exercise.", "why-meals": "I love Caribbean-inspired meals when they fit your taste. Think rice and peas, vegetables, and a protein you enjoy."}, "adrian": {"orientation-workout": "Here's where you log each set or timed effort. Follow the rest timer and tap the demonstration if a movement is new to you.", "why-meals": "I look at when you train and choose meals that can help you show up fueled. Your preferences and dietary needs guide the choices."}, "mason": {"orientation-workout": "The workout screen keeps track of your sets and timed rounds. Save what you finish and use the rest timer between stations.", "why-meals": "I favor meals you can cook in batches. A stew or grain bowl can make busy shifts easier to plan around."}, "rosa": {"orientation-workout": "Open the movement demo, then enter the weight and reps you actually did. Save the set to start tracking your rest.", "why-meals": "I favor Mediterranean-inspired meals when they fit your preferences. Fish or legumes, grains and vegetables give us plenty to work with."}, "marcus": {"orientation-workout": "That's the workout screen. Log your weight and reps, save the set, then let the rest timer guide you.", "why-meals": "I look for a satisfying mix of protein, carbs, and vegetables. On lifting days, I also look at when you train."}};
-  const coachParts={mealcoach:'why-meals',workout:'orientation-workout',return:'catchphrase'};
-  const coachName=()=>character58()[0].split(' ')[0];
-  const nav=name=>[...$('nav').querySelectorAll('button')].find(n=>n.textContent.trim()===name);
-  const firstMeal=()=>[...document.querySelectorAll('#app details.meal517')].find(x=>x.querySelector('[onclick^="openPlanned"]'));
-  function demoCard(anchor,html) {
-    const el=document.createElement('section');
-    el.className='mt-example';
-    el.innerHTML='<small>Practice example · nothing saved</small>'+html;
-    if(anchor) anchor.after(el);else $('app').prepend(el);
-    return el;
-  }
-  function show(key) {
-    const panel=$('app');
-    panel.querySelectorAll('.mt-example').forEach(x=>x.remove());
-    if(key!=='filled'&&panel.querySelector('[data-mt-water]'))render();
-    const chapter=chapters[run.chapter];
-    const dest=key==='checkin'||key==='return'?'Home':key==='photos'?'Progress':chapter[1];
-    const ring={macros:'Calories',sets:'Training',add:'Hydration'}[key]||'';
-    if (dashDetail!==ring) {dashDetail=ring;if(tab===dest) render();}
-    page(dest);
-    const group={
-      more:'',barcode:'more',gallery:'more',label:'more',schedule:'Workouts',groceries:'Groceries',week:'Groceries',aisle:'Groceries',item:'aisle',budget:'Groceries',
-      how:'demo',exercise:'live',reps:'live',log:'live',rest:'live',finish:'live',past:'records',
-      program:'program',profile:'progress',report:'progress',photos:'Progress',myplan:'plan',goals:'plan',gym:'plan',app:'app',reminders:'app',switch:'app',backup:'app',help:'app',safety:'app'
-    }[key];
-    const kind=['strength','body','nutrition','endurance','flexibility','preview'].includes(key);
-    navigate(kind?'report':group);
-    if (chapter[0]==='Meal planning' && (plannerArea!=='Meals'||plannerTab!=='Calendar')) openPlannerSection517('Meals');
-    const meal=firstMeal();
-    if(meal) meal.open=['recipe','steps','change'].includes(key);
-    if (ring) {
-      const detail=panel.querySelector('.more522 section');
-      if(detail) {
-        panel.querySelector('.dash-rings').after(detail);
-        detail.classList.add('mt-open');
-      }
-    }
-    if(key==='filled'){
-      const label=panel.querySelector('.dash-rings button:nth-child(3) small');
-      if(label)label.textContent='Example · 2 L';
-    }
-    if(key==='portion') return demoCard(document.querySelector('#app .rd-addfood'),'<h3>Review meal</h3><p>Rice · <b id="mt-serving">1 cup</b></p><p>Broccoli · ½ cup</p><button>Adjust portion</button>');
-    if(key==='talk'){
-      const talk=find(/^talk to/i);
-      if(talk) return talk;
-    }
-    if(key==='steps') {
-      const recipe=meal&&planned(today(),meal.dataset.type)?.r;
-      if(recipe) return demoCard(meal,'<h3>'+esc(recipe[1])+'</h3><p>'+esc(recipe[2].map(x=>x[0]).join(', '))+'</p><p>'+esc(recipe[3].slice(0,170))+'</p>');
-    }
-    if(key==='rest'&&$('entryRest')) $('entryRest').textContent='Practice set saved · Rest 1:00';
-    if(['reps','log','rest'].includes(key)) {
-      if($('entryLoad')) $('entryLoad').value=10;
-      if($('entryReps')) $('entryReps').value=8;
-    }
-    if(key==='item') {
-      const item=panel.querySelector('.aisle541[open] .item517');
-      if(item) return item;
-    }
-    if(['plan','ate','swap'].includes(key)){
-      const example=mealGuide();
-      return key==='plan'?example.row:example[key];
-    }
-    return null;
-  }
-  const queries={
-    cal:'.dash-rings button:nth-child(1)',training:'.dash-rings button:nth-child(2)',water:'.dash-rings button:nth-child(3)',filled:'.dash-rings button:nth-child(3)',
-    macros:'.mt-open',sets:'.mt-open',add:'button[onclick="waterChange(250)"]',
-    snap:'.rd-addfood [aria-label="Snap meal"]',search:'.rd-addfood .rd-primary',more:'.rd-addfood .rd-primary',barcode:'.rd-addfood .rd-primary',gallery:'.rd-addfood .rd-primary',label:'.rd-addfood .rd-primary',hungry:/i.m hungry/i,
-    date:'button[onclick^="selectPlanDate"][aria-pressed="true"]',meal:'.meal517 summary',recipe:/view recipe/i,change:/change recipe/i,mealsettings:/planner settings|^settings/i,mealcoach:/^meals$/i,
-    groceries:/^groceries$/i,week:/^this week/i,aisle:'.aisle541 summary',budget:/budget details|budget, variety/i,schedule:/workout schedule/i,
-    start:'.wo-start',how:/how to do it/i,exercise:/swap exercise/i,reps:'.wo-pair',log:'#entryPanel .lq-chips',rest:'#entryRest',finish:/finish workout/i,past:/log past workout/i,
-    talk:/talk to/i,manage:/manage coach/i,program:/^program/i,review:/this week/i,checkin:/how are you today/i,
-    report:'.entry560 button',strength:/^strength/i,body:/^body/i,nutrition:/^food/i,endurance:/^endurance/i,flexibility:/^flexibility/i,preview:/preview report/i,photos:/progress photos/i,
-    myplan:'[data-more="ProfilePlan"] > summary',goals:/goals & targets/i,gym:/my gym/i,app:'[data-more="ProfileApp"] > summary',reminders:'.setrow541 button',switch:/switch profile/i,backup:/data & backup/i,help:/help & tours/i,safety:'.setrow541 button'
-  };
-  const navTargets={home:'Dashboard',food:'Food',planner:'Planner',workout:'Workout',coach:'Coach',profile:'Profile',return:'Dashboard'};
-  function locate(key,prepared){
-    if(['plan','ate','swap'].includes(key)){
-      const row=mealGuide();
-      return key==='plan'?row.row:row[key];
-    }
-    if(prepared?.isConnected) return prepared;
-    if(key==='meal'&&firstMeal()) return firstMeal().querySelector('summary');
-    if(navTargets[key])return nav(navTargets[key]);
-    return queries[key] && find(queries[key],report?$('ov560'):$('app'));
-  }
-  let raf, clock, later, generation=0;
-  function follow(){
-    if(!run||!active)return;
-    if(!active.isConnected){
-      const key=current()[0];
-      retry=setTimeout(()=>highlight(key,null),80);
-      return;
-    }
-    const b=active.getBoundingClientRect(), spot=$('mt-spot');
-    const pad=5;
-    const top=Math.max(3,b.top-pad);
-    const bottom=active.closest('#nav')?innerHeight-2:$('mt-bar').getBoundingClientRect().top-9;
-    const rect=[Math.max(4,b.left-pad),top,Math.min(innerWidth-8,b.width+2*pad),Math.max(0,Math.min(bottom,b.bottom+pad)-top)].map(Math.round);
-    if(spot.dataset.box!==rect.join(',')){
-      spot.dataset.box=rect.join(',');
-      ['left','top','width','height'].forEach((v,i)=>spot.style[v]=rect[i]+'px');
-    }
-    raf=requestAnimationFrame(follow);
-  }
-  function ringFill(target,key) {
-    const circle=target.querySelector('.dash-ring');
-    if(!circle)return;
-    const original=circle.style.getPropertyValue('--p');
-    const end=key==='filled'?50:parseFloat(original)||0;
-    if(key==='filled'){
-      circle.dataset.mtWater='yes';circle.querySelector('b').textContent='1.00 L';
-      circle.querySelector('small').textContent='Example · 2 L';
-    }
-    const token=generation, start=performance.now();
-    function frame(t){
-      if(token!==generation)return;
-      const f=reduced519()?1:Math.min(1,(t-start)/850);
-      circle.style.setProperty('--p',((key==='filled'?37.5:0)*(1-f)+end*f)+'%');
-      if(f<1)requestAnimationFrame(frame);
-    }
-    frame(start);
-  }
-  function highlight(key,prepared,attempt=0) {
-    const target=locate(key,prepared);
-    if(!target?.offsetWidth&&attempt<8){retry=setTimeout(()=>highlight(key,prepared,attempt+1),60);return;}
-    active=target?.offsetWidth?target:demoCard(null,'<h3>'+esc(actions[key])+'</h3><p>'+esc(current()[1])+'</p>');
-    const spot=$('mt-spot');
-    spot.hidden=false;
-    spot.setAttribute('aria-label',actions[key]);
-    spot.classList.toggle('mt-round',!!active.querySelector('.dash-ring'));
-    if(active.querySelector('.dash-ring'))ringFill(active,key);
-    const token=generation;
-    function illustrate(fn,delay=1150){
-      setTimeout(()=>{if(generation===token&&current()[0]===key&&!run.paused)fn();},delay);
-    }
-    if(key==='portion')illustrate(()=>{if($('mt-serving'))$('mt-serving').textContent='½ cup';});
-    if(key==='item'&&!run.waiting)illustrate(()=>{const x=active.querySelector('input');if(x)x.checked=true;});
-    if(key==='rest')for(let i=1;i<=3;i++)illustrate(()=>{
-      if($('entryRest'))$('entryRest').textContent='Practice set saved · Rest 0:'+(60-i);
-    },i*1000);
-    position();
-    follow();
-    if(run.mode==='practice'&&prompts[key]&&run.waiting){
-      run.waiting=true;
-      $('mt-task').textContent=prompts[key];
-      $('mt-task').hidden=false;
-      $('mt-forward').textContent='Show me';
-      spot.classList.add('mt-wait');
-      position();
-    }
-  }
-  function position(){
-    if(!active?.isConnected||active.closest('#nav'))return;
-    const box=active.getBoundingClientRect(), bottom=$('mt-bar').getBoundingClientRect().top-18;
-    if(box.top<58||box.bottom>bottom)glide(report?$('ov560'):document.scrollingElement,box.top+Math.min(box.height/2,bottom*.38)-bottom*.53);
-  }
-  const current=()=>chapters[run.chapter][2][run.tip];
-  const keyFor=()=>activeProfileId+'|'+(secretaryTour.enrollment?'setup':'tour');
-  const storage=()=> 'myfit.maya.v2.'+keyFor();
-  function remember(){try {localStorage.setItem(storage(),JSON.stringify([run.mode,run.chapter,run.tip]));}catch{}}
-  function mount(){
-    document.body.insertAdjacentHTML('beforeend',`<div id="mt-root">
+
+  /* ---------- the card at the bottom ---------- */
+  const place = () => 'myfit.maya.v4.' + activeProfileId;
+  const remember = () => safe(() => localStorage.setItem(place(), JSON.stringify([run.mode, run.chapter, run.tip])));
+  const LAST = chapters.length;
+  function mount() {
+    document.body.insertAdjacentHTML('beforeend', `<div id="mt-root">
       <div id="mt-block"></div><button id="mt-spot" hidden><span aria-hidden="true">👆</span></button>
       <aside id="mt-bar" aria-label="Maya's tour">
-        <div id="mt-task" hidden></div>
         <div class="mt-row"><span class="host-avatar" id="mt-face"></span><div class="mt-title"><small id="mt-status"></small><strong id="mt-name"></strong></div>
-        <button id="mt-pause">Pause</button><button id="mt-menu" aria-label="More tour controls">•••</button><button id="mt-close" aria-label="Close tour">×</button></div>
+        <button id="mt-pause">Pause</button><button id="mt-menu" aria-label="More tour controls" aria-expanded="false">•••</button><button id="mt-close" aria-label="Close tour">×</button></div>
         <div id="mt-meter"><i></i></div><div id="mt-words" aria-live="polite"></div>
-        <div id="mt-nav" class="mt-row"><button id="mt-back">‹ Back</button><button id="mt-repeat">Replay</button><button id="mt-forward">Next ›</button></div>
-        <div id="mt-tools" hidden><button id="mt-cc">Captions</button><button id="mt-chapters">Chapters</button><button id="mt-next">Next page</button></div>
+        <div id="mt-nav" class="mt-row"><button id="mt-back">‹ Back</button><button id="mt-forward">Next ›</button></div>
+        <div id="mt-tools" hidden><button id="mt-chapters">Chapters</button><button id="mt-repeat">Replay</button><button id="mt-next">Next chapter</button><button id="mt-cc">Captions</button></div>
       </aside><section id="mt-choice" role="dialog" aria-label="Choose a tour"></section></div>`);
-    $('mt-close').onclick=()=>stopSecretaryTour();
-    $('mt-close').title='Exit and save your place';
-    $('mt-pause').onclick=()=>pauseSecretaryTour();
-    $('mt-back').onclick=()=>move(-1);
-    $('mt-repeat').onclick=()=>go(run.chapter,run.tip);
-    $('mt-forward').onclick=()=>run.waiting?perform():move(1);
-    $('mt-next').onclick=()=>go(run.chapter+1,0);
-    $('mt-spot').onclick=()=>{if(run.waiting)perform();};
-    $('mt-cc').onclick=()=>{run.captions=!run.captions;bar();position();};
-    $('mt-menu').onclick=()=>{run.open=!run.open;bar();position();};
-    $('mt-chapters').onclick=()=>choose(true);
+    $('mt-close').onclick = () => stopSecretaryTour();
+    $('mt-close').title = 'Exit and save your place';
+    $('mt-pause').onclick = () => pauseSecretaryTour();
+    $('mt-back').onclick = () => move(-1);
+    $('mt-repeat').onclick = () => { dirty = true; go(run.chapter, run.tip); };
+    $('mt-forward').onclick = () => run.waiting ? perform() : move(1);
+    $('mt-next').onclick = () => go(run.chapter + 1, 0);
+    $('mt-spot').onclick = () => { if (run.waiting) perform(); };
+    $('mt-cc').onclick = () => { run.captions = !run.captions; bar(); position(); };
+    $('mt-menu').onclick = () => { run.open = !run.open; bar(); position(); };
+    $('mt-chapters').onclick = () => choose(true);
   }
-  const benefits={
-    home:'Dashboard · See your day at a glance', food:'Food · Log lunch on the go',
-    planner:'Planner · Get dinner sorted', groceries:'Groceries · Shop from your plan',
-    workout:'Workout · Follow each set', coach:'Coach · Get help on busy days',
-    profile:'Progress · See what’s changing', myplan:'My plan · Adjust as life changes'
-  };
-  function bar(){
-    const [title,,steps]=chapters[run.chapter];
-    const key=current()[0];
-    $('mt-status').textContent=(run.coach?coachName():'Maya')+' · '+(run.chapter+1)+'/8 · '+title;
-    $('mt-name').textContent=run.coach?'Your coach':benefits[key]||actions[key];
-    $('mt-face').innerHTML=run.coach?avatarArt(activeCoach(),avatarChoice(coachPrefs(),activeCoach())):'';
-    $('mt-face').classList.toggle('mt-coach',!!run.coach);
-    $('mt-words').hidden=!run.captions&&run.voice;
-    $('mt-words').textContent=run.coach?run.coach:current()[1];$('mt-words').scrollTop=0;
-    $('mt-pause').hidden=!run.voice;
-    $('mt-pause').textContent=run.paused?'Play':'Pause';
-    $('mt-nav').hidden=run.voice&&!run.open&&!run.waiting;
-    $('mt-tools').hidden=!run.open;
-    $('mt-cc').textContent=run.captions?'Hide words':'Captions';
-    $('mt-forward').textContent=run.waiting?'Show me':key==='return'?'Finish':'Next ›';
-    $('mt-meter').firstChild.style.width=((run.chapter+(run.tip+1)/steps.length)/8*100)+'%';
-    $('mt-bar').classList.toggle('playing',run.voice&&!run.paused);
-    $('mt-bar').hidden=false;
+  function bar() {
+    const [name, , steps] = chapters[run.chapter], coach = !!step().coach;
+    $('mt-status').textContent = coach ? character58()[0] : 'Maya · ' + (run.chapter + 1) + ' of ' + LAST + ' · ' + name;
+    $('mt-name').textContent = title();
+    $('mt-face').innerHTML = coach ? avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())) : '';
+    $('mt-face').classList.toggle('mt-coach', coach);
+    $('mt-words').hidden = run.voice && !run.captions && !coach;
+    $('mt-words').textContent = words(); $('mt-words').scrollTop = 0;
+    $('mt-pause').hidden = $('mt-cc').hidden = !run.voice;
+    $('mt-pause').textContent = run.paused ? 'Play' : 'Pause';
+    $('mt-nav').hidden = run.voice && !run.open && !run.waiting;
+    $('mt-back').disabled = !run.chapter && !run.tip;
+    $('mt-tools').hidden = !run.open; $('mt-menu').setAttribute('aria-expanded', String(!!run.open));
+    $('mt-next').hidden = run.chapter === LAST - 1;
+    $('mt-cc').textContent = run.captions ? 'Hide words' : 'Captions';
+    $('mt-forward').textContent = run.waiting ? step().tap : coach ? 'Finish' : 'Next ›';
+    $('mt-meter').firstChild.style.width = ((run.chapter + (run.tip + 1) / steps.length) / LAST * 100) + '%';
+    $('mt-bar').classList.toggle('playing', run.voice && !run.paused);
+    $('mt-bar').hidden = false;
   }
-  function halt(){
+  function halt() {
     generation++;
-    cancelAnimationFrame(raf);clearTimeout(later);clearInterval(clock);clearFocus();
-    if(run?.url){URL.revokeObjectURL(run.url);run.url=null;}
-    player513.onloadedmetadata=null;
+    cancelAnimationFrame(raf); cancelAnimationFrame(motion); clearTimeout(later); clearTimeout(retry); clearTimeout(waitAct); clearInterval(clock); active = [];
+    if (run?.url) { URL.revokeObjectURL(run.url); run.url = null; }
+    player513.onloadedmetadata = null;
     stopVoice513();
-    player513.defaultPlaybackRate=player513.playbackRate=1;
-    if($('mt-spot')){$('mt-spot').hidden=true;$('mt-spot').classList.remove('mt-wait');$('mt-task').hidden=true;}
+    player513.defaultPlaybackRate = player513.playbackRate = 1;
+    if ($('mt-spot')) { $('mt-spot').hidden = true; $('mt-spot').classList.remove('mt-wait'); }
   }
-  function choose(list=false){
-    halt();closeReport();
-    const box=$('mt-choice');
-    $('mt-bar').hidden=true;
-    box.hidden=false;
-    let resume;
-    try{resume=JSON.parse(localStorage.getItem(storage()));}catch{}
-    box.innerHTML='<div class="mt-row"><span class="host-avatar"></span><div class="mt-title"><small>MAYA · REP YOUR WORLD</small><h2>'+(list?'Jump to a chapter':'How would you like to learn?')+'</h2></div><button id="mt-dismiss" aria-label="Exit tour">×</button></div>';
-    $('mt-dismiss').onclick=()=>list?go(run.chapter,run.tip):stopSecretaryTour();
-    function option(title,caption,fn){
-      const b=document.createElement('button');b.innerHTML='<b>'+esc(title)+'</b><small>'+esc(caption)+'</small>';b.onclick=fn;box.append(b);
-    }
-    function begin(mode,c=0,t=0){
-      run.mode=mode;run.paused=false;
-      if(run.voice) {
-        player513.src=silent513;
-        player513.play().catch(()=>{});
-        clipBlob514('voice/live/index.json').catch(()=>{});
-        clipBlob514('voice/live/'+coachName().toLowerCase()+'.bin').catch(()=>{});
-      }
-      go(c,t);
-    }
-    if(list){
-      chapters.forEach(([name],i)=>option((i+1)+' · '+name,'',()=>begin(run.mode,i)));
-      option('Change tour style','',()=>choose());
-    } else {
-      if(resume&&chapters[resume[1]]?.[2][resume[2]])option('Resume · '+chapters[resume[1]][0],actions[chapters[resume[1]][2][resume[2]][0]],()=>begin(...resume));
-      option('Quick tour · About 4 min','See the essentials across all eight chapters.',()=>begin('quick'));
-      option('Guided tour · About 6 min','Follow the spotlight while Maya and your coach explain.',()=>begin('guided'));
-      option('Interactive training · self-paced','Try the highlighted buttons. Nothing is logged.',()=>begin('practice'));
-      option(run.voice?'Voice on · switch to text':'Text only · turn on voice','',()=>{run.voice=!run.voice;choose();});
-      option('Skip tour','You can replay it from Profile → Help & tours.',()=>stopSecretaryTour(true));
-    }
-    box.querySelector('button').focus({preventScroll:true});
-  }
-  function go(c,t,continuing=false){
-    if(c>=chapters.length){try{localStorage.removeItem(storage());}catch{}return stopSecretaryTour(true);}
-    if(continuing){
-      cancelAnimationFrame(raf);
-      clearFocus();
-      $('mt-spot').classList.remove('mt-wait');
-      $('mt-task').hidden=true;
-    }
-    else halt();
-    const token=generation;
-    const changed=c!==run.chapter||!$('mt-choice').hidden;
-    Object.assign(run,{chapter:c,tip:t,waiting:false,coach:null,ready:continuing,held:false,done:false});
-    secretaryTour.index=c;
-    $('mt-choice').hidden=true;
-    remember();
-    const key=current()[0];
-    if(changed){
-      closeReport();
-      if(c===2||c===3){plannerArea='Meals';plannerTab='Calendar';plannerRange='Day';}
-      if(c===1)foodPage='Today';
-      tab=chapters[c][1];dashDetail='';render();enterPage();
-    }
-    bar();
-    const prepared=show(key);
-    const prompt=run.mode==='practice'&&prompts[key];
-    if(prompt){run.waiting=true;bar();}
-    retry=setTimeout(()=>highlight(key,prepared),100);
-    if(run.voice&&!continuing) narrate(token);
-  }
-  function move(delta){
-    let c=run.chapter,t=run.tip;
-    do {
-      t+=delta;
-      if(t<0){if(c===0)return go(0,0);t=chapters[--c][2].length-1;}
-      if(t>=chapters[c][2].length){c++;t=0;}
-    }while(c<chapters.length&&run.mode==='quick'&&!quick.has(chapters[c][2][t][0]));
-    go(c,t);
-  }
-  function perform(){
-    if(!run.waiting)return;
-    run.waiting=false;
-    $('mt-task').textContent='✓  '+actions[current()[0]];
-    if(current()[0]==='ate') active.textContent='✓ Logged · demo';
-    if(current()[0]==='talk') demoCard(active,'<b>Try asking your coach</b><p>How can I adapt today’s workout if I have only 20 minutes?</p>');
-    $('mt-spot').classList.remove('mt-wait');
-    if(current()[0]==='item') {
-      const check=active?.querySelector('input');
-      if(check)check.checked=true;
-    }
-    if(!run.voice||run.held)later=setTimeout(()=>{if(run.paused)run.held=true;else move(1);},460);
-  }
-  function completed(token){
-    if(token!==generation||run.done)return;
-    run.done=true;
-    if(run.waiting||run.paused){run.held=true;return;}
-    const key=current()[0];
-    if(coachParts[key]&&!run.coach) return coachClip(token,key);
-    later=setTimeout(()=>{if(run.paused){run.held=true;return;}move(1);},420);
-  }
-  async function coachClip(token,key){
-    const name=coachName().toLowerCase();
-    const cue=coachParts[key];
-    try{
-      let blob;
-      if(cue==='catchphrase') blob=await clipBlob514('voice/previews/'+name+'.mp3');
-      else {
-        const index=JSON.parse(await (await clipBlob514('voice/live/index.json')).text());
-        const [a,n]=index[name][cue];
-        blob=(await clipBlob514('voice/live/'+name+'.bin')).slice(a,a+n,'audio/mpeg');
-      }
-      if(token!==generation)return;
-      run.coach=cue==='catchphrase'?character58()[3]:coachWords[name]?.[cue]||'Your coach';
-      run.done=false;bar();position();
-      play(blob,token,0,Infinity,1);
-    }catch{if(token===generation)move(1);}
-  }
-  function fail(token){
-    if(token!==generation)return;
-    clearInterval(clock);
-    run.voice=false;run.paused=false;bar();position();
-  }
-  function play(blob,token,start,end,rate){
-    if(token!==generation)return;
-    if(run.url)URL.revokeObjectURL(run.url);
-    run.url=URL.createObjectURL(blob);
-    run.ready=false;
-    player513.defaultPlaybackRate=rate;
-    player513.onloadedmetadata=()=>{
-      if(token!==generation)return;
-      player513.currentTime=start;
-      player513.playbackRate=rate;
-      run.ready=true;
-      if(!run.paused)player513.play().catch(()=>fail(token));
+  const minutes = quick => Math.max(1, Math.round(chapters.flatMap(c => c[2]).filter(l => !quick || l[3].q).reduce((n, l) => n + (l[2].length || 60), 0) / 15.2 / 60));
+  function choose(chapterList = false) {
+    halt();
+    const box = $('mt-choice');
+    $('mt-bar').hidden = true; box.hidden = false;
+    let resume = safe(() => JSON.parse(localStorage.getItem(place())), null);
+    box.innerHTML = '<div class="mt-row"><span class="host-avatar"></span><div class="mt-title"><small>MAYA · REP YOUR WORLD</small><h2>' + (chapterList ? 'Jump to a chapter' : 'Let me show you around') + '</h2></div><button id="mt-dismiss" aria-label="' + (chapterList ? 'Back to the tour' : 'Exit tour') + '">×</button></div>';
+    $('mt-dismiss').onclick = () => chapterList ? go(run.chapter, run.tip) : stopSecretaryTour();
+    const option = (name, caption, fn) => { const b = document.createElement('button'); b.innerHTML = '<b>' + esc(name) + '</b><small>' + esc(caption) + '</small>'; b.onclick = fn; box.append(b); };
+    const begin = (mode, c = 0, t = 0) => {
+      run.mode = mode; run.paused = false;
+      if (run.voice) { player513.src = silent513; player513.play().catch(() => {}); }
+      go(c, t);
     };
-    player513.onended=()=>completed(token);
-    player513.onerror=()=>fail(token);
-    player513.src=run.url;
-    if(Number.isFinite(end))clock=setInterval(()=>{
-      if(run?.ready&&!run.paused&&player513.currentTime>=end){
-        // Keep the chapter playing when only the spotlight needs to move.
-        const steps=chapters[run.chapter][2];
-        const next=steps[run.tip+1];
-        if(next && !run.waiting && !coachParts[current()[0]] &&
-           (run.mode!=='quick'||quick.has(next[0]))){
-          end=steps[run.tip+2]?.[2]??Infinity;
-          go(run.chapter,run.tip+1,true);
-          if(!Number.isFinite(end))clearInterval(clock);
-          return;
-        }
-        player513.pause();clearInterval(clock);completed(token);
+    if (chapterList) {
+      chapters.forEach(([name], i) => option((i + 1) + ' · ' + name, '', () => begin(run.mode, i)));
+      option('Change tour style', '', () => choose());
+    } else {
+      if (resume && chapters[resume[1]]?.[2][resume[2]] && (resume[1] || resume[2])) option('Carry on · ' + chapters[resume[1]][0], chapters[resume[1]][2][resume[2]][1], () => begin(...resume));
+      option('Show me everything · about ' + minutes() + ' min', 'Every tab, one at a time. Follow the green light.', () => begin('guided'));
+      option('Quick look · about ' + minutes(true) + ' min', 'Just the essentials on each tab.', () => begin('quick'));
+      option('Let me try it · at your own pace', 'Tap the highlighted buttons yourself. Nothing is saved.', () => begin('practice'));
+      if (takes) option(run.voice ? 'Voice on · switch to text' : 'Text only · turn on voice', '', () => { run.voice = !run.voice; choose(); });
+      option('Skip the tour', 'It’s always in Profile, under Help & tours.', () => stopSecretaryTour(true));
+    }
+    box.querySelector('button').focus({ preventScroll: true });
+  }
+
+  /* ---------- moving through it ---------- */
+  function go(c, t, continuing = false) {
+    if (c >= LAST) { safe(() => localStorage.removeItem(place())); return stopSecretaryTour(true); }
+    if (continuing) { cancelAnimationFrame(raf); clearTimeout(retry); clearTimeout(waitAct); active = []; } else halt();
+    const token = generation;
+    Object.assign(run, { chapter: c, tip: t, waiting: false, after: false, ready: continuing, held: false, done: false });
+    secretaryTour.index = c;
+    $('mt-choice').hidden = true;
+    remember();
+    const s = step();
+    stand(s.on);
+    if (s.go) safe(s.go);
+    if (run.mode === 'practice' && s.tap) run.waiting = true;
+    bar();
+    retry = setTimeout(() => highlight(), 100);
+    // shown, not tapped: the button is lit first, then the tour taps it
+    if (s.act && !run.waiting) waitAct = setTimeout(() => { if (token === generation && current()[3] === s && !run.paused) act(); }, run.voice ? 1700 : 1900);
+    if (run.voice && !continuing) narrate(token);
+  }
+  function move(delta) {
+    let c = run.chapter, t = run.tip;
+    do {
+      t += delta;
+      if (t < 0) { if (c === 0) return go(0, 0); t = chapters[--c][2].length - 1; }
+      if (t >= chapters[c][2].length) { c++; t = 0; }
+    } while (c < LAST && run.mode === 'quick' && !chapters[c][2][t][3].q);
+    go(c, t);
+  }
+  function perform() {
+    if (!run.waiting) return;
+    run.waiting = false; $('mt-spot').classList.remove('mt-wait');
+    act(); bar();
+    if (run.voice && run.held) later = setTimeout(() => { if (!run.paused) move(1); }, 1600);
+  }
+
+  /* ---------- Maya's recordings, once `takes` has them ---------- */
+  function completed(token) {
+    if (token !== generation || run.done) return;
+    run.done = true;
+    if (run.waiting || run.paused) { run.held = true; return; }
+    later = setTimeout(() => { if (run.paused) { run.held = true; return; } move(1); }, 420);
+  }
+  function fail(token) { // no sound: the words take over
+    if (token !== generation) return;
+    clearInterval(clock); run.voice = false; run.paused = false; bar(); position();
+  }
+  function play(blob, token, start, end) {
+    if (token !== generation) return;
+    if (run.url) URL.revokeObjectURL(run.url);
+    run.url = URL.createObjectURL(blob); run.ready = false;
+    player513.onloadedmetadata = () => {
+      if (token !== generation) return;
+      player513.currentTime = start; run.ready = true;
+      if (!run.paused) player513.play().catch(() => fail(token));
+    };
+    player513.onended = () => completed(token);
+    player513.onerror = () => fail(token);
+    player513.src = run.url;
+    if (Number.isFinite(end)) clock = setInterval(() => {
+      if (!run?.ready || run.paused || player513.currentTime < end) return;
+      const steps = chapters[run.chapter][2], next = steps[run.tip + 1], times = takes[run.chapter];
+      if (next && !next[3].coach && !run.waiting && (run.mode !== 'quick' || next[3].q)) { // keep the chapter playing when only the light moves
+        end = times[run.tip + 2] ?? Infinity;
+        go(run.chapter, run.tip + 1, true);
+        if (!Number.isFinite(end)) clearInterval(clock);
+        return;
       }
-    },25);
+      player513.pause(); clearInterval(clock); completed(token);
+    }, 25);
   }
-  async function narrate(token){
-    const chapter=run.chapter, tip=run.tip;
-    try{
-      const blob=await clipBlob514('voice/tour3/'+chapter+'.mp3');
-      if(token!==generation)return;
-      const steps=chapters[chapter][2];
-      play(blob,token,steps[tip][2]||0,steps[tip+1]?.[2]??Infinity,1);
-    }catch{fail(token);}
+  async function narrate(token) {
+    const c = run.chapter, t = run.tip;
+    try {
+      if (step().coach) return play(await clipBlob514('voice/previews/' + character58()[0].split(' ')[0].toLowerCase() + '.mp3'), token, 0, Infinity);
+      const blob = await clipBlob514('voice/tour4/' + c + '.mp3'), times = takes[c];
+      play(blob, token, times[t] || 0, times[t + 1] ?? Infinity);
+    } catch { fail(token); }
   }
-  pauseSecretaryTour=function(){
-    if(!run)return;
-    run.paused=!run.paused;
-    if(run.paused)player513.pause();
-    else if(run.held&&!run.waiting)return move(1);
-    else if(run.ready&&!run.done){const token=generation;player513.play().catch(()=>fail(token));}
+
+  /* ---------- the app's own tour hooks ---------- */
+  pauseSecretaryTour = function () {
+    if (!run) return;
+    run.paused = !run.paused;
+    if (run.paused) player513.pause();
+    else if (run.held && !run.waiting) return move(1);
+    else if (run.ready && !run.done) { const token = generation; player513.play().catch(() => fail(token)); }
     bar();
   };
-  renderSecretaryTour=function(){
-    if(run){document.querySelector('main').inert=true;$('nav').inert=true;}
-  };
-  showSecretaryTab=function(){
-    if(!secretaryTour)return;
-    if(run)return go(secretaryTour.index,0);
+  renderSecretaryTour = function () { if (run) { document.querySelector('main').inert = true; $('nav').inert = true; } };
+  showSecretaryTab = function () {
+    if (!secretaryTour) return;
+    if (run) return go(secretaryTour.index, 0);
     cancelSecretaryAudio();
-    saved={date:$('date').value,food:foodPage,range:groceryRange,detail:dashDetail,meal:mealsOpen517};
-    $('date').value=today();
-    run={chapter:0,tip:0,voice:secretaryTour.mode==='voice',captions:false,open:false};
+    practice();
+    run = { chapter: 0, tip: 0, voice: !!takes && secretaryTour.mode === 'voice', captions: false, open: false };
+    stage = ''; dirty = false;
     document.body.classList.add('mt-active');
-    document.querySelector('main').inert=true;$('nav').inert=true;
-    mount();choose();
+    document.querySelector('main').inert = true; $('nav').inert = true;
+    mount(); stand('today'); choose();
   };
-  stopSecretaryTour=function(finished){
-    if(run){
-      halt();closeReport();
-      $('mt-root')?.remove();
-      document.querySelector('main').inert=false;$('nav').inert=false;
-      document.body.classList.remove('mt-active');
-      $('date').value=saved.date;foodPage=saved.food;groceryRange=saved.range;dashDetail=saved.detail;mealsOpen517=saved.meal;
-      if(finished&&!secretaryTour.enrollment)secretaryTour.returnTab='Home';
-      run=null;
+  stopSecretaryTour = function (finished) {
+    if (run) {
+      try { halt(); } finally {
+        run = null;
+        handBack();
+        $('mt-root')?.remove();
+        document.querySelector('main').inert = false; $('nav').inert = false;
+        document.body.classList.remove('mt-active');
+        if (finished && !secretaryTour.enrollment) secretaryTour.returnTab = 'Home';
+      }
     }
     previousStop(finished);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  window.addEventListener('resize',()=>{if(run&&active)position();});
+  window.addEventListener('resize', () => { if (run && active.length) position(); });
   setupFinish596 = function () {
-    const wasComplete = setup596().completed;
-    const result = finishSetup.apply(this, arguments);
-    if (!wasComplete && setup596().completed) {
-      const mode = setup596().draft.secretaryMode === 'voice' ? 'voice' : 'text';
+    const was = setup596().completed, result = finishSetup.apply(this, arguments);
+    if (!was && setup596().completed) {
       tab = 'Home';
       tourWords5171 = true;
-      startSecretaryTour(mode, false);
+      // Not yet: files loaded after this one still save the health answers, goals and meal times when setup finishes.
+      // Started here, the tour would send those to its practice copy and they would be lost.
+      const mode = setup596().draft.secretaryMode === 'voice' ? 'voice' : 'text';
+      setTimeout(() => { if (!run && setup596().completed) startSecretaryTour(mode, false); }, 0);
     }
     return result;
+  };
+  /* Help & tours: the way back into the tour */
+  const help = helpPanel;
+  helpPanel = function () {
+    const h = help.apply(this, arguments);
+    return setup596().completed ? h.replace('</h2>', '</h2><button class="wide" onclick="mayaTour732.start()">Take the tour with Maya</button>') : h;
+  };
+  window.mayaTour732 = {
+    start: () => startSecretaryTour(setup596().draft?.secretaryMode === 'text' ? 'text' : 'voice', false),
+    chapters, state: () => run && { mode: run.mode, chapter: run.chapter, tip: run.tip, key: key(), real: run.real, waiting: run.waiting, after: run.after }
   };
 })();
 

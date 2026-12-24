@@ -3,7 +3,7 @@ const { run } = require('./helpers.cjs');
 const U = { name: 'Dana', sex: 'female', age: '38', height: '170', weight: '170', days: 4, time: '10:00', equipment: 'gym', level680: 'beginner', goal: 'cut', goal518: { dir: 'cut', weeks: 16 }, otherTargets: [] };
 /* 14 weeks of training with the last lifting day missed for 4 weeks, and lunch eaten at 3:15 PM instead of noon. */
 function seed() {
-  S.setDetails = {}; S.work = {}; S.meals = {}; S.nudge714 = undefined; S.adapt780 = undefined; S.growth770 = undefined; S.mealLearn5924 = undefined;
+  S.setDetails = {}; S.work = {}; S.meals = {}; S.nudge714 = { focus: 1 }; S.adapt780 = undefined; S.growth770 = undefined; S.mealLearn5924 = undefined;
   const key = (d) => d.toISOString().slice(0, 10), lift = schedule().map((k, i) => /^(push|pull|lower|upper|full|posterior)$/.test(k) ? i : -1).filter((i) => i >= 0);
   for (let w = 14; w >= 1; w--) for (const i of lift) {
     if (w <= 4 && i === lift[lift.length - 1]) continue;

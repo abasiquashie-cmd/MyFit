@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.31.2**.
+Current version: **7.32.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (106 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (109 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
@@ -68,6 +68,15 @@ See `tests/README.md`. In short:
 - `foodvalues.js` (loaded after `plant.js`) sets 241 of MyFit's own 302 foods to Health Canada values, by code. The other 61 keep their estimate: mostly home dishes the file does not have (jerk chicken, perogies, pho), plus firm tofu (the file only has soft raw tofu, half the protein) and salt beef (the published fat does not add up). A new food added by a later file is not covered: add it here with its code.
 - Meal prep (7.20.0, `foodhabits.js`): when the coach swaps a batch's dish, the whole batch gets the same replacement. Before, each day got its own.
 - Changing a food's values makes the coaches' meal suggestions reshuffle, because dishes are scored on calories and protein. Meals the person picked or logged don't move.
+
+## Maya's tour (7.32.0)
+
+- `spotlight.js` holds the whole script: six chapters in tab bar order, 60 lines, each with the page it stands on, what it lights up and what a tap does. The wording is the owner's tour script doc: change both together.
+- Body focus is explained in setup only, never in the tour (owner's decision). People who set up earlier get one card on Today for one day (`focus:map` in `nudge.js`).
+- **It runs on a copy of `S`** (`practice()` / `handBack()`), and nothing is written to the phone or sent to a trainer while `#mt-root` is on the page. So the lines can use real buttons. A new global that a tour step changes must be added to `kept`.
+- The lines light up real things by selector. After a layout change run `tour.test.cjs`: it checks that every line finds the real thing on a training day and on a late rest day on a small phone. Only the spotter line, and training or meal buttons that are not there that day, may use an example card.
+- After setup it starts in a `setTimeout`, on purpose: files loaded after `spotlight.js` still save health answers, goals and meal times when setup finishes, and those must land in the real `S`, not the copy.
+- **Recordings:** `takes` in `spotlight.js` is null, so the tour is words only. To add sound: `voice/tour4/0.mp3` to `5.mp3`, and in `takes` the second each line starts. In setup, `unrecorded` in `tour.js` lists the lines without a recording: they show open on screen and nothing is played. Take a name out when its recording is in `voice/Maya-Secretary`. A phone keeps a clip after it first plays, so give a replaced recording a new file name.
 
 ## Groceries
 
@@ -118,11 +127,11 @@ See `tests/README.md`. In short:
   - The trainer dashboard (`pro/`) talks to a Cloudflare Worker, `myfit-pro`, whose code isn't in the repo yet. The owner plans to add it as `pro/worker.js`.
   - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
 - **Name (7.31.0): the app is "Rep Your World", short name "RYW" under the phone icon.** The owner chose it over Duora and did the name check. Emblem without letters for icons (`icon-ryw-*.png`, `brand-mark.webp`), full name everywhere else, the app's own colours. Kept on purpose: the web address, the repo name, the `myfit-` storage and backup keys and the manifest `id` (changing any of these loses people's saved data), and "MyFit" in code comments and the `MyFit Title` font name. Still open:
-  - Recordings that say "MyFit" (Maya's welcome, food, skip, why, dashboard, help and workout lines): their captions already have the new name. They go with the tour re-recording.
+  - Recordings that say "MyFit" (Maya's welcome, and the unused clips in `voice/Maya-Secretary` and `voice/tour3`): none is played since 7.32.0.
   - Exercise photos (7.31.1): "MyFit" is off 31 photos and shoe logos are off 33, 55 files in all. A changed photo always gets a new file name (its content code), because phones keep the old one. The 55 old files stay in `img/` for people still on 7.31.0 or older; nothing points to them now, so a later release can delete them. New exercise photos must have no names or brand logos on them.
   - `ai/worker.js` has the new name, but the live chat Worker only changes when the owner redeploys it.
   - iPhones may keep the old icon and name until the app is removed and added again. Back up first: removing it can erase saved data.
   - A transparent and a vector logo, before any printing.
 - **French**, later. Canada is the focus.
-- **Redo the tour, after the design is settled (owner's plan).** Don't shape the design around the current tour (`spotlight.js`). Until then two recorded lines still say "Dashboard", one says "More ways to log" (now **Add food**), and the Planner and More steps predate the pull-downs.
+- **Record Maya's new lines (the owner picks the voice first).** Built silent in 7.32.0: see "Maya's tour". 13 recordings: six chapters of the tour, six setup lines and the line after skipping setup.
 - **Simplifying pass:** more ways to make the app easier to navigate. (One nudge at a time shipped in 7.14.0, the three-choice meal swap in 7.15.0: see `swap.js`, the Add food page in 7.16.0: see `foodlog.js`, Planner meals first and the More pull-downs in 7.17.0, the grocery list first in 7.18.0, the Coach tab in 7.22.0, Profile in 7.23.0.)

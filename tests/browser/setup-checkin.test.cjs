@@ -40,6 +40,7 @@ run('setup-checkin', async (t) => {
 
   // Coach step: coaches in one swipe row, coaching levels show only the chosen detail.
   await page.evaluate(() => setupGo596(6)); await page.waitForTimeout(300);
+  await page.evaluate(() => { const m = document.querySelector('#app .sl684-maya'); if (m) m.open = false; }); // open only until her new line is recorded
   const c = await page.evaluate(() => ({ h: document.querySelector('#app .orientation-shell').offsetHeight, roster: document.querySelector('#app .roster5171').offsetHeight, small: [...document.querySelectorAll('#app .cl630-opt small')].filter((s) => s.offsetParent).length }));
   assert(c.roster < 400, 'roster is one row: ' + c.roster);
   assert.strictEqual(c.small, 1);

@@ -64,7 +64,7 @@ async function run(name, body) {
         Object.assign(s.draft, { coach: 16, goal: 'bulk', name: 'Test User', age: '32', height: '178', weight: '185', sex: 'female', activity: '1.5', days: 5, time: '17:00', duration: 60, equipment: 'gym', budget: '', diet: '', limitations: '', goal518: { dir: 'bulk', weeks: 16 }, wake5924: '07:00', bed5924: '22:00' }, extra);
         setupFinish596();
         // The welcome tour starts after setup; tests skip it.
-        try { document.getElementById('mt-root')?.remove(); document.body.classList.remove('mt-active'); } catch (e) { }
+        try { if (secretaryTour) stopSecretaryTour(); } catch (e) { }
       }, extra);
       assert(await page.evaluate(() => setup596().completed), 'setup finished');
       await t.open(); // reload: everything below runs on saved data

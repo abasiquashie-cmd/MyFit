@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(typeof setup596!=='function'||typeof hostLine514==='undefined')return;
-const W={"tour-01-welcome": "Hi there! Welcome to Rep Your World! I’m Maya, and I’m so glad you’re here. Whether you want to build strength, feel more energetic, improve your flexibility or simply develop healthier habits, you’ve come to the right place. Personal training, meals, groceries and progress, all under one roof. Come on in. Let’s get you settled!", "tour-02-way-of-training": "Everyone likes a different amount of guidance. A coach can plan your workouts and meals, you can plan everything yourself, or you can mix both. Pick what suits you now. You can change it any time in Profile."};
+const W={"tour-01-welcome": "Hi there! Welcome to Rep Your World! I’m Maya, and I’m so glad you’re here. Whether you want to build strength, lose weight, tone up, feel more energetic, improve your flexibility or simply develop healthier habits, you’ve come to the right place. Personal training, meals, groceries and progress, all under one roof. Come on in. Let’s get you settled!", "tour-02-way-of-training": "Everyone likes a different amount of guidance. A coach can plan your workouts and meals, you can plan everything yourself, or you can mix both. Pick what suits you now. You can change it any time in Profile."};
 Object.assign(hostLine514,W);
 try{orientationInstructions[1]="";}catch(_){}
 function practicing(){try{return !!localStorage.getItem('myfit-practice-v1')}catch(_){return false}}
@@ -32,6 +32,7 @@ function stop(){
   if(audio) audio.pause();
   audio=null;
 }
+const silent=!!window.mayaSilent732?.('tour-01-welcome'); // 7.32.0 her new welcome has no recording yet: the words are on screen
 function enter(shell){
   const voice=()=>setup596().draft.secretaryMode==='voice';
   const intro=scene=document.createElement('div');
@@ -54,6 +55,7 @@ function enter(shell){
     </div>`;
   intro.querySelector('details p').textContent=shell.querySelector('details p')?.textContent||'';
   const [sound,replay]=intro.querySelectorAll('.entry-tools button');
+  if(silent){replay.hidden=true;intro.querySelector('.entry-copy>p').textContent=W['tour-01-welcome'].replace(/^.*?Rep Your World! /,'')}
   const label=()=>{
     sound.textContent=voice()?'Voice on':'Voice off';
     sound.setAttribute('aria-pressed',String(voice()));
@@ -61,7 +63,7 @@ function enter(shell){
   function narrate(){
     stop();
     label();
-    if(!voice())return;
+    if(silent||!voice())return;
     const clip=new Audio(clipUrl514(recorded514().host,'tour-01-welcome'));
     audio=clip;
     clip.play().catch(()=>{if(audio===clip)sound.textContent='Hear Maya'});

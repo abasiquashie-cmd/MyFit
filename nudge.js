@@ -25,7 +25,21 @@
     if (l) o.push({ key: 'level:' + l.to, coach: 'gr770', title: 'You\u2019ve earned a new level', text: 'Your training shows you\u2019re ready for a step up.' });
     if (window.myday5924 && myday5924.fitNow && myday5924.fitNow()) o.push({ key: 'time:fit', node: 'learn5924' });
     else if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
+    if (focusCard()) o.push({ key: FOCUS, open: 'nudge714.focus()', act: 'See body map', title: 'Is there an area you\u2019d like to work on?', text: 'Tap it on the body map and choose build up, tone or slim down. Your coach will build it into your training.' });
     return o;
+  }
+  /* 7.32.0 body focus, once, for people who set up the app before Maya explained the body map there. */
+  var FOCUS = 'focus:map';
+  function focusCard() {
+    var n = store(), b = S.bodyFocus700 || {}, last = (n.last || {})[FOCUS];
+    if (!window.bodyFocus700 || n.focus || (last && last !== today())) return false;
+    return !Object.keys(b.parts || {}).length && !(b.build || []).length && !(b.lose || []).length;
+  }
+  function focusDone() { store().focus = 1; }
+  function focus() { focusDone(); save(); bodyFocus700.open(); }
+  if (typeof setupFinish596 === 'function') {
+    var finish = setupFinish596;
+    setupFinish596 = function () { if (!safe(function () { return setup596().completed; }, true)) safe(focusDone); return finish.apply(this, arguments); };
   }
   /* Longest unseen first, so one that is ignored can't keep the others from showing. */
   function turns(list) {
@@ -46,6 +60,7 @@
     var n = store(), t = today(), urgent = /^thaw/.test(key);
     Object.keys(n.snooze).forEach(function (k) { if (n.snooze[k] <= t) delete n.snooze[k]; });
     n.snooze[key] = plus(t, urgent ? 1 : REST);
+    if (key === FOCUS) focusDone();
     if (!n.shown || n.shown.date !== t) n.shown = { date: t, key: key };
     save(); render();
   }
@@ -75,7 +90,7 @@
   function own(x) {
     var s = document.createElement('section'); s.className = 'rd-card nd714'; s.setAttribute('data-key', x.key);
     s.innerHTML = '<small class="rd-eyebrow">From your coach</small><h3>' + E(x.title) + '</h3><p>' + E(x.text) + '</p>' +
-      '<div class="rd-actions"><button class="rd-primary" onclick="nudge714.options(\'' + x.coach + '\')">See options</button>' +
+      '<div class="rd-actions"><button class="rd-primary" onclick="' + (x.open || "nudge714.options('" + x.coach + "')") + '">' + (x.act || 'See options') + '</button>' +
       '<button class="rd-secondary" onclick="nudge714.later(\'' + E(x.key) + '\')">Not now</button></div>';
     return s;
   }
@@ -140,6 +155,6 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid #3f8f4e;color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
     '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
-  window.nudge714 = { pick: pick, suggestions: suggestions, later: later, options: options, place: place };
+  window.nudge714 = { focus: focus, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
   safe(place);
 })();

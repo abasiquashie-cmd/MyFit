@@ -1,4 +1,5 @@
 body.mt-active #app,body.mt-active #ov560{padding-bottom:68vh}
+body.mt-active #sheet517 .panel517{padding-bottom:max(30vh,250px)}
 body.mt-active #hearMaya574{display:none!important}
 body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-root{--lime:#aff492;--panel:#15231efc;color:#f5faf6;font:15px/1.35 system-ui}
@@ -9,6 +10,7 @@ body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-root #mt-spot{z-index:3201;padding:0;margin:0;border:3px solid var(--lime);min-height:0;background:transparent;border-radius:16px;box-shadow:0 0 0 200vmax #030b08a6,0 0 22px #a6fe82aa,inset 0 0 11px #a6fe8230;overflow:visible;pointer-events:none}
 #mt-root #mt-spot.mt-round{border-radius:30px}
 #mt-root #mt-spot.mt-wait{pointer-events:auto;animation:mt-glow 1.5s infinite}
+#mt-spot:not(.mt-tap) span{display:none}
 #mt-spot span{position:absolute;bottom:-13px;right:1px;font-size:27px;animation:mt-touch 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 3px #0008)}
 #mt-choice,#mt-bar,.mt-example,#maya-live,#maya-meal-example{border:1px solid #578565;background:#14211dfc;color:#fff;border-radius:20px;padding:14px}
 #mt-choice,#mt-bar{z-index:3202;left:9px;right:9px;max-width:490px;margin:auto;box-shadow:0 8px 34px #0008;overflow:auto}
@@ -28,7 +30,7 @@ body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-root #mt-close,#mt-root #mt-menu{font-size:17px;min-width:34px;padding:4px}
 #mt-meter{height:3px;background:#314038;margin-top:4px;border-radius:6px;overflow:hidden}
 #mt-meter i{display:block;height:100%;background:var(--lime);transition:width .3s}
-#mt-words{max-height:11vh;overflow:auto;padding:6px}
+#mt-words{max-height:21vh;overflow:auto;padding:6px}
 #mt-tools,#mt-nav{margin-top:5px}
 #mt-tools button,#mt-nav button{flex:1;font-size:13px}
 #mt-root #mt-forward,#mt-task{background:var(--lime);color:#102317}
