@@ -52,6 +52,7 @@ body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
 /* 5.93.0 a side added to reach the meal's calories */
 .side5930, .recipe-ingredients .side5930 { color: #9fd3b0; font-size: .78rem; white-space: nowrap; }
 .meal517 summary .side5930 { display: block; white-space: normal; }
+.recipe-ingredients .side5930 { white-space: normal; } /* 7.32.0 the label made the recipe wider than the phone */
 /* 5.93.7 barcode listing that doesn't add up */
 .warn5937 { color: #ffd28a; font-size: .85rem; margin: .4rem 0; }
 

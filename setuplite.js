@@ -52,7 +52,7 @@
     p.textContent = m[0].trim();
     var d = document.createElement('details'); d.className = 'sl684 sl684-maya';
     var id = 'maya' + safe(function () { return setup596().step; }, '');
-    d.open = !!open[id];
+    d.open = id in open ? !!open[id] : !!(window.mayaSilentLine732 && mayaSilentLine732(t)); // 7.32.0 open while a line has no recording, so its words are not missed
     d.addEventListener('toggle', function () { open[id] = d.open; });
     d.innerHTML = '<summary>More from Maya</summary>';
     var q = document.createElement('p'); q.textContent = rest; d.appendChild(q);

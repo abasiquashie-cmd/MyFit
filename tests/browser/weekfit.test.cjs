@@ -10,13 +10,13 @@ run('weekfit', async (t) => {
     wk.forEach((d) => {
       const day = MT.map((m) => planned(d, m));
       day.forEach((p, k) => { if (!weekfit682._t.styleOk(p.r, MT[k])) { off++; (window.__off = window.__off || []).push(d.slice(8) + MT[k] + ':' + p.r[0] + '/' + p.r[1]); if (MT[k] !== 'Snack') offMain++; } });
-      if (day.filter((p) => E(p.r)).length > 1) eggDays++;
+      if (day.filter((p) => E(p.r)).length > 1) { eggDays++; (window.__eggs = window.__eggs || []).push(d + ' ' + day.map((p, k) => MT[k] + '=' + p.r[1] + (E(p.r) ? '(EGG)' : '') + (__treat559.isTreatSlot(d, MT[k]) ? '(T)' : '') + (p.habit ? '(' + p.habit + ')' : '') + (S.pin682 && S.pin682[d + '|' + MT[k]] != null ? '(pin:' + recipes[S.pin682[d + '|' + MT[k]]][1] + ')' : '')).join('; ')); }
       if (new Set(day.map((p) => p.r[1])).size < day.length) { dupDays++; (window.__dup = window.__dup || []).push(d + ' ' + day.map((p, k) => MT[k] + '=' + p.r[1] + (__treat559.isTreatSlot(d, MT[k]) ? '(T)' : '') + (S.pin682 && S.pin682[d + '|' + MT[k]] != null ? '(pin:' + recipes[S.pin682[d + '|' + MT[k]]][1] + ')' : '')).join('; ')); }
     });
     const cnt = {}; wk.forEach((d) => { const p = planned(d, 'Snack'); cnt[p.r[1]] = (cnt[p.r[1]] || 0) + 1; });
     const most = Math.max(...Object.values(cnt));
     const tot = listTotal517(wk, myStore517());
-    return { most, offl: window.__off, dup: window.__dup, cur: weekfit682._t.current(wk[0]), off, offMain, eggDays, dupDays, food: tot.used || tot.left, budget: budgetFor516(wk), fit: S.fit682[wk[0]] };
+    return { most, offl: window.__off, dup: window.__dup, eggs: window.__eggs, cur: weekfit682._t.current(wk[0]), off, offMain, eggDays, dupDays, food: tot.used || tot.left, budget: budgetFor516(wk), fit: S.fit682[wk[0]] };
   });
 
   // 22, budget $60, Mexican and everyday food: fits the budget, no egg dish twice a day.
@@ -24,7 +24,7 @@ run('weekfit', async (t) => {
   let r = await look();
   assert(r.fit.after <= r.fit.before + 0.5, `22: cheaper or the same ($${r.fit.before} -> $${r.fit.after})`);
   if (r.food > r.budget + 0.5) { await t.tab('Planner'); assert((await t.text()).includes('lowest-cost week'), '22: says why it is over'); }
-  assert.strictEqual(r.eggDays, 0, 'no day with two egg dishes');
+  assert.strictEqual(r.eggDays, 0, 'no day with two egg dishes: ' + (r.eggs || []).join(' / '));
   assert.strictEqual(r.dupDays, 0, 'no dish twice in a day');
   assert.strictEqual(r.off, 0, 'only chosen cuisines');
 

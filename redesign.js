@@ -469,7 +469,7 @@
     return seg([['Meals', "openPlannerSection517('Meals')"], ['Workouts', "openPlannerSection517('Workouts')"], ['Groceries', "openPlannerSection517('Groceries')"], ['Recipes', 'redesign596.recipes()']], cur);
   }
   function plGear() { return '<button class="rd-gear" aria-label="Planner settings" onclick="plannerTab=\'Settings517\';render();scrollTo(0,0)">' + ICON.gear + '</button>'; }
-  function recipes() { safe(function () { browsePlannerMeal(activeMeal()); }); }
+  function recipes() { safe(function () { plannerArea = 'Meals'; browsePlannerMeal(activeMeal()); }); } // 7.32.0 from Workouts it kept showing the schedule
   function money(n) { return '$' + Math.round(n || 0).toLocaleString(); }
   function plannerTab_(app) {
     var d = safe(function () { return day(); }, today());
@@ -605,7 +605,7 @@
     if (food && !app.querySelector(':scope > .rd-food')) foodToday(app);
     if (sub) foodSub(app);
     var su = typeof setup596 === 'function' ? setup596() : { completed: true };
-    var home = tab === 'Home' && !live && !(typeof cuePlan519 !== 'undefined' && cuePlan519 != null) && !(typeof secretaryTour !== 'undefined' && secretaryTour) && !!su.completed;
+    var home = tab === 'Home' && !live && !(typeof cuePlan519 !== 'undefined' && cuePlan519 != null) && !!su.completed; // 7.32.0 also during Maya's tour
     document.body.classList.toggle('rd-on-home', home);
     if (home && !app.querySelector(':scope > .rd-home')) homeTab(app);
     var co = tab === 'Coach' && !live && !!su.completed;

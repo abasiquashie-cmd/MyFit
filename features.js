@@ -358,7 +358,7 @@ function healthOut(){var h={},g={};try{g=trainingEquipment()||{}}catch(x){}
  if(c.diab)C.push("Diabetes medicine: can cause low blood sugar during exercise");if(C.length)h.care=C;
  return h}
 var syncing=false;
-function syncNow(full,keep){var st=ld();if(!st||!st.token||st.paused||syncing||!CFG()||navigator.onLine===false)return Promise.resolve();
+function syncNow(full,keep){var st=ld();if(document.getElementById("mt-root")/* 7.32.0 the tour runs on practice data */||!st||!st.token||st.paused||syncing||!CFG()||navigator.onLine===false)return Promise.resolve();
  syncing=true;st.tried=Date.now();sv(st);var cons=st.consent||{},all=build(cons),sent=full?{}:(st.sent||{}),send={},nh={};
  Object.keys(all).forEach(function(d){var h=djb(JSON.stringify(all[d]));nh[d]=h;if(sent[d]!==h)send[d]=all[d]});
  var ph=djb(JSON.stringify(profileOut(cons))),body={t:st.token,days:send};if(full||st.ph!==ph)body.profile=profileOut(cons);if(full)body.consent=cons;
