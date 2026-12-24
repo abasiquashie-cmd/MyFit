@@ -262,7 +262,7 @@
     var r = rhythm(); return r.own7240 || r.auto5924 === 0 || !r.starts ? null : r.starts;
   }
   function askCard(st) {
-    return '<section id="learn5924" class="learn5924"><small>YOUR MEAL TIMES</small><p>MyFit guessed these. Are they right for you? Breakfast <b>' + nice(st[0]) + '</b>, lunch <b>' + nice(st[2]) + '</b>, dinner <b>' + nice(st[4]) + '</b>.</p>' +
+    return '<section id="learn5924" class="learn5924"><small>YOUR MEAL TIMES</small><p>Rep Your World guessed these. Are they right for you? Breakfast <b>' + nice(st[0]) + '</b>, lunch <b>' + nice(st[2]) + '</b>, dinner <b>' + nice(st[4]) + '</b>.</p>' +
       '<div class="line"><button onclick="myday5924.open()">Pick my times</button><button class="alt" onclick="myday5924.asked()">Keep these</button></div></section>';
   }
   function asked() { var r = rhythm(); r.own7240 = mainsOf(r.starts); save(); render(); }
@@ -383,7 +383,7 @@
           var t = TEMPLATES[k]; return '<button class="alt wide" onclick="myday5925.add(\'' + k + '\')">' + t.name + '<small>Up ' + nice(t.wake) + ' · bed ' + nice(t.bed) + '</small></button>';
         }).join('') + '</details>';
     }
-    h += '<small>MyFit also watches when you log meals. If you usually eat at a different time, your coach will offer to move it.</small></div>';
+    h += '<small>Rep Your World also watches when you log meals. If you usually eat at a different time, your coach will offer to move it.</small></div>';
     sheet517(h);
   }
   function val(id) { var el = document.getElementById('md_' + id); return el ? el.value : ''; }
@@ -398,7 +398,7 @@
   function saveSheet0() {
     var P = profileOf(editKey || 'usual'), wake = val('wake'), bed = val('bed'), work = val('work');
     if (![wake, bed, work].every(function (t) { return mins(t) != null; })) return alert('Enter a wake-up time, training time and bedtime.');
-    if (wrap(mins(bed) - mins(wake)) < 8 * 60) return alert('Check your wake-up time and bedtime. MyFit plans for at least 8 hours awake.');
+    if (wrap(mins(bed) - mins(wake)) < 8 * 60) return alert('Check your wake-up time and bedtime. Rep Your World plans for at least 8 hours awake.');
     var typed = NAMES.map(function (_, i) { return val('s' + i); });
     if (!typed.every(function (t) { return mins(t) != null; }) || typed.some(function (t, i) { return i && V(mins(t), wake) <= V(mins(typed[i - 1]), wake); }))
       return alert('Meal times need to go in order through your day, from breakfast to evening snack.');

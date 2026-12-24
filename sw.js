@@ -2,10 +2,10 @@
 // - app code, styles and images have unique names, so each is downloaded once and reused
 //   until it actually changes (even across app updates);
 // - the small index.html is checked on each open, and only re-downloaded if it changed.
-const CACHE = 'myfit-fresh-v7-goal-73010';
+const CACHE = 'myfit-fresh-v7-ryw-73100';
 const SCOPE = self.registration.scope;
 const INDEX = new URL('./index.html', SCOPE).href;
-const ASSETS = ["redesign.js?v=72900","restday.js?v=6200","redesign.css?v=72800","buttons.css?v=6510","fonts/barlow-condensed-700.woff2","steps.js?v=5950","fibre.js?v=5936","cooked.js?v=5936","lookup.js?v=5937","variety.js?v=6710","mealstyle.js?v=71700","swap.js?v=71600","coachlevel.js?v=6700","monthplan.js?v=6600","mealmonth.js?v=6700","health.js?v=6930","typedlimits.js?v=6860","care.js?v=6860","setuplite.js?v=72900","wording.js?v=6850","weekfit.js?v=72901","warmup.js?v=72600","liftplan.js?v=73000","checkin.js?v=6930","gymflow.js?v=72700","coachmoves.js?v=7640","coachmethod.js?v=72500","bodyfocus.js?v=73000","settings.js?v=72200","coachplan.js?v=72200","coachpick.js?v=7620", "lifter.js?v=7640", "growth.js?v=72200", "adapt.js?v=72500", "coachfood.js?v=71100", "foodhabits.js?v=72901", "foodlearn.js?v=71400", "foodtrend.js?v=73010","nudge.js?v=72400","foodlog.js?v=72800","foodlog.css?v=71600","groclist.js?v=71800","cnf.js?v=72000","bags.js?v=72100","livequick.js?v=72900","eaten.js?v=72700","shortday.js?v=73000","allergy.js?v=72901","weeklimit.js?v=72100","proteinfit.js?v=72420","foodvalues.js?v=72000","groclist.css?v=71800","img/body-male-front.webp","img/body-male-back.webp","img/body-female-front.webp","img/body-female-back.webp","plant.js?v=5933","keto2.js?v=5933","diets.js?v=5931","portions.js?v=72410","myday.js?v=72400","music.css?v=5910","music.js?v=5910","polish.css?v=72400","polish.js?v=72300","design590.js?v=5900","design590.css?v=5900","authentic.js?v=5892","food.js?v=5929","basket.js?v=72700","prices.js?v=5850","moments.js?v=5890-voice93","cycle.js?v=71400","bread.js?v=5820","push-gate.js?v=5811","keto.js?v=5802","aichat.js?v=5912","fitfix2.js?v=6870","fitfix.js?v=72700", "recipe-ui.js?v=5936", "voicever.js?v=5760", "coach-finish.js?v=5803", "meal-preferences.js?v=5752", "orientation-targets.js?v=5763", "coach-previews.js?v=recorded2", "coach-audio.js?v=72500", "spotlight.css?v=5764", "spotlight.js?v=72800", "visuals.css?v=71300", "visuals.js?v=5940", "workout-ui.css?v=71300", "workout-ui.js?v=71300", "layout-ui.css?v=72300", "layout-ui.js?v=72300", "canada.js?v=5930", "snap.js?v=71600", "cal.js?v=5930", "goalmix.js?v=6830","protein.js?v=6860", "report.js?v=71300", "coachrules.js?v=73000", "coach-sync.js?v=5925", "cook.js?v=71300", "rings.js?v=71300", "limits.js?v=71300", "fresh.js?v=71300", "adrian.js?v=71300", "tour.js?v=71300", "blank.js?v=71300", "arrival.css?v=5803", "arrival.js?v=5803", "quiet.js?v=71300", "practice.js?v=71300", "img/f6c5a0fb2f.webp", "img/workout-banner.bae51ff36e.webp", "features.js?v=72900", "app.css?v=71300", "app.js?v=72700", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
+const ASSETS = ["redesign.js?v=73100","restday.js?v=6200","redesign.css?v=73100","buttons.css?v=6510","fonts/barlow-condensed-700.woff2","steps.js?v=73100","fibre.js?v=5936","cooked.js?v=5936","lookup.js?v=5937","variety.js?v=6710","mealstyle.js?v=71700","swap.js?v=71600","coachlevel.js?v=73100","monthplan.js?v=6600","mealmonth.js?v=73100","health.js?v=73100","typedlimits.js?v=6860","care.js?v=6860","setuplite.js?v=72900","wording.js?v=6850","weekfit.js?v=72901","warmup.js?v=72600","liftplan.js?v=73000","checkin.js?v=6930","gymflow.js?v=72700","coachmoves.js?v=7640","coachmethod.js?v=72500","bodyfocus.js?v=73000","settings.js?v=72200","coachplan.js?v=72200","coachpick.js?v=7620", "lifter.js?v=7640", "growth.js?v=72200", "adapt.js?v=72500", "coachfood.js?v=71100", "foodhabits.js?v=72901", "foodlearn.js?v=71400", "foodtrend.js?v=73010","nudge.js?v=72400","foodlog.js?v=72800","foodlog.css?v=71600","groclist.js?v=71800","cnf.js?v=72000","bags.js?v=72100","livequick.js?v=72900","eaten.js?v=72700","shortday.js?v=73000","allergy.js?v=73100","weeklimit.js?v=72100","proteinfit.js?v=72420","foodvalues.js?v=72000","groclist.css?v=71800","img/body-male-front.webp","img/body-male-back.webp","img/body-female-front.webp","img/body-female-back.webp","plant.js?v=5933","keto2.js?v=5933","diets.js?v=5931","portions.js?v=72410","myday.js?v=73100","music.css?v=5910","music.js?v=73100","polish.css?v=72400","polish.js?v=73100","design590.js?v=73100","design590.css?v=5900","authentic.js?v=5892","food.js?v=5929","basket.js?v=72700","prices.js?v=5850","moments.js?v=5890-voice93","cycle.js?v=71400","bread.js?v=5820","push-gate.js?v=5811","keto.js?v=5802","aichat.js?v=5912","fitfix2.js?v=6870","fitfix.js?v=72700", "recipe-ui.js?v=5936", "voicever.js?v=5760", "coach-finish.js?v=5803", "meal-preferences.js?v=5752", "orientation-targets.js?v=5763", "coach-previews.js?v=recorded2", "coach-audio.js?v=72500", "spotlight.css?v=5764", "spotlight.js?v=73100", "visuals.css?v=71300", "visuals.js?v=73100", "workout-ui.css?v=71300", "workout-ui.js?v=71300", "layout-ui.css?v=72300", "layout-ui.js?v=73100", "canada.js?v=5930", "snap.js?v=73100", "cal.js?v=5930", "goalmix.js?v=6830","protein.js?v=6860", "report.js?v=73100", "coachrules.js?v=73000", "coach-sync.js?v=5925", "cook.js?v=71300", "rings.js?v=71300", "limits.js?v=71300", "fresh.js?v=71300", "adrian.js?v=71300", "tour.js?v=73100", "blank.js?v=71300", "arrival.css?v=5803", "arrival.js?v=73100", "quiet.js?v=71300", "practice.js?v=71300", "img/f6c5a0fb2f.webp", "img/workout-banner.bae51ff36e.webp", "features.js?v=73100", "app.css?v=71300", "app.js?v=73100", "img/dc2aa03353.webp", "img/76abebe5aa.webp", "img/76dc96e2e7.webp", "img/7df6bc94e5.webp", "img/8b64b1b7d4.webp", "img/af0fcfa81b.webp", "img/7586ae3171.webp", "img/741c7a419d.webp", "img/4b4ea167cd.webp", "img/c51f125da2.webp", "img/cbef66312b.webp"].map(p => new URL(p, SCOPE).href);
 const VOICES = new URL('./voices.js', SCOPE).href;
 const TOUR_AUDIO = [
   '09-dashboard', '10-food', '11-planner', 'workout', '19-understanding-coach',
@@ -16,7 +16,7 @@ const PREVIEWS = [
 ].map(name => './voice/previews/' + name + '.mp3');
 const CLIPS = [...Array.from({length:8},(_,i)=>'./voice/tour3/'+i+'.mp3'), ...PREVIEWS, ...TOUR_AUDIO].map(p => new URL(p, SCOPE).href);
 // Voice clips are NOT downloaded at install (saves mobile data); each is kept the first time it plays.
-const EXTRAS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./foods-world.1.json','./cnf.1.json'].map(p => new URL(p, SCOPE).href);
+const EXTRAS = ['./manifest.webmanifest','./icon-ryw-192.png','./icon-ryw-512.png','./brand-mark.webp','./foods-world.1.json','./cnf.1.json'].map(p => new URL(p, SCOPE).href);
 // The photo/label text scanner library: kept after first use.
 const RUNTIME_HOSTS = ['cdn.jsdelivr.net','tessdata.projectnaptha.com'];
 
@@ -25,14 +25,14 @@ async function reuseOrFetch(cache, url, required) {
   if (old) return cache.put(url, old);
   const r = await fetch(url, {cache: 'no-cache'});
   if (r.ok) return cache.put(url, r);
-  if (required) throw new Error('MyFit update unavailable: ' + url);
+  if (required) throw new Error('Rep Your World update unavailable: ' + url);
 }
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const index = await fetch(INDEX, {cache: 'no-cache'});
-    if (!index.ok) throw new Error('MyFit update unavailable');
+    if (!index.ok) throw new Error('Rep Your World update unavailable');
     await cache.put(INDEX, index);
     await Promise.all(ASSETS.map(url => reuseOrFetch(cache, url, true)));
     await Promise.allSettled(EXTRAS.map(url => reuseOrFetch(cache, url, false)));
@@ -74,7 +74,7 @@ self.addEventListener('fetch', event => {
         if (response.ok) { try { await cache.put(INDEX, response.clone()); } catch (_) {} }
         return response;
       } catch (_) {
-        return (await cache.match(INDEX)) || new Response('MyFit is offline. Reconnect and try again.', {status: 503, headers: {'Content-Type': 'text/plain'}});
+        return (await cache.match(INDEX)) || new Response('Rep Your World is offline. Reconnect and try again.', {status: 503, headers: {'Content-Type': 'text/plain'}});
       }
     })());
     return;
@@ -154,7 +154,7 @@ async function showReminder() {
     else if (kind === 'checkin' && st.checkin) text = DONE.checkin;
   }
   const name = st && st.name ? st.name : 'Your coach';
-  await self.registration.showNotification(name, {body: text, icon: './icon-192.png', badge: './icon-192.png', tag: 'myfit-' + kind, data: {url: './?chat=' + kind}});
+  await self.registration.showNotification(name, {body: text, icon: './icon-ryw-192.png', badge: './icon-ryw-192.png', tag: 'myfit-' + kind, data: {url: './?chat=' + kind}});
 }
 // ---- Trainer messages (MyFit Pro). The push is empty; we ask the Pro server how many unread messages there are. ----
 function idbKV(k, v) {
@@ -184,7 +184,7 @@ async function showTrainer() {
   if (n > 0 && pro.seen === n) return false;
   if (n < 0) { const st = await readState(); if (st && Array.isArray(st.sched) && st.sched.length) return false; }
   if (n > 0) { pro.seen = n; await idbKV('pro', pro); }
-  await self.registration.showNotification(pro.trainer || 'Your trainer', {body: n > 1 ? n + ' new messages. Tap to read.' : 'New message. Tap to read.', icon: './icon-192.png', badge: './icon-192.png', tag: 'myfit-trainer', renotify: true, data: {url: './?trainer=1'}});
+  await self.registration.showNotification(pro.trainer || 'Your trainer', {body: n > 1 ? n + ' new messages. Tap to read.' : 'New message. Tap to read.', icon: './icon-ryw-192.png', badge: './icon-ryw-192.png', tag: 'myfit-trainer', renotify: true, data: {url: './?trainer=1'}});
   return true;
 }
 self.addEventListener('push', event => event.waitUntil((async () => { if (!(await showTrainer())) await showReminder(); })()));

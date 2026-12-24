@@ -37,7 +37,7 @@
       '<p>Do any of these apply to you?</p><p class="hc693-list">' + E(SHORT) + '</p>' +
       '<div class="hc693-yn"><button type="button" class="' + (none ? 'on' : 'alt') + '" aria-pressed="' + none + '" onclick="health680.gate(false)">None of these</button>' +
       '<button type="button" class="alt" aria-pressed="false" onclick="health680.gate(true)">Yes, one or more</button></div>' +
-      '<p class="hc693-note">Your answers stay on this phone. Nothing here stops you using MyFit.</p></fieldset>';
+      '<p class="hc693-note">Your answers stay on this phone. Nothing here stops you using Rep Your World.</p></fieldset>';
   }
   function gate(yes) {
     var box = document.querySelector('#app .hc680'); if (!box) return;
@@ -47,7 +47,7 @@
   function healthHTML(sel, prefix) {
     if (prefix === 'setup' && !gateYes && !sel.filter(function (k) { return k !== 'none'; }).length) return gateHTML(sel);
     return '<fieldset class="hc680"><legend>Health check</legend>' +
-      '<p>Tick any that apply. Your answers stay on this phone and shape your plan. Nothing here stops you using MyFit.</p>' +
+      '<p>Tick any that apply. Your answers stay on this phone and shape your plan. Nothing here stops you using Rep Your World.</p>' +
       Q.map(function (q) {
         return '<label><input type="checkbox" value="' + q[0] + '"' + (sel.indexOf(q[0]) >= 0 ? ' checked' : '') +
           ' onchange="health680.tick(\'' + prefix + '\',this)"> ' + E(q[1]) + '</label>';
@@ -59,7 +59,7 @@
     var yes = sel.filter(function (k) { return k !== 'none'; });
     if (!yes.length) return '';
     if (yes.indexOf('chest') >= 0 || yes.indexOf('supervised') >= 0 || yes.indexOf('dizzy') >= 0)
-      return 'Please talk to your doctor before you start training. You can still set up MyFit and plan meals now.';
+      return 'Please talk to your doctor before you start training. You can still set up Rep Your World and plan meals now.';
     var t = 'We suggest checking with your doctor before you start. ';
     if (yes.indexOf('heart') >= 0) t += 'Your plan starts gentler, your coach reminds you to breathe through each lift, and meals go easy on salt. ';
     if (yes.indexOf('joint') >= 0) t += 'Mark the joint under Movement limits below so your coach can work around it. ';

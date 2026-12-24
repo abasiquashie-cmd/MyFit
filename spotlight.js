@@ -770,7 +770,7 @@
     box.hidden=false;
     let resume;
     try{resume=JSON.parse(localStorage.getItem(storage()));}catch{}
-    box.innerHTML='<div class="mt-row"><span class="host-avatar"></span><div class="mt-title"><small>MAYA · MYFIT</small><h2>'+(list?'Jump to a chapter':'How would you like to learn?')+'</h2></div><button id="mt-dismiss" aria-label="Exit tour">×</button></div>';
+    box.innerHTML='<div class="mt-row"><span class="host-avatar"></span><div class="mt-title"><small>MAYA · REP YOUR WORLD</small><h2>'+(list?'Jump to a chapter':'How would you like to learn?')+'</h2></div><button id="mt-dismiss" aria-label="Exit tour">×</button></div>';
     $('mt-dismiss').onclick=()=>list?go(run.chapter,run.tip):stopSecretaryTour();
     function option(title,caption,fn){
       const b=document.createElement('button');b.innerHTML='<b>'+esc(title)+'</b><small>'+esc(caption)+'</small>';b.onclick=fn;box.append(b);

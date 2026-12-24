@@ -29,7 +29,7 @@
     var r = parse(search);
     if (!r) return null;
     try { history.replaceState(null, '', base() + location.hash); } catch (e) { }
-    if (r.error) { lastNote = r.error === 'date' ? 'That steps link has a date that is not in the last week, so nothing changed.' : 'That steps link did not have a step count MyFit could read, so nothing changed.'; return r; }
+    if (r.error) { lastNote = r.error === 'date' ? 'That steps link has a date that is not in the last week, so nothing changed.' : 'That steps link did not have a step count Rep Your World could read, so nothing changed.'; return r; }
     if (typeof S === 'undefined' || !S || !S.profile) return null;
     (S.steps518 = S.steps518 || {})[r.date] = r.steps;
     try { save(); } catch (e) { }
@@ -48,14 +48,14 @@
 
   function sheet() {
     var h = '<div class="st5950"><h2>Steps from your phone</h2>' +
-      '<p>MyFit can\u2019t read Apple Health or your watch directly, but an Apple Shortcut can send today\u2019s steps here in one tap, or on its own every evening.</p>' +
+      '<p>Rep Your World can\u2019t read Apple Health or your watch directly, but an Apple Shortcut can send today\u2019s steps here in one tap, or on its own every evening.</p>' +
       '<h3>iPhone and Apple Watch</h3><ol>' +
-      '<li>Open the <b>Shortcuts</b> app and tap <b>+</b> to make a new shortcut. Name it <b>MyFit steps</b>.</li>' +
+      '<li>Open the <b>Shortcuts</b> app and tap <b>+</b> to make a new shortcut. Name it <b>Rep Your World steps</b>.</li>' +
       '<li>Add <b>Find Health Samples</b>. Set it to find <b>Steps</b> where <b>Start Date is Today</b>, and set <b>Group By</b> to <b>Day</b> so steps your iPhone and watch both counted aren\u2019t added twice.</li>' +
       '<li>Add <b>Calculate Statistics</b> and pick <b>Sum</b>.</li>' +
       '<li>Add <b>Text</b> and paste the link below, then add the <b>Statistics Value</b> right after the = sign.</li>' +
-      '<li>Add <b>Open URLs</b>. Run it once to test: MyFit opens and shows your steps.</li>' +
-      '<li>Optional: in <b>Automation</b>, tap <b>+</b>, pick <b>Time of Day</b> (for example 9:00 PM), choose <b>Run Immediately</b>, and pick the MyFit steps shortcut.</li></ol>' +
+      '<li>Add <b>Open URLs</b>. Run it once to test: Rep Your World opens and shows your steps.</li>' +
+      '<li>Optional: in <b>Automation</b>, tap <b>+</b>, pick <b>Time of Day</b> (for example 9:00 PM), choose <b>Run Immediately</b>, and pick the Rep Your World steps shortcut.</li></ol>' +
       '<p class="lk5950"><code id="lk5950">' + E(link()) + '</code></p>' +
       '<div class="row537"><button class="b537" onclick="steps5950.copy()">Copy link</button><button class="b537 alt" onclick="closeSheet517()">Done</button></div>' +
       '<p><small>Each time it runs, today\u2019s total replaces what was there. To fill in a missed day, add <b>&amp;date=</b> and the date, like ' + E(link()) + '8000&amp;date=' + E(today()) + '. Only the last 7 days can be changed this way.</small></p>' +

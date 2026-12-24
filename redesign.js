@@ -336,6 +336,12 @@
     fold('more', 'Schedule, recovery and check-in', 'Coach notes and your daily check-in', (function () { var m = q('details.more522'); if (!m) return null; var dv = document.createElement('div'); while (m.childNodes.length > 1) dv.appendChild(m.childNodes[1]); return dv.childNodes.length ? dv : null; })());
     fold('setup', 'How much coaching do you want?', 'Full coach, Partial or On my own', q('section.ask543'));
   }
+  /* 7.31.0: the next meal waits for the day's timeline, which a slow phone can finish after the timed tries above. Fill
+     the card when the timeline arrives, however late, so it never stays empty. */
+  if (window.MutationObserver) new MutationObserver(function () {
+    var nx = document.getElementById('rdNext');
+    if (nx && !nx.firstChild && document.querySelector('#app .lu-tl')) safe(adoptHome);
+  }).observe(document.getElementById('app'), { childList: true, subtree: true });
   /* 7.24.1: stays open when Today redraws (after "I ate this", for example) until it's closed or the app is reopened. */
   var planOpen = false;
   function fullPlan() { planOpen = !planOpen; showPlan(); }

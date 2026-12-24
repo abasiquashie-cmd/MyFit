@@ -52,4 +52,11 @@
     }, x);
   };
   window.allergy7291 = { MORE: MORE };
+  /* 7.31.0 The first screen is the real plan. Files that shape meals and workouts used to load after the last draw, so
+     Today could open with a different breakfast, length or set count, until the next tap. This file loads last: one more
+     draw now. Not during setup, and not over something already being typed. Keep this at the end of the last file. */
+  try {
+    var el = document.activeElement;
+    if (S.setup596 && S.setup596.completed && !(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) render();
+  } catch (e) { /* the page is already drawn */ }
 })();

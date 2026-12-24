@@ -115,7 +115,7 @@
     fromMonth = false;
     var tg = safe(function () { return targets(); }, [2000, 0, 0, 0]), t0 = today0(), ws = weeks4(), mm = MM();
     var h = '<div class="sh543 mp650 mm660"><h2>My meal month</h2>';
-    h += '<button class="mm660-tg" onclick="mealmonth660.targets()"><span><small>' + (mine() ? 'YOUR OWN TARGETS' : 'MYFIT\u2019S ESTIMATE') + '</small><b>' + fmt(tg[0]) + ' kcal</b> · ' + fmt(tg[1]) + ' g protein · ' + fmt(tg[2]) + ' g carbs · ' + fmt(tg[3]) + ' g fat</span><i>Change ›</i></button>';
+    h += '<button class="mm660-tg" onclick="mealmonth660.targets()"><span><small>' + (mine() ? 'YOUR OWN TARGETS' : 'REP YOUR WORLD\u2019S ESTIMATE') + '</small><b>' + fmt(tg[0]) + ' kcal</b> · ' + fmt(tg[1]) + ' g protein · ' + fmt(tg[2]) + ' g carbs · ' + fmt(tg[3]) + ' g fat</span><i>Change ›</i></button>';
     h += '<h3>Saved days</h3>';
     if (!mm.days.length) h += '<p class="hint554">Save a day\u2019s meals, like "Training day", then tap days to place it.</p>';
     h += '<div class="mp650-chips">' + mm.days.map(function (x, i) { return '<button class="ch543' + (putting === i ? ' on' : '') + '" onclick="mealmonth660.put(' + i + ')">' + E(x.n) + '</button>'; }).join('') + '</div>';
@@ -236,11 +236,11 @@
   function tsheet() {
     var cur = mine(), e = estimate(), tg = safe(function () { return targets(); }, e);
     draft = draft || { k: cur ? cur.k : tg[0], p: cur ? cur.p : tg[1], f: cur ? cur.f : tg[3] };
-    var h = '<div class="sh543 mm660 mm660-t"><h2>My targets</h2><p>Set your own daily calories, protein and fat. Carbs fill the rest, so the numbers always add up. MyFit\u2019s estimate for you: ' + fmt(e[0]) + ' kcal, ' + fmt(e[1]) + ' g protein, ' + fmt(e[2]) + ' g carbs, ' + fmt(e[3]) + ' g fat.</p>';
+    var h = '<div class="sh543 mm660 mm660-t"><h2>My targets</h2><p>Set your own daily calories, protein and fat. Carbs fill the rest, so the numbers always add up. Rep Your World\u2019s estimate for you: ' + fmt(e[0]) + ' kcal, ' + fmt(e[1]) + ' g protein, ' + fmt(e[2]) + ' g carbs, ' + fmt(e[3]) + ' g fat.</p>';
     h += row('k', 'Calories', 'kcal', 50) + row('p', 'Protein', 'g', 5) + row('f', 'Fat', 'g', 5);
     h += '<div id="mm660live">' + live() + '</div>';
     h += '<button class="b543" onclick="mealmonth660.saveT()">Save my targets</button>';
-    if (cur) h += '<button class="b543 alt" onclick="mealmonth660.clearT()">Use MyFit\u2019s estimate instead</button>';
+    if (cur) h += '<button class="b543 alt" onclick="mealmonth660.clearT()">Use Rep Your World\u2019s estimate instead</button>';
     h += '<button class="b543 alt" onclick="mealmonth660.backT()">Cancel</button></div>';
     sheet517(h);
   }

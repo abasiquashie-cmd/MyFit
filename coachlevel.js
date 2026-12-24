@@ -55,7 +55,7 @@
     var D = {
       full: c + ' plans your workouts and meals, checks in each day, talks you through workouts and follows up when you miss a log.',
       partial: c + ' gives advice, targets and safety notes, with a daily check-in and no follow-up nudges. You choose who plans each part.',
-      own: 'You plan your own workouts and meals. MyFit tracks your logs, progress and groceries. ' + c + ' stays quiet unless you ask; safety warnings still show.'
+      own: 'You plan your own workouts and meals. Rep Your World tracks your logs, progress and groceries. ' + c + ' stays quiet unless you ask; safety warnings still show.'
     };
     return '<div class="cl630' + (compact ? ' compact' : '') + '">' + LV.map(function (k) {
       return '<button type="button" class="cl630-opt' + (k === lv ? ' on' : '') + '" onclick="coachLevel630.set(\'' + k + '\')"><b>' + NAME[k] + '</b><small>' + E(D[k]) + '</small></button>';

@@ -5,7 +5,7 @@ window.__myfitFeatures=0;
 /* MyFit 5.34 safety pop-up: coach-voiced, shown before a live workout starts */
 (function(){
 const COM="Dizzy, chest pain or trouble breathing: stop and get medical help (call 911 in an emergency).";
-const LEGAL="MyFit gives general fitness information. It is not medical advice and does not replace a doctor, physiotherapist or other qualified professional. Exercise carries a risk of injury. By continuing you confirm you are able to exercise safely and that you train at your own risk and are responsible for your choices.";
+const LEGAL="Rep Your World gives general fitness information. It is not medical advice and does not replace a doctor, physiotherapist or other qualified professional. Exercise carries a risk of injury. By continuing you confirm you are able to exercise safely and that you train at your own risk and are responsible for your choices.";
 const T={
 Marcus:["Before we touch iron, listen up. Earning reps means nothing if you're hurt.",["Form first.|A sloppy rep isn't a rep, it's an injury waiting to happen. Slow it down.","Lift what you can handle,|not what your ego wants. Add weight when the form stays clean.","Going heavy?|Get a spotter or use the safety bars. No hero lifts alone.","Pain? Stop.|Sharp or joint pain isn't \"no pain no gain.\" Stop the set. If it stays, see a doctor.","Warm up first.|Breathe, don't hold it. Drink water.","Health condition, pregnant, injured, or just starting out?|Get your doctor's okay before we go."],"Alive and healthy beats strong and broken. Now let's get to work.","Clean form, honest weight, spotter on heavy sets. Stop if it hurts."],
 Rosa:["I love the fire, but fire needs control. Five seconds of safety first.",["Precision before ego.|Perfect technique is how you get strong and stay strong.","Pick a weight you can control|for every rep. If the bar is winning, it's too heavy.","Heavy set coming?|Ask someone to spot you or set the safety pins. Strong people ask for help.","If something hurts, stop.|Don't push through pain. If it lingers, see a doctor.","Warm up,|breathe through each rep, sip water.","Medical condition, pregnancy, an injury, or new to training?|Check with your doctor first."],"Bring the fire and leave the ego. Let's go.","Precision first. Spotter on heavy sets. Pain means stop."],
@@ -240,44 +240,44 @@ const r0=render;render=function(){const x=r0.apply(this,arguments);try{const u=d
 /* ===== legal.d14e4de194.js ===== */
 /* MyFit 5.36 legal (v2: trainer connection): acceptance sheet, About and legal pages, credits. Not a lawyer's review. */
 (function(){
-var V=2,DATE="December 4, 2026",WHO="Abasi Quashie, Edmonton, Alberta, Canada",MAIL="abasi.quashie@gmail.com",KEY="myfit-legal-v1";
+var V=2,DATE="December 24, 2026",WHO="Abasi Quashie, Edmonton, Alberta, Canada",MAIL="abasi.quashie@gmail.com",KEY="myfit-legal-v1";
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function got(){try{var a=JSON.parse(localStorage.getItem(KEY)||"null");return a&&a.v>=V}catch(x){return false}}
 var P={
 terms:["Terms of Use",[
-["1. What MyFit is","MyFit is a personal fitness and nutrition planning app. It gives general information and suggestions: workouts, meal ideas, grocery lists, reminders and progress tracking. Your coach is a character in the app that presents these plans in a friendly voice."],
-["2. Not medical advice","MyFit is not medical, nutritional, dietetic, physiotherapy or mental health advice and does not replace a doctor or other qualified professional. Talk to a doctor before starting or changing an exercise or eating plan, especially if you have a medical condition, are pregnant or recovering from injury or illness, take medication, or have had an eating disorder. If you feel dizzy, have chest pain or trouble breathing, stop and get medical help (call 911 in an emergency)."],
-["3. Exercise carries risk","You use MyFit and do any exercise at your own risk. You are responsible for choosing weights and intensity you can handle, for good form, for your equipment and surroundings, and for stopping if something hurts. To the fullest extent the law allows, "+WHO.split(",")[0]+" is not liable for injury, illness, loss or damage arising from your use of MyFit. Nothing here limits rights you have under law that cannot be limited, including consumer protection law."],
+["1. What Rep Your World is","Rep Your World (called MyFit until December 2026) is a personal fitness and nutrition planning app. It gives general information and suggestions: workouts, meal ideas, grocery lists, reminders and progress tracking. Your coach is a character in the app that presents these plans in a friendly voice."],
+["2. Not medical advice","Rep Your World is not medical, nutritional, dietetic, physiotherapy or mental health advice and does not replace a doctor or other qualified professional. Talk to a doctor before starting or changing an exercise or eating plan, especially if you have a medical condition, are pregnant or recovering from injury or illness, take medication, or have had an eating disorder. If you feel dizzy, have chest pain or trouble breathing, stop and get medical help (call 911 in an emergency)."],
+["3. Exercise carries risk","You use Rep Your World and do any exercise at your own risk. You are responsible for choosing weights and intensity you can handle, for good form, for your equipment and surroundings, and for stopping if something hurts. To the fullest extent the law allows, "+WHO.split(",")[0]+" is not liable for injury, illness, loss or damage arising from your use of Rep Your World. Nothing here limits rights you have under law that cannot be limited, including consumer protection law."],
 ["4. Food, allergies and diets","Meal plans, recipes, calorie and nutrient numbers, allergy and diet filters and food database entries are estimates and may be incomplete or wrong. Allergy and diet filters are an aid, not a guarantee. Always read the label and ingredient list, and ask the manufacturer or restaurant when unsure. If you have a food allergy, intolerance or medical diet, consult your doctor or a registered dietitian."],
 ["5. Prices and stores","Grocery prices are averages from Statistics Canada or prices you enter yourself. Store locations come from OpenStreetMap. They may be out of date or wrong. Check prices, flyers and opening hours with the store."],
-["6. Coaches and AI voices","The coaches in MyFit are fictional characters. They are not real people, real trainers or real health professionals. Their voices are AI-generated. Their advice is general information, not personal professional advice. A trainer you connect to through MyFit Pro is different: that is a real person, and you will see their name on their messages."],
-["6A. Trainers and gyms","You can choose to connect MyFit to a personal trainer or gym that uses MyFit Pro. Trainers and gyms are independent professionals and businesses. They are not employed or supervised by MyFit, and MyFit does not review or take responsibility for their advice, messages or programs. Talk to your trainer and a doctor before changing your exercise or eating plan. Connecting is your choice and you can stop at any time."],
-["7. Who can use it","You must be 18 or older. If you are under 18, please do not use MyFit."],
+["6. Coaches and AI voices","The coaches in Rep Your World are fictional characters. They are not real people, real trainers or real health professionals. Their voices are AI-generated. Their advice is general information, not personal professional advice. A trainer you connect to through Rep Your World Pro is different: that is a real person, and you will see their name on their messages."],
+["6A. Trainers and gyms","You can choose to connect Rep Your World to a personal trainer or gym that uses Rep Your World Pro. Trainers and gyms are independent professionals and businesses. They are not employed or supervised by Rep Your World, and Rep Your World does not review or take responsibility for their advice, messages or programs. Talk to your trainer and a doctor before changing your exercise or eating plan. Connecting is your choice and you can stop at any time."],
+["7. Who can use it","You must be 18 or older. If you are under 18, please do not use Rep Your World."],
 ["8. Your data","Unless you connect a trainer, your data stays on your phone as described in the Privacy Policy. Because it is on your phone, you are responsible for backing it up. We cannot recover data lost with a phone or browser reset."],
-["9. Fair use","Use MyFit for your own personal, non-commercial use. Do not copy, resell or take apart the app, its coach characters, recordings or content, and do not misuse the reminder service."],
-["10. Content and credits","MyFit's own design, text and recordings belong to "+WHO.split(",")[0]+". Data and images from other sources are used under their own licences, listed on the Credits page."],
-["11. As is","MyFit is provided \"as is\", free of charge, with no promise that it will always work, be accurate or be available. We may change or stop it at any time. If we change these Terms we will ask you to accept the new version."],
+["9. Fair use","Use Rep Your World for your own personal, non-commercial use. Do not copy, resell or take apart the app, its coach characters, recordings or content, and do not misuse the reminder service."],
+["10. Content and credits","Rep Your World's own design, text and recordings belong to "+WHO.split(",")[0]+". Data and images from other sources are used under their own licences, listed on the Credits page."],
+["11. As is","Rep Your World is provided \"as is\", free of charge, with no promise that it will always work, be accurate or be available. We may change or stop it at any time. If we change these Terms we will ask you to accept the new version."],
 ["12. Law","These Terms are governed by the laws of Alberta and the federal laws of Canada that apply there."],
 ["13. Contact",MAIL]]],
 privacy:["Privacy Policy",[
-["Short version","MyFit has no accounts. Unless you connect a trainer, your profile, meals, weight, workouts and progress photos are stored only on your own phone and never sent to us. If you choose to connect a trainer or gym that uses MyFit Pro, only the items you agree to share are sent to a MyFit Pro server and shown to them. Progress photos are never shared. We do not sell data and do not run ads or analytics."],
-["Connecting a trainer (MyFit Pro)","This only happens if you enter a trainer's invite code and tick Agree and connect. You will see who the trainer is and which items are shared: profile and goals; weight, measurements and check-ins; workouts; meals and calories; and food allergies. You can turn each item off, pause sharing, or disconnect at any time in Profile > My trainer. The trainer and their gym can see what you share and can message you. They can also keep notes about you. Notes marked shared are visible to you in MyFit. The trainer and their gym are responsible for how they use what they see and have their own privacy policy. Disconnecting deletes the data and messages shared with them from our server, and your data on your phone is not touched. Shared data is sent over encrypted connections and stored on servers that may be outside Canada, where local authorities may be able to access it. We keep a record of when a trainer views your data, and you can see the last time in Profile > My trainer. Questions or requests to see, correct or delete your information: "+MAIL+"."],
+["Short version","Rep Your World has no accounts. Unless you connect a trainer, your profile, meals, weight, workouts and progress photos are stored only on your own phone and never sent to us. If you choose to connect a trainer or gym that uses Rep Your World Pro, only the items you agree to share are sent to a Rep Your World Pro server and shown to them. Progress photos are never shared. We do not sell data and do not run ads or analytics."],
+["Connecting a trainer (Rep Your World Pro)","This only happens if you enter a trainer's invite code and tick Agree and connect. You will see who the trainer is and which items are shared: profile and goals; weight, measurements and check-ins; workouts; meals and calories; and food allergies. You can turn each item off, pause sharing, or disconnect at any time in Profile > My trainer. The trainer and their gym can see what you share and can message you. They can also keep notes about you. Notes marked shared are visible to you in Rep Your World. The trainer and their gym are responsible for how they use what they see and have their own privacy policy. Disconnecting deletes the data and messages shared with them from our server, and your data on your phone is not touched. Shared data is sent over encrypted connections and stored on servers that may be outside Canada, where local authorities may be able to access it. We keep a record of when a trainer views your data, and you can see the last time in Profile > My trainer. Questions or requests to see, correct or delete your information: "+MAIL+"."],
 ["Who is responsible",WHO+". Contact: "+MAIL+". We follow Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and apply the same care as Alberta's Personal Information Protection Act."],
 ["Stored on your phone only","Your profile (name or nickname, age, height, weight, goals, coach, allergies and diet), check-ins, food and workout logs, budget and grocery prices you typed, settings, and cached voice clips so the app works offline. Progress photos are kept in your phone's browser storage on this device only. They are never uploaded, never sent to the reminder server and never shared. Deleting a photo, or clearing the app's data, removes it for good. Backups are files you save where you choose."],
 ["What leaves your phone, only when you use the feature","Barcode scan: the barcode number is sent to Open Food Facts. Find stores near me: your location, rounded to about 1 km, or the town you type is sent to OpenStreetMap services (Nominatim and Overpass); it is asked for each time and not stored. Food database: Canadian Nutrient File (Health Canada) lookups, nothing identifying. Dish photos: requested from Wikimedia Commons. Nutrition label scan: the first time, the text-reading tool (Tesseract) is downloaded from the jsDelivr network; your photo is read on your phone and is not uploaded. Opening links (recipes, exercise videos, store flyers) takes you to those sites, which have their own privacy policies. These services see your device's IP address like any website does."],
 ["Coach reminders (optional)","If you turn on reminders, a small server we run on Cloudflare stores your phone's anonymous push address (issued by Google, Apple, Mozilla or Microsoft for your browser), the reminder kinds and times you chose, the days you skip, your time zone offset, and a short list of reminders already sent. It does not receive your name, meals, weight, goals, photos or location. This entry is deleted when you turn reminders off, when the push address stops working, or automatically after 60 days without an update. The push provider and Cloudflare deliver the message and see the address."],
 ["Voices","Coach voices are pre-recorded audio files made with an AI voice service (ElevenLabs) and stored with the app. Playing them sends nothing about you. If a recording is missing the app may use your phone's built-in voice."],
 ["No ads, no tracking, no accounts","We do not use cookies for tracking, advertising or analytics."],
-["Your choices","You can export your data (Profile, Backup), delete a profile, delete photos, turn reminders off, and clear all MyFit data by clearing site data in your browser. We do not hold your profile data, so we cannot look it up or recover it. For reminder-server data, email us and we will delete it."],
-["Children","MyFit is for adults 18 and over."],
+["Your choices","You can export your data (Profile, Backup), delete a profile, delete photos, turn reminders off, and clear all Rep Your World data by clearing site data in your browser. We do not hold your profile data, so we cannot look it up or recover it. For reminder-server data, email us and we will delete it."],
+["Children","Rep Your World is for adults 18 and over."],
 ["Safeguards and breaches","Reminder data is kept to the minimum above. If we learn of a breach that creates a real risk of significant harm, we will notify affected people as the law requires."],
 ["Changes and contact","If this policy changes we will update the version and show the notice again. Questions or complaints: "+MAIL+". You may also contact the Office of the Privacy Commissioner of Canada."]]],
 diet:["Diet and allergy notice",[
-["","Meal plans, recipes and nutrition numbers in MyFit are general guidance and estimates. Allergy and diet filters reduce risk but cannot guarantee a food is safe: recipes vary, food databases have errors, and manufacturers change ingredients. Always read labels."],
+["","Meal plans, recipes and nutrition numbers in Rep Your World are general guidance and estimates. Allergy and diet filters reduce risk but cannot guarantee a food is safe: recipes vary, food databases have errors, and manufacturers change ingredients. Always read labels."],
 ["","If you have an allergy, an intolerance, diabetes, a kidney or heart condition, an eating disorder history, or are pregnant or breastfeeding, plan your eating with your doctor or a registered dietitian."],
 ["","Cook meat to safe temperatures (see the Health Canada guide). Do not follow very low calorie intakes without medical supervision."]]],
 coaches:["Coaches and AI voices",[
-["","The coaches (Marcus, Rosa, Mason, Adrian, Simone, Priya, Carlos, Jasmine, Kenji, Leah and front-desk host Maya) are fictional characters written for MyFit. They are not real people and do not represent any real trainer or professional."],
+["","The coaches (Marcus, Rosa, Mason, Adrian, Simone, Priya, Carlos, Jasmine, Kenji, Leah and front-desk host Maya) are fictional characters written for Rep Your World. They are not real people and do not represent any real trainer or professional."],
 ["","Their voices are AI-generated under a commercial licence and are not imitations of any real person. Their advice is general fitness information."]]],
 credits:["Credits",[
 ["Open Food Facts","Product data under the Open Database Licence (ODbL); product images under CC BY-SA. openfoodfacts.org"],
@@ -288,8 +288,8 @@ credits:["Credits",[
 ["Wikimedia Commons","Dish photos by their individual authors under their own Creative Commons licences. Each photo links to its Commons page with author and licence."],
 ["Tesseract.js","Apache 2.0. Label reading, loaded from jsDelivr."],
 ["ElevenLabs","AI voice generation for the coaches and Maya."],
-["Coach portraits","Illustrations created for MyFit."],
-["Links","Recipe and exercise links open third-party sites (for example Mayo Clinic, ACE Fitness, Health Canada, recipe blogs). MyFit is not affiliated with them or with any source above."]]]
+["Coach portraits","Illustrations created for Rep Your World."],
+["Links","Recipe and exercise links open third-party sites (for example Mayo Clinic, ACE Fitness, Health Canada, recipe blogs). Rep Your World is not affiliated with them or with any source above."]]]
 };
 function body(k){var p=P[k];return p[1].map(function(s){return(s[0]?"<h4>"+e(s[0])+"</h4>":"")+"<p>"+e(s[1])+"</p>"}).join("")}
 var css='<style>.lg1 h4{margin:12px 0 2px;font-size:14px}.lg1 p{margin:0 0 6px;font-size:13.5px;line-height:1.4}.lg1 h3{margin:0 0 4px}.lg1 small{opacity:.7}.lg1 .row{display:block;width:100%;text-align:left;padding:13px;margin:0 0 8px;border-radius:12px}.lg1 .go{display:block;width:100%;margin-top:12px;padding:14px;font-weight:700;border-radius:12px}.lg1 label{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px}.lg1 label input{margin-top:3px;width:20px;height:20px;flex:none}#lgGate1{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center}#lgGate1>div{background:var(--card,#17201a);color:var(--text,#f2f6f3);width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px 18px 22px;border-radius:18px 18px 0 0;box-sizing:border-box}#lgGate1 details{margin:6px 0;font-size:14px}#lgGate1 summary{cursor:pointer;text-decoration:underline}.lg1n{display:block;font-size:12px;opacity:.7;margin:6px 0}</style>';
@@ -298,7 +298,7 @@ window.legalPage1=page;
 window.legalMenu1=function(){var it=[["terms","Terms of Use"],["privacy","Privacy Policy"],["diet","Diet and allergy notice"],["credits","Credits"],["coaches","Coaches and AI voices"]];
 sheet517(css+'<div class="lg1"><h3>About and legal</h3><small>General information, not legal advice.</small><div style="height:10px"></div>'+it.map(function(x){return'<button class="row" onclick="legalPage1(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'<button class="row" onclick="safetyGuide534()">Safety guide</button><button class="go" onclick="closeSheet517()">Close</button></div>')};
 function gate(){if(got()||document.getElementById("lgGate1"))return;var g=document.createElement("div");g.id="lgGate1";
-g.innerHTML=css+'<div class="lg1" role="dialog" aria-modal="true"><h3>Before you start</h3><p>MyFit gives general fitness and nutrition information. It is not medical advice, exercise carries a risk of injury, and allergy and diet filters are not a guarantee. You use MyFit at your own risk. Your data stays on your phone unless you choose to connect a trainer, and your progress photos never leave it. Coaches are fictional characters with AI-generated voices.</p>'
+g.innerHTML=css+'<div class="lg1" role="dialog" aria-modal="true"><h3>Before you start</h3><p>Rep Your World gives general fitness and nutrition information. It is not medical advice, exercise carries a risk of injury, and allergy and diet filters are not a guarantee. You use Rep Your World at your own risk. Your data stays on your phone unless you choose to connect a trainer, and your progress photos never leave it. Coaches are fictional characters with AI-generated voices.</p>'
 +'<details><summary>Terms of Use</summary>'+body("terms")+'</details><details><summary>Privacy Policy</summary>'+body("privacy")+'</details><details><summary>Diet and allergy notice</summary>'+body("diet")+'</details>'
 +'<label><input type="checkbox" id="lgChk1"> I am 18 or older and I accept the Terms of Use and Privacy Policy.</label><button class="go" id="lgBtn1" disabled style="opacity:.5" onclick="legalOk1()">Continue</button></div>';
 document.body.appendChild(g);var c=document.getElementById("lgChk1"),b=document.getElementById("lgBtn1");c.onchange=function(){b.disabled=!c.checked;b.style.opacity=c.checked?1:.5}}
@@ -322,7 +322,7 @@ function pid(){try{return typeof activeProfileId!=="undefined"?activeProfileId:"
 function key(){return"myfit-pro-v1:"+pid()}
 function ld(){try{return JSON.parse(localStorage.getItem(key())||"null")}catch(x){return null}}
 function sv(o){try{if(o)localStorage.setItem(key(),JSON.stringify(o));else localStorage.removeItem(key())}catch(x){}}
-function call(p,b,keep){var s=CFG();if(!s)return Promise.reject(new Error("MyFit Pro is not set up in this copy of MyFit."));
+function call(p,b,keep){var s=CFG();if(!s)return Promise.reject(new Error("Rep Your World Pro is not set up in this copy of Rep Your World."));
  return fetch(s+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{}),keepalive:!!keep}).then(function(r){return r.json().then(function(j){if(!r.ok){var er=new Error(j.error||"Something went wrong");er.status=r.status;throw er}return j})})}
 // ---- build what to share ----
 function today(){return new Date().toISOString().slice(0,10)}
@@ -373,13 +373,13 @@ var css='<style>.pr1 h3{margin:0 0 4px}.pr1 small{opacity:.75}.pr1 p{font-size:1
 function note(t){try{sheet517(css+'<div class="pr1"><h3>My trainer</h3><p>'+e(t)+'</p><button class="go" onclick="closeSheet517()">OK</button></div>')}catch(x){}}
 function ago(t){if(!t)return"not yet";var m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
 function card(){var st=ld(),h='<section class="pro1c"><div class="pr1">';
- if(!st||!st.token){h+='<h3>My trainer</h3><p>Have a personal trainer or gym that uses MyFit Pro? Connect with their invite code. You choose what they can see, and you can stop any time. Without a code, nothing leaves your phone.</p><button class="pr1b" onclick="pro1Code()">Enter invite code</button>'}
+ if(!st||!st.token){h+='<h3>My trainer</h3><p>Have a personal trainer or gym that uses Rep Your World Pro? Connect with their invite code. You choose what they can see, and you can stop any time. Without a code, nothing leaves your phone.</p><button class="pr1b" onclick="pro1Code()">Enter invite code</button>'}
  else{h+='<div style="display:flex;justify-content:space-between;align-items:center"><h3>My trainer</h3><small>'+(st.paused?"Sharing paused":"Connected")+'</small></div><p><b>'+e(st.trainer||"Your trainer")+'</b>'+(st.gym?'<br><small>'+e(st.gym)+' · last synced '+e(ago(st.last))+'</small>':'')+'</p>'
  +((st.consent&&st.consent.health&&!st.consent.health2)?'<p><small>New: you can also share injuries, movement limits and health-check answers so your trainer can plan safely. Off until you turn it on in What my trainer sees.</small></p>':'')+'<button class="pr1b" onclick="pro1Msgs()">Messages'+(st.unread?" ("+st.unread+" new)":"")+'</button><button class="pr1b" onclick="pro1Manage()">What my trainer sees</button>'}
  return h+'</div></section>'}
 window.pro1Code=function(){sheet517(css+'<div class="pr1"><h3>Enter invite code</h3><p>Your trainer gives you an 8-character code.</p><input type="text" id="pro1code" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off"><div class="er" id="pro1er"></div><button class="go" onclick="pro1Check()">Continue</button><button class="go" onclick="closeSheet517()">Cancel</button></div>')};
 window.pro1Check=function(){var c=document.getElementById("pro1code").value;call("/api/c/connect",{code:c,preview:1}).then(function(r){consent(c,r)}).catch(function(er){var x=document.getElementById("pro1er");if(x)x.textContent=er.message})};
-function consent(code,tr){var b='<div class="pr1"><h3>'+e(tr.trainer)+' wants to connect</h3><small>'+e(tr.gym)+'</small><p><b>'+e(tr.trainer)+'</b> is a real person, not your coach character. If you agree, the items you leave on below are sent to MyFit Pro and shown to '+e(tr.trainer)+' and '+e(tr.gym)+' on their computers.</p>';
+function consent(code,tr){var b='<div class="pr1"><h3>'+e(tr.trainer)+' wants to connect</h3><small>'+e(tr.gym)+'</small><p><b>'+e(tr.trainer)+'</b> is a real person, not your coach character. If you agree, the items you leave on below are sent to Rep Your World Pro and shown to '+e(tr.trainer)+' and '+e(tr.gym)+' on their computers.</p>';
  CATS.forEach(function(c){b+='<label class="tg"><input type="checkbox" checked data-c="'+c[0]+'"><span><b>'+e(c[1])+'</b><br><small>'+e(c[2])+'</small></span></label>'});
  b+='<label class="tg"><input type="checkbox" id="pro1h" checked><span>Include my last 90 days</span></label><p><small>Progress photos are never shared. Nothing else leaves your phone. Uses about 100 KB a month. You can pause, change this, or disconnect and delete your shared data any time in Profile > My trainer. Your trainer\'s own privacy policy also applies to what they see. Read the Privacy Policy in About and legal.</small></p><div class="er" id="pro1er"></div><button class="go" id="pro1ok">Agree and connect</button><button class="go" onclick="closeSheet517()">Not now</button></div>';
  sheet517(css+b);document.getElementById("pro1ok").onclick=function(){var cons={photos:false};document.querySelectorAll(".pr1 input[data-c]").forEach(function(i){cons[i.dataset.c]=i.checked});cons.health2=!!cons.health;var nick=(S.profile&&S.profile.name)||"";
@@ -387,8 +387,8 @@ function consent(code,tr){var b='<div class="pr1"><h3>'+e(tr.trainer)+' wants to
 window.pro1Manage=function(){var st=ld();if(!st)return;call("/api/c/status",{t:st.token}).then(function(r){st.consent=r.consent;st.paused=r.paused;sv(st);var b='<div class="pr1"><h3>What '+e(r.trainer)+' sees</h3><small>'+e(r.gym)+'</small>';
   var h2=!!(r.consent.health2||(st.consent||{}).health2);CATS.forEach(function(c){b+='<label class="tg"><input type="checkbox" '+(r.consent[c[0]]?"checked":"")+' data-c="'+c[0]+'"><span><b>'+e(c[1])+'</b><br><small>'+e(c[2])+'</small></span></label>'});
   b+='<label class="tg" style="margin-left:32px"><input type="checkbox" id="pro1h2" '+(h2?"checked":"")+'><span>Include injuries, movement limits and health-check answers<br><small>Shared only while Allergies, injuries and health is on</small></span></label>';
-  b+='<label class="tg"><input type="checkbox" id="pro1s" '+(st.saver?"checked":"")+'><span>Data saver: send only when I open MyFit</span></label>';
-  b+='<label class="tg"><input type="checkbox" id="pro1n" '+(pushOn()?"checked":"")+' onchange="pro1Push(this)"><span><b>Alert me when '+e(r.trainer)+' writes</b><br><small>A notification even when MyFit is closed. It says only that there is a message, never what it says.</small></span></label><div class="er" id="pro1pe"></div>';
+  b+='<label class="tg"><input type="checkbox" id="pro1s" '+(st.saver?"checked":"")+'><span>Data saver: send only when I open Rep Your World</span></label>';
+  b+='<label class="tg"><input type="checkbox" id="pro1n" '+(pushOn()?"checked":"")+' onchange="pro1Push(this)"><span><b>Alert me when '+e(r.trainer)+' writes</b><br><small>A notification even when Rep Your World is closed. It says only that there is a message, never what it says.</small></span></label><div class="er" id="pro1pe"></div>';
   b+='<p><small>Last synced '+e(ago(st.last))+'. '+(r.lastViewed?"Your trainer last looked at your data "+e(ago(Date.parse(r.lastViewed)))+".":"Your trainer has not looked yet.")+'</small></p>';
   if(r.sharedNotes&&r.sharedNotes.length){b+='<h4>Notes shared with you</h4>'+r.sharedNotes.map(function(n){return'<p>'+e(n.body)+'<br><small>'+e(String(n.created).slice(0,10))+'</small></p>'}).join("")}
   b+='<button class="go" id="pro1sv">Save</button><button class="go" id="pro1p">'+(r.paused?"Resume sharing":"Pause sharing")+'</button><button class="go" id="pro1d" style="color:#e5484d">Disconnect and delete my shared data</button><button class="go" onclick="closeSheet517()">Close</button></div>';
@@ -445,8 +445,8 @@ function pushOn(){try{return localStorage.getItem(pk())==="1"}catch(x){return fa
 function u8(s){s=s+"=".repeat((4-s.length%4)%4);s=s.replace(/-/g,"+").replace(/_/g,"/");var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function sameKey(sub,k){try{var a=new Uint8Array(sub.options.applicationServerKey),b=u8(k);if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}catch(x){return true}}
 function pushEnable(st){
- if(!("serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window))return Promise.reject(new Error("This browser cannot show alerts. On iPhone, add MyFit to your Home Screen first, then open it from there."));
- return Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("Notifications are blocked. Allow them for MyFit in your phone or browser settings, then try again.");
+ if(!("serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window))return Promise.reject(new Error("This browser cannot show alerts. On iPhone, add Rep Your World to your Home Screen first, then open it from there."));
+ return Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("Notifications are blocked. Allow them for Rep Your World in your phone or browser settings, then try again.");
   return call("/api/c/vapid",{t:st.token})}).then(function(v){if(!v.key)throw new Error("Message alerts are not set up on the server yet. Ask your trainer.");
   return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){
    if(sub&&!sameKey(sub,v.key))return sub.unsubscribe().then(function(){return null});return sub}).then(function(sub){
@@ -885,7 +885,7 @@ var PH={neck:"Side_Neck_Stretch",shrug:"Shoulder_Circles",cross:"Shoulder_Stretc
 var PHB="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
 function photoBox(mid,k){var id=PH[mid];if(!id)return"";return'<button class="b537 alt" style="width:100%;margin-top:10px" onclick="c537.photos(\''+mid+'\',\''+k+'\')">📷 See start and end photos (about 70 KB)</button><div id="ph537'+k+'" hidden></div>'}
 function showPhotos(mid,k){var el=document.getElementById("ph537"+k),id=PH[mid];if(!el||!id)return;if(!el.hidden){el.hidden=true;return}
- el.innerHTML='<div class="g537" style="margin-top:8px">'+[0,1].map(function(i){return'<figure style="margin:0"><img src="'+PHB+id+'/'+i+'.jpg" alt="'+(i?"End":"Start")+' position" loading="lazy" style="width:100%;border-radius:10px;display:block;background:#243630;min-height:60px"><figcaption><small>'+(i?"End":"Start")+'</small></figcaption></figure>'}).join("")+'</div><small>Photos load from the open free-exercise-db project on GitHub. They need internet and are not stored in MyFit.</small>';el.hidden=false;if(sr&&sr.run)stPause()}
+ el.innerHTML='<div class="g537" style="margin-top:8px">'+[0,1].map(function(i){return'<figure style="margin:0"><img src="'+PHB+id+'/'+i+'.jpg" alt="'+(i?"End":"Start")+' position" loading="lazy" style="width:100%;border-radius:10px;display:block;background:#243630;min-height:60px"><figcaption><small>'+(i?"End":"Start")+'</small></figcaption></figure>'}).join("")+'</div><small>Photos load from the open free-exercise-db project on GitHub. They need internet and are not stored in Rep Your World.</small>';el.hidden=false;if(sr&&sr.run)stPause()}
 function demoUrl(q){return"https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
 function demoBox(q){return'<div class="row537"><button class="b537 alt" onclick="c537.demo()">▶ Watch a real demo (uses data)</button></div><div id="dm537" class="warn537" hidden>Opens a free video search on YouTube in a new tab. It can use about 5 to 20 MB of mobile data, so Wi-Fi is better. Nothing downloads unless you tap the link.<br><a class="b537" style="display:block;margin-top:8px;text-decoration:none" href="'+demoUrl(q)+'" target="_blank" rel="noopener noreferrer">Open video search</a></div>'}
 /* ---------- STRETCH ---------- */
@@ -1518,7 +1518,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
       disclose(acc, 'seven', 'Last seven days: planned vs logged', txt(qa(':scope > p', acc).filter(function (p) { return p.style.display !== 'none'; })[0]));
     }
     var last = app.lastElementChild;
-    if (last && last.tagName === 'H2' && txt(last) === 'MyFit Coach') last.remove();
+    if (last && last.tagName === 'H2' && txt(last) === 'Rep Your World Coach') last.remove();
   }
 
   function planner() {
@@ -2388,10 +2388,10 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   function modeSheet() {
     if (window.coachLevel630) return coachLevel630.sheet();
     var m = mode(), s = has() ? S.self543 : {};
-    var h = '<div class="sh543"><h2>How I use MyFit</h2><p>Who plans your workouts and meals?</p>' +
+    var h = '<div class="sh543"><h2>How I use Rep Your World</h2><p>Who plans your workouts and meals?</p>' +
       '<div class="seg543"><button class="' + (m === 'coach' ? 'on' : '') + '" onclick="self543.set(0,0)">Coached</button><button class="' + (m === 'mix' ? 'on' : '') + '" onclick="self543.set(1,0)">Mix</button><button class="' + (m === 'self' ? 'on' : '') + '" onclick="self543.set(1,1)">Self-serve</button></div>';
-    h += m === 'coach' ? '<p><b>Coached:</b> your coach plans your workouts and meals, as MyFit works today.</p>' :
-      m === 'self' ? '<p><b>Self-serve:</b> you build your own workout days and meal plans from MyFit\'s exercises, recipes and templates. MyFit tracks and organizes. Your coach stays in the corner for questions.</p>' :
+    h += m === 'coach' ? '<p><b>Coached:</b> your coach plans your workouts and meals, as Rep Your World works today.</p>' :
+      m === 'self' ? '<p><b>Self-serve:</b> you build your own workout days and meal plans from Rep Your World\'s exercises, recipes and templates. Rep Your World tracks and organizes. Your coach stays in the corner for questions.</p>' :
         '<p><b>Mix:</b> choose who plans each part.</p>';
     h += '<h3>Workouts</h3><div class="seg543"><button class="' + (!s.wk ? 'on' : '') + '" onclick="self543.set(0,' + (s.food ? 1 : 0) + ')">Coach plans</button><button class="' + (s.wk ? 'on' : '') + '" onclick="self543.set(1,' + (s.food ? 1 : 0) + ')">I plan</button></div>';
     h += '<h3>Meals</h3><div class="seg543"><button class="' + (!s.food ? 'on' : '') + '" onclick="self543.set(' + (s.wk ? 1 : 0) + ',0)">Coach plans</button><button class="' + (s.food ? 'on' : '') + '" onclick="self543.set(' + (s.wk ? 1 : 0) + ',1)">I plan</button></div>';
@@ -2421,7 +2421,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     if (app.querySelector('.ask543')) return;
     try { if (!S.profile || !S.profile.name && !S.profile.goal) return; } catch (e) { return; }
     var c = document.createElement('section'); c.className = 'ask543';
-    c.innerHTML = '<h3>How do you want to use MyFit?</h3><p>Your coach can plan for you, or you can build your own workouts and meals from MyFit\'s templates. You can change this any time in Profile.</p>' +
+    c.innerHTML = '<h3>How do you want to use Rep Your World?</h3><p>Your coach can plan for you, or you can build your own workouts and meals from Rep Your World\'s templates. You can change this any time in Profile.</p>' +
       '<button class="b543" onclick="self543.answer(0)">My coach plans for me</button>' +
       '<button class="b543 alt" onclick="self543.answer(1)">I will plan my own workouts and meals</button>' +
       '<button class="b543 alt" onclick="self543.sheet()">Show me the options</button>';
@@ -2684,7 +2684,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   function slotRow(d, meal) {
     var c = chosen(d, meal), p = c || planned(d, meal);
     var t = p ? E(p.r[1]) : 'Nothing planned';
-    var sub = c ? nut(c.r, meal) : p ? '<span class="sg">MyFit suggestion, tap to choose</span>' : 'Tap to choose';
+    var sub = c ? nut(c.r, meal) : p ? '<span class="sg">Rep Your World suggestion, tap to choose</span>' : 'Tap to choose';
     return '<button class="sl544" onclick="selfMeals544.slot(' + J(d) + ',' + J(meal) + ')"><span class="m">' + meal + '</span><span class="t">' + t + '<small>' + sub + '</small></span><span class="ar">›</span></button>';
   }
   function decorateFood(app) {
@@ -2702,12 +2702,12 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     cur = cur && cur.d === d && cur.meal === meal ? cur : { d: d, meal: meal, f: 'All', q: '' };
     var c = chosen(d, meal);
     var h = '<div class="sh544 sh543"><h2>' + E(pretty(d)) + ' · ' + E(meal) + '</h2>';
-    h += c ? '<p>Chosen: <b>' + E(c.r[1]) + '</b><br><small>' + E(nut(c.r, meal)) + '</small></p><button class="b543 alt" onclick="selfMeals544.peek(' + c.i + ')">View this recipe</button>' : '<p><small>Not chosen yet. MyFit shows a suggestion until you pick.</small></p>';
+    h += c ? '<p>Chosen: <b>' + E(c.r[1]) + '</b><br><small>' + E(nut(c.r, meal)) + '</small></p><button class="b543 alt" onclick="selfMeals544.peek(' + c.i + ')">View this recipe</button>' : '<p><small>Not chosen yet. Rep Your World shows a suggestion until you pick.</small></p>';
     h += '<input type="search" id="q544" placeholder="Search recipes" value="' + E(cur.q) + '" oninput="selfMeals544.q(this.value)">';
     h += '<div>' + FIL.map(function (f) { return '<button class="ch543' + (cur.f === f ? ' on' : '') + '" onclick="selfMeals544.f(' + J(f) + ')">' + E(f === 'Quick, 20 minutes or less' ? 'Quick' : f) + '</button>'; }).join('') + '</div>';
     h += '<div id="list544">' + list() + '</div>';
     h += '<button class="b543 alt" onclick="selfMeals544.build(' + J(meal) + ')">+ Build my own meal</button>';
-    if (c) h += '<button class="b543 alt" onclick="selfMeals544.clear()">Clear, use MyFit\'s suggestion</button>';
+    if (c) h += '<button class="b543 alt" onclick="selfMeals544.clear()">Clear, use Rep Your World\'s suggestion</button>';
     h += '<button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
     sheet517(h);
   }
@@ -2795,7 +2795,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     var h = '<div class="sh544 sh543"><h2>' + (ob.k == null ? 'Build my own meal' : 'Edit my meal') + '</h2>';
     h += '<label>Meal name<input type="text" id="on544" maxlength="50" value="' + E(ob.n) + '" oninput="selfMeals544.ob(\'n\',this.value)"></label>';
     h += '<h3>Good for</h3>' + ORDER.map(function (m) { return '<button class="ch543' + (ob.m.indexOf(m) >= 0 ? ' on' : '') + '" onclick="selfMeals544.obm(' + J(m) + ')">' + m + '</button>'; }).join('');
-    h += '<h3>Ingredients</h3><small>Type a food from MyFit\'s list, then the grams.</small><datalist id="fd544">' + foods.map(function (f) { return '<option value="' + E(f[0]) + '">'; }).join('') + '</datalist>';
+    h += '<h3>Ingredients</h3><small>Type a food from Rep Your World\'s list, then the grams.</small><datalist id="fd544">' + foods.map(function (f) { return '<option value="' + E(f[0]) + '">'; }).join('') + '</datalist>';
     ob.it.forEach(function (z, k) {
       h += '<div class="ing544"><input type="text" list="fd544" placeholder="Food" value="' + E(z[0]) + '" onchange="selfMeals544.obi(' + k + ',0,this.value)"><input class="g" type="text" inputmode="numeric" value="' + E(z[1]) + '" onchange="selfMeals544.obi(' + k + ',1,this.value)" aria-label="Grams"><button aria-label="Remove" onclick="selfMeals544.obx(' + k + ')">×</button></div>';
     });
@@ -2803,7 +2803,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     var good = ob.it.filter(function (z) { return z[0] && foods.some(function (f) { return f[0] === z[0]; }) && +z[1] > 0; });
     if (good.length) { var k = 0, p = 0; good.forEach(function (z) { var f = foods.find(function (q) { return q[0] === z[0]; }); k += z[1] * f[1] / 100; p += z[1] * f[2] / 100; }); h += '<p class="say543">Total: <b>' + Math.round(k) + ' kcal · ' + Math.round(p) + ' g protein</b></p>'; }
     var bad = ob.it.filter(function (z) { return z[0] && !foods.some(function (f) { return f[0] === z[0]; }); });
-    if (bad.length) h += '<p class="say543">Not in MyFit\'s food list: ' + E(bad.map(function (z) { return z[0]; }).join(', ')) + '. Pick a food from the suggestions.</p>';
+    if (bad.length) h += '<p class="say543">Not in Rep Your World\'s food list: ' + E(bad.map(function (z) { return z[0]; }).join(', ')) + '. Pick a food from the suggestions.</p>';
     if (ob.err) h += '<p class="say543" style="border-color:#f2c58b;color:#f7d9b0">' + E(ob.err) + '</p>';
     h += '<button class="b543" onclick="selfMeals544.obs()">Save my meal</button><button class="b543 alt" onclick="' + (cur ? 'selfMeals544.slot(' + J(cur.d) + ',' + J(cur.meal) + ')' : 'closeSheet517()') + '">Cancel</button></div>';
     sheet517(h);
@@ -2811,7 +2811,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   function saveOwn() {
     var n = String(ob.n || '').replace(/[|\r\n<>]/g, '').trim().slice(0, 50);
     var it = ob.it.filter(function (z) { return z[0] && foods.some(function (f) { return f[0] === z[0]; }) && +z[1] > 0; }).map(function (z) { return [z[0], Math.min(2000, Math.round(+z[1]))]; });
-    ob.err = !n ? 'Give your meal a name.' : !it.length ? 'Add at least one food from MyFit\'s list, with grams.' : !ob.m.length ? 'Pick at least one meal it is good for.' : '';
+    ob.err = !n ? 'Give your meal a name.' : !it.length ? 'Add at least one food from Rep Your World\'s list, with grams.' : !ob.m.length ? 'Pick at least one meal it is good for.' : '';
     if (ob.err) return drawBuild();
     var s = st(); s.own = s.own || [];
     var clash = recipes.some(function (r) { return r[1] === n && r[0] !== OWN; }) || s.own.some(function (o, k) { return o.n === n && k !== ob.k; });
@@ -2826,7 +2826,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   function ownList() {
     cur = null;
     var own = st().own || [], h = '<div class="sh544 sh543"><h2>My own meals</h2>';
-    if (!own.length) h += '<p>None yet. Build a meal from MyFit\'s food list and it shows up when you choose meals.</p>';
+    if (!own.length) h += '<p>None yet. Build a meal from Rep Your World\'s food list and it shows up when you choose meals.</p>';
     own.forEach(function (o, k) { h += '<button class="pk543" onclick="selfMeals544.build(null,' + k + ')"><span>' + E(o.n) + '<small>' + E(o.m.join(', ')) + ' · ' + o.it.length + ' ingredients</small></span><span class="tg">Edit</span></button>'; });
     h += '<button class="b543" onclick="selfMeals544.build(\'Lunch\')">+ Build my own meal</button><button class="b543 alt" onclick="closeSheet517()">Close</button></div>';
     sheet517(h);
@@ -3533,7 +3533,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     if (bo) {
       h = '<div class="c560 t560"><h4>Back-off target</h4><div class="big">' + lb(bo.load) + ' lb × ' + E(rng ? (rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) : '6–9') + '</div><p>About 85% of ' + E(bo.src) + ' (' + lb(bo.from) + ' lb). Keep 1 or 2 reps in the tank.</p></div>';
     } else if (!last) {
-      h = now.length ? '' : '<div class="c560"><h4>First time logging this</h4><p>Pick a weight you can lift for ' + (rng ? E(rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) + ' reps' : 'your reps') + ' with 1 or 2 reps left in the tank. Next time MyFit sets your target from today.</p></div>';
+      h = now.length ? '' : '<div class="c560"><h4>First time logging this</h4><p>Pick a weight you can lift for ' + (rng ? E(rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) + ' reps' : 'your reps') + ' with 1 or 2 reps left in the tank. Next time Rep Your World sets your target from today.</p></div>';
     } else {
       var t = target(name, last, rng, rec());
       if (!now.length) {
