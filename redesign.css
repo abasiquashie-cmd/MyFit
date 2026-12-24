@@ -315,3 +315,7 @@ body.rd-on-progress #recordDate { display: none !important; }
 #app .rd-hero.rd-slim { min-height: 0; padding: 14px 20px; }
 #app .rd-hero.rd-slim > div { flex-direction: row; align-items: center; justify-content: space-between; }
 #app details.ms620 > summary { padding: 0 !important; }
+
+/* 7.28.0 Food tab shortcuts say what they do */
+#app .rd-addfood .rd-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:68px;padding:4px 6px}
+#app .rd-addfood .rd-tile small{font-size:13px;line-height:1.1;font-weight:600;color:#eef5ef;white-space:nowrap}

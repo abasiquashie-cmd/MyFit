@@ -612,7 +612,7 @@
   const queries={
     cal:'.dash-rings button:nth-child(1)',training:'.dash-rings button:nth-child(2)',water:'.dash-rings button:nth-child(3)',filled:'.dash-rings button:nth-child(3)',
     macros:'.mt-open',sets:'.mt-open',add:'button[onclick="waterChange(250)"]',
-    snap:'.rd-addfood [aria-label="Snap meal"]',search:'.rd-addfood .rd-primary',more:'.rd-addfood .rd-primary',barcode:'.rd-addfood [aria-label="Barcode"]',gallery:'.rd-addfood .rd-primary',label:'.rd-addfood .rd-primary',hungry:/i.m hungry/i,
+    snap:'.rd-addfood [aria-label="Snap meal"]',search:'.rd-addfood .rd-primary',more:'.rd-addfood .rd-primary',barcode:'.rd-addfood .rd-primary',gallery:'.rd-addfood .rd-primary',label:'.rd-addfood .rd-primary',hungry:/i.m hungry/i,
     date:'button[onclick^="selectPlanDate"][aria-pressed="true"]',meal:'.meal517 summary',recipe:/view recipe/i,change:/change recipe/i,mealsettings:/planner settings|^settings/i,mealcoach:/^meals$/i,
     groceries:/^groceries$/i,week:/^this week/i,aisle:'.aisle541 summary',budget:/budget details|budget, variety/i,schedule:/workout schedule/i,
     start:'.wo-start',how:/how to do it/i,exercise:/swap exercise/i,reps:'.wo-pair',log:'#entryPanel .lq-chips',rest:'#entryRest',finish:/finish workout/i,past:/log past workout/i,

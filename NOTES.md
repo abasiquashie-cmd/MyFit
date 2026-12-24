@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.27.0**.
+Current version: **7.28.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (100 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (101 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
@@ -74,6 +74,8 @@ See `tests/README.md`. In short:
 
 - `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
 - Guided stretches (7.26.0, in `features.js`, `stTick` and friends): each move runs ready, go, and for two-sided moves switch, go. Ready is 10 s, 15 s when the person has to get down, get up or go to a wall (the `F`, `W`, `O` flags in `SM`); switching sides is 5 s, 8 s on the floor. `routineMin` and the workout length still count the moves only, not the breaks. Timed moves in the live workout get 10 s to get ready (was 5).
+- Short workouts (7.28.0, `shortday.js`, loads last): under 40 minutes, and with the "20-min option", the warm-up and stretch are their first three moves and the lifting is cut to what's left. `fuller539.limit()` is the time the person has. From 40 minutes nothing changes.
+- Add food (7.28.0): the Food tab's second shortcut is By hand; Barcode is last in Add food. The person expects the scanner to be used less.
 - Before the pilot (7.27.0):
   - A routine's minutes (`routineMin`, `c537x.min`) include getting into position and changing sides. Never write "5 min" by hand. `fuller539.extras(day)` is moves only, for planning; `extras(day, true)` is what people see.
   - A new main goal clears the old pace, the weekly trim and lower goals that pull the other way (`cleanGoal` in `fitfix.js`).
