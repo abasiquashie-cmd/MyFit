@@ -19,7 +19,7 @@ run('gymflow', async (t) => {
   await page.fill('#entryLoad', '270'); await page.waitForTimeout(300);
   await page.locator('#entryPanel .lq-warm > summary').click(); // 7.25.0 warm-up sets are a pull-down
   const chips = await page.locator('.wu687 button.wu693').allInnerTexts();
-  assert.deepStrictEqual(chips.map((c) => c.trim()), ['135 lb × 10', '205 lb × 5']);
+  assert.deepStrictEqual(chips.map((c) => c.trim()), ['135 lb × 10 effort 2', '205 lb × 5 effort 3']);
   await page.locator('.wu687 button.wu693', { hasText: '135 lb × 10' }).click(); await page.waitForTimeout(200);
   await page.locator('.wu687 button.wu693', { hasText: '205 lb × 5' }).click(); await page.waitForTimeout(200);
   await page.locator('.wu687 button.wu693', { hasText: '205 lb × 5' }).click(); await page.waitForTimeout(200); // tap again to undo

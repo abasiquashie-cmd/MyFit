@@ -99,9 +99,15 @@
       h = '<b>Warm-ups</b> <small>logged, not counted as work sets</small><div>' + done.map(function (x) { return '<span>' + lbl(x.load) + ' \u00d7 ' + x.reps + '</span>'; }).join('<i> \u00b7 </i>') + '</div>';
     } else {
       var W = load ? +load.value : 0, sug = steps(W, !isBar(name));
-      var chips = sug.map(function (x) { var on = done.some(function (d) { return d.load === x[0] && d.reps === x[1]; }); return '<button type="button" class="wu693' + (on ? ' on' : '') + '" data-w="' + x[0] + '" data-r="' + x[1] + '" aria-pressed="' + on + '">' + (on ? '\u2713 ' : '') + lbl(x[0]) + ' \u00d7 ' + x[1] + '</button>'; });
+      // 7.25.0 the coach's effort for each warm-up (livequick.js); none when coaching yourself
+      var aims = sug.map(function (x) { try { return liveQuick725.warm(x[0], W); } catch (e) { return null; } }).filter(Boolean);
+      var eff = function (w) { var a = null; try { a = liveQuick725.warm(w, W); } catch (e) { } return a ? ' <small>effort ' + a.n + '</small>' : ''; };
+      var span = aims.length ? aims[0].n === aims[aims.length - 1].n ? aims[0].n + '' : aims[0].n + ' to ' + aims[aims.length - 1].n : '';
+      if (box.dataset.effort !== span) box.dataset.effort = span;
+      var chips = sug.map(function (x) { var on = done.some(function (d) { return d.load === x[0] && d.reps === x[1]; }); return '<button type="button" class="wu693' + (on ? ' on' : '') + '" data-w="' + x[0] + '" data-r="' + x[1] + '" aria-pressed="' + on + '">' + (on ? '\u2713 ' : '') + lbl(x[0]) + ' \u00d7 ' + x[1] + eff(x[0]) + '</button>'; });
       done.forEach(function (d) { if (!sug.some(function (x) { return x[0] === d.load && x[1] === d.reps; })) chips.push('<button type="button" class="wu693 on" data-w="' + d.load + '" data-r="' + d.reps + '" aria-pressed="true">\u2713 ' + lbl(d.load) + ' \u00d7 ' + d.reps + '</button>'); });
       h = '<b>Warm-up sets</b> <small>tap one when you\u2019ve done it \u00b7 not counted as work sets</small>' +
+        (aims.length ? '<p class="wu725"><b>' + E(aims[0].who) + ':</b> ' + E(aims[0].say) + '</p>' : '') +
         (chips.length ? '<div class="wu693-row">' + chips.join('') + '</div>' : '<div>' + (W ? 'Light enough to start without warm-up sets.' : 'Enter today\u2019s working weight below to see your warm-up sets.') + '</div>') +
         '<button type="button" class="wu693-own">+ Log the weight and reps below as a warm-up</button><small class="wu693-msg"></small>' +
         (sug.length ? '<small>Rest about a minute between them, then start your first work set.</small>' : '');
@@ -129,7 +135,7 @@
   st.textContent = '.wu687{background:#1a251f;border:1px solid #3a5545;border-left:4px solid #f5a83a;border-radius:14px;padding:10px 12px;margin:8px 0 10px;color:#e8f0ea;font-size:15px;line-height:1.45}' +
     '.wu693-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.wu687 button.wu693{margin:0;min-height:40px;padding:6px 12px;border-radius:999px;background:#25342b;color:#a5ef91;border:1px solid #3a5545;font-weight:700;width:auto}.wu687 button.wu693.on{background:#a5ef91;color:#142019;border-color:#a5ef91}' +
     '.wu687 button.wu693-own{background:none;border:0;color:#a5ef91;padding:4px 0;margin:2px 0;min-height:0;width:auto;font-size:14px;text-decoration:underline}.wu693-msg{display:block;color:#ffd27a}.wu693-msg:empty{display:none}' +
-    '.wu687 b{color:#fff}.wu687>small{color:#a6b9ad;margin-left:6px}.wu687 div{font-weight:700;color:#a5ef91;margin:4px 0}.wu687 div span{white-space:nowrap}.wu687 div i{font-style:normal;color:#6f8a78}.wu687 div+small{display:block;color:#a6b9ad;margin:0}';
+    '.wu687 p.wu725{margin:6px 0;font-size:16px;color:#dfeae2}.wu687 .wu725 b{color:#a5ef91}.wu693 small{font-weight:400;opacity:.85}.wu687 b{color:#fff}.wu687>small{color:#a6b9ad;margin-left:6px}.wu687 div{font-weight:700;color:#a5ef91;margin:4px 0}.wu687 div span{white-space:nowrap}.wu687 div i{font-style:normal;color:#6f8a78}.wu687 div+small{display:block;color:#a6b9ad;margin:0}';
   document.head.appendChild(st);
   var st2 = document.createElement('style');
   st2.textContent = '.pl691{color:#a5ef91;font-weight:700;font-size:15px;margin:-2px 0 10px}';

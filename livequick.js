@@ -30,29 +30,60 @@
   /* ---------- the coach's effort for a set ---------- */
   var BASE = [8, 8, 8, 7, 8, 7, 6];
   function felt(s) { return !s || !s.aim ? 0 : s.effort > s.aim ? 1 : !s.auto && s.effort < s.aim ? -1 : 0; }
+  /* the most each coach's method asks for (never 10: nobody is sent to failure; 9 only on the last set) */
+  var MOST = [9, 9, 8, 8, 9, 8, 7];
+  /* a push, in the coach's own words */
+  var PUSH = {
+    last: ['Last set. This is where you grow. Hold your form.', 'Last set. Finish it properly.', 'Last set. Beat last week.', 'Last set. This is the one that counts most.', 'Last set. One more rep if your form holds.', 'Last set, you can do this! One more rep if your form holds.', 'Last set. If it feels good, try one more rep.'],
+    more: ['You\u2019ve got more than that.', 'You were holding back.', 'You had more in you.', 'That set left room to grow.', 'You had more in you.', 'You\u2019re stronger than you think!', 'There is a little more there.'],
+    same: ['Same numbers twice. Time to beat them.', 'No coasting. Beat last time by one rep.', 'Two sessions level. Win this one by a rep.', 'Your numbers are flat. Add one rep today.', 'You\u2019ve matched this twice. Let\u2019s get one more rep.', 'You\u2019ve got this down! Try one more rep today.', 'You are steady here. When you\u2019re ready, try one more rep.']
+  };
+  function top(a) { return a.reduce(function (m, s) { return !m || +s.load > +m.load || (+s.load === +m.load && +s.reps > +m.reps) ? s : m; }, null); }
+  /* the same best set two sessions running, and neither was hard */
+  function level(name, prev) {
+    var b = safe(function () { return lasttime555._t.lastSession(name, prev.date); }, null); if (!b) return false;
+    var x = top(prev.a), y = top(b.a);
+    return !!x && !!y && +x.load === +y.load && +x.reps === +y.reps && !prev.a.concat(b.a).some(hard);
+  }
+  function hard(s) { return felt(s) > 0 || (!s.aim && s.effort >= 9); }
   function aim(name, i) {
     if (!coached()) return null;
-    var M = window.coachMethod730, st = safe(function () { return M.style(); }, 4), gentle = safe(function () { return M.gentle(); }, true);
-    var n = planned(name), last = n > 1 && i >= n - 1, a = BASE[st] || 8, cap = gentle ? 8 : 9, why = '', tip = '';
+    var M = window.coachMethod730, st = safe(function () { return M.style(); }, 4), gentle = safe(function () { return M.gentle(); }, true), careful = safe(function () { return M.careful(); }, true);
+    var n = planned(name), last = n > 1 && i >= n - 1, a = BASE[st] || 8, cap = Math.min(MOST[st] || 8, gentle || !last ? 8 : 9), why = '', push = false;
     if (last && st === 0) a = 9;
     if (last && st === 3) a = 8;
     var prev = safe(function () { return lasttime555._t.lastSession(name, today()); }, null), now = sets(name), p = now[i - 1];
     var rec = safe(function () { return recoveryAdvice(S.recovery && S.recovery[today()]); }, 'baseline');
+    var easyWeek = safe(function () { return M.lighter(st); }, false), rough = !!prev && prev.a.some(hard);
+    /* pushing is for days when nothing says to hold back */
+    var room = !careful && !easyWeek && prev && !rough && (rec === 'normal' || rec === 'baseline') && !now.some(hard);
     if (!prev) { a = Math.min(a, 7); why = 'New to you, so find a weight that feels right.'; }
-    else if (prev.a.some(function (s) { return felt(s) > 0 || (!s.aim && s.effort >= 9); })) { a = Math.min(a, 8) - 1; why = 'Last time was tough, so cleaner reps today.'; }
-    else if (prev.a.filter(function (s) { return felt(s) < 0; }).length * 2 > prev.a.length) { a += 1; why = 'Last time felt easy, so push a little more.'; }
-    if (safe(function () { return M.lighter(st); }, false)) { a = Math.min(a, 6); why = 'This is your lighter week.'; }
+    else if (rough) { a = Math.min(a, 8) - 1; why = 'Last time was tough, so cleaner reps today.'; }
+    else if (room && prev.a.filter(function (s) { return felt(s) < 0; }).length * 2 > prev.a.length) { a += 1; why = 'Last time felt easy, so push a little more.'; push = true; }
+    else if (room && level(name, prev)) { a += 1; if (!i) { why = PUSH.same[st]; push = true; } }
+    if (easyWeek) { a = Math.min(a, 6); why = 'This is your lighter week.'; }
     if (p && felt(p) > 0) {
-      a -= 1; why = 'That last set was hard.';
-      if (p.load > 0) tip = ' Drop ' + step(name, p.load) + ' lb if you need to.';
-    } else if (p && felt(p) < 0) {
-      why = 'You had more in you.';
-      if (p.load > 0) tip = ' Add ' + step(name, p.load) + ' lb if your form was good.';
+      a -= 1; push = false; why = 'That last set was hard.' + (p.load > 0 ? ' Drop ' + step(name, p.load) + ' lb if you need to.' : '');
+    } else if (p && felt(p) < 0 && room) {
+      push = true; why = PUSH.more[st] + (p.load > 0 ? ' Add ' + step(name, p.load) + ' lb if your form was good.' : ' Go for a couple more reps.');
+    } else if (p && last && room && !gentle) {
+      if (st === 4 || st === 5) a += 1;
+      push = true; why = PUSH.last[st];
     }
-    if (rec === 'light') { a -= 1; why = 'Your check-in says go a bit lighter today.'; tip = ''; }
-    if (rec === 'stop' || rec === 'recover') { a = 5; why = 'Your check-in says take it easy today.'; tip = ''; }
+    if (rec === 'light') { a -= 1; push = false; why = 'Your check-in says go a bit lighter today.'; }
+    if (rec === 'stop' || rec === 'recover') { a = 5; push = false; why = 'Your check-in says take it easy today.'; }
     a = Math.max(5, Math.min(cap, a));
-    return { n: a, why: why + tip };
+    return { n: a, why: why, push: push };
+  }
+  /* warm-ups get an effort too: always easy, rising with the weight, and easier for beginners, anyone who
+     needs care, the Zen Coach and tired days */
+  var WARM = ['Wake the muscle up, don\u2019t tire it out.', 'Clean reps. Warm-ups count too.', 'Move the last one with speed and control.', 'Stay far from failure. This is only preparation.', 'Smooth and easy. Save your energy for the work sets.', 'Nice and easy. You\u2019re getting ready for a great set!', 'Slow and steady. Breathe.'];
+  function warm(w, W) {
+    if (!coached() || !(W > 0)) return null;
+    var M = window.coachMethod730, st = safe(function () { return M.style(); }, 4), r = w / W, a = r < 0.45 ? 2 : r < 0.65 ? 3 : r < 0.78 ? 4 : 5;
+    var rec = safe(function () { return recoveryAdvice(S.recovery && S.recovery[today()]); }, 'baseline'), tired = rec !== 'normal' && rec !== 'baseline';
+    if (st === 6 || tired || safe(function () { return M.gentle(); }, true)) a -= 1;
+    return { n: Math.max(2, a), say: tired ? 'Take your time today. Add another light set if you need it.' : WARM[st] || WARM[4], who: coach() };
   }
   function left(a) { var r = 10 - a; return r <= 1 ? '1 rep left' : r + ' reps left'; }
   /* no answer about how it felt: read it from the reps against what was asked */
@@ -189,6 +220,7 @@
     p.classList.toggle('lq-typing', other);
     html(p.querySelector('.lq-ask'), full ? 'All ' + n + ' sets done. Did an extra one? Tap your reps.' : 'How many reps did you do?' + ' <small>' + (g.side ? 'each side, ' : '') + 'target ' + q + '</small>');
     html(p.querySelector('.lq-coach'), a && !full ? '<b>' + E(coach()) + ':</b> effort ' + a.n + '. Stop with ' + left(a.n) + '.' + (a.why ? ' ' + E(a.why) : '') : '');
+    p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
     var eb = $('entryEffort'); if (a && !mine && document.activeElement !== eb && +eb.value !== a.n) eb.value = a.n;
     var w = num('entryLoad'), msg = p.querySelector('.lq-msg'); if (w != null && msg.textContent) msg.textContent = '';
     var btnAll = p.querySelector('.lq-all'), rem = n - c; var fin = over(name); btnAll.hidden = !(rem > 0) && !fin; btnAll.classList.toggle('alt', !fin);
@@ -203,7 +235,7 @@
     }
     html(f, fh);
     var wu = p.querySelector('.lq-warm .wu687'), k = wu ? wu.querySelectorAll('button.wu693').length : 0, warm = p.querySelector('.lq-warm');
-    warm.hidden = !wu; html(warm.querySelector('summary'), wu && c ? 'Warm-ups logged' : 'Warm-up sets' + (k ? ' <small>' + k + ' suggested</small>' : ''));
+    warm.hidden = !wu; html(warm.querySelector('summary'), wu && c ? 'Warm-ups logged' : 'Warm-up sets' + (k ? ' <small>' + k + (wu.dataset.effort ? '' : ' suggested') + (wu.dataset.effort ? ' \u00b7 effort ' + wu.dataset.effort.replace(' to ', '\u2013') : '') + '</small>' : ''));
   }
   app.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('#entryPanel.lq button'); if (!b) return;
@@ -237,14 +269,14 @@
     '#entryPanel.lq>h2{display:flex;justify-content:space-between;font-size:16px;margin:0 0 2px;color:#b9cabe}' +
     '#app #entryPanel.lq .visual-movement-photo{height:132px!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover}' +
     '@media(max-height:759px){#app #entryPanel.lq .visual-movement-photo{height:88px!important}}' +
-    '#app .lq .wo-live{gap:9px}#app .lq p.lq-coach{margin:0;font-size:16px;line-height:1.4;color:#dfeae2}.lq-coach b{color:#a5ef91}.lq-coach:empty,.lq-msg:empty,.lq-feel:empty,.lq-lines:empty,.lq-last:empty{display:none}' +
+    '#app .lq .wo-live{gap:9px}#app .lq p.lq-coach{margin:0;font-size:16px;line-height:1.4;color:#dfeae2}.lq-coach b{color:#a5ef91}#app .lq p.lq-coach.push{background:#22382a;border-left:4px solid #a5ef91;border-radius:12px;padding:8px 12px}.lq-coach:empty,.lq-msg:empty,.lq-feel:empty,.lq-lines:empty,.lq-last:empty{display:none}' +
     '#app .lq .lq-weight{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:stretch}#app .lq .lq-weight label{padding:5px 12px 0;text-align:center;margin:0}#app .lq .lq-weight input{text-align:center;margin:0;min-height:38px;padding:0}#app .lq .lq-step{margin:0;width:auto;font-size:28px;line-height:1;padding:0;min-height:60px}' +
     '#app .lq p.lq-ask{margin:2px 0 0;font-size:17px;font-weight:700}#app .lq .lq-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 1.3fr;gap:7px}#app .lq .lq-chips button{margin:0;padding:0;min-height:58px;width:auto;font-size:21px}#app .lq .lq-chips .lq-other{font-size:15px}' +
     '#app .lq .lq-own{display:none}#app .lq.lq-typing .lq-own{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}#app .lq .lq-own label{background:#142019;border:1px solid #304238;border-radius:14px;padding:6px 12px 0;margin:0;font-size:15px}#app .lq .lq-own input{font-size:24px;font-weight:700;border:0;background:transparent;margin:0;padding:0;min-height:42px}#app .lq .lq-own .wo-log{margin:0}' +
     '#app .lq p.lq-msg{margin:0;color:#ffd27a;font-size:16px}#app .lq .wo-live #entryRest{padding:9px;min-height:0;font-size:19px}' +
-    '#app .lq .lq-warm{border:1px solid #3a5545;border-left:4px solid #f5a83a;border-radius:14px;padding:0 12px;margin:0}#app .lq .lq-warm>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:16px;margin:0}.lq-warm>summary small{color:#a6b9ad}#app .lq .lq-warm .wu687{border:0;background:none;padding:0 0 10px;margin:0}' +
-    '#app .lq .lq-feel p{margin:2px 0 6px;font-size:16px}.lq-feel small,.lq-ask small{color:#a6b9ad;font-weight:400}#app .lq .lq-felt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#app .lq .lq-felt button{margin:0;padding:4px;min-height:46px;width:auto;font-size:15px}#app .lq .lq-all{margin:0}#app .lq [hidden]{display:none!important}';
+    '#app .lq .lq-warm{border:1px solid #3a5545;border-left:4px solid #f5a83a;border-radius:14px;padding:0 12px;margin:0}#app .lq .lq-warm>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:16px;margin:0}.lq-warm>summary small{white-space:nowrap;color:#a6b9ad}#app .lq .lq-warm .wu687{border:0;background:none;padding:0 0 10px;margin:0}' +
+    '#app .lq-warm .wu687:has(.wu693-own)>b{display:none}#app .lq-warm .wu687:has(.wu693-own)>b+small{margin:0}#app .lq .lq-feel p{margin:2px 0 6px;font-size:16px}.lq-feel small,.lq-ask small{color:#a6b9ad;font-weight:400}#app .lq .lq-felt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#app .lq .lq-felt button{margin:0;padding:4px;min-height:46px;width:auto;font-size:15px}#app .lq .lq-all{margin:0}#app .lq [hidden]{display:none!important}';
   document.head.append(css);
-  window.liveQuick725 = { aim: aim, guess: guess, paint: paint, plain: plain };
+  window.liveQuick725 = { aim: aim, warm: warm, guess: guess, paint: paint, plain: plain };
   sync();
 })();

@@ -73,9 +73,33 @@ run('livequick', async (t) => {
   }, extra);
   assert.deepStrictEqual(await aims(), { 0: '8,8,9', 1: '8,8,8', 2: '8,8,8', 3: '7,7,8', 4: '8,8,8', 5: '7,7,7', 6: '6,6,6' });
   assert.strictEqual((await aims({ effort: 9 }))[4], '7,7,7', 'eases off after a grind');
-  assert.strictEqual((await aims({ effort: 6, aim: 8, felt: -1 }))[4], '9,9,9', 'pushes more after an easy one');
+  assert.strictEqual((await aims({ effort: 6, aim: 8, felt: -1 }))[4], '8,8,9', 'pushes more after an easy one, 9 only on the last set');
   const rec = await page.evaluate(() => { S.recovery = { [today()]: { sleep: 4, energy: 2, soreness: 4, pain: false } }; const a = liveQuick725.aim('Leg press', 0); S.recovery = {}; return a; });
   assert.strictEqual(rec.n, 5); assert(/check-in/.test(rec.why));
+  // A push when there is room, in the coach's words, and never past their method or to failure.
+  const say = (opt) => page.evaluate((opt) => {
+    const k = (d, l) => { S.setDetails[d + '|Leg press'] = l; }, m = coachMethod730, s0 = m.style, l0 = m.lighter, c0 = m.careful, g0 = m.gentle;
+    S.setDetails = {}; k('2026-12-14', opt.last); if (opt.before) k('2026-12-07', opt.before); if (opt.now) k(today(), opt.now);
+    S.recovery = opt.rec ? { [today()]: opt.rec } : {};
+    m.style = () => opt.st; m.lighter = () => !!opt.light; m.gentle = () => !!(opt.gentle || opt.careful); m.careful = () => !!opt.careful;
+    const a = liveQuick725.aim('Leg press', (opt.now || []).length);
+    m.style = s0; m.lighter = l0; m.careful = c0; m.gentle = g0; S.recovery = {}; return a;
+  }, opt);
+  const x = (reps, o = {}) => ({ load: 50, reps, effort: 8, aim: 8, auto: 1, ...o }), three = (r, o) => [x(r, o), x(r, o), x(r, o)];
+  let v = await say({ st: 1, last: three(9), before: three(9) });
+  assert(v.push && v.n === 8 && /No coasting/.test(v.why), JSON.stringify(v));
+  assert(!(await say({ st: 1, last: three(10), before: three(9) })).push, 'improving already: no push needed');
+  v = await say({ st: 4, last: three(9), now: [x(10), x(10)] });
+  assert(v.push && v.n === 9 && /Last set\. One more rep if your form holds/.test(v.why), JSON.stringify(v));
+  for (const st of [0, 1, 2, 3, 4, 5, 6]) assert((await say({ st, last: three(9), before: three(9), now: [x(10), x(12, { effort: 6, auto: undefined, felt: -1 })] })).n <= [9, 9, 8, 8, 9, 8, 7][st], 'within the method: ' + st);
+  const nope = { st: 0, last: three(9), before: three(9), now: [x(10), x(10)] };
+  for (const [why, o] of Object.entries({ careful: { careful: 1 }, 'lighter week': { light: 1 }, pain: { rec: { sleep: 8, energy: 4, soreness: 1, pain: true } }, tired: { rec: { sleep: 6, energy: 4, soreness: 1, pain: false } }, 'a hard set today': { now: [x(10, { effort: 9 }), x(10)] }, 'a tough last time': { last: three(9, { effort: 10 }) } })) assert(!(await say({ ...nope, ...o })).push, 'no push: ' + why);
+  assert((await say({ ...nope, gentle: 1 })).n <= 8, 'beginners are pushed gently');
+
+  // Warm-ups have an easy effort that rises with the weight.
+  const w = (st, g, rec) => page.evaluate(([st, g, rec]) => { const m = coachMethod730, s0 = m.style, g0 = m.gentle; m.style = () => st; m.gentle = () => g; S.recovery = rec ? { [today()]: rec } : {}; const r = [45, 90, 135, 180].map((a) => liveQuick725.warm(a, 225).n).join(); m.style = s0; m.gentle = g0; S.recovery = {}; return r; }, [st, g, rec]);
+  assert.strictEqual(await w(0, false), '2,2,3,5'); assert.strictEqual(await w(6, false), '2,2,2,4'); assert.strictEqual(await w(4, true), '2,2,2,4');
+  assert.strictEqual(await w(4, false, { sleep: 4, energy: 2, soreness: 4, pain: false }), '2,2,2,4', 'easier when tired');
   assert(await page.evaluate(() => { S.setDetails = {}; return /New to you/.test(liveQuick725.aim('Leg press', 0).why); }));
 
   // A coach who asks for effort 9 doesn't stop the weight going up; a real grind still does.
@@ -87,7 +111,7 @@ run('livequick', async (t) => {
   // On my own: no coach line, effort stays the person's, nothing extra is saved.
   await page.evaluate(() => coachLevel630.set('own')); await seed(9);
   await page.evaluate(() => { closeSheet517(); entryMode = 'live'; tab = 'Home'; entryExercise = 'Leg press'; entryWorkout = 'lower'; render(); }); await page.waitForTimeout(400);
-  assert.strictEqual(await txt('.lq-coach'), '');
+  assert.strictEqual(await txt('.lq-coach'), ''); assert(!/effort/i.test(await page.evaluate(() => document.querySelector('.lq-warm').textContent)), 'no coach, no warm-up effort');
   await chip(10);
   assert.deepStrictEqual(await sets('Leg press'), [{ load: 50, reps: 10, effort: 7 }]);
   assert.deepStrictEqual(t.errors, []);
