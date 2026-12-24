@@ -787,6 +787,7 @@ var CSS='.c537{margin:12px 0}.c537 h3{margin:0 0 8px}.c537 .r{display:flex;align
 '.p537{display:inline-block;border-radius:99px;padding:7px 12px;background:#243630;font-size:13px;margin:3px 3px 3px 0;border:1px solid #33493f;color:#eaf3ea;cursor:pointer}.p537.on{background:#a4f52b;color:#11200a;font-weight:700;border-color:#a4f52b}'+
 '.g537{display:grid;grid-template-columns:1fr 1fr;gap:8px}.t537{background:#243630;border-radius:14px;padding:10px;border:0;color:#eaf3ea;text-align:left;font-size:14px;cursor:pointer}.t537 small{display:block;margin-top:2px;font-size:12px}'+
 '.bar537{height:9px;border-radius:9px;background:#26362f;overflow:hidden;margin:4px 0 8px}.bar537 i{display:block;height:100%}'+
+'.st726 .top726{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0}.st726 #ss537{font-size:20px;font-weight:700;color:#6cc7f0}.st726 #sl537{font-size:52px;line-height:1.1;font-variant-numeric:tabular-nums}.st726.rdy726 #ss537,.st726.rdy726 #sl537{color:#a5ef91}.st726.rdy726 #sp537{background:#a5ef91!important}.st726 #sg726{margin:4px 0 10px}.st726 .nx726{margin:8px 0 0;font-weight:700;color:#c5d6c9}.st726 .nx726.soon{color:#a5ef91;font-size:20px}.st726 [hidden]{display:none!important}'+
 '.clk537{text-align:center;font-size:54px;font-weight:800;margin:6px 0}.ph537{text-align:center;font-size:34px;font-weight:800}.warn537{border:1px dashed #f5a742;border-radius:14px;padding:10px;margin-top:10px;font-size:13px;color:#f7c98f}.sug537{border:1px solid #a4f52b;border-radius:14px;padding:12px;margin:10px 0}';
 function css(){if(!document.getElementById("c537css")){var s=document.createElement("style");s.id="c537css";s.textContent=CSS;document.head.appendChild(s)}}
 /* ---------- UI HELPERS ---------- */
@@ -890,17 +891,46 @@ function openLibrary(){var f=F0.f,l=SR.filter(function(r){return routineOk(r)&&(
  var st=0,tt=T().stretch||[],d=TD(),dd={};tt.forEach(function(x){dd[x.d]=1});while(dd[d]){st++;d=addDays518(d,-1)}
  sheet517('<div class="c537"><h2>Stretch and mobility</h2><small>Step by step with a timer. No video needed. '+SR.filter(routineOk).length+' routines'+(lim().length?" that fit your limits":"")+'.'+(st?" Streak: "+st+" day"+(st>1?"s":"")+" 🔥":"")+'</small><h3 style="margin-top:12px">Quick picks</h3><div class="g537">'+q+'</div><h3 style="margin-top:14px">Browse</h3><div>'+Object.keys(FOC).map(function(k){return'<button class="p537'+(f===k?" on":"")+'" onclick="c537.focus(\''+k+'\')">'+FOC[k]+'</button>'}).join("")+'</div>'+l.map(function(r){return'<button class="t537" style="width:100%;margin-top:7px" onclick="c537.preview(\''+r[0]+'\')">'+r[2]+' <b>'+E(r[1])+'</b><small>'+routineMin(r)+' min · '+movesOf(r).length+' moves</small></button>'}).join("")+'</div>')}
 function previewRoutine(id){var r=SRM[id];if(!r)return;sheet517('<div class="c537"><h2>'+r[2]+' '+E(r[1])+'</h2><small>'+routineMin(r)+' min · '+movesOf(r).length+' moves</small><div style="margin-top:8px">'+movesOf(r).map(function(m){var x=SM[m];return'<p><b>'+E(x[0])+'</b> <small>'+x[1]+' s'+(x[3].indexOf("X")>=0?" total, both sides":"")+'</small><br><small>'+E(x[2])+'</small>'+(PH[m]?' <a href="#" onclick="c537.photos(\''+m+'\',\''+m+'\');return false" style="font-size:12px">📷 photos</a><span id="ph537'+m+'" hidden></span>':'')+' <a href="'+demoUrl(x[0]+(YOGA[m]?" yoga pose how to":" stretch how to"))+'" target="_blank" rel="noopener noreferrer" style="font-size:12px">▶ demo</a></p>'}).join("")+'</div><small>Photos use about 70 KB per move. Video demos open YouTube and can use 5 to 20 MB. Nothing loads unless you tap. Stop if anything hurts. Stretch gently, never to pain.</small><div class="row537"><button class="b537 alt" onclick="c537.library()">Back</button><button class="b537" onclick="c537.stretch(\''+id+'\')">Start</button></div></div>')}
-function startStretch(id){var r=SRM[id];if(!r)return;var mv=movesOf(r);if(mv.length<3){openLibrary();return}sr={id:id,mv:mv,i:0,left:SM[mv[0]][1],run:true,t0:Date.now(),tot:0};drawStretch();clearInterval(iv);iv=setInterval(stTick,500)}
-function stTick(){if(!sr||!document.getElementById("sl537")){clearInterval(iv);return}if(!sr.run)return;var m=SM[sr.mv[sr.i]],spent=(Date.now()-sr.t0)/1000,left=Math.max(0,m[1]-spent);
- var el=document.getElementById("sl537");el.textContent=Math.ceil(left);var pb=document.getElementById("sp537");pb.style.width=(100-left/m[1]*100)+"%";
- if(m[3].indexOf("X")>=0){var sw=document.getElementById("ss537");var half=spent>=m[1]/2;sw.textContent=half?"Second side":"First side";if(half&&!sr.sw){sr.sw=1;buzz()}}
- if(left<=0){buzz();stNext()}}
+/* 7.26.0 Time to get into position. Every move starts with a countdown that shows the move you are about to do:
+   10 seconds, or 15 when you have to get down, get up or go to a wall. Two-sided moves pause while you change
+   sides, and the last 10 seconds of a move count down to the next one. "I'm ready" starts early, "+10 sec" waits. */
+function flg(i){return i>=0&&sr.mv[i]?SM[sr.mv[i]][3]:""}
+function stGap(i){var a=flg(i-1),b=flg(i),has=function(x,c){return x.indexOf(c)>=0};
+ return has(a,"F")!==has(b,"F")||(has(b,"W")&&!has(a,"W"))||(has(b,"O")&&!has(a,"O"))||/^foam/.test(sr.mv[i])?15:10}
+function sided(){return flg(sr.i).indexOf("X")>=0}
+function stLen(){var m=SM[sr.mv[sr.i]];return sr.ph==="ready"?stGap(sr.i)+sr.more:sr.ph==="switch"?(flg(sr.i).indexOf("F")>=0?8:5)+sr.more:sided()?m[1]/2:m[1]}
+function stUsed(){return sr.acc+(sr.run?(Date.now()-sr.t0)/1000:0)}
+function stPhase(ph){sr.ph=ph;sr.acc=0;sr.t0=Date.now();sr.more=0;sr.tk=0}
+function stBeep(f,ms,n){try{timer551._t.beep(f,ms,n)}catch(e){buzz()}}
+function stWake(on){try{timer551._t.wake(on)}catch(e){}}
+function startStretch(id){var r=SRM[id];if(!r)return;var mv=movesOf(r);if(mv.length<3){openLibrary();return}sr={id:id,mv:mv,i:0,side:0,run:true,tot:0};stPhase("ready");drawStretch();clearInterval(iv);iv=setInterval(stTick,200);stWake(true)}
+function stTick(){if(!sr||!document.getElementById("sl537")){clearInterval(iv);stWake(false);return}if(!sr.run)return;
+ var left=stLen()-stUsed(),c=Math.ceil(left);
+ if(left<=0){stStep();return}
+ if(c<=3&&sr.tk!==c){sr.tk=c;stBeep(520,90,1)}
+ stPaint()}
+function stStep(){
+ if(sr.ph==="ready"||sr.ph==="switch"){stPhase("go");stBeep(880,220,1);stPaint();return}
+ if(sided()&&!sr.side){sr.side=1;stPhase("switch");stBeep(660,200,2);stPaint();return}
+ stBeep(660,200,2);stNext()}
+function stPaint(){var q=function(x){return document.getElementById(x)},el=q("sl537");if(!sr||!el)return;
+ var len=stLen(),left=Math.max(0,len-stUsed()),go=sr.ph==="go",box=el.closest(".c537"),nx=sr.mv[sr.i+1],tl=left+(go&&sided()&&!sr.side?999:0);
+ el.textContent=Math.ceil(left);
+ q("sp537").style.width=Math.min(100,100-left/len*100)+"%";
+ var t=!sr.run?"Paused":go?(sided()?(sr.side?"Second side":"First side"):"Hold and breathe"):sr.ph==="switch"?"Switch sides":"Get into position";
+ if(go&&sr.run&&!sided()&&/pulse|squat|glutebr|gm|band|scap|shrug|catcow|arm|torso|hipc|march|dead|tilt|tai|breath|scan/.test(sr.mv[sr.i]))t="Keep moving";
+ if(q("ss537").textContent!==t)q("ss537").textContent=t;
+ var n=nx?(go&&tl<=10?"Next: "+SM[nx][0]+" in "+Math.ceil(left):"Next: "+SM[nx][0]):"Last one";if(q("sn537").textContent!==n)q("sn537").textContent=n;
+ box.classList.toggle("rdy726",!go);q("sn537").classList.toggle("soon",!!(nx&&go&&tl<=10));q("sg726").hidden=go}
 function drawStretch(){var r=SRM[sr.id],m=SM[sr.mv[sr.i]],n=sr.mv.length;
- sheet517('<div class="c537"><small>'+E(r[1])+' · move '+(sr.i+1)+' of '+n+'</small><h2>'+E(m[0])+'</h2><p>'+E(m[2])+'</p><div class="ph537" id="sl537">'+m[1]+'</div><div class="ph537" style="font-size:18px;color:#6cc7f0" id="ss537">'+(m[3].indexOf("X")>=0?"First side":"")+'</div><div class="bar537"><i id="sp537" style="width:0;background:#6cc7f0"></i></div><div class="row537"><button class="b537 alt" onclick="c537.sprev()">Back</button><button class="b537 alt" onclick="c537.spause()" id="spb537">'+(sr.run?"Pause":"Resume")+'</button><button class="b537" onclick="c537.snext()">'+(sr.i===n-1?"Finish":"Next")+'</button></div><small>Stop if anything hurts.</small>'+photoBox(sr.mv[sr.i],'s')+demoBox(m[0]+(YOGA[sr.mv[sr.i]]?" yoga pose how to":" stretch how to"))+'</div>')}
-function stNext(){if(!sr)return;sr.tot+=SM[sr.mv[sr.i]][1];sr.i++;if(sr.i>=sr.mv.length){finishStretch();return}sr.t0=Date.now();sr.sw=0;sr.run=true;drawStretch()}
-function stPrev(){if(!sr||sr.i===0)return;sr.i--;sr.t0=Date.now();sr.sw=0;drawStretch()}
-function stPause(){if(!sr)return;if(sr.run){sr.run=false;sr.hold=Date.now()-sr.t0}else{sr.run=true;sr.t0=Date.now()-(sr.hold||0)}var b=document.getElementById("spb537");if(b)b.textContent=sr.run?"Pause":"Resume"}
-function finishStretch(){clearInterval(iv);var r=SRM[sr.id],mins=Math.max(1,Math.round(sr.tot/60)),t=T(),wu=/^wu_/.test(sr.id);if(!wu){(t.stretch=t.stretch||[]).push({d:TD(),id:sr.id,m:mins});t.stretch=t.stretch.slice(-400);sv()}sr=null;
+ sheet517('<div class="c537 st726"><small>'+E(r[1])+' · move '+(sr.i+1)+' of '+n+'</small><div class="top726"><span id="ss537" role="status"></span><b id="sl537"></b></div><div class="bar537"><i id="sp537" style="width:0;background:#6cc7f0"></i></div><div class="row537" id="sg726"><button class="b537 alt" onclick="c537.smore()">+10 sec</button><button class="b537" onclick="c537.sgo()">I\u2019m ready</button></div><h2>'+E(m[0])+'</h2><p>'+E(m[2])+'</p><p class="nx726" id="sn537"></p><div class="row537"><button class="b537 alt" onclick="c537.sprev()">Back</button><button class="b537 alt" onclick="c537.spause()" id="spb537">'+(sr.run?"Pause":"Resume")+'</button><button class="b537 alt" onclick="c537.snext()">'+(sr.i===n-1?"Finish":"Next")+'</button></div><small>Stop if anything hurts.</small>'+photoBox(sr.mv[sr.i],'s')+demoBox(m[0]+(YOGA[sr.mv[sr.i]]?" yoga pose how to":" stretch how to"))+'</div>');stPaint()}
+function stNext(){if(!sr)return;sr.tot+=SM[sr.mv[sr.i]][1];sr.i++;if(sr.i>=sr.mv.length){finishStretch();return}sr.side=0;sr.run=true;stPhase("ready");drawStretch()}
+function stPrev(){if(!sr||sr.i===0)return;sr.i--;sr.tot=Math.max(0,sr.tot-SM[sr.mv[sr.i]][1]);sr.side=0;sr.run=true;stPhase("ready");drawStretch()}
+function stGo(){if(!sr||sr.ph==="go")return;sr.run=true;stStep();stBtn()}
+function stMore(){if(!sr||sr.ph==="go")return;sr.more+=10;sr.tk=0;stPaint()}
+function stBtn(){var b=document.getElementById("spb537");if(b)b.textContent=sr.run?"Pause":"Resume"}
+function stPause(){if(!sr)return;if(sr.run){sr.acc=stUsed();sr.run=false}else{sr.run=true;sr.t0=Date.now()}stWake(sr.run);stBtn();stPaint()}
+function finishStretch(){clearInterval(iv);stWake(false);var r=SRM[sr.id],mins=Math.max(1,Math.round(sr.tot/60)),t=T(),wu=/^wu_/.test(sr.id);if(!wu){(t.stretch=t.stretch||[]).push({d:TD(),id:sr.id,m:mins});t.stretch=t.stretch.slice(-400);sv()}sr=null;
  if(wu){sheet517('<div class="c537"><h2>Warm-up done ✓</h2><p>Now do your ramp-up sets, then your lifts.</p><div class="row537"><button class="b537" onclick="closeSheet517();render()">Start lifting</button></div></div>');render();return}
  sheet517('<div class="c537"><h2>Done ✓</h2><p>'+E(r[1])+' · '+mins+' min logged.</p><p><small>'+E(say("done","Stretch days build the base for everything else."))+'</small></p><div class="row537"><button class="b537" onclick="closeSheet517();render()">Done</button></div></div>');render()}
 /* ---------- PLAN SHEET ---------- */
@@ -939,7 +969,7 @@ window.c537={
  toggle:function(){if(run.run){run.acc+=(Date.now()-run.t0)/1000;run.run=false}else{run.t0=Date.now();run.run=true}var b=document.getElementById("pause537");if(b)b.textContent=run.run?"Pause":"Resume"},
  finish:finishSession,manual:manualLog,
  saveManual:function(){var id=document.getElementById("ma537").value,m=+document.getElementById("mm537").value,e=document.getElementById("me537").value;if(!(m>=1))return;logCardio(id,m,e);closeSheet517();render()},
- stretch:startStretch,preview:previewRoutine,snext:stNext,sprev:stPrev,spause:stPause,
+ stretch:startStretch,preview:previewRoutine,snext:stNext,sprev:stPrev,spause:stPause,sgo:stGo,smore:stMore,
  set:function(k,v){var t=T();if(!t.start)t.start=TD();
   if(k==="goal"){var l=goalList().slice(),p=l.indexOf(v);if(p>=0){if(l.length>1)l.splice(p,1)}else if(l.length<3)l.push(v);else{toast("Up to 3 goals. Tap one to remove it first.");return}t.goals=l;t.main=l[0];t.second=l[1]||"";sv();openPlan();render();return}if(k==="main"&&t.second===v)t.second="";t[k]=v||"";if(k==="main")t.second=t.second===v?"":t.second;sv();openPlan();render()},
  like:function(i){var t=T(),l=t.likes=t.likes||[],p=l.indexOf(i);if(p>=0)l.splice(p,1);else l.push(i);sv();openPlan()},
@@ -951,7 +981,7 @@ window.c537={
  demo:function(){var b=document.getElementById("dm537");if(!b)return;b.hidden=!b.hidden;if(sr&&sr.run&&!b.hidden)stPause()},
  _t:{targets:targets,mixNote:mixNote,weekPlan:weekPlan,weekStats:weekStats,suggestion:suggestion}};
 window.c537.minusSafe=0;
-var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=null;return _cs.apply(this,arguments)};
+var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(false);run=null;sr=null;return _cs.apply(this,arguments)};
 })();
 ;window.__myfitFeatures++;
 /* ===== fuller.784530e036.js ===== */
@@ -3183,7 +3213,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
 
 /* ===== timer.ef48212d68.js ===== */
 /* MyFit 5.51.0 "timer" layer: a countdown timer for timed moves in the live workout (planks, wall sits, marching,
-   carries, walks: any target in sec or min). Big clock, 5-second get-ready, a beep and buzz at the end, a "switch
+   carries, walks: any target in sec or min). Big clock, 10-second get-ready (7.26.0, was 5), a beep and buzz at the end, a "switch
    sides" cue halfway through "/side" holds, and the round is marked complete when time is up. Keeps the screen awake
    while it runs where the phone allows it. No downloads: the beep is made by the phone (Web Audio). */
 (function () {
@@ -3204,7 +3234,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return m + ':' + (x < 10 ? '0' : '') + x; }
   function beep(f, ms, n) {
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
       for (var i = 0; i < (n || 1); i++) {
         var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * (ms / 1000 + .12);
         o.frequency.value = f; o.connect(g); g.connect(ac.destination);
@@ -3279,7 +3309,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       var t = target(); if (!t) return;
       var one = chosen(t), total = t.side ? one * 2 : one;
       try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { }
-      st = { ex: t.ex, total: total, ready: 5, acc: 0, t0: Date.now(), run: true, side: t.side };
+      st = { ex: t.ex, total: total, ready: 10, acc: 0, t0: Date.now(), run: true, side: t.side };
       clearInterval(iv); iv = setInterval(tick, 200); wake(true); draw();
     },
     pause: function () {
@@ -3289,7 +3319,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
       draw();
     },
     reset: function () { stop(); st = null; draw(); },
-    _t: { target: target }
+    _t: { target: target, beep: beep, wake: wake }
   };
   var app = document.getElementById('app'), busy = false, obs = null;
   function decorate() { if (busy) return; busy = true; try { if (document.getElementById('entryPanel')) draw(); else if (st && !st.done) { /* left the workout */ } } catch (e) { if (window.console) console.warn('timer551', e); } finally { if (obs) obs.takeRecords(); busy = false; } }

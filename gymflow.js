@@ -117,6 +117,6 @@
   }
   try { new MutationObserver(function () { if (document.getElementById('entryPanel') && !document.querySelector('#entryPanel .gf695-btn')) safe(decorate); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) { }
   document.head.insertAdjacentHTML('beforeend', '<style>.gf695 h2{margin:0 0 6px}.gf695 p{margin:0 0 12px}.gf695 button{margin:6px 0}.gf695 small{display:block;color:#9fb3a4;margin-top:6px}' +
-    '.gf696-skip{display:block;margin:0 0 10px auto;background:transparent;border:1px solid #5c7a63;color:#d8ecd9;border-radius:999px;padding:8px 16px;font-weight:600}#entryPanel .gf695-btn{width:100%;margin:8px 0}.gf695-wu ul{margin:6px 0;padding-left:18px}.gf695-wu small{color:#9fb3a4}</style>');
+    '.gf696-skip{display:block;margin:0 52px 10px auto;background:transparent;border:1px solid #5c7a63;color:#d8ecd9;border-radius:999px;padding:8px 16px;font-weight:600}#entryPanel .gf695-btn{width:100%;margin:8px 0}.gf695-wu ul{margin:6px 0;padding-left:18px}.gf695-wu small{color:#9fb3a4}</style>');
   window.gymflow695 = { start: start, menu: menu, offerWarm: offerWarm, offerCool: offerCool, warmId: warmId, coolId: coolId, dayKey: dayKey };
 })();
