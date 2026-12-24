@@ -13,8 +13,10 @@
   'use strict';
   var safe = function (f, d) { try { return f(); } catch (e) { return d; } };
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  function yes(k) { return safe(function () { return S.health680.yes.indexOf(k) >= 0; }, false); }
-  function C() { return safe(function () { return S.care686 || {}; }, {}); }
+  // Asked thousands of times while a plan is made. No answers saved yet is normal, so look before reading:
+  // a caught error each time froze "Plan my 2 weeks" for many seconds (7.31.1).
+  function yes(k) { var h = typeof S === 'object' && S ? S.health680 : null; return !!(h && Array.isArray(h.yes) && h.yes.indexOf(k) >= 0); }
+  function C() { return (typeof S === 'object' && S && S.care686) || {}; }
   function preg() { return yes('preg') ? C().preg || '' : ''; }
   function diab() { return yes('meds') && !!C().diab; }
 

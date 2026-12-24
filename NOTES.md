@@ -21,7 +21,7 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.31.0**.
+Current version: **7.31.1**.
 
 ## Tests
 
@@ -75,6 +75,7 @@ See `tests/README.md`. In short:
 - `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
 - Guided stretches (7.26.0, in `features.js`, `stTick` and friends): each move runs ready, go, and for two-sided moves switch, go. Ready is 10 s, 15 s when the person has to get down, get up or go to a wall (the `F`, `W`, `O` flags in `SM`); switching sides is 5 s, 8 s on the floor. `routineMin` and the workout length still count the moves only, not the breaks. Timed moves in the live workout get 10 s to get ready (was 5).
 - Short workouts (7.28.0, `shortday.js`, loads last): under 40 minutes, and with the "20-min option", the warm-up and stretch are their first three moves and the lifting is cut to what's left. `fuller539.limit()` is the time the person has. From 40 minutes nothing changes.
+- Speed (7.31.1): never use a caught error for something normal, like answers that aren't saved yet, in code that planning calls (`targets()` and below). A throw records the whole stack, and planning makes thousands: **Plan my 2 weeks** froze for about 16 seconds for anyone with no health-check answers (`care.js`). Look before reading instead. It showed up as `groclist` failing only on a busy computer.
 - First screen (7.31.0): the last file in `index.html` (`allergy.js`) ends with one more draw, so Today opens with the real plan. A new last layer must keep that at its end; `opening.test.cjs` checks it.
 - New goal, clean start (7.27.0 `fitfix.js`, 7.30.1 `foodtrend.js`): anything that changes calories must be tied to the goal it was made for (`S.foodtrend712.dir`), or be cleared in `cleanGoal`. Only weigh-ins since the goal changed count for the trend.
 - Session length (7.30.0, `shortday.js` `fitLong`): the time chosen is the time shown, at most 3 minutes over. Any layer that adds sets or moves loads before `shortday.js`, so it has the last word. Main lift, power move, focus areas (`bodyFocus700.isFocus`), core and balance work, sets the coach added, and what a day or coach is known for are cut last. A back day keeps a row. The Beast's extra sets fit because small moves rest 60 seconds (`dense`). Lighter weeks use about a fifth less time. No length chosen and own workouts are untouched.
@@ -117,7 +118,7 @@ See `tests/README.md`. In short:
   - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
 - **Name (7.31.0): the app is "Rep Your World", short name "RYW" under the phone icon.** The owner chose it over Duora and did the name check. Emblem without letters for icons (`icon-ryw-*.png`, `brand-mark.webp`), full name everywhere else, the app's own colours. Kept on purpose: the web address, the repo name, the `myfit-` storage and backup keys and the manifest `id` (changing any of these loses people's saved data), and "MyFit" in code comments and the `MyFit Title` font name. Still open:
   - Recordings that say "MyFit" (Maya's welcome, food, skip, why, dashboard, help and workout lines): their captions already have the new name. They go with the tour re-recording.
-  - Small "MyFit" print on clothes and benches in some exercise photos (`visuals.js`).
+  - Exercise photos (7.31.1): "MyFit" is off 31 photos and shoe logos are off 33, 55 files in all. A changed photo always gets a new file name (its content code), because phones keep the old one. The 55 old files stay in `img/` for people still on 7.31.0 or older; nothing points to them now, so a later release can delete them. New exercise photos must have no names or brand logos on them.
   - `ai/worker.js` has the new name, but the live chat Worker only changes when the owner redeploys it.
   - iPhones may keep the old icon and name until the app is removed and added again. Back up first: removing it can erase saved data.
   - A transparent and a vector logo, before any printing.

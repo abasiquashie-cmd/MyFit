@@ -8,6 +8,14 @@ run('groclist', async (t) => {
   const go = async () => { await page.evaluate(() => { openMainTab('Planner'); openPlannerSection517('Groceries'); }); await page.waitForTimeout(500); };
   const sum = (k) => page.locator(`#app [data-gl=${k}] > summary`);
   const top = (q) => page.locator(q).first().evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  // 7.31.1: with no health answers saved, planning 2 weeks froze for many seconds, because every one of
+  // thousands of lookups threw an error from deep inside the app. A lookup must be cheap however deep it's called.
+  const slow = await page.evaluate(() => {
+    const had = S.health680; delete S.health680;
+    const deep = (n) => n ? deep(n - 1) : (() => { const a = performance.now(); for (let i = 0; i < 50000; i++) care686.preg(); return performance.now() - a; })();
+    const ms = deep(150); if (had) S.health680 = had; return Math.round(ms);
+  });
+  assert(slow < 700, '50,000 health lookups are quick: ' + slow + ' ms');
   await go();
 
   // Someone new: the shopping questions are one line, and the first aisle is open on the first screen
