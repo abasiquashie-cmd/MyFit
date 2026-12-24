@@ -42,8 +42,8 @@ run('gymflow', async (t) => {
 
   // Stretches any time during the workout; the workout stays live.
   await page.locator('#entryPanel .gf695-btn').click(); await page.waitForTimeout(200);
-  assert(/Warm-up · 5 min[\s\S]*Cool-down · 5 min[\s\S]*Stretch library/.test(await sheet()));
-  await page.locator('#sheet517 button', { hasText: 'Cool-down · 5 min' }).click(); await page.waitForTimeout(200);
+  assert(/Warm-up · \d+ min[\s\S]*Cool-down · \d+ min[\s\S]*Stretch library/.test(await sheet()));
+  await page.locator('#sheet517 button', { hasText: "Cool-down ·" }).click(); await page.waitForTimeout(200);
   assert(/Quads and calves stretch · move 1 of/.test(await sheet()), await sheet());
   await page.evaluate(() => closeSheet517()); await page.waitForTimeout(150);
   assert.strictEqual(await page.evaluate(() => entryMode), 'live');

@@ -159,7 +159,7 @@
     var lift = w !== 'rest' && w !== 'mobility';
     var rows = lift ? safe(function () { return exerciseList(w); }, []) : [];
     rows = rows.map(function (r) { return String(r).split('|'); }).filter(function (r) { return r.length >= 3; });
-    var tot = safe(function () { return fuller539.minutes(w); }, 0), ex = lift ? safe(function () { return fuller539.extras(w); }, 5) : 0;
+    var tot = safe(function () { return fuller539.minutes(w); }, 0), ex = lift ? safe(function () { return fuller539.extras(w, true); }, 5) : 0;
     var title = mx && mx.title || (lift ? safe(function () { return names[w]; }, w) : w === 'rest' ? 'Rest day' : safe(function () { return names.mobility; }, 'Cardio & mobility'));
     var line = !lift && w === 'mobility' ? safe(function () { return coachMoves760.easyLine(); }, null) : null; // 7.6.3 the coach's words for an easy day
     if (line) title = safe(function () { return coachMoves760.easyTitle(); }, title) || title;

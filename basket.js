@@ -5,7 +5,9 @@
 // - My kitchen (Groceries and Profile > My plan): ticking "picked up" adds food, eating planned meals uses it up.
 //   "Always have" staples (the old pantry box) are marked pantry and left out of the total. A future shop skips what you already have.
 // Data: S.basket582[cycleStart] = {done, undone, before, after, costBefore, costAfter, prev:{coachPlanKey: old}}
-//       S.kitchen582 = {name: {g, t0}}   (amount on day t0; meals eaten since t0 are taken off)
+//       S.kitchen582 = {name: {g, t0, seen}}   (amount on day t0; meals eaten since t0 are taken off, except
+//       the ones in seen, which were already logged that day when the amount was set)
+//       S.kitchenBuys727 = {list|name: {g, d}}   (what a tick added, so unticking takes the same amount back)
 (function () {
   'use strict';
   if (typeof shoppingView !== 'function' || typeof planned !== 'function' || !window.cycle582) return;
@@ -49,25 +51,35 @@
   // ---------- My kitchen ----------
   function kitchen() { return (S.kitchen582 && typeof S.kitchen582 === 'object') ? S.kitchen582 : (S.kitchen582 = {}); }
   // Grams of each food eaten from planned meals since a date.
-  function eatenSince(from) {
+  function eatenSince(from, seen) {
     var out = {};
     Object.keys(S.meals || {}).forEach(function (k) {
       if (k < from || k > today()) return;
       (S.meals[k] || []).forEach(function (m) {
-        if (!m || !m.planSlot) return;
-        var bits = String(m.planSlot).split('|'), p = planned(bits[0], bits[1]);
-        if (!p) return;
-        var pp = parts(p.r, p.i, bits[1]);
-        Object.keys(pp).forEach(function (n) { out[n] = (out[n] || 0) + pp[n]; });
+        if (!m || !m.planSlot || (k === from && seen && seen.indexOf(m.planSlot) >= 0)) return;
+        /* 7.27.0 the foods that were logged, not what the plan says for that meal now */
+        (m.items || []).forEach(function (o) {
+          if (!o || !(o.g > 0)) return;
+          (shoppingBreakdown[o.name] || [[o.name, 1]]).forEach(function (b) {
+            var n = b[0] === 'carrot' ? 'carrots' : b[0] === 'cooked kidney beans' ? 'kidney beans' : b[0], g = o.g * b[1];
+            out[n] = (out[n] || 0) + (window.cooked5936 ? cooked5936.raw(n, g) : g);
+          });
+        });
       });
     });
     return out;
   }
+  /* 7.27.0 an amount set today is what's there now: meals already logged today are behind it */
+  function now(g) {
+    var x = { g: g, t0: today() }, seen = (S.meals && S.meals[today()] || []).map(function (m) { return m && m.planSlot; }).filter(Boolean);
+    if (seen.length) x.seen = seen;
+    return x;
+  }
   function stock() {
     var K = kitchen(), names = Object.keys(K); if (!names.length) return {};
-    var from = names.reduce(function (a, n) { return K[n].t0 < a ? K[n].t0 : a; }, today()), cache = {}, out = {};
+    var cache = {}, out = {};
     names.forEach(function (n) {
-      var t0 = K[n].t0, used = cache[t0] || (cache[t0] = eatenSince(t0));
+      var t0 = K[n].t0, seen = K[n].seen, c = t0 + (seen ? seen.join() : ''), used = cache[c] || (cache[c] = eatenSince(t0, seen));
       var left = (Number(K[n].g) || 0) - (used[n] || 0);
       if (left > 0.5) out[n] = { g: left, t0: t0 };
     });
@@ -76,27 +88,34 @@
   function put(n, g) {
     if (!(g > 0)) return;
     var K = kitchen(), cur = stock()[n];
-    K[n] = { g: (cur ? cur.g : 0) + g, t0: today() };
+    K[n] = now((cur ? cur.g : 0) + g);
   }
   function take(n, g) {
     var K = kitchen(), cur = stock()[n]; if (!cur) return;
-    var left = cur.g - g; if (left > 0.5) K[n] = { g: left, t0: today() }; else delete K[n];
+    var left = cur.g - g; if (left > 0.5) K[n] = now(left); else delete K[n];
   }
   function bought(n, need) {
     try { var c = itemCost517(n, need, myStore517()); return c.pack && c.count ? c.pack * c.count : need; } catch (x) { return need; }
+  }
+  /* 7.27.0 unticking takes back exactly what the tick added, even if the amount to buy changed in between */
+  function tick(list, n, need, on) {
+    var B = S.kitchenBuys727 = S.kitchenBuys727 || {}, k = list + '|' + n, g = bought(n, need), old = add(today(), -70);
+    if (on) { put(n, g); B[k] = { g: g, d: today() }; }
+    else { take(n, B[k] ? B[k].g : g); delete B[k]; }
+    Object.keys(B).forEach(function (x) { if (!(B[x] && B[x].d >= old)) delete B[x]; });
   }
   if (typeof shopCheck === 'function') {
     var baseCheck = shopCheck;
     window.shopCheck = shopCheck = function (n, g, on) {
       var r = baseCheck.apply(this, arguments);
-      try { if (on) put(n, bought(n, g)); else take(n, bought(n, g)); save(); } catch (x) { }
+      try { tick(groceryRange + '|' + plannerPeriod(day(), groceryRange)[0], n, g, on); save(); } catch (x) { }
       return r;
     };
   }
   if (window.cycle582 && cycle582.topCheck) {
     var baseTop = cycle582.topCheck;
     cycle582.topCheck = function (n, on) {
-      try { var t = cycle582.topupBag && cycle582.topupBag(), g = t && t.bag[n]; if (g) { if (on) put(n, bought(n, g)); else take(n, bought(n, g)); } } catch (x) { }
+      try { var t = cycle582.topupBag && cycle582.topupBag(), g = t && t.bag[n]; if (g) tick('topup', n, g, on); } catch (x) { }
       return baseTop.apply(this, arguments);
     };
   }
@@ -164,7 +183,7 @@
     set: function (n) {
       var cur = stock()[n], v = window.prompt('How much ' + n + ' is left, in grams?', cur ? Math.round(cur.g) : '');
       if (v == null) return; var g = parseFloat(String(v).replace(',', '.'));
-      if (!(g >= 0)) return; if (g < 1) delete kitchen()[n]; else kitchen()[n] = { g: g, t0: today() };
+      if (!(g >= 0)) return; if (g < 1) delete kitchen()[n]; else kitchen()[n] = now(g);
       save(); refresh(); render();
     },
     addOwn: function () {
