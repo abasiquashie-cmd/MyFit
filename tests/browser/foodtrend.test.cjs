@@ -35,6 +35,29 @@ run('foodtrend', async (t) => {
   await page.waitForFunction(() => S.foodtrend712.adj === 100, null, { timeout: 5000 }).catch(() => {});
   assert.strictEqual(await page.evaluate(() => S.foodtrend712.adj), 100, 'losing too fast: +100');
 
+  // 7.30.1 a new goal: the old goal's adjustment stops counting, and its weigh-ins aren't held against the new one
+  const go = (d) => page.evaluate((d) => { goalDraft518 = { dir: d, weeks: 12 }; saveGoal518(); }, d);
+  const now = () => page.evaluate(() => { const f = S.foodtrend712; S.foodtrend712 = { adj: 0, log: [] }; const clean = targets().join(); S.foodtrend712 = f; return { same: targets().join() === clean, active: foodTrend712.active(), trend: foodTrend712.trend(), say: foodLearn711.items().map((x) => x.t).filter((x) => /kcal a day/.test(x)) }; });
+  await go('bulk'); await page.waitForTimeout(500);
+  assert.deepStrictEqual(await now(), { same: true, active: 0, trend: null, say: [] }, 'clean start, no judgement from the old weigh-ins');
+  await go('cut'); await page.waitForTimeout(500);
+  assert.strictEqual((await now()).active, 100, 'back to the old goal: its adjustment counts again');
+  await go('bulk'); await page.waitForTimeout(300); await t.open(); await page.waitForTimeout(500);
+  assert.deepStrictEqual(await now(), { same: true, active: 0, trend: null, say: [] }, 'still clean after reopening');
+  // three weeks into the new goal, gaining nothing: its own first step, from zero
+  await t.at('2027-01-27T09:00:00');
+  await page.evaluate(() => { S.measure = S.measure.concat([['2027-01-07', 197.5], ['2027-01-13', 197.5], ['2027-01-20', 197.4], ['2027-01-26', 197.4]].map(([d, w]) => ({ date: d, v: [w] }))); save(); render(); });
+  await page.waitForFunction(() => foodTrend712.active() !== 0, null, { timeout: 5000 }).catch(() => {});
+  const step = await page.evaluate(() => [foodTrend712.active(), S.foodtrend712.dir, foodLearn711.items().map((x) => x.t).join(' ')]);
+  assert.deepStrictEqual(step.slice(0, 2), [100, 'bulk']); assert(/For building I aim for a slow gain/.test(step[2]) && !/in total/.test(step[2]), step[2]);
+  // someone who switched before this fix is put right the first time they open the app
+  const old = await page.evaluate(async () => {
+    S.goal518 = { ...S.goal518, dir: 'bulk', startDate: '2027-01-20' }; S.foodtrend712 = { adj: -200, at: '2027-01-10', log: [{ d: '2027-01-10', ch: -200, pct: 0, perWeek: 0, dir: 'cut' }] };
+    const a = foodTrend712.active(); foodTrend712.review(); return [a, foodTrend712.active(), S.foodtrend712.since];
+  });
+  assert.deepStrictEqual(old, [0, 0, '2027-01-20']);
+  await t.at('2027-01-06T09:00:00'); await page.evaluate(() => { S.foodtrend712 = { adj: 100, at: today(), log: [], dir: 'cut', goal: 'cut' }; S.goal518.dir = 'cut'; S.profile.goal = 'cut'; save(); render(); });
+
   // own targets are never moved
   const own = await page.evaluate(() => { S.profile.myTargets660 = { k: 1900, p: 140, f: 60 }; save(); const r = targets(); delete S.profile.myTargets660; save(); return r; });
   assert(own[0] === 1900, 'own targets kept');

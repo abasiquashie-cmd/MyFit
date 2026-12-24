@@ -16,12 +16,13 @@ run('pilot', async (t) => {
     const set = (d, g) => { S.goal518 = { dir: d, weeks: 12, startDate: today(), startWeight: 180 }; S.profile.goal = g; };
     S.train537 = Object.assign(S.train537 || {}, { goals: ['muscle'], main: 'muscle' }); set('bulk', 'bulk'); S.otherTargets = []; S.goalTrim518 = 0; delete S.profile.pace559; const clean = targets().join();
     set('cut', 'cut'); S.train537.goals = ['fat', 'strong', 'recomp']; S.train537.main = 'fat'; S.otherTargets = [{ dir: 'strong' }, { dir: 'recomp' }]; S.profile.pace559 = 'fast'; S.goalTrim518 = 200;
+    S.foodtrend712 = { adj: -200, at: today(), log: [{ d: today(), ch: -200, pct: 0, perWeek: 0, dir: 'cut' }] }; // 7.30.1 the coach's weight-trend cut
     if (how === 'goal page') { goalDraft518 = { dir: 'bulk', weeks: 12 }; saveGoal518(); } else { S.train537.goals = ['muscle', 'strong']; S.train537.main = 'muscle'; fitfix578.foodFollowsTraining(); }
-    return { clean, now: targets().join(), why: goalmix683.why(), others: S.otherTargets.map((g) => g.dir), pace: S.profile.pace559, trim: S.goalTrim518, goal: S.profile.goal };
+    return { clean, now: targets().join(), why: goalmix683.why() + ' ' + foodLearn711.items().map((x) => x.t).join(' '), others: S.otherTargets.map((g) => g.dir), pace: S.profile.pace559, trim: S.goalTrim518, goal: S.profile.goal };
   }, how);
   for (const how of ['goal page', 'training goals']) {
     const g = await goal(how);
-    assert.strictEqual(g.goal, 'bulk'); assert.strictEqual(g.now, g.clean, how + ' leaves nothing behind'); assert(!/Lose fat|Recomp/.test(g.why), g.why);
+    assert.strictEqual(g.goal, 'bulk'); assert.strictEqual(g.now, g.clean, how + ' leaves nothing behind'); assert(!/Lose fat|Recomp|losing fat|kcal a day off/.test(g.why), g.why);
     assert.deepStrictEqual([g.others, g.pace, g.trim], [['strong'], undefined, 0], 'goals that still fit are kept');
   }
   const same = await page.evaluate(() => { S.goal518 = { dir: 'bulk', weeks: 12, startDate: today() }; S.profile.pace559 = 'slow'; S.otherTargets = [{ dir: 'cut' }]; goalDraft518 = { dir: 'bulk', weeks: 16 }; saveGoal518(); return [S.profile.pace559, S.otherTargets.length]; });

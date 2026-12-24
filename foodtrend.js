@@ -7,6 +7,8 @@
       Steps come from carbs and fat, never protein; at most 300 kcal either way in total, and never below
       1,200 kcal (women) or 1,500 kcal (men). Each change is explained, with Undo. Own targets from
       My targets and self-planned food are never touched.
+      7.30.1 An adjustment belongs to the goal it was made for. With a new goal it stops counting (and comes back if the
+      person returns to the old goal before a new one is made), and only weigh-ins since the change are judged.
    2. Protein: how many of the last 14 well-logged days reached 90% of the protein target, with a tip from
       the coach when it's under half.
    3. The Beast, The Drill Sergeant and The Personal Trainer plan chicken, fish, eggs, dairy or meat instead of
@@ -26,9 +28,26 @@
   function W() { var m = S.foodtrend712 = S.foodtrend712 || { adj: 0, log: [] }; m.log = m.log || []; return m; }
   function dir() { return safe(function () { return goal518().dir; }, 'recomp'); }
 
+  /* the goal an adjustment was made for; older saves only have it in the log */
+  function madeFor(m) { if (m.dir) return m.dir; var l = (m.log || []).filter(function (x) { return x.ch && x.dir; }).pop(); return l ? l.dir : ''; }
+  function stale(m) { var d = madeFor(m); return !!d && d !== dir(); }
+  function active() { var m = R(); return stale(m) ? 0 : m.adj || 0; }
+  /* remember when the goal changed */
+  function follow() {
+    if (!safe(function () { return S.goal518.dir; }, '')) return false;
+    var m = S.foodtrend712, d = dir(), t = T(); if (!m || !m.goal) {
+      m = W(); m.goal = d;
+      if (stale(m)) { var s = safe(function () { return S.goal518.startDate; }, ''); m.since = s && s <= t && (!m.at || s >= m.at) ? s : t; } // changed before 7.30.1
+      return true;
+    }
+    if (m.goal === d) return false;
+    m.goal = d; m.since = t; return true;
+  }
+
   /* ---------- 1. weight trend ---------- */
   function trend() {
-    var t = T(), from = add(t, -28), w = safe(function () { return weighIns518(); }, []).filter(function (x) { return x.date >= from; });
+    var t = T(), from = add(t, -28), s = R().since; if (s && s > from) from = s;
+    var w = safe(function () { return weighIns518(); }, []).filter(function (x) { return x.date >= from; });
     if (w.length < 4 || days(w[0].date, w[w.length - 1].date) < 14) return null;
     // least-squares slope, lb per day
     var xs = w.map(function (x) { return days(from, x.date); }), ys = w.map(function (x) { return x.w; });
@@ -42,25 +61,26 @@
   var STEP = [150, 100, 100, 100, 100, 100, 75];
   function floor() { return safe(function () { return S.profile.sex === 'male' ? 1500 : 1200; }, 1200); }
   function review() {
+    if (follow()) safe(function () { save(); });
     if (mine() || selfFood()) return;
-    var m = R(), t = T(); if (m.at && days(m.at, t) < 14) return;
+    var m = R(), t = T(), was = active(); if (m.at && !stale(m) && days(m.at, t) < 14) return;
     var tr = trend(); if (!tr) return;
     var b = band(), step = STEP[st()] || 100, ch = 0;
     if (tr.pct > b[1]) ch = -step; else if (tr.pct < b[0]) ch = step;
     if (!ch) return;
-    var adj = Math.max(-300, Math.min(300, (m.adj || 0) + ch));
+    var adj = Math.max(-300, Math.min(300, was + ch));
     var base = safe(function () { return t0(); }, [0])[0];
-    if (base + adj < floor()) adj = Math.min(m.adj || 0, floor() - base);
-    if (adj === (m.adj || 0)) return;
-    var w = W(); w.log.push({ d: t, ch: adj - (w.adj || 0), pct: tr.pct, perWeek: tr.perWeek, dir: dir() }); w.log = w.log.slice(-12);
-    w.adj = adj; w.at = t;
+    if (base + adj < floor()) adj = Math.min(was, floor() - base);
+    if (adj === was) return;
+    var w = W(); w.log.push({ d: t, ch: adj - was, pct: tr.pct, perWeek: tr.perWeek, dir: dir() }); w.log = w.log.slice(-12);
+    w.adj = adj; w.at = t; w.dir = dir();
     safe(function () { save(); });
   }
   var t0 = targets;
   window.targets = targets = function () {
     var e = t0.apply(this, arguments);
     try {
-      var a = R().adj || 0;
+      var a = active();
       if (!a || mine() || selfFood() || !(e && e[0] > 0)) return e;
       var k = Math.max(floor(), e[0] + a), d = k - e[0];
       // from carbs and fat in the plan's own proportion; protein stays
@@ -92,7 +112,7 @@
   function trendItems() {
     if (mine() || selfFood()) return [];
     var m = R(), o = [], last = m.log && m.log[m.log.length - 1];
-    if (m.adj && last && !last.undo && last.ch) {
+    if (active() && last && !last.undo && last.ch) {
       var why = 'Your weigh-ins show you ' + pace(last) + '. ';
       var aim = last.dir === 'cut' ? 'For losing fat I aim for about \u00bc to 1% of your body weight a week.' : last.dir === 'bulk' ? 'For building I aim for a slow gain, about 0.1 to 0.5% a week.' : 'For your goal I aim to keep your weight steady.';
       var say = (last.ch < 0 ? SAY_DOWN : SAY_UP)[st()].replace('{n}', Math.abs(last.ch));
@@ -152,9 +172,9 @@
   var pending = false;
   safe(function () { var r0 = render; window.render = render = function () {
     var x = r0.apply(this, arguments);
-    if (!pending) { pending = true; setTimeout(function () { pending = false; var a = R().adj || 0; safe(review); if ((R().adj || 0) !== a) safe(function () { render(); }); }, 0); }
+    if (!pending) { pending = true; setTimeout(function () { pending = false; var a = active(); safe(review); if (active() !== a) safe(function () { render(); }); }, 0); }
     return x;
   }; });
 
-  window.foodTrend712 = { trend: trend, review: review, undo: undo, protein: protein, SOY: SOY };
+  window.foodTrend712 = { active: active, trend: trend, review: review, undo: undo, protein: protein, SOY: SOY };
 })();

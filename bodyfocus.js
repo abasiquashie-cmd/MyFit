@@ -525,6 +525,8 @@
     photo: function (v) { safe(function () { closeSheet517(); PH523.view = v; photoGo523(); }); },
     open: open, html: html, fix: fix, postpartum: postpartum, corePhase: corePhase, effBuild: effBuild, parts: parts, summary: summary,
     PARTS: P, figure: figure,
+    /* 7.30.0 is this move for an area the person is working on? (shortday.js keeps those when time is short) */
+    isFocus: function (n) { var t = trained(); return LIST.some(function (q) { return t[q] && P[q].re.test(n) && !(P[q].not && P[q].not.test(n)); }); },
     set: function (k, m) {
       if (!P[k]) return;
       var b = store(); if (m && modes(k).indexOf(m) >= 0) b.parts[k] = m; else delete b.parts[k];

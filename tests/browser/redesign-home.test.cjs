@@ -20,7 +20,8 @@ run('redesign-home', async (t) => {
   assert(/250/.test(await page.locator('#app > .rd-home .rd-rings').innerText()), 'water ring adds 250 ml');
   // Quick tiles
   for (const l of ['Snap meal', 'Log food', 'Add water', 'Log activity']) assert(await page.locator('.rd-quick button', { hasText: l }).count() === 1, 'tile ' + l);
-  // Next item and full plan
+  // Next item and full plan (drawn a moment after the page)
+  await page.locator('#rdNext .rd-next h3').first().waitFor({ timeout: 5000 });
   assert(await page.locator('#rdNext .rd-next h3').count() === 1, 'next plan item shows');
   await page.locator('.rd-home button', { hasText: 'Full plan' }).click();
   await page.waitForTimeout(200);

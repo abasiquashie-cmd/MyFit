@@ -2,7 +2,10 @@
    Under 40 minutes (and the "20-min option"), the full warm-up and stretch took 12-13 minutes and coaches' extra moves
    came on top: 20 minutes could mean 51. Now a short session gets a short warm-up and stretch (the first three moves,
    see movesOf in features.js), and the lifting is cut to the time that's left: extra sets go first, then the last
-   small moves, and the main lift stays. Sessions of 40 minutes or more are untouched. Loads last. */
+   small moves, and the main lift stays.
+   7.30.0 - Longer ones too. From 40 minutes, coach style, body focus and progress changes each added sets after the time
+   had been fitted, so 60 minutes was usually 65 to 80. fitLong() has the last word now. Loads after every plan layer.
+   Workouts people plan themselves have their own day names and never come through here. */
 (function () {
   'use strict';
   if (typeof exerciseList !== 'function' || !window.fuller539 || !window.intensity550) return;
@@ -57,17 +60,95 @@
     for (j = 0; j < out.length; j++) if (plain(out[j]) && +cell(out[j])[1] < 3) { var y = out.slice(); y[j] = sets(y[j], +cell(y[j])[1] + 1); if (est(y) <= room + 1) out = y; }
     return out;
   }
-  var base = exerciseList;
+  /* 7.30.0 forty minutes or more: at most 3 minutes over the time chosen. Kept for last or not cut at all: the main lift,
+     what a coach is known for (the Athlete's power move, the Drill Sergeant's finisher, the Beast's shrugs), body focus moves, core and balance work, a move the coach just gave an extra set, and the
+     only leg, push or pull move of a full or upper-body day. */
+  var FINISH = /burpee|thruster|battle rope|wall ball|clean and press|mountain climber|jump squat|sled push/i; // The Drill Sergeant's last move: never dropped
+  var ROW = /\brow\b/i, REAR = /face pull|rear delt|pull-apart|t-raise|reverse (fly|pec)/i;
+  var POWER = /box jump|swing|clean|snatch|slam|sled|jump squat/i, SMALL = /calf|extension|raise|fly|pec deck|kickback|abduction|adduction|shrug|curl|pushdown|triceps|pull-apart|face pull|rear delt|crossover/i;
+  function fitLong(k, rows, room, lim, more) {
+    var out = rows.slice(), guard = 0, j;
+    var name = function (i) { return cell(out[i])[0]; }, n = function (i) { return +cell(out[i])[1]; }, off = function (i) { return /back-off/i.test(name(i)); };
+    var main = Math.max(0, out.findIndex(function (r) { return !POWER.test(cell(r)[0]); }));
+    var style = safe(function () { return coachMethod730.style(); }, -1);
+    var focus = safe(function () { return bodyFocus700.isFocus; }, null) || function () { return false; };
+    var heavy = goal() === 'strong' || style === 0 || focus(name(main));
+    var extra = function (i) { return safe(function () { return S.adapt780.vol[name(i)].d > 0; }, false); };
+    var stays = function (i) {
+      if (i <= main || !plain(out[i]) || part(out[i]) === 'core' || /carry|walk|dead bug|bird dog|woodchop|pallof|breathing|heel slide|pelvic/i.test(name(i)) || focus(name(i)) ) return true;
+      if (lim >= 50 && ((style === 1 && i === out.length - 1 && FINISH.test(name(i))) || (style === 0 && k === 'pull' && /shrug/i.test(name(i))))) return true;
+      /* the last move for something the day is named for (biceps on Back & biceps, calves on Quads & calves), and a row and rear shoulders on back day */
+      if (safe(function () { return liftplan690.need(k).map(function (q) { return q[0]; }).concat(k === 'pull' ? [REAR, ROW] : []).some(function (q) { return q.test(name(i)) && out.filter(function (r) { return q.test(cell(r)[0]); }).length < 2; }); }, false)) return true;
+      var p = part(out[i]); return (NEED[k] || []).indexOf(p) >= 0 && out.filter(function (r) { return part(r) === p; }).length < 2;
+    };
+    var cut = function (to, ok) { // one set less from the move with the most sets, the later one first
+      var b = -1; for (j = out.length - 1; j > main; j--) if (plain(out[j]) && n(j) > to && ok(j) && (b < 0 || n(j) > n(b))) b = j;
+      if (b < 0) return false; out[b] = sets(out[b], n(b) - 1); return true;
+    };
+    var top = function (to) { if (!plain(out[main]) || n(main) <= to) return false; out[main] = sets(out[main], n(main) - 1); return true; };
+    var drop = function (least) { // the last small move, or the last move of any kind
+      if (out.length <= least) return false; var b = -1;
+      for (j = out.length - 1; j > main; j--) if (!stays(j) && !off(j) && !extra(j)) { if (SMALL.test(name(j))) { b = j; break; } if (b < 0) b = j; }
+      if (b < 0) return false; out.splice(b, 1); return true;
+    };
+    /* a day is at least three lifts, and a full or upper-body day has each of its parts, like the shorter sessions */
+    var lifts = function () { return out.filter(function (r) { return !/back-off/i.test(r) && part(r) !== 'core'; }); }, has = function (p) { return out.some(function (r) { return part(r) === p; }); };
+    var miss = (NEED[k] || []).filter(function (p) { return !has(p); });
+    if (miss.length || lifts().length < 3) {
+      var long = more().filter(function (r) { return plain(r) && !/back-off/i.test(r) && !out.some(function (o) { return cell(o)[0] === cell(r)[0]; }); });
+      miss.forEach(function (p) {
+        var r = long.find(function (x) { return part(x) === p; }); if (!r) return;
+        for (j = out.length - 1; j > main; j--) if (!stays(j) && !extra(j)) break;
+        if (j > main && lifts().length >= 3) out.splice(j, 1, sets(r, Math.min(3, +cell(r)[1]))); else out.push(sets(r, 2));
+      });
+      long.forEach(function (r) { if (lifts().length < 3 && part(r) !== 'core' && !out.some(function (o) { return cell(o)[0] === cell(r)[0]; })) out.push(sets(r, 2)); });
+    }
+    /* back day needs a row as well as pull-ups: it takes the place of the back-off sets */
+    if (k === 'pull' && !out.some(function (r) { return ROW.test(cell(r)[0]); })) {
+      var row = more().find(function (r) { return plain(r) && ROW.test(cell(r)[0]); }), bo = out.findIndex(function (r) { return /back-off/i.test(r); });
+      if (row) { if (bo >= 0) out.splice(bo, 1, sets(row, 3)); else out.splice(main + 1, 0, sets(row, 3)); }
+    }
+    /* a lighter week stays lighter: about a fifth less lifting than the time allows */
+    if (safe(function () { return coachMethod730.lighter(style); }, false)) room = room * 0.8;
+    var free = function (j) { return !off(j) && !focus(name(j)) && !extra(j); };
+    /* everything left is a focus area: the last one whose part of the body is covered by another move waits for the next day,
+       so the others keep their sets */
+    var spare = function () {
+      for (j = out.length - 1; j > main; j--) if (out.length > 5 && focus(name(j)) && !off(j) && out.filter(function (r) { return part(r) === part(out[j]); }).length > 1) { out.splice(j, 1); return true; }
+      return false;
+    };
+    while (est(out) > room + 3 && guard++ < 80) {
+      if (cut(3, free) || cut(3, off) || drop(7) || cut(2, function (j) { return free(j) && SMALL.test(name(j)); }) ||
+        (!heavy && top(4)) || cut(2, off) || drop(lim < 50 ? 4 : 5) || cut(2, free) || top(heavy ? 4 : 3) || drop(4) || cut(3, function () { return true; }) || drop(3) || spare() || cut(2, function () { return true; }) || top(3)) continue;
+      if (main > 0 && plain(out[0]) && n(0) > 2) { out[0] = sets(out[0], n(0) - 1); continue; }
+      break;
+    }
+    /* taking out a whole move can leave a few minutes: they go back to the lifts that lost a set */
+    if (out.length < rows.length) for (j = main; j < out.length; j++) {
+      var was = rows.find(function (r) { return cell(r)[0] === name(j); });
+      if (plain(out[j]) && n(j) < 3 && n(j) < +cell(was)[1]) { var y = out.slice(); y[j] = sets(y[j], n(j) + 1); if (est(y) <= room + 2) out = y; }
+    }
+    return out;
+  }
+  var base0 = exerciseList, building = false;
+  /* the plan before the last fit; The Beast's shorter rests only count afterwards, so they never change which moves he picks */
+  function base() { var was = building; building = true; try { return base0.apply(this, arguments); } finally { building = was; } }
+  /* the 75-minute version of the same day, to pick moves from */
+  function longer(k) {
+    var p = S.profile, was = p.sessionMinutes516, b = S.busy522; p.sessionMinutes516 = 75; S.busy522 = {};
+    try { return base(k) || []; } catch (e) { return []; } finally { if (was === undefined) delete p.sessionMinutes516; else p.sessionMinutes516 = was; if (b === undefined) delete S.busy522; else S.busy522 = b; }
+  }
   window.exerciseList = exerciseList = function (k) {
     var rows = base.apply(this, arguments);
+    if (!inside && LIFT.test(k) && Array.isArray(rows) && rows.length > 1) {
+      var L = safe(function () { return +fuller539.limit(); }, 0);
+      if (L >= 40) return safe(function () { return fitLong(k, rows, L - fuller539.extras(k, true), L, function () { return longer(k); }); }, rows);
+    }
     if (inside || !LIFT.test(k) || !Array.isArray(rows) || rows.length < 1) return rows;
     var lim = fuller539.limit(); if (!(lim >= 10 && lim < 40)) return rows;
     inside = true;
     try {
-      return fit(k, rows, Math.max(8, lim - fuller539.extras(k, true)), function () {
-        var p = S.profile, was = p.sessionMinutes516, b = S.busy522; p.sessionMinutes516 = 75; S.busy522 = {};
-        try { return base(k) || []; } catch (e) { return []; } finally { if (was === undefined) delete p.sessionMinutes516; else p.sessionMinutes516 = was; if (b === undefined) delete S.busy522; else S.busy522 = b; }
-      });
+      return fit(k, rows, Math.max(8, lim - fuller539.extras(k, true)), function () { return longer(k); });
     } catch (e) { return rows; } finally { inside = false; }
   };
 
@@ -93,7 +174,18 @@
   }
   var BIG = /barbell|squat|deadlift|bench press|overhead press|pull-up|chin-up|hip thrust|leg press|lunge/i;
   /* minutes a set takes with its rest, and the rest in seconds; null = as usual */
-  function quick(name, i) { return i > 0 && hard() ? (BIG.test(name) ? { min: 2.25, rest: 90 } : { min: 1.7, rest: 60 }) : null; }
+  function quick(name, i) {
+    if (i > 0 && hard()) return BIG.test(name) ? { min: 2.25, rest: 90 } : { min: 1.7, rest: 60 };
+    return i > 0 && SMALL.test(name) && !BIG.test(name) && dense() ? { min: 1.7, rest: 60 } : null;
+  }
+  /* 7.30.0 The Beast is the high-volume coach: within the time chosen, his extra sets come from the 60-second rests the
+     Workout tab already gives for small moves. Same safety list as above. */
+  function dense() {
+    return !building && mins() >= 40 && goal() !== 'strong' && safe(function () {
+      var M = coachMethod730, rec = recoveryAdvice(S.recovery && S.recovery[today()]);
+      return M.style() === 0 && !M.gentle() && !M.careful() && !M.lighter(0) && !(+S.profile.age < 18) && (rec === 'normal' || rec === 'baseline');
+    }, false);
+  }
   if (typeof entrySave === 'function') {
     var save0 = entrySave;
     window.entrySave = entrySave = function () {
@@ -193,5 +285,5 @@
     '#app .sd729-line{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 0 0;background:none;border:0;text-align:left;color:#a5ef91;font:600 15px/1.35 system-ui}' +
     '.sd729-note{display:block;margin-top:6px;color:#ffd58a;font-size:15px;line-height:1.35}.sd729-note:empty{display:none}';
   document.head.appendChild(css);
-  window.shortday728 = { fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
+  window.shortday728 = { fitLong: fitLong, small60: function () { return hard() || dense(); }, fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
 })();
