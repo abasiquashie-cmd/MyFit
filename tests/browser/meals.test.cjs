@@ -56,7 +56,7 @@ run('meals', async (t) => {
   // Cooking mode: solid bar behind Back/Next, kitchen measures next to grams.
   await page.locator('button', { hasText: 'Start cooking' }).first().click();
   await page.waitForTimeout(300);
-  const cook = await page.evaluate(() => { const nav = document.querySelector('.r77c-nav'), cs = getComputedStyle(nav); let need = ''; for (let i = 0; i < 8 && !/\(/.test(need); i++) { need = document.querySelector('.r77c-need')?.innerText || ''; if (!/\(/.test(need)) document.querySelector('.r77c-next')?.click(); } return { bg: cs.backgroundColor, left: cs.left, need }; });
+  const cook = await page.evaluate(() => { const nav = document.querySelector('.r77c-nav'), cs0 = getComputedStyle(nav), cs = { backgroundColor: cs0.backgroundColor, left: cs0.left }; let need = ''; /* read now: Next draws a new bar */ for (let i = 0; i < 8 && !/\(/.test(need); i++) { need = document.querySelector('.r77c-need')?.innerText || ''; if (!/\(/.test(need)) document.querySelector('.r77c-next')?.click(); } return { bg: cs.backgroundColor, left: cs.left, need }; });
   assert(cook.bg !== 'rgba(0, 0, 0, 0)' && cook.left === '0px', 'buttons sit on a solid bar: ' + JSON.stringify(cook));
   assert(/\d+ g(?: cooked)? \(/.test(cook.need), 'kitchen measure shown: ' + cook.need);
   await page.locator('#r77cook .r77c-x').click();

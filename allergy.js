@@ -34,23 +34,43 @@
   function safe(f, d) { try { return f(); } catch (e) { return d; } }
   function logged(d, slot) { return (S.meals && S.meals[d] || []).some(function (m) { return m && m.planSlot === d + '|' + slot; }); }
   function add(d, n) { var t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return dateKey(t); }
+  /* 7.32.0 Each replacement looks at the 6 days before it, which may need replacements of their own. Worked out again
+     every time, a week of meals that a new diet rules out froze the app for minutes. So each day and meal, and each recipe's
+     calories, are worked out once and kept until something is saved, the day changes or another profile opens. */
+  var memo = null, depth = 0, stale = false;
+  function notes() {
+    if (!memo || memo.S !== S || memo.day !== today()) memo = { S: S, day: today(), plan: {}, kc: {} };
+    return memo;
+  }
+  var save0 = save;
+  window.save = save = function () { if (depth) stale = true; else memo = null; return save0.apply(this, arguments); };
+  function kcal(r, slot) {
+    var c = notes().kc, k = slot + '|' + r[1];
+    return k in c ? c[k] : (c[k] = totals(recipeItems(r, slot, true))[0]);
+  }
   var inner = planned;
   window.planned = planned = function (d, slot) {
     var x = inner.apply(this, arguments);
     if (!x || !x.r || recipeAllowed(x.r) || !d || d < today() || logged(d, slot)) return x;
-    return safe(function () {
-      /* like the rest of the plan: not a dish from the 6 days around it, or from the same day, and about the same calories */
-      var used = {}, note = function (y) { if (y && y.r) used[y.r[1]] = 1; };
-      for (var n = 1; n <= 6; n++) { if (add(d, -n) >= today()) note(planned(add(d, -n), slot)); note(inner(add(d, n), slot)); }
-      mealTypes.forEach(function (m) { if (m !== slot) note(inner(d, m)); });
-      var b = weekfit682._t.base(d, slot); if (b && b.r && recipeAllowed(b.r) && !used[b.r[1]]) return { r: b.r, i: b.i };
-      var l = picks(slot).filter(function (y) { return recipeAllowed(y.r); }); if (!l.length) return x;
-      var kc = function (r) { return totals(recipeItems(r, slot, true))[0]; }, k = kc(x.r), fresh = l.filter(function (y) { return !used[y.r[1]]; });
-      if (fresh.length) l = fresh;
-      var near = l.filter(function (y) { return Math.abs(kc(y.r) - k) <= k * 0.25; }); if (near.length) l = near;
-      return l[((dateSeed(d) % l.length) + l.length) % l.length];
-    }, x);
+    var key = d + '|' + slot + '|' + x.i, hit = notes().plan[key];
+    if (hit && (hit.none || recipeAllowed(hit.r))) return { r: hit.r, i: hit.i };
+    depth++;
+    try { var y = replace(d, slot, x); notes().plan[key] = { r: y.r, i: y.i, none: !recipeAllowed(y.r) }; return y; } // none: nothing in the library suits them
+    catch (e) { return x; }
+    finally { if (!--depth && stale) { stale = false; memo = null; } }
   };
+  function replace(d, slot, x) {
+    /* like the rest of the plan: not a dish from the 6 days around it, or from the same day, and about the same calories */
+    var used = {}, note = function (y) { if (y && y.r) used[y.r[1]] = 1; };
+    for (var n = 1; n <= 6; n++) { if (add(d, -n) >= today()) note(planned(add(d, -n), slot)); note(inner(add(d, n), slot)); }
+    mealTypes.forEach(function (m) { if (m !== slot) note(inner(d, m)); });
+    var b = weekfit682._t.base(d, slot); if (b && b.r && recipeAllowed(b.r) && !used[b.r[1]]) return { r: b.r, i: b.i };
+    var l = picks(slot).filter(function (y) { return recipeAllowed(y.r); }); if (!l.length) return x;
+    var k = kcal(x.r, slot), fresh = l.filter(function (y) { return !used[y.r[1]]; });
+    if (fresh.length) l = fresh;
+    var near = l.filter(function (y) { return Math.abs(kcal(y.r, slot) - k) <= k * 0.25; }); if (near.length) l = near;
+    return l[((dateSeed(d) % l.length) + l.length) % l.length];
+  }
   window.allergy7291 = { MORE: MORE };
   /* 7.31.0 The first screen is the real plan. Files that shape meals and workouts used to load after the last draw, so
      Today could open with a different breakfast, length or set count, until the next tap. This file loads last: one more
