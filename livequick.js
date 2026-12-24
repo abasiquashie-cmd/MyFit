@@ -29,6 +29,24 @@
 
   /* ---------- the coach's effort for a set ---------- */
   var BASE = [8, 8, 8, 7, 8, 7, 6];
+  /* Spotter: recommended on every heavy set, and required from this effort up. The set can't be logged until the
+     box is checked, once per set; without one, the coach keeps that exercise a step below. */
+  var SPOT = 9, spotted = false, alone = '', wantAll = false;
+  function heavy(name, e) { var w = num('entryLoad'), r = range(name); return !(w === 0) && (e >= SPOT - 1 || (w > 0 && !!row(name) && r.hi <= 6)); }
+  /* the effort the next set is for: what the person typed, else what the coach asks */
+  function going(name, i) { var a = aim(name, i); return mine ? num('entryEffort') || 0 : a ? a.n : num('entryEffort') || 0; }
+  function needSpot(name, all) {
+    var c = sets(name).length, n = all ? Math.max(1, planned(name) - c) : 1;
+    for (var i = 0; i < n; i++) if ((i ? (aim(name, c + i) || { n: 0 }).n : going(name, c)) >= SPOT) return true;
+    return false;
+  }
+  function spotOk(all) {
+    if (spotted || !needSpot(entryExercise, all)) return true;
+    wantAll = !!all; paint();
+    var m = app.querySelector('.lq-msg'); if (m) m.textContent = 'Check the spotter box to log ' + (all ? 'these sets.' : 'this set.');
+    var b = app.querySelector('.lq-spot input'); if (b) { b.focus(); safe(function () { b.closest('.lq-spot').scrollIntoView({ block: 'nearest' }); }); }
+    return false;
+  }
   function felt(s) { return !s || !s.aim ? 0 : s.effort > s.aim ? 1 : !s.auto && s.effort < s.aim ? -1 : 0; }
   /* the most each coach's method asks for (never 10: nobody is sent to failure; 9 only on the last set) */
   var MOST = [9, 9, 8, 8, 9, 8, 7];
@@ -73,6 +91,7 @@
     if (rec === 'light') { a -= 1; push = false; why = 'Your check-in says go a bit lighter today.'; }
     if (rec === 'stop' || rec === 'recover') { a = 5; push = false; why = 'Your check-in says take it easy today.'; }
     a = Math.max(5, Math.min(cap, a));
+    if (a >= SPOT && alone === name) { a = SPOT - 1; push = false; why = 'No spotter, so leave the extra rep.'; }
     return { n: a, why: why, push: push };
   }
   /* warm-ups get an effort too: always easy, rising with the weight, and easier for beginners, anyone who
@@ -104,18 +123,20 @@
   var save0 = entrySave;
   window.entrySave = entrySave = function () {
     if (!live() || !entryExercise) return save0.apply(this, arguments);
+    if (!spotOk(false)) return;
     var name = entryExercise, before = sets(name).length, a = aim(name, before), box = $('entryEffort'), reps = num('entryReps');
     if (a && box) {
       if (!mine) box.value = reps == null ? a.n : guess(a.n, reps, asked(name), range(name).lo);
       meta = mine ? { aim: a.n } : { aim: a.n, auto: 1 };
     }
+    if (needSpot(name, false)) { meta = meta || {}; meta.spotter = 1; }
     var out;
     try { out = save0.apply(this, arguments); } finally { meta = null; }
     if (sets(name).length > before) done(name, before);
     return out;
   };
   function done(name, before) {
-    mine = other = false; lastLog = { name: name, date: today() }; hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700);
+    mine = other = spotted = wantAll = false; lastLog = { name: name, date: today() }; hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700);
     var n = planned(name), c = sets(name).length;
     if (n && before < n && c >= n) advance(name);
     paint();
@@ -151,8 +172,8 @@
     if (over(entryExercise)) return finishLiveWorkout();
     if (moving || hold || !ready()) return;
     var name = entryExercise, c = sets(name).length, n = planned(name) - c, r = asked(name), w = num('entryLoad'), list = [];
-    if (!(n > 0) || !r) return;
-    for (var i = 0; i < n; i++) { var a = aim(name, c + i), s = { load: w, reps: r, effort: a ? a.n : 7 }; if (a) { s.aim = a.n; s.auto = 1; } list.push(s); }
+    if (!(n > 0) || !r || !spotOk(true)) return;
+    for (var i = 0; i < n; i++) { var a = aim(name, c + i), s = { load: w, reps: r, effort: a ? a.n : 7 }; if (a) { s.aim = a.n; s.auto = 1; } if (s.effort >= SPOT) s.spotter = 1; list.push(s); }
     if (!list.every(setDetailValid) || !entryCommit(today(), name, list, false)) return alert('Not saved. Check the weight and your phone\u2019s storage.');
     restUntil = 0; entryNotice = '\u2713 Saved to workout history'; render(); done(name, c);
   }
@@ -185,7 +206,7 @@
     var L = $('entryLoad').closest('label'), R = $('entryReps').closest('label');
     var h2 = p.querySelector(':scope > h2'), at = safe(function () { return livePlan().findIndex(function (r) { return r[0] === entryExercise; }); }, -1);
     if (h2 && at >= 0) h2.append(el('span', 'lq-at', (at + 1) + ' of ' + livePlan().length));
-    var say = el('p', 'lq-coach');
+    var say = el('p', 'lq-coach'), spot = el('div', 'lq-spot');
     var warm = el('details', 'lq-warm', '<summary>Warm-up sets</summary>');
     var wu = p.querySelector('.wu687'); if (wu) warm.append(wu);
     pair.classList.add('lq-weight'); pair.prepend(btn('alt lq-step', '\u2212', function () { bump(-1); }, 'Less weight')); pair.append(btn('alt lq-step', '+', function () { bump(1); }, 'More weight'));
@@ -195,10 +216,10 @@
     var newest = lines.lastElementChild && lines.lastElementChild.querySelector('button'); if (newest) { newest.removeAttribute('onclick'); newest.onclick = null; newest.dataset.undo = entryExercise; }
     var feelBox = el('div', 'lq-feel'), allBtn = btn('alt wide lq-all', '', all), slot = el('div', 'lq-last');
     var b560 = p.querySelector('.box560'); if (b560) slot.append(b560);
-    head.after(say, warm, pair, ask, chips, own, msg); msg.after(rest); rest.after(lines, feelBox, allBtn);
+    head.after(say, spot, warm, pair, ask, chips, own, msg); msg.after(rest); rest.after(lines, feelBox, allBtn);
     if (row2) allBtn.after(row2);
     (next || box.lastElementChild).after(slot); slot.after(eff);
-    $('entryEffort').addEventListener('input', function () { mine = true; paint(); });
+    $('entryEffort').addEventListener('input', function () { mine = true; spotted = false; paint(); });
     $('entryReps').addEventListener('input', paint); $('entryLoad').addEventListener('input', paint);
   }
   function html(node, h) { if (node && node.__h !== h) { node.innerHTML = h; node.__h = h; } }
@@ -221,8 +242,13 @@
     html(p.querySelector('.lq-ask'), full ? 'All ' + n + ' sets done. Did an extra one? Tap your reps.' : 'How many reps did you do?' + ' <small>' + (g.side ? 'each side, ' : '') + 'target ' + q + '</small>');
     html(p.querySelector('.lq-coach'), a && !full ? '<b>' + E(coach()) + ':</b> effort ' + a.n + '. Stop with ' + left(a.n) + '.' + (a.why ? ' ' + E(a.why) : '') : '');
     p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
+    var must = !full || mine ? needSpot(name, false) || (wantAll && needSpot(name, true)) : false, sp = p.querySelector('.lq-spot');
+    html(sp, must ? '<label><input type="checkbox"> <span>I have a spotter for ' + (wantAll ? 'these sets' : 'this set') + ' <small>required at effort ' + SPOT + ' and up</small></span></label><button type="button" class="alt lq-alone">No spotter? Stay at effort ' + (SPOT - 1) + '</button>'
+      : !full && heavy(name, going(name, c)) ? '<p>Heavy set. Have a spotter with you if you can.</p>' : '');
+    sp.classList.toggle('must', must); sp.classList.toggle('ok', must && spotted); var ck = sp.querySelector('input'); if (ck) ck.checked = spotted;
+    p.classList.toggle('lq-locked', needSpot(name, false) && !spotted && !(full && !mine));
     var eb = $('entryEffort'); if (a && !mine && document.activeElement !== eb && +eb.value !== a.n) eb.value = a.n;
-    var w = num('entryLoad'), msg = p.querySelector('.lq-msg'); if (w != null && msg.textContent) msg.textContent = '';
+    var w = num('entryLoad'), msg = p.querySelector('.lq-msg'); if (w != null && /weight/.test(msg.textContent)) msg.textContent = '';
     var btnAll = p.querySelector('.lq-all'), rem = n - c; var fin = over(name); btnAll.hidden = !(rem > 0) && !fin; btnAll.classList.toggle('alt', !fin);
     /* nothing to rest from before the first set */
     $('entryRest').hidden = !c && !(safe(function () { return restUntil; }, 0) > Date.now());
@@ -241,8 +267,13 @@
     var b = ev.target.closest && ev.target.closest('#entryPanel.lq button'); if (!b) return;
     if (b.dataset.r && b.closest('.lq-chips')) return tapReps(+b.dataset.r);
     if (b.classList.contains('lq-other')) { other = !other; paint(); if (other) { var r = $('entryReps'); r.focus(); safe(function () { r.select(); }); } return; }
+    if (b.classList.contains('lq-alone')) { alone = entryExercise; mine = spotted = wantAll = false; $('entryEffort').value = SPOT - 1; var mm = app.querySelector('.lq-msg'); if (mm) mm.textContent = ''; return paint(); }
     if (b.dataset.feel) return feel(+b.dataset.feel);
     if (b.dataset.undo) return undo(b.dataset.undo);
+  });
+  app.addEventListener('change', function (ev) {
+    if (!ev.target.closest || !ev.target.closest('.lq-spot')) return;
+    spotted = ev.target.checked; var m = app.querySelector('.lq-msg'); if (m && spotted) m.textContent = ''; paint();
   });
   /* logging your own warm-up needs the reps box, so the first tap opens it */
   app.addEventListener('click', function (ev) {
@@ -257,7 +288,7 @@
 
   var shown = '';
   function sync() {
-    var id = live() ? entryExercise : '', changed = false; if (id !== shown) { shown = id; mine = other = false; changed = !!id; }
+    var id = live() ? entryExercise : '', changed = false; if (id !== shown) { shown = id; mine = other = spotted = wantAll = false; alone = ''; changed = !!id; }
     safe(paint);
     /* short phones: start at the exercise so the rep buttons are in view */
     if (changed && window.innerHeight < 760) { var p = $('entryPanel'); if (p && p.dataset.lq) window.scrollTo({ top: Math.max(0, p.getBoundingClientRect().top + window.scrollY - 6) }); }
@@ -269,7 +300,8 @@
     '#entryPanel.lq>h2{display:flex;justify-content:space-between;font-size:16px;margin:0 0 2px;color:#b9cabe}' +
     '#app #entryPanel.lq .visual-movement-photo{height:132px!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover}' +
     '@media(max-height:759px){#app #entryPanel.lq .visual-movement-photo{height:88px!important}}' +
-    '#app .lq .wo-live{gap:9px}#app .lq p.lq-coach{margin:0;font-size:16px;line-height:1.4;color:#dfeae2}.lq-coach b{color:#a5ef91}#app .lq p.lq-coach.push{background:#22382a;border-left:4px solid #a5ef91;border-radius:12px;padding:8px 12px}.lq-coach:empty,.lq-msg:empty,.lq-feel:empty,.lq-lines:empty,.lq-last:empty{display:none}' +
+    '#app .lq .wo-live{gap:9px}#app .lq p.lq-coach{margin:0;font-size:16px;line-height:1.4;color:#dfeae2}.lq-coach b{color:#a5ef91}#app .lq p.lq-coach.push{background:#22382a;border-left:4px solid #a5ef91;border-radius:12px;padding:8px 12px}.lq-coach:empty,.lq-msg:empty,.lq-feel:empty,.lq-lines:empty,.lq-last:empty,.lq-spot:empty{display:none}' +
+    '#app .lq .lq-spot p{margin:0;font-size:15px;color:#ffd27a}#app .lq .lq-spot.must{border:2px solid #f5a83a;border-radius:14px;padding:4px 12px}#app .lq .lq-spot.ok{border-color:#a5ef91}#app .lq .lq-spot.ok .lq-alone,#app .lq .lq-spot.ok small{display:none}#app .lq .lq-spot small{display:block;font-size:14px;font-weight:400;color:#ffd27a}#app .lq .lq-spot label{display:flex;align-items:center;gap:12px;margin:0;min-height:44px;font-size:17px;font-weight:700;color:#fff}#app .lq .lq-spot input{width:28px;height:28px;min-height:0;margin:0;flex:none;accent-color:#a5ef91}#app .lq .lq-alone{margin:0;width:100%;min-height:40px;padding:4px 0;font-size:15px;background:none!important;border:0!important;box-shadow:none!important;text-align:left;text-decoration:underline}#app .lq.lq-locked .lq-chips button[data-r],#app .lq.lq-locked .wo-log{opacity:.45}' +
     '#app .lq .lq-weight{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:stretch}#app .lq .lq-weight label{padding:5px 12px 0;text-align:center;margin:0}#app .lq .lq-weight input{text-align:center;margin:0;min-height:38px;padding:0}#app .lq .lq-step{margin:0;width:auto;font-size:28px;line-height:1;padding:0;min-height:60px}' +
     '#app .lq p.lq-ask{margin:2px 0 0;font-size:17px;font-weight:700}#app .lq .lq-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 1.3fr;gap:7px}#app .lq .lq-chips button{margin:0;padding:0;min-height:58px;width:auto;font-size:21px}#app .lq .lq-chips .lq-other{font-size:15px}' +
     '#app .lq .lq-own{display:none}#app .lq.lq-typing .lq-own{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}#app .lq .lq-own label{background:#142019;border:1px solid #304238;border-radius:14px;padding:6px 12px 0;margin:0;font-size:15px}#app .lq .lq-own input{font-size:24px;font-weight:700;border:0;background:transparent;margin:0;padding:0;min-height:42px}#app .lq .lq-own .wo-log{margin:0}' +
