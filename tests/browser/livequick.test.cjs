@@ -151,6 +151,25 @@ run('livequick', async (t) => {
   assert.strictEqual(free, '1111111000000000');
   await page.evaluate(() => { window.livePlan = livePlan = plan0; });
 
+  // 7.26.0 Plates load both sides of the bar, and nothing that needs a weight is ever "bodyweight".
+  await page.evaluate(() => { S.setDetails = {}; S.work = {}; window.livePlan = livePlan = () => [['Barbell bench press', '5', '6–8'], ['Push-up', '3', '10'], ['Leg press', '3', '8–12']]; entryExercise = 'Barbell bench press'; render(); }); await page.waitForTimeout(400);
+  const plate = async (n) => { await page.locator('.lq-plates button', { hasText: new RegExp('^' + n + '$') }).click(); await page.waitForTimeout(80); return page.inputValue('#entryLoad'); };
+  assert.strictEqual(await txt('.lq-all'), 'All 5 sets done');
+  await chip(7); assert.strictEqual((await sets('Barbell bench press')).length, 0); assert(/The bar alone is 45 lb/.test(await txt('.lq-msg')));
+  await page.fill('#entryLoad', '0'); assert(!/Bodyweight/.test(await txt('.lq-all'))); await page.locator('.lq-all').click(); await page.waitForTimeout(200);
+  assert.strictEqual((await sets('Barbell bench press')).length, 0, '0 lb is not a bench press');
+  assert(/Bar × 10/.test(await page.evaluate(() => document.querySelector('.lq-warm').textContent)), 'the empty bar is offered as a warm-up');
+  assert.deepStrictEqual([await plate('1 plate'), await plate('25'), await plate('2.5'), await plate('Bar'), await plate('25')], ['135', '185', '190', '45', '95']);
+  assert.strictEqual(await txt('.pl691'), 'Each side: 25 lb');
+  await plate('Bar'); await page.locator('.lq-step').first().click(); assert.strictEqual(await page.inputValue('#entryLoad'), '45', 'never below the bar');
+  await plate('1 plate'); await chip(7); assert.strictEqual((await sets('Barbell bench press'))[0].load, 135);
+  await page.evaluate(() => { entryExercise = 'Push-up'; render(); }); await page.waitForTimeout(400);
+  assert.strictEqual(await page.locator('.lq-rack').count(), 0);
+  await page.fill('#entryLoad', '0'); assert(/Bodyweight × 10/.test(await txt('.lq-all'))); await chip(10); assert.strictEqual((await sets('Push-up'))[0].load, 0);
+  assert.strictEqual(await page.evaluate(() => ['Barbell back squat', 'Trap bar deadlift', 'Barbell curl', 'Dumbbell bench press', 'EZ-bar curl', 'Smith machine squat', 'Leg press', 'Weighted plank'].map((n) => +liveQuick725.bar(n)).join('')), '11100000');
+  assert.strictEqual(await page.evaluate(() => ['Leg press', 'Dumbbell row', 'Lat pulldown', 'Walking lunge', 'Pull-up', 'Back extension', 'Band curl'].map((n) => +liveQuick725.needsWeight(n)).join('')), '1110000');
+  await page.evaluate(() => { window.livePlan = livePlan = plan0; });
+
   // On my own: no coach line, effort stays the person's, nothing extra is saved.
   await page.evaluate(() => coachLevel630.set('own')); await seed(9);
   await page.evaluate(() => { closeSheet517(); entryMode = 'live'; tab = 'Home'; entryExercise = 'Leg press'; entryWorkout = 'lower'; render(); }); await page.waitForTimeout(400);
