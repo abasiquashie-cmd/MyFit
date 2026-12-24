@@ -19,7 +19,7 @@ run('lifter6', async (t) => {
 
   // Plates.
   const pl = await page.evaluate(() => [135, 190, 315, 45, 137.5].map((x) => warmup687.plateText(x)));
-  assert.deepStrictEqual(pl, ['Each side: 45 lb', 'Each side: 45 + 25 + 2.5 lb', 'Each side: 45 + 45 + 45 lb', 'Empty bar', '']);
+  assert.deepStrictEqual(pl, ['Each side: 1 plate', 'Each side: 1 plate + 25 + 2.5 lb', 'Each side: 3 plates', 'Empty bar', '']);
 
   // Live workout: plate line under the weight box, no usage card.
   await page.evaluate(() => { if (S.self543) delete S.self543.asked; });
@@ -31,7 +31,7 @@ run('lifter6', async (t) => {
   await page.fill('#entryLoad', '225'); await page.waitForTimeout(300);
   const live = await page.evaluate(() => ({ mode: entryMode, pl: (document.querySelector('#app .pl691') || {}).textContent || '', ask: !!document.querySelector('#app .ask543') }));
   assert.strictEqual(live.mode, 'live');
-  assert.strictEqual(live.pl, 'Each side: 45 + 45 lb');
+  assert.strictEqual(live.pl, 'Each side: 2 plates');
   assert(!live.ask, 'no usage card on the live workout');
 
   // Progress page.

@@ -32,6 +32,24 @@
   /* Spotter, for free weights only: recommended on every heavy set, and required from this effort up. The set can't be logged until the
      box is checked, once per set; without one, the coach keeps that exercise a step below. */
   var SPOT = 9, spotted = false, alone = '', wantAll = false;
+  /* 7.26.0 what the exercise is loaded with, from the library ("Hamstring curl" and typed-in names go by name) */
+  function gear(name) {
+    var n = String(name).replace(/\s*\u00b7\s*back-off.*$/i, ''), x = safe(function () { return self543._t.LIB.find(function (y) { return y[0].toLowerCase() === n.toLowerCase(); }); }, null);
+    return x ? x[2] || '-' : '';
+  }
+  /* a 45 lb bar with plates on both sides */
+  var BAR = 45, PLATES = [[45, '1 plate'], [25, '25'], [10, '10'], [5, '5'], [2.5, '2.5']];
+  function bar(name) {
+    var g = gear(name); if (/svend|plank/i.test(name)) return false;
+    return g ? /(^|\+)(barbell|trapbar)(\+|$)/.test(g) : !/dumbbell|kettlebell|machine|smith|ez[- ]?bar|cable|band/i.test(name) && /barbell|trap bar|bench press|dead ?lift|(back|front|zercher) squat/i.test(name);
+  }
+  /* can't be done with no weight at all, so 0 is never "bodyweight" */
+  function needsWeight(name) {
+    if (bar(name)) return true;
+    var g = gear(name); if (!g || /svend/i.test(name)) return !!g || /machine|cable|dumbbell|barbell|leg (press|extension|curl)|hamstring curl/i.test(name) && !/lunge|squat|step/i.test(name);
+    if (/plank|inverted row|back extension|assisted|lunge|squat|step-up|single-leg|turkish/i.test(name)) return /smith|hack|leg press/i.test(name);
+    return /barbell|ezbar|trapbar|dumbbells|kettlebell|legPress|legExtension|legCurl|cable|chestFly|pulldown|machines|smith|landmine/.test(g);
+  }
   /* free weights by the exercise library's own equipment; an exercise the person typed in goes by its name */
   function free(name) {
     var n = String(name).replace(/\s*\u00b7\s*back-off.*$/i, ''), x = safe(function () { return self543._t.LIB.find(function (y) { return y[0].toLowerCase() === n.toLowerCase(); }); }, null);
@@ -131,6 +149,7 @@
   var save0 = entrySave;
   window.entrySave = entrySave = function () {
     if (!live() || !entryExercise) return save0.apply(this, arguments);
+    if (num('entryLoad') === 0 && needsWeight(entryExercise)) { ready(); return; }
     if (!spotOk(false)) return;
     var name = entryExercise, before = sets(name).length, a = aim(name, before), box = $('entryEffort'), reps = num('entryReps');
     if (a && box) {
@@ -167,8 +186,9 @@
   function asked(name) { var c = app.querySelector('#entryPanel .lq-chips'); return c && c.dataset.name === name ? +c.dataset.ask || 0 : 0; }
   function ready() {
     var w = num('entryLoad');
-    if (w != null && w >= 0) return true;
-    var m = app.querySelector('.lq-msg'); if (m) m.textContent = 'Add your weight first. Use 0 for bodyweight.';
+    var must = needsWeight(entryExercise);
+    if (w != null && (must ? w > 0 : w >= 0)) return true;
+    var m = app.querySelector('.lq-msg'); if (m) m.textContent = must ? 'Add your weight first.' + (bar(entryExercise) ? ' The bar alone is ' + BAR + ' lb.' : '') : 'Add your weight first. Use 0 for bodyweight.';
     var i = $('entryLoad'); if (i) i.focus();
     return false;
   }
@@ -205,8 +225,14 @@
   function btn(cls, label, fn, aria) { var b = el('button', cls, E(label)); b.type = 'button'; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; }
   function bump(d) {
     var i = $('entryLoad'); if (!i) return;
-    var w = Number(i.value) || 0, s = step(entryExercise, w);
-    i.value = rd(Math.max(0, w + d * s)); i.dispatchEvent(new Event('input', { bubbles: true }));
+    var w = Number(i.value) || 0, s = step(entryExercise, w), must = needsWeight(entryExercise), v = Math.max(0, w + d * s);
+    if (bar(entryExercise)) { s = 5; v = !w || (d < 0 && w >= BAR && w - s < BAR) ? BAR : Math.max(s, w + d * s); }
+    else if (must) v = Math.max(s, v);
+    setLoad(v);
+  }
+  function setLoad(v) {
+    var i = $('entryLoad'); if (!i) return;
+    i.value = rd(v); i.dispatchEvent(new Event('input', { bubbles: true }));
   }
   function build(p, box) {
     p.dataset.lq = '1'; p.classList.add('lq');
@@ -217,14 +243,22 @@
     var say = el('p', 'lq-coach'), spot = el('div', 'lq-spot');
     var warm = el('details', 'lq-warm', '<summary>Warm-up sets</summary>');
     var wu = p.querySelector('.wu687'); if (wu) warm.append(wu);
-    pair.classList.add('lq-weight'); pair.prepend(btn('alt lq-step', '\u2212', function () { bump(-1); }, 'Less weight')); pair.append(btn('alt lq-step', '+', function () { bump(1); }, 'More weight'));
+    pair.classList.add('lq-weight');
+    if (needsWeight(entryExercise)) { var li = $('entryLoad'); if (li.value === '0') li.value = ''; li.placeholder = 'Enter'; }
+    var rack = null;
+    if (bar(entryExercise)) {
+      rack = el('div', 'lq-rack', '<span>Add to each side</span>');
+      var pr = el('div', 'lq-plates'); rack.append(pr);
+      pr.append(btn('alt', 'Bar', function () { setLoad(BAR); }, 'Empty bar, 45 pounds'));
+      PLATES.forEach(function (x) { pr.append(btn('alt', x[1], function () { setLoad(Math.min(2000, Math.max(BAR, num('entryLoad') || 0) + 2 * x[0])); }, 'Add ' + x[0] + ' pounds to each side')); });
+    } pair.prepend(btn('alt lq-step', '\u2212', function () { bump(-1); }, 'Less weight')); pair.append(btn('alt lq-step', '+', function () { bump(1); }, 'More weight'));
     var ask = el('p', 'lq-ask', 'How many reps did you do?'), chips = el('div', 'lq-chips'), msg = el('p', 'lq-msg'); msg.setAttribute('role', 'status');
     var own = el('div', 'lq-own'); own.append(R, log);
     var lines = el('div', 'lq-lines'); box.querySelectorAll('.line').forEach(function (x) { var b = x.querySelector('button'); if (b) b.textContent = 'Undo'; lines.append(x); });
     var newest = lines.lastElementChild && lines.lastElementChild.querySelector('button'); if (newest) { newest.removeAttribute('onclick'); newest.onclick = null; newest.dataset.undo = entryExercise; }
     var feelBox = el('div', 'lq-feel'), allBtn = btn('alt wide lq-all', '', all), slot = el('div', 'lq-last');
     var b560 = p.querySelector('.box560'); if (b560) slot.append(b560);
-    head.after(say, spot, warm, pair, ask, chips, own, msg); msg.after(rest); rest.after(lines, feelBox, allBtn);
+    head.after(say, spot, warm, pair, ask, chips, own, msg); if (rack) ask.before(rack); msg.after(rest); rest.after(lines, feelBox, allBtn);
     if (row2) allBtn.after(row2);
     (next || box.lastElementChild).after(slot); slot.after(eff);
     $('entryEffort').addEventListener('input', function () { mine = true; spotted = false; paint(); });
@@ -260,7 +294,7 @@
     var btnAll = p.querySelector('.lq-all'), rem = n - c; var fin = over(name); btnAll.hidden = !(rem > 0) && !fin; btnAll.classList.toggle('alt', !fin);
     /* nothing to rest from before the first set */
     $('entryRest').hidden = !c && !(safe(function () { return restUntil; }, 0) > Date.now());
-    html(btnAll, fin ? 'Finish workout' : (c ? (rem === 1 ? 'Last set done' : 'Last ' + rem + ' sets done') : rem === 1 ? 'Set done' : 'All ' + rem + ' sets done') + (w == null ? '' : ': ' + wt(w) + ' \u00d7 ' + q));
+    html(btnAll, fin ? 'Finish workout' : (c ? (rem === 1 ? 'Last set done' : 'Last ' + rem + ' sets done') : rem === 1 ? 'Set done' : 'All ' + rem + ' sets done') + (w == null || (!w && needsWeight(name)) ? '' : ': ' + wt(w) + ' \u00d7 ' + q));
     /* the set just logged, also after the next exercise has opened */
     var f = p.querySelector('.lq-feel'), t = lastLog && lastLog.date === today() ? sets(lastLog.name) : [], s = t[t.length - 1], fh = '';
     if (s) {
@@ -311,12 +345,13 @@
     '#app .lq .wo-live{gap:9px}#app .lq p.lq-coach{margin:0;font-size:16px;line-height:1.4;color:#dfeae2}.lq-coach b{color:#a5ef91}#app .lq p.lq-coach.push{background:#22382a;border-left:4px solid #a5ef91;border-radius:12px;padding:8px 12px}.lq-coach:empty,.lq-msg:empty,.lq-feel:empty,.lq-lines:empty,.lq-last:empty,.lq-spot:empty{display:none}' +
     '#app .lq .lq-spot p{margin:0;font-size:15px;color:#ffd27a}#app .lq .lq-spot.must{border:2px solid #f5a83a;border-radius:14px;padding:4px 12px}#app .lq .lq-spot.ok{border-color:#a5ef91}#app .lq .lq-spot.ok .lq-alone,#app .lq .lq-spot.ok small{display:none}#app .lq .lq-spot small{display:block;font-size:14px;font-weight:400;color:#ffd27a}#app .lq .lq-spot label{display:flex;align-items:center;gap:12px;margin:0;min-height:44px;font-size:17px;font-weight:700;color:#fff}#app .lq .lq-spot input{width:28px;height:28px;min-height:0;margin:0;flex:none;accent-color:#a5ef91}#app .lq .lq-alone{margin:2px 0 4px;width:100%;min-height:40px;padding:4px 0;font-size:15px;text-align:center}#app .lq.lq-locked .lq-chips button[data-r],#app .lq.lq-locked .wo-log{opacity:.45}' +
     '#app .lq .lq-weight{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:stretch}#app .lq .lq-weight label{padding:5px 12px 0;text-align:center;margin:0}#app .lq .lq-weight input{text-align:center;margin:0;min-height:38px;padding:0}#app .lq .lq-step{margin:0;width:auto;font-size:28px;line-height:1;padding:0;min-height:60px}' +
+    '#app .lq .lq-rack>span{display:block;font-size:15px;color:#a6b9ad;margin:0 0 5px}#app .lq .lq-plates{display:grid;grid-template-columns:1fr 1.45fr repeat(4,1fr);gap:6px}#app .lq .lq-plates button{margin:0;padding:0;min-height:46px;width:auto;font-size:16px;white-space:nowrap}#app .lq .pl691{margin:0}#app .lq .pl691+.lq-rack>span{display:none}' +
     '#app .lq p.lq-ask{margin:2px 0 0;font-size:17px;font-weight:700}#app .lq .lq-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 1.3fr;gap:7px}#app .lq .lq-chips button{margin:0;padding:0;min-height:58px;width:auto;font-size:21px}#app .lq .lq-chips .lq-other{font-size:15px}' +
     '#app .lq .lq-own{display:none}#app .lq.lq-typing .lq-own{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}#app .lq .lq-own label{background:#142019;border:1px solid #304238;border-radius:14px;padding:6px 12px 0;margin:0;font-size:15px}#app .lq .lq-own input{font-size:24px;font-weight:700;border:0;background:transparent;margin:0;padding:0;min-height:42px}#app .lq .lq-own .wo-log{margin:0}' +
     '#app .lq p.lq-msg{margin:0;color:#ffd27a;font-size:16px}#app .lq .wo-live #entryRest{padding:9px;min-height:0;font-size:19px}' +
     '#app .lq .lq-warm{border:1px solid #3a5545;border-left:4px solid #f5a83a;border-radius:14px;padding:0 12px;margin:0}#app .lq .lq-warm>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:16px;margin:0}.lq-warm>summary small{white-space:nowrap;color:#a6b9ad}#app .lq .lq-warm .wu687{border:0;background:none;padding:0 0 10px;margin:0}' +
     '#app .lq-warm .wu687:has(.wu693-own)>b{display:none}#app .lq-warm .wu687:has(.wu693-own)>b+small{margin:0}#app .lq .lq-feel p{margin:2px 0 6px;font-size:16px}.lq-feel small,.lq-ask small{color:#a6b9ad;font-weight:400}#app .lq .lq-felt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#app .lq .lq-felt button{margin:0;padding:4px;min-height:46px;width:auto;font-size:15px}#app .lq .lq-all{margin:0}#app .lq [hidden]{display:none!important}';
   document.head.append(css);
-  window.liveQuick725 = { aim: aim, warm: warm, free: free, guess: guess, paint: paint, plain: plain };
+  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, guess: guess, paint: paint, plain: plain };
   sync();
 })();

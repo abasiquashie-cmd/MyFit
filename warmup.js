@@ -43,11 +43,13 @@
   }
   function plateText(W) {
     var p = plates(W); if (p === null) return '';
-    return p.length ? 'Each side: ' + p.join(' + ') + ' lb' : 'Empty bar';
+    if (!p.length) return 'Empty bar';
+    var big = p.filter(function (x) { return x === 45; }).length, rest = p.filter(function (x) { return x !== 45; });
+    return 'Each side: ' + (big ? big + (big > 1 ? ' plates' : ' plate') : '') + (big && rest.length ? ' + ' : '') + (rest.length ? rest.join(' + ') + ' lb' : ''); // 7.26.0 a plate is 45 lb
   }
   function drawPlates(p, name, load) {
     var box = p.querySelector('.pl691'), W = load ? +load.value : 0;
-    var want = name && LIFT.test(name) && !/dumbbell/i.test(name) && W >= BAR;
+    var want = name && isBar(name) && W >= BAR;
     if (!want) { if (box) box.remove(); return; }
     var t = plateText(W) || 'Round to the nearest 5 lb to load this with standard plates';
     if (!box) { box = document.createElement('div'); box.className = 'pl691'; }
@@ -63,7 +65,7 @@
   function key(name) { try { return today() + '|' + name; } catch (e) { return '|' + name; } }
   function wlist(name) { try { return (S.warmup693 && S.warmup693[key(name)]) || []; } catch (e) { return []; } }
   function wsave(name, list) { S.warmup693 = S.warmup693 || {}; if (list.length) S.warmup693[key(name)] = list; else delete S.warmup693[key(name)]; try { save(); } catch (e) { } }
-  function isBar(name) { return LIFT.test(name) && !/dumbbell/i.test(name); }
+  function isBar(name) { return (LIFT.test(name) && !/dumbbell|smith|machine/i.test(name)) || !!(window.liveQuick725 && liveQuick725.bar(name)); } // 7.26.0 every barbell move, by its equipment
   function lbl(w) { return (w === BAR ? 'Bar' : w + ' lb'); }
   function toggle(name, w, r) {
     var l = wlist(name).slice(), i = -1;
@@ -98,7 +100,7 @@
     if (started) {
       h = '<b>Warm-ups</b> <small>logged, not counted as work sets</small><div>' + done.map(function (x) { return '<span>' + lbl(x.load) + ' \u00d7 ' + x.reps + '</span>'; }).join('<i> \u00b7 </i>') + '</div>';
     } else {
-      var W = load ? +load.value : 0, sug = steps(W, !isBar(name));
+      var W = load ? +load.value : 0, sug = !W && isBar(name) ? [[BAR, 10]] : steps(W, !isBar(name)); // 7.26.0 the empty bar is always a warm-up
       // 7.25.0 the coach's effort for each warm-up (livequick.js); none when coaching yourself
       var aims = sug.map(function (x) { try { return liveQuick725.warm(x[0], W); } catch (e) { return null; } }).filter(Boolean);
       var eff = function (w) { var a = null; try { a = liveQuick725.warm(w, W); } catch (e) { } return a ? ' <small>effort ' + a.n + '</small>' : ''; };
