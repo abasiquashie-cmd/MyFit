@@ -57,7 +57,7 @@
     if (!u) return;
     var r = u.querySelector('.row590');
     if (!r) { r = document.createElement('div'); r.className = 'row590'; u.prepend(r); }
-    var h = '<b>MyFit ' + version() + '</b><span>' + (updateReady ? 'A new version is ready' : 'You are up to date') + '</span>' +
+    var h = '<b>Rep Your World ' + version() + '</b><span>' + (updateReady ? 'A new version is ready' : 'You are up to date') + '</span>' +
             (updateReady ? '<button type="button">Refresh now</button>' : '');
     if (r.__h !== h) { r.innerHTML = h; r.__h = h; var bt = r.querySelector('button'); if (bt) bt.onclick = function () { location.reload(); }; }
   }

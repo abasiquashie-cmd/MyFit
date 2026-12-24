@@ -198,7 +198,7 @@
           event.stopPropagation();
           if (!coachUi.today) toggle();
           if (typeof window.playCoachToday === 'function') window.playCoachToday(listen, status);
-          else status.textContent = 'Coach audio unavailable. Reopen MyFit to update.';
+          else status.textContent = 'Coach audio unavailable. Reopen Rep Your World to update.';
         };
         listen.addEventListener('click', playBriefing);
         if (hear) hear.onclick = playBriefing;

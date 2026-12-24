@@ -80,7 +80,7 @@
     s.innerHTML =
       '<div class="mu591-card">' +
       '<div class="mu591-top"><h2>Music for this workout</h2><button type="button" class="mu591-x" aria-label="Close">✕</button></div>' +
-      '<p class="mu591-sub">Opens your own music app. MyFit uses no data for this, and your workout keeps running.</p>' +
+      '<p class="mu591-sub">Opens your own music app. Rep Your World uses no data for this, and your workout keeps running.</p>' +
       '<section><h3>Your app</h3><div class="mu591-chips">' + chips + '</div></section>' +
       '<section><h3>' + esc(c) + ' suggests</h3>' + vibes +
       link(a.home, 'mu591-vibe', '🔎 Search my own') + '</section>' +
@@ -153,7 +153,7 @@
     var d = document.createElement('details');
     d.className = 'd538 mu591-set';
     d.innerHTML = '<summary><span><b>Music button · ' + (on ? 'On' : 'Off') + '</b><small>Open Spotify, Apple Music or YouTube Music from your workout</small></span></summary>' +
-      '<section class="pro1f"><div class="pr1"><small>Shows a Music card on the Workout tab and a Music button during workouts. It only opens your own music app; MyFit never plays music or uses data for it.</small>' +
+      '<section class="pro1f"><div class="pr1"><small>Shows a Music card on the Workout tab and a Music button during workouts. It only opens your own music app; Rep Your World never plays music or uses data for it.</small>' +
       '<button type="button" class="pr1b mu591-toggle">' + (on ? 'Turn Music button off' : 'Turn Music button on') + '</button></div></section>';
     d.querySelector('.mu591-toggle').onclick = function () {
       if (!setPref('on', !pref().on)) return;

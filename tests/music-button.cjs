@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const read=p=>fs.readFileSync(__dirname+'/../'+p,'utf8');
 const js=read('music.js'),html=read('index.html'),sw=read('sw.js');
-assert.ok(html.includes('music.js?v=5910')&&html.includes('music.css?v=5910'),'index.html loads music layer');
-assert.ok(sw.includes('"music.js?v=5910"')&&sw.includes('"music.css?v=5910"'),'sw.js caches music layer');
+assert.ok(/music\.js\?v=\d+/.test(html)&&/music\.css\?v=\d+/.test(html),'index.html loads music layer');
+assert.ok(/\"music\.js\?v=\d+\"/.test(sw)&&/\"music\.css\?v=\d+\"/.test(sw),'sw.js caches music layer');
 const hosts=[...js.matchAll(/https:\/\/([a-z.]+)\//g)].map(m=>m[1]);
 assert.deepEqual([...new Set(hosts)].sort(),['music.apple.com','music.youtube.com','open.spotify.com']);
 assert.ok(!/fetch\(|XMLHttpRequest|new Audio|\.play\(/.test(js),'music layer must not download or play anything');

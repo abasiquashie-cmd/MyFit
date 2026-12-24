@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(typeof setup596!=='function'||typeof hostLine514==='undefined')return;
-const W={"tour-01-welcome": "Hi there! Welcome to MyFit! I’m Maya, and I’m so glad you’re here. Whether you want to build strength, feel more energetic, improve your flexibility or simply develop healthier habits, you’ve come to the right place. Personal training, meals, groceries and progress, all under one roof. Come on in. Let’s get you settled!", "tour-02-way-of-training": "Everyone likes a different amount of guidance. A coach can plan your workouts and meals, you can plan everything yourself, or you can mix both. Pick what suits you now. You can change it any time in Profile."};
+const W={"tour-01-welcome": "Hi there! Welcome to Rep Your World! I’m Maya, and I’m so glad you’re here. Whether you want to build strength, feel more energetic, improve your flexibility or simply develop healthier habits, you’ve come to the right place. Personal training, meals, groceries and progress, all under one roof. Come on in. Let’s get you settled!", "tour-02-way-of-training": "Everyone likes a different amount of guidance. A coach can plan your workouts and meals, you can plan everything yourself, or you can mix both. Pick what suits you now. You can change it any time in Profile."};
 Object.assign(hostLine514,W);
 try{orientationInstructions[1]="";}catch(_){}
 function practicing(){try{return !!localStorage.getItem('myfit-practice-v1')}catch(_){return false}}
@@ -37,9 +37,9 @@ function enter(shell){
   const intro=scene=document.createElement('div');
   intro.className='arrival';
   intro.innerHTML=`
-    <div class="entry-art" role="img" aria-label="Maya waving at the MyFit front desk"></div>
+    <div class="entry-art" role="img" aria-label="Maya waving at the Rep Your World front desk"></div>
     <div class="entry-doors" aria-hidden="true"></div>
-    <div class="entry-bar"><strong>MyFit<span>.</span></strong><details>
+    <div class="entry-bar"><strong class="ryw731"><img src="brand-mark.webp" alt="" width="34" height="34"><span>Rep Your <b>World</b></span></strong><details>
       <summary>Options</summary>
       <button onclick="setupPause596()">Stop orientation</button>
       <button onclick="requestSkipOrientation()">Skip orientation</button>
@@ -47,7 +47,7 @@ function enter(shell){
     </details></div>
     <div class="entry-copy">
       <small>01 / 06 &nbsp; · &nbsp; MAYA &nbsp; / &nbsp; FRONT DESK</small>
-      <h1>Welcome to MyFit<span>.</span></h1>
+      <h1>Welcome to <span class="nw731">Rep Your World</span><span>.</span></h1>
       <p>I’m Maya. We’ll set your goals, explore your gym and meals, then meet your coach.</p>
       <button class="begin">Start setup &nbsp; →</button>
       <div class="entry-tools"><button></button><button>↻ &nbsp; Replay intro</button></div>

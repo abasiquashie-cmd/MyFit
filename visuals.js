@@ -45,7 +45,7 @@
 
     const dashboard = app.querySelector(':scope > .dash');
     const setup = app.querySelector(':scope > .ask543');
-    if (dashboard && setup) foldContent('setup', 'Set up MyFit', setup);
+    if (dashboard && setup) foldContent('setup', 'Set up Rep Your World', setup);
     const next = dashboard?.querySelector(':scope > .next522');
     const rings = dashboard?.querySelector(':scope > .dash-rings');
     if (next && rings && (rings.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)) {

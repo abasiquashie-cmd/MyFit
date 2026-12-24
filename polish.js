@@ -15,7 +15,7 @@
     if (note) note.classList.toggle('pl-mini', !isHome());
     document.body.classList.toggle('pl-setup-note', !!note);
     var fold = app.querySelector(':scope > details.visual-disclosure > summary');
-    if (fold && /^Set up MyFit$/.test(txt(fold))) fold.textContent = 'How do you want to use MyFit?';
+    if (fold && /^Set up Rep Your World$/.test(txt(fold))) fold.textContent = 'How do you want to use Rep Your World?';
   }
 
   /* 2. "About this tab" becomes a small ? button in the header. */
@@ -51,7 +51,7 @@
       if (b) b.textContent = 'Accountability notes';
       if (s) s.textContent = 'What your coach is tracking and why it nudged you';
     }
-    var h2 = [].slice.call(app.querySelectorAll('h2')).filter(function (h) { return /^MyFit Coach$/.test(txt(h)); })[0];
+    var h2 = [].slice.call(app.querySelectorAll('h2')).filter(function (h) { return /^Rep Your World Coach$/.test(txt(h)); })[0];
     if (!h2) return;
     h2.textContent = 'Daily check-in';
     var box = h2.nextElementSibling;

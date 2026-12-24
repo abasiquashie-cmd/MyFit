@@ -3,7 +3,8 @@ const { run } = require('./helpers.cjs');
 
 const both = async (page) => {
   await page.evaluate(() => { tab = 'Home'; render(); }); await page.waitForTimeout(1200);
-  const a = await page.evaluate(() => (document.querySelector('#rdNext') || {}).innerText.replace(/\s+/g, ' '));
+  // read it once the card is drawn: the app redraws by itself a couple of seconds after opening, and the card is blank for a moment then
+  const a = await page.waitForFunction(() => { const n = document.querySelector('#rdNext'); return n && n.innerText.trim() && n.innerText.replace(/\s+/g, ' '); }, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => '');
   await page.evaluate(() => { tab = 'Food'; render(); }); await page.waitForTimeout(800);
   const b = await page.evaluate(() => { const h = [...document.querySelectorAll('#app .rd h2')].find((x) => /Next meal/.test(x.textContent)); return h.parentElement.nextElementSibling.innerText.replace(/\s+/g, ' '); });
   const head = (s) => (s.match(/^(BREAKFAST|LUNCH|DINNER|SNACK) · [0-9:]+ [AP]M .+? (?=I ate this)/) || [''])[0].replace(/ \d[\d,]* kcal.*/, '').trim();

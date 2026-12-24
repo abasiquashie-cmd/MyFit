@@ -319,3 +319,15 @@ body.rd-on-progress #recordDate { display: none !important; }
 /* 7.28.0 Food tab shortcuts say what they do */
 #app .rd-addfood .rd-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:68px;padding:4px 6px}
 #app .rd-addfood .rd-tile small{font-size:13px;line-height:1.1;font-weight:600;color:#eef5ef;white-space:nowrap}
+
+/* 7.31.0 Rep Your World: the emblem and the name, in the app's title font */
+header h1.brand, .entry-bar strong.ryw731 { display: flex; align-items: center; gap: 9px; min-width: 0; }
+header h1.brand img, .entry-bar strong.ryw731 img { width: 36px; height: 36px; flex: none; }
+header h1.brand span, .entry-bar strong.ryw731 span { font: 700 23px/1 "MyFit Title", "Arial Narrow", system-ui, sans-serif; letter-spacing: .3px; text-transform: uppercase; white-space: nowrap; color: #FFF5D9; }
+header h1.brand b, .entry-bar strong.ryw731 b { font: inherit; color: #B9FF88; }
+.arrival .entry-copy h1 .nw731 { white-space: nowrap; }
+@media (max-width: 359px) {
+  header h1.brand, .entry-bar strong.ryw731 { gap: 7px; }
+  header h1.brand img, .entry-bar strong.ryw731 img { width: 28px; height: 28px; }
+  header h1.brand span, .entry-bar strong.ryw731 span { font-size: 18px; letter-spacing: .1px; }
+}

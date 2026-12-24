@@ -73,7 +73,7 @@ run('earlygym', async (t) => {
 
   // Guessed times, never picked: asked once.
   await put('04:30', 1); await page.waitForTimeout(300);
-  assert(/MyFit guessed these/.test(await page.locator('#learn5924').innerText()));
+  assert(/Rep Your World guessed these/.test(await page.locator('#learn5924').innerText()));
   await page.evaluate(() => document.querySelector('#learn5924 button.alt').click());
   assert.strictEqual(await page.locator('#learn5924').count(), 0, 'Keep these: not asked again');
   assert(/ 12:00 20:00$/.test(await starts()));

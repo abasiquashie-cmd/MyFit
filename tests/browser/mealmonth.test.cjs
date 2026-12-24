@@ -17,7 +17,7 @@ run('mealmonth', async (t) => {
   let st = await page.evaluate(() => ({ food: S.self543.food, lv: coachLevel630.level() }));
   assert.deepStrictEqual(st, { food: 1, lv: 'partial' }, 'taking over makes meals mine (Partial)');
   assert.strictEqual(await page.locator('#sheet517 .mp650-wk').count(), 4, 'four weeks');
-  assert(/MYFIT\u2019S ESTIMATE/.test(await page.locator('#sheet517 .mm660-tg').innerText()), 'shows MyFit estimate');
+  assert(/REP YOUR WORLD\u2019S ESTIMATE/.test(await page.locator('#sheet517 .mm660-tg').innerText()), 'shows MyFit estimate');
 
   // Own targets: 1,000 kcal floor stops saving; a normal target saves and carbs fill the rest
   await page.locator('#sheet517 .mm660-tg').click();
@@ -84,7 +84,7 @@ run('mealmonth', async (t) => {
   assert(/2,400 kcal/.test(await page.locator('#app .rd-kcal').innerText()), 'Food numbers use my target');
   // Back to MyFit's estimate
   await card.locator('button', { hasText: 'My targets' }).click();
-  await page.locator('#sheet517 button', { hasText: 'Use MyFit\u2019s estimate instead' }).click();
+  await page.locator('#sheet517 button', { hasText: 'Use Rep Your World\u2019s estimate instead' }).click();
   assert.deepStrictEqual(await page.evaluate(() => targets()), est, 'estimate restored');
   await t.open();
   assert.strictEqual(await page.evaluate(() => S.mealmonth660.days.length), 1, 'saved day kept after reload');
