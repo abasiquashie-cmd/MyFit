@@ -21,7 +21,7 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.31.0**.
+Current version: **7.31.1**.
 
 ## Tests
 
@@ -117,7 +117,7 @@ See `tests/README.md`. In short:
   - It then needs to store and share the new `health` section, keep the `health2` consent flag, and remove health details when consent is off.
 - **Name (7.31.0): the app is "Rep Your World", short name "RYW" under the phone icon.** The owner chose it over Duora and did the name check. Emblem without letters for icons (`icon-ryw-*.png`, `brand-mark.webp`), full name everywhere else, the app's own colours. Kept on purpose: the web address, the repo name, the `myfit-` storage and backup keys and the manifest `id` (changing any of these loses people's saved data), and "MyFit" in code comments and the `MyFit Title` font name. Still open:
   - Recordings that say "MyFit" (Maya's welcome, food, skip, why, dashboard, help and workout lines): their captions already have the new name. They go with the tour re-recording.
-  - Small "MyFit" print on clothes and benches in some exercise photos (`visuals.js`).
+  - Exercise photos (7.31.1): "MyFit" is off 31 photos and shoe logos are off 33, 55 files in all. A changed photo always gets a new file name (its content code), because phones keep the old one. The 55 old files stay in `img/` for people still on 7.31.0 or older; nothing points to them now, so a later release can delete them. New exercise photos must have no names or brand logos on them.
   - `ai/worker.js` has the new name, but the live chat Worker only changes when the owner redeploys it.
   - iPhones may keep the old icon and name until the app is removed and added again. Back up first: removing it can erase saved data.
   - A transparent and a vector logo, before any printing.
