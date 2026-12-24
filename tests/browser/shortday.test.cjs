@@ -1,4 +1,4 @@
-// 7.28.0 Short workouts fit the time chosen, longer ones don't change, and Food offers "By hand" before the barcode.
+// 7.28.0 Short workouts fit the time chosen (longer ones: longday.test), and Food offers "By hand" before the barcode.
 const assert = require('node:assert/strict'), { run } = require('./helpers.cjs');
 run('shortday', async (t) => {
   const { page } = t; const DAYS = ['push', 'pull', 'lower', 'posterior', 'upper', 'full'];
@@ -17,7 +17,7 @@ run('shortday', async (t) => {
   }
   // The short warm-up keeps its first moves; from 40 minutes it is the full one.
   assert.deepStrictEqual(await page.evaluate(() => [20, 39, 40, 60].map((L) => { S.profile.sessionMinutes516 = L; return c537x.names('wu_push').length; })), [3, 3, 5, 5]);
-  // From 40 minutes this layer leaves every session alone, and it never changes the saved length.
+  // Looking at a short day never changes the saved length or the longer plans.
   const same = await page.evaluate((D) => { let n = 0; S.profile.sessionMinutes516 = 60; const a = D.map((k) => exerciseList(k).join()); S.profile.sessionMinutes516 = 20; D.forEach((k) => exerciseList(k)); n = S.profile.sessionMinutes516; S.profile.sessionMinutes516 = 60; return [n, D.every((k, i) => exerciseList(k).join() === a[i])]; }, DAYS);
   assert.deepStrictEqual(same, [20, true]);
   // The "20-min option" is about 20 minutes, for today only.

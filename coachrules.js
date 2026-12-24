@@ -220,7 +220,7 @@
       var c = who(); if (!c) return;
       var rest = document.querySelector('#app .fwrest539');
       if (rest) {
-        var dl = isDeload(c), t = c.n + ': rest ' + c.r.rest[2] + '. Stop with ' + c.r.rir + ' reps left in the tank.' + (c.r.tempo ? ' ' + c.r.tempo : '') + (dl ? ' This is a deload week, so each lift has one set less.' : '');
+        var dl = isDeload(c), t = c.n + ': rest ' + c.r.rest[2] + (window.shortday728 && shortday728.small60() ? ', and 60 sec on small moves' : '') + '. Stop with ' + c.r.rir + ' reps left in the tank.' + (c.r.tempo ? ' ' + c.r.tempo : '') + (dl ? ' This is a deload week, so each lift has one set less.' : '');
         if (rest.textContent !== t) rest.textContent = t;
       }
       var tab0 = typeof tab !== 'undefined' ? tab : '';

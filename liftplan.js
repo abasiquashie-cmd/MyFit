@@ -137,5 +137,5 @@
     if (!t) { t = lastTop(main, d); src = 'your last ' + main.toLowerCase() + ' session'; }
     return t ? { load: round5(t * 0.85), from: t, src: src } : null;
   }
-  window.liftplan690 = { fix: fix, backoff: backoff, strongSquat: strongSquat, base: base };
+  window.liftplan690 = { need: function (k) { return NEED[k] || []; }, fix: fix, backoff: backoff, strongSquat: strongSquat, base: base };
 })();

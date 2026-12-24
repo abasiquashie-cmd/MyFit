@@ -13,9 +13,11 @@ run('coachplan', async (t) => {
   assert(/How Carlos will help you build muscle/.test(await page.evaluate(() => document.getElementById('cp740-card').innerText)));
   await page.locator('#cp740-card button').click(); await page.waitForTimeout(300);
   let p = await txt();
+  const weekSets = await page.evaluate(() => schedule().filter((k) => /^(push|pull|lower|upper|full|posterior)$/.test(k)).reduce((s, k) => s + exerciseList(k).filter((r) => !/sec|min/.test(r.split('|')[2])).reduce((n, r) => n + (+r.split('|')[1] || 0), 0), 0)); // 7.30.0 the plan's own count, planks aside: sessions now fit the time chosen
+  assert(weekSets >= 55 && weekSets <= 75, 'a full week of sets: ' + weekSets);
   for (const re of [/From Carlos Reyes, The Personal Trainer · Balanced all-round/, /You want to build muscle\. We’ve set 16 weeks/, /you’re new to lifting/,
     /about 1–2 lb of muscle a month is realistic/, /Slimming one area comes from losing fat overall/, /while you’re eating to build muscle, your body fat won’t drop much/,
-    /Monday: Quads & calves/, /That’s 4 strength days, 2 easy days and 1 rest day/, /about 70 working sets/, /2,950 calories and 159 g protein/,
+    /Monday: Quads & calves/, /That’s 4 strength days, 2 easy days and 1 rest day/, new RegExp('about ' + weekSets + ' working sets'), /2,950 calories and 159 g protein/,
     /small surplus/, /about 75 minutes of cardio/, /Week 4[\s\S]*Week 12/, /If it stalls: If your weight hasn’t gone up/]) assert(re.test(p), 'missing ' + re + '\n' + p);
   assert(!/Your safety/.test(p), 'no safety section without flags');
   // Each exercise, with sets, reps and why.
