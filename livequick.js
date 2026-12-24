@@ -105,6 +105,8 @@
     else if (rough) { a = Math.min(a, 8) - 1; why = 'Last time was tough, so cleaner reps today.'; }
     else if (room && prev.a.filter(function (s) { return felt(s) < 0; }).length * 2 > prev.a.length) { a += 1; why = 'Last time felt easy, so push a little more.'; push = true; }
     else if (room && level(name, prev)) { a += 1; if (!i) { why = PUSH.same[st]; push = true; } }
+    /* 7.29.0 a short session, and nothing says to hold back: make the sets count */
+    if (room && !push && safe(function () { return shortday728.hard(); }, false)) { a += 1; why = why || 'Short session, so make each set count.'; }
     if (easyWeek) { a = Math.min(a, 6); why = 'This is your lighter week.'; }
     if (p && felt(p) > 0) {
       a -= 1; push = false; why = 'That last set was hard.' + (p.load > 0 ? ' Drop ' + step(name, p.load) + ' lb if you need to.' : '');

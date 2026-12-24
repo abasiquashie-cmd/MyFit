@@ -3045,6 +3045,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     var p = row.split('|'), s = Math.max(1, +p[1] || 1), r = String(p[2] || ''), m = r.match(/(\d+)\s*min/);
     if (m) return s * +m[1];
     if (/sec/.test(r)) return s * 1.25;
+    try { var q = window.shortday728 && shortday728.quick(p[0], i); if (q) return s * q.min; } catch (e) { } // 7.29.0 shorter rests
     return s * (heavy(p[0], r, i) ? 3.5 : 2.25);
   }
   function est(l) { return l.reduce(function (a, r, i) { return a + rowMin(r, i); }, 0); }

@@ -178,7 +178,7 @@
       (d.rows.length ? '<p class="rd-sub">' + d.rows.length + ' exercise' + (d.rows.length === 1 ? '' : 's') + '</p>' : '') + '</div>' +
       (d.photo ? '<img src="' + E(d.photo) + '" alt="' + E(d.rows[0][0]) + '" loading="lazy">' : '') + '</div>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.start()">' + (d.lift || d.mx ? 'Start workout' : 'See this week') + '</button>' +
-      (d.lift && !busy ? '<button class="rd-secondary" onclick="busy522(true);dashboardStart()">20-min option</button>' : '') + '</div></section>';
+      (d.lift && !busy ? '<button class="rd-secondary" onclick="shortday728.start()">20-min option</button>' : '') + '</div>' + safe(function () { return shortday728.line(d.w); }, '') + '</section>';
     var mn = safe(function () { return mine ? null : c537._t.mixNote(); }, null);
     if (mn) h += '<section class="rd-card rd-mix"><p>' + E(mn.text) + '</p><div class="rd-mix-btns">' +
       (mn.canLift ? '<button class="rd-secondary" onclick="redesign596.allLift()">More strength, less cardio</button>' : '') +
@@ -240,7 +240,8 @@
   function allEx() {
     var slot = document.getElementById('rdAllEx'); if (!slot) return;
     if (slot.firstChild) { slot.textContent = ''; return; }
-    var sec = woOld('section.visual-exercise-photo');
+    /* by its exercises: the photo class arrives a moment later, and an early tap got the plain list without how-to */
+    var first = woOld('details.workout-example'), sec = first && first.closest('section');
     if (sec) {
       var c = sec.cloneNode(true);
       c.classList.remove('wo-closed', 'wo-folded');
@@ -275,7 +276,7 @@
       '<small class="rd-eyebrow">Today\u2019s workout</small><h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') + (d.line ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') +
       '<p class="rd-note" id="rdNote" hidden></p>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.homeStart()">' + (d.lift ? 'Start workout' : d.mx ? 'Start' : 'See this week') + '</button>' +
-      (d.lift && !busy ? '<button class="rd-secondary" onclick="busy522(true);dashboardStart()">20-min option</button>' : '') + '</div></div></section>' +
+      (d.lift && !busy ? '<button class="rd-secondary" onclick="shortday728.start()">20-min option</button>' : '') + '</div></div></section>' +
       '<section class="rd-card rd-rings">' +
       ring(fmt(Math.abs(left)), left >= 0 ? '' : 'over', left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), '#a5ef91', "tab='Food';render()") +
       ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Sets today', plan ? done / plan : 0, '#a5ef91', "tab='Workout';render()") +

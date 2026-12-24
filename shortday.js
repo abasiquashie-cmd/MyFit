@@ -47,6 +47,8 @@
       if (!m0(2)) break;
     }
     while (out.length < 3 && room >= 18 && m0(3)) { /* leave room for a third move */ }
+    /* quicker rests help the other lifts, so they get the time, unless the goal is strength */
+    if (hard() && goal() !== 'strong') while (m0(room < 18 ? 2 : 3)) { /* next */ }
     /* time left over: a move from the longer version of the same day, or one more set */
     long.forEach(function (r) {
       if (has(r) || !plain(r) || /back-off/i.test(r)) return;
@@ -68,5 +70,128 @@
       });
     } catch (e) { return rows; } finally { inside = false; }
   };
-  window.shortday728 = { fit: fit, part: part };
+
+  /* ---------- 7.29.0 harder short sessions, only when it's safe ----------
+     For people with a year or more of training: the lifts after the main one get shorter rests, so more sets fit, and the
+     coach asks for a little more effort (livequick.js, same limits as always). The main lift keeps its full rest. Never for
+     anyone who needs care (65+, health answers, pregnant, after a baby), with movement limits, after a poor check-in, in a
+     lighter week, with the Zen Coach, or who hasn't trained in the last two weeks. */
+  function safe(f, d) { try { var v = f(); return v === undefined ? d : v; } catch (e) { return d; } }
+  function day(n) { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() - n); return dateKey(d); }
+  function mins() { return safe(function () { return +fuller539.limit(); }, 0); }
+  function short() { var l = mins(); return l >= 10 && l < 40; }
+  function trainedLately() {
+    var from = day(14), now = today();
+    return Object.keys(S.work || {}).some(function (k) { var d = k.slice(0, 10); return d >= from && d < now && +(S.work[k] || {}).sets > 0; });
+  }
+  function hard() {
+    return short() && safe(function () {
+      var M = coachMethod730, lv = intensity550._t.lvl(), st = M.style(), rec = recoveryAdvice(S.recovery && S.recovery[today()]);
+      return (lv === 'exp' || lv === 'adv') && !M.gentle() && !M.careful() && !M.lighter(st) && st !== 6 && !(+S.profile.age < 18) &&
+        (rec === 'normal' || rec === 'baseline') && !effectiveGymRestrictions(trainingEquipment()).length && trainedLately();
+    }, false);
+  }
+  var BIG = /barbell|squat|deadlift|bench press|overhead press|pull-up|chin-up|hip thrust|leg press|lunge/i;
+  /* minutes a set takes with its rest, and the rest in seconds; null = as usual */
+  function quick(name, i) { return i > 0 && hard() ? (BIG.test(name) ? { min: 2.25, rest: 90 } : { min: 1.7, rest: 60 }) : null; }
+  if (typeof entrySave === 'function') {
+    var save0 = entrySave;
+    window.entrySave = entrySave = function () {
+      var name = entryExercise, was = restUntil, out = save0.apply(this, arguments);
+      safe(function () {
+        if (entryMode !== 'live' || restUntil === was || !(restUntil > Date.now())) return;
+        var i = livePlan().findIndex(function (r) { return r[0] === name; }), q = quick(name, i);
+        if (q) restUntil = Math.min(restUntil, Date.now() + q.rest * 1000);
+      });
+      return out;
+    };
+  }
+
+  /* ---------- 7.29.0 what a short session means for the goal ---------- */
+  var GOAL = {
+    muscle: 'It\u2019s enough to keep the muscle you have. Building more will be slower, because growth depends on how many hard sets you do each week.',
+    strong: 'Your main lift stays, so you keep your strength. Getting stronger will be slower with fewer heavy sets.',
+    fat: 'You\u2019ll burn less in the workout, so your food plan does more of the work. Keep lifting: it protects your muscle while you lose fat.',
+    recomp: 'Fat loss can stay on track if you follow your food plan. Adding muscle will be slower with fewer sets.',
+    endure: 'Your stamina will build more slowly. Keep your cardio days full length if you can.',
+    heart: 'It still counts for your health. Add walks to reach about 150 active minutes a week.',
+    age: 'It still counts for your health. Add walks to reach about 150 active minutes a week.',
+    flex: 'Your stretch is shorter too. A few minutes of stretching on other days helps.',
+    pain: 'Short and regular is fine for this goal. Take your time instead of rushing to fit more in.',
+    sport: 'Speed and power will build more slowly with less practice.'
+  };
+  function goal() { var t = S.train537 || {}; return GOAL[t.main] ? t.main : GOAL[(t.goals || [])[0]] ? t.goals[0] : 'heart'; }
+  function count(l) { return l.reduce(function (n, r) { return n + (plain(r) ? +cell(r)[1] : 0); }, 0); }
+  /* run f as if today were a normal day, or the session length were n */
+  function as(n, f) {
+    var p = S.profile, was = p.sessionMinutes516, b = S.busy522; S.busy522 = {}; if (n) p.sessionMinutes516 = n;
+    try { return f(); } finally { if (was === undefined) delete p.sessionMinutes516; else p.sessionMinutes516 = was; if (b === undefined) delete S.busy522; else S.busy522 = b; }
+  }
+  function days() { return safe(function () { return schedule().filter(function (k) { return LIFT.test(k); }); }, []); }
+  function week() { return days().reduce(function (n, k) { return n + count(exerciseList(k)); }, 0); }
+  var NTH = { 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh' };
+  function shorts() { var n = 0; for (var i = 1; i < 7; i++) if ((S.busy522 || {})[day(i)]) n++; return n; } // the six days before today
+  function effort(one) {
+    return hard() ? 'To make up some of it, rests are shorter after your main lift (60 to 90 seconds), so more sets fit, and your coach asks for a little more effort.'
+      : 'Keep your usual effort and rests' + (one ? ' today' : '') + '. Rushing won\u2019t make up for it.';
+  }
+  function show(title, lines, a, b) {
+    sheet517('<div class="sh543 sd729"><h2>' + title + '</h2>' + lines.filter(Boolean).map(function (x) { return '<p>' + x + '</p>'; }).join('') +
+      '<button class="b543" onclick="' + a[1] + '">' + a[0] + '</button><button class="b543 alt" onclick="' + b[1] + '">' + b[0] + '</button></div>');
+  }
+  function go() { safe(function () { closeSheet517(); }); if (!busy522.on()) busy522(true); dashboardStart(); }
+  function full() { safe(function () { closeSheet517(); }); if (busy522.on()) busy522(false); dashboardStart(); }
+  /* today only: from the 20-min option (ask = true), or the line on the Workout tab */
+  function today1(ask) {
+    var k = workout(), on = busy522.on(), was = as(0, function () { return { n: count(exerciseList(k)), m: fuller539.minutes(k) }; });
+    var nth = shorts() + 1, lines, b = S.busy522, now; S.busy522 = {}; S.busy522[today()] = true;
+    try {
+      now = { n: count(exerciseList(k)), m: fuller539.minutes(k) };
+      lines = ['About <b>' + now.n + ' sets</b> in ' + now.m + ' minutes, instead of ' + was.n + ' in ' + was.m + '.', GOAL[goal()],
+        nth >= 3 ? 'This is your ' + NTH[nth] + ' short workout in a week, so a full one next time would help.' : 'One short workout won\u2019t set you back.', effort(true)];
+    } finally { if (b === undefined) delete S.busy522; else S.busy522 = b; }
+    show('A 20-minute workout', lines, [ask || !on ? 'Do the 20-minute workout' : 'Keep it short', ask ? 'shortday728.go()' : 'closeSheet517()'], ['Do the full ' + was.m + ' minutes', 'shortday728.full()']);
+  }
+  /* every session: after saving a length under 40 minutes */
+  function every() {
+    var l = +S.profile.sessionMinutes516, now, lines, was = as(45, week);
+    lines = as(0, function () {
+      now = week();
+      return [now < was ? 'About <b>' + now + ' sets a week</b>, instead of ' + was + ' with 45 minutes.' : '', GOAL[goal()], days().length < 5 ? 'If time is tight, one more short day a week helps make up for it.' : '', effort(false)];
+    });
+    show(l + '-minute workouts', lines, ['Keep ' + l + ' minutes', 'closeSheet517()'], ['Use 45 minutes', 'closeSheet517();setSessionMinutes516(45)']);
+  }
+  function mine(k) { return !LIFT.test(k); } // days people planned themselves aren't cut, so there's nothing to warn about
+  function start() {
+    var k = workout(), usual = +S.profile.sessionMinutes516 || 0, seen = S.short729 && S.short729.seen;
+    if (mine(k) || (usual && usual <= 20) || (seen && shorts() !== 2)) return go();
+    S.short729 = { seen: 1 }; save();
+    try { today1(true); } catch (e) { go(); }
+  }
+  function line(k) {
+    if (!short() || mine(k)) return '';
+    return '<button type="button" class="sd729-line" onclick="shortday728.why()">' + (hard() ? 'Short workout, quicker rests.' : 'Short workout.') + ' What it means for your goal \u203a</button>';
+  }
+  function why() { if (busy522.on()) today1(false); else every(); }
+  if (typeof setSessionMinutes516 === 'function') {
+    var set0 = setSessionMinutes516;
+    window.setSessionMinutes516 = setSessionMinutes516 = function (v) {
+      var out = set0.apply(this, arguments), n = Math.round(+v);
+      if (n >= 10 && n < 40 && +S.profile.sessionMinutes516 === n && days().length) safe(every);
+      return out;
+    };
+  }
+  /* setup: a line under "Session duration" while it's under 40 */
+  function note(label) {
+    var i = label.querySelector('input'); if (!i || label.querySelector('.sd729-note')) return;
+    var s = document.createElement('small'); s.className = 'sd729-note'; s.setAttribute('role', 'status'); label.append(s);
+    var f = function () { var n = +i.value; s.textContent = n >= 10 && n < 40 ? 'Under 40 minutes, your coach plans fewer sets, so muscle and strength build more slowly. You can change this any time.' : ''; };
+    i.addEventListener('input', f); f();
+  }
+  var css = document.createElement('style');
+  css.textContent = '.sd729 p{font-size:17px;line-height:1.45;margin:0 0 12px}.sd729 .b543{width:100%;margin-top:8px}' +
+    '#app .sd729-line{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 0 0;background:none;border:0;text-align:left;color:#a5ef91;font:600 15px/1.35 system-ui}' +
+    '.sd729-note{display:block;margin-top:6px;color:#ffd58a;font-size:15px;line-height:1.35}.sd729-note:empty{display:none}';
+  document.head.appendChild(css);
+  window.shortday728 = { fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
 })();
