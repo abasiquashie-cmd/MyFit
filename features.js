@@ -3248,7 +3248,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return m + ':' + (x < 10 ? '0' : '') + x; }
   function beep(f, ms, n) {
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
       for (var i = 0; i < (n || 1); i++) {
         var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * (ms / 1000 + .12);
         o.frequency.value = f; o.connect(g); g.connect(ac.destination);
@@ -3333,7 +3333,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
       draw();
     },
     reset: function () { stop(); st = null; draw(); },
-    _t: { target: target, beep: beep, wake: wake }
+    /* prime: phones only allow sound after a tap, so a tap in the workout gets it ready (7.31.2) */
+    _t: { target: target, beep: beep, wake: wake, running: function () { return !!(st && st.run && !st.done); }, prime: function () { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) { } } }
   };
   var app = document.getElementById('app'), busy = false, obs = null;
   function decorate() { if (busy) return; busy = true; try { if (document.getElementById('entryPanel')) draw(); else if (st && !st.done) { /* left the workout */ } } catch (e) { if (window.console) console.warn('timer551', e); } finally { if (obs) obs.takeRecords(); busy = false; } }

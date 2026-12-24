@@ -21,19 +21,18 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.31.1**.
+Current version: **7.31.2**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (105 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (106 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
 - `mealstyle.test.cjs` can fail on back-to-back proteins in a Balanced week (once in 42 runs of 7.19.0). Cause unknown.
 - `foodlearn.test.cjs` failed 2 of 37 runs on 7.20.0 (a turned-down dish still planned), 0 of 34 on 7.19.0. Too few to say it is new. Likely cause, not confirmed: `choose()` in `foodhabits.js` keeps the dish when no replacement is close enough in calories and cost.
-- `quickswap` ("moves the day off target") and `coachfood` ("replan recorded") each failed about 1 run in 5 on 7.23.0 too.
-- Also unsteady, about equally in 7.19.0 and 7.20.0: `weekfit` ("meals in Canadian or Italian", about 1 run in 2) and `lookup` ("warning when calories and macros disagree", about 1 in 3). `meals` too ("kitchen measure shown" or "solid bar", about 1 in 5 on 7.20.0, 7.22.0 and 7.23.0). Measured with four tests running at once. Causes not found yet.
+- `weekfit`, `lookup`, `meals`, `quickswap` and `coachfood` were explained and fixed in 7.29.1. `weekfit` failed once more in 7.31.2: the planner may use another cuisine rather than the same dish three times in a week (`times(cur) >= 3` in `weekfit.js`), so 1 or 2 meals can be off on a tight budget with two cuisines. The test now allows that.
 - `node tests/browser/<name>.test.cjs`: one browser test.
 - To wipe saved data between profiles in a test, use `await t.reset()`, not `localStorage.clear()`.
 - When the machine is busy (for example while the full suite runs), browser tests can time out. Rerun a failure on its own before treating it as a real bug.
@@ -75,6 +74,8 @@ See `tests/README.md`. In short:
 - `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
 - Guided stretches (7.26.0, in `features.js`, `stTick` and friends): each move runs ready, go, and for two-sided moves switch, go. Ready is 10 s, 15 s when the person has to get down, get up or go to a wall (the `F`, `W`, `O` flags in `SM`); switching sides is 5 s, 8 s on the floor. `routineMin` and the workout length still count the moves only, not the breaks. Timed moves in the live workout get 10 s to get ready (was 5).
 - Short workouts (7.28.0, `shortday.js`, loads last): under 40 minutes, and with the "20-min option", the warm-up and stretch are their first three moves and the lifting is cut to what's left. `fuller539.limit()` is the time the person has. From 40 minutes nothing changes.
+- Rest timer (7.31.2): the last 3 seconds of a rest beep, then a "go" beep, the same sounds as the stretches (`livequick.js`, `restTick`). It stays quiet after a skip, during a timed hold or stretch, when all sets are done, and when the phone wakes after the rest ended. Phones only allow sound after a tap, so every tap in a live workout gets the sound ready (`timer551._t.prime`). The coach's "last reps" voice cue waits about a second so it doesn't talk over the beep. Browsers can't beep while the phone is locked.
+- Coach tab (7.31.2): the name and photo come from `character58()` and `avatarArt()`, not from the old coach card, which is built a moment later.
 - Speed (7.31.1): never use a caught error for something normal, like answers that aren't saved yet, in code that planning calls (`targets()` and below). A throw records the whole stack, and planning makes thousands: **Plan my 2 weeks** froze for about 16 seconds for anyone with no health-check answers (`care.js`). Look before reading instead. It showed up as `groclist` failing only on a busy computer.
 - First screen (7.31.0): the last file in `index.html` (`allergy.js`) ends with one more draw, so Today opens with the real plan. A new last layer must keep that at its end; `opening.test.cjs` checks it.
 - New goal, clean start (7.27.0 `fitfix.js`, 7.30.1 `foodtrend.js`): anything that changes calories must be tied to the goal it was made for (`S.foodtrend712.dir`), or be cleared in `cleanGoal`. Only weigh-ins since the goal changed count for the trend.

@@ -364,14 +364,15 @@
   function oldC(sel) { return document.querySelector('#app > :not(.rd) ' + sel) || document.querySelector('#app > ' + sel); }
   function coachTab(app) {
     var d = woData();
-    var name = (safe(function () { return (oldC('.hrow538 h2') || {}).textContent; }, '') || 'Your coach').trim();
+    // 7.31.2 The old coach card is built a moment later, so the name and photo come from the app itself: no "Talk to Your" first
+    var name = String(safe(function () { return character58()[0]; }, '') || safe(function () { return oldC('.hrow538 h2').textContent; }, '') || 'Your coach').trim();
     var first = name.split(' ')[0];
-    var photo = safe(function () { return oldC('.hrow538 img').getAttribute('src'); }, '');
+    var photo = safe(function () { return oldC('.hrow538 img').getAttribute('src'); }, '') || (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || '';
     var style = STYLES[safe(function () { return activeCoach(); }, 4)] || 'Your coach';
     var h = head('Coach') +
       '<section class="rd-card rd-coach-hero"><div class="rd-coach-top"><img id="rdCPhoto" alt=""' + (photo ? ' src="' + E(photo) + '"' : ' hidden') + '>' +
       '<div><small class="rd-eyebrow">' + E(style) + '</small><h3 id="rdCName">' + E(name) + '</h3></div></div>' +
-      '<div class="rd-actions"><button class="rd-primary" id="rdCTalk" onclick="redesign596.proxy(\'.lu-talk\')">Talk to ' + E(first) + '</button>' +
+      '<div class="rd-actions"><button class="rd-primary" id="rdCTalk" onclick="redesign596.proxy(\'.lu-talk\')">Talk to ' + E(name === 'Your coach' ? 'your coach' : first) + '</button>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'manage\')">Manage coach</button></div>' +
       '<div class="rd-cpanel" id="rdCP-manage" hidden></div></section>' +
       '<section class="rd-card rd-brief"><div class="rd-brief-top"><div><small class="rd-eyebrow">Daily briefing</small><h3 id="rdBriefWhat"></h3>' +

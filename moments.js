@@ -193,7 +193,7 @@
         session.restTen = restUntil;
         const end=restUntil; play('rest-10', {gap:8,valid:()=>entryMode==='live' && restUntil===end && end-Date.now()>8400});
       }
-      if (left <= 0 && left > -4000 && session.restCued !== restUntil) {
+      if (left <= -900 && left > -4000 && session.restCued !== restUntil) { // after the rest timer's own beep (7.31.2)
         session.restCued = restUntil;
         var row = livePlan().find(function (r) { return r[0] === entryExercise; });
         if (!row) return;
