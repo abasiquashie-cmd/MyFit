@@ -99,7 +99,8 @@
     var key = d + '|' + slot;
     if (safe(function () { return S.manualPlan && S.manualPlan[key] != null; }, false)) return true;
     if (safe(function () { return (S.meals[d] || []).some(function (m) { return m.planSlot === key; }); }, false)) return true;
-    if (safe(function () { return __treat559.isTreatSlot(d, slot); }, false)) return true;
+    /* 7.29.1 only an actual treat is left alone there; an ordinary dish is checked for repeats like any other */
+    if (safe(function () { return __treat559.isTreatSlot(d, slot) && !(x && x.r && !__treat559.HEAVY.has(x.r[1])); }, false)) return true;
     var ws = safe(function () { return plannerPeriod(d, 'Week')[0]; }, null), w = ws && S.weekPlans && S.weekPlans[ws];
     return !!(w && w.theme && w.theme !== 'Mixed cuisines' && w.slots && w.slots[key] != null);
   }
@@ -195,13 +196,13 @@
           var wd = dow(d) >= 2 && dow(d) <= 5, y = x;
           /* 7.20.0 Meal prep: a batch is one dish, so the coach's swap for its first day goes for the whole batch */
           var lead = safe(function () { return mealstyle620.follower(d, slot) && final[mealstyle620.lead(d) + '|' + slot]; }, null);
-          if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast']) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat', base: x.i }; }
-          else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, true)) y = { r: dn.r, i: dn.i, habit: 'leftovers', base: x.i }; }
-          else if (lead && lead.r && (lead.habit ? lead.base : lead.i) === x.i) { if (lead.habit) y = { r: lead.r, i: lead.i, habit: lead.habit, base: x.i }; }
+          if (drill && slot === 'Breakfast' && wd && final[ws + '|Breakfast'] && safe(function () { return recipeAllowed(final[ws + '|Breakfast'].r); }, false)) { var b = final[ws + '|Breakfast']; y = { r: b.r, i: b.i, habit: 'repeat', base: x.i }; }
+          else if (drill && slot === 'Lunch' && wd && final[add(d, -1) + '|Dinner']) { var dn = final[add(d, -1) + '|Dinner']; if (safe(function () { return recipeAllowed(dn.r); }, false)) y = { r: dn.r, i: dn.i, habit: 'leftovers', base: x.i }; }
+          else if (lead && lead.r && safe(function () { return recipeAllowed(lead.r); }, false) && (lead.habit ? lead.base : lead.i) === x.i) { if (lead.habit) y = { r: lead.r, i: lead.i, habit: lead.habit, base: x.i }; }
           else if (!ok(s, x.r, d, slot) || (d >= T0() && (again(x.r[1], d, slot) || often(x.r[1], d, slot)))) {
             /* a swap, once chosen, stays put while the meal underneath is the same, so meals don't move about between screens */
             var mk = s + '|' + k, m = mem()[mk], c = null;
-            if (m && m.b === x.i && recipes[m.i] && ok(s, recipes[m.i], d, slot) && !sameDay(final, d, recipes[m.i][1]) && !again(recipes[m.i][1], d, slot, true) && !often(recipes[m.i][1], d, slot)) c = { r: recipes[m.i], i: m.i };
+            if (m && m.b === x.i && recipes[m.i] && safe(function () { return recipeAllowed(recipes[m.i]); }, false) && ok(s, recipes[m.i], d, slot) && !sameDay(final, d, recipes[m.i][1]) && !again(recipes[m.i][1], d, slot, true) && !often(recipes[m.i][1], d, slot)) c = { r: recipes[m.i], i: m.i };
             if (!c) { c = choose(s, d, slot, x, final, p0); if (c === x && again(x.r[1], d, slot)) c = choose(s, d, slot, x, final, p0, true); /* a slightly looser match beats a repeat */ if (c !== x && d >= T0()) mem()[mk] = { b: x.i, i: c.i }; }
             if (c !== x) y = { r: c.r, i: c.i, habit: ok(s, x.r, d, slot) ? 'variety' : 'coach', base: x.i };
           }

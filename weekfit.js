@@ -96,9 +96,11 @@
       MT.forEach(function (s) {
         var x = base(d, s); if (!x) return;
         plan[d][s] = x.i;
-        if (!own(d, s) && !treatSlot(d, s)) free.push([d, s]);
+        if (!own(d, s) && (!treatSlot(d, s) || (chosenCuisines().length && !heavy(x.r)))) free.push([d, s]); // 7.29.1 an ordinary dish in a treat slot follows the chosen cuisines too
       });
     });
+    var FREE = {}; free.forEach(function (f) { FREE[f[0] + '|' + f[1]] = 1; });
+    function treatKept(d, s) { return treatSlot(d, s) && !FREE[d + '|' + s]; }
     /* What's planned on any day: this week from the plan being fitted, other days as the app shows them. */
     var outside = {};
     function at(d, s) {
@@ -172,7 +174,7 @@
     // 0b. a dish again within 7 days: the later one is traded (the planner's variety rule)
     days.forEach(function (d) {
       MT.forEach(function (s) {
-        var cur = plan[d][s]; if (cur == null || own(d, s) || treatSlot(d, s)) return;
+        var cur = plan[d][s]; if (cur == null || own(d, s) || treatKept(d, s)) return;
         var again = false;
         for (var k = 1; k <= 6 && !again; k++) { var dd = addD(d, -k); for (var j = 0; j < MT.length; j++) { var o = at(dd, MT[j]); if (o != null && recipes[o] && recipes[o][1] === recipes[cur][1]) { again = true; break; } } }
         if (!again) return;
@@ -188,7 +190,7 @@
         var cur = plan[d][s]; if (cur == null) return;
         var nm = recipes[cur][1];
         if (!seen[nm]) { seen[nm] = 1; return; }
-        if (own(d, s) || treatSlot(d, s)) return;
+        if (own(d, s) || treatKept(d, s)) return;
         // Same dish twice in a day is worse than one repeat later in the week: widen step by step.
         var b = best(cands(d, s, { keepStyle: true, costCap: true, loose: true }), s) ||
           best(cands(d, s, { keepStyle: true, loose: true }), s) ||
@@ -202,7 +204,7 @@
       ['Breakfast', 'Lunch', 'Dinner', 'Snack'].forEach(function (s) {
         var cur = plan[d][s]; if (cur == null || !egg(recipes[cur])) return;
         if (!seen) { seen = true; return; }
-        if (own(d, s) || treatSlot(d, s)) return;
+        if (own(d, s) || treatKept(d, s)) return;
         var b = best(cands(d, s, { noEgg: true, keepStyle: true, costCap: true }), s) || best(cands(d, s, { noEgg: true, keepStyle: true, costCap: true, loose: true }), s) ||
           best(cands(d, s, { noEgg: true, keepStyle: true, loose: true, wide: true }), s);
         if (b) { plan[d][s] = b.x.i; changed++; }

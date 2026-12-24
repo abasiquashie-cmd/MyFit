@@ -49,8 +49,8 @@ run('quickswap', async (t) => {
   // A choice that throws the day off asks first; Back returns to the panel, nothing changes until "Swap anyway"
   await openSwap();
   const big = await page.evaluate(() => {
-    const i = +document.querySelector('.sw715-row').getAttribute('onclick').match(/\((\d+)/)[1], f = recipeItems, dn = planned(today(), 'Dinner').r;
-    window.__items = f; recipeItems = window.recipeItems = function (r) { const o = f.apply(this, arguments); return r === dn ? o.map((y) => ({ ...y, g: y.g * 2 })) : o; };
+    const i = +document.querySelector('.sw715-row').getAttribute('onclick').match(/\((\d+)/)[1], f = recipeItems, dn = planned(today(), 'Dinner').r, ln = planned(today(), 'Lunch').r; // a big dinner and a small lunch: any other lunch adds to a day already over
+    window.__items = f; recipeItems = window.recipeItems = function (r) { const o = f.apply(this, arguments); return r === dn ? o.map((y) => ({ ...y, g: y.g * 2 })) : r === ln ? o.map((y) => ({ ...y, g: y.g * 0.6 })) : o; };
     closeSheet517(); swap630.open('Lunch');
     const t0 = targets()[0], kc = (r, m) => totals(recipeItems(r, m, true))[0], day = mealTypes.reduce((n, m) => n + kc(planned(today(), m).r, m), 0), cur = kc(planned(today(), 'Lunch').r, 'Lunch');
     for (let p = 0; p < 40; p++) { // page through until one is bigger than the planned lunch
