@@ -240,7 +240,8 @@
   function allEx() {
     var slot = document.getElementById('rdAllEx'); if (!slot) return;
     if (slot.firstChild) { slot.textContent = ''; return; }
-    var sec = woOld('section.visual-exercise-photo');
+    /* by its exercises: the photo class arrives a moment later, and an early tap got the plain list without how-to */
+    var first = woOld('details.workout-example'), sec = first && first.closest('section');
     if (sec) {
       var c = sec.cloneNode(true);
       c.classList.remove('wo-closed', 'wo-folded');
