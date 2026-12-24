@@ -684,7 +684,9 @@ var FOC={all:"All",quick:"Quick",cool:"Cool-down",flow:"Flows",hips:"Hips",back:
 function lim(){try{return effectiveGymRestrictions(trainingEquipment())}catch(e){return[]}}
 function okCardio(a){var l=lim(),i=a[4];if(l.indexOf("impact")>=0||l.indexOf("knee")>=0||l.indexOf("ankle")>=0||l.indexOf("hip")>=0||l.indexOf("back")>=0)if(i>=2)return false;if(l.indexOf("hold")>=0&&i>0)return false;if(l.indexOf("steps")>=0&&/stairs|stepups|stairm/.test(a[0]))return false;if(l.indexOf("shoulder")>=0&&/shadow|bag|mart|climb|kayak|swim|sup|xcski/.test(a[0]))return false;return true}
 function moveOk(m){var l=lim(),f=m[3]||"";if(l.indexOf("floor")>=0&&f.indexOf("F")>=0)return false;if((l.indexOf("overhead")>=0||l.indexOf("shoulder")>=0)&&f.indexOf("O")>=0)return false;if(l.indexOf("knee")>=0&&f.indexOf("K")>=0)return false;if(l.indexOf("back")>=0&&f.indexOf("B")>=0)return false;if((l.indexOf("wrist")>=0)&&f.indexOf("R")>=0)return false;return true}
-function movesOf(r){var o=[];r[4].forEach(function(id){var m=SM[id];if(m&&moveOk(m))o.push(id)});return o}
+function movesOf(r){var o=[];r[4].forEach(function(id){var m=SM[id];if(m&&moveOk(m))o.push(id)});return /^(wu|cs)_/.test(r[0])&&shortDay()?o.slice(0,3):o}
+/* 7.28.0 a session under 40 minutes gets the first three moves of its warm-up and stretch */
+function shortDay(){try{var l=fuller539.limit();return l>=10&&l<40}catch(e){return false}}
 /* 7.27.0 the length people plan around: the moves plus the time to get into position and change sides */
 function routineMin(r){var s=0,mv=movesOf(r);mv.forEach(function(id,i){s+=SM[id][1]+gapAt(mv,i)+(SM[id][3].indexOf("X")>=0?sideGap(SM[id][3]):0)});return Math.max(1,Math.round(s/60))}
 function sideGap(f){return f.indexOf("F")>=0?8:5}
@@ -1064,12 +1066,18 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
       return a ? (a[1] || name) : null;
     } catch (e) { return name; }
   }
-  var depth = 0, lastExtra = 0;
+  var depth = 0, lastExtra = 0, realLim = 0;
+  /* 7.28.0 the time the person has: their session length, or 20 minutes with the "20-min option" on */
+  function limit() {
+    var l = depth > 0 ? realLim : +(S.profile && S.profile.sessionMinutes516) || 0;
+    try { if (busy522.on()) l = l >= 10 ? Math.min(20, l) : 20; } catch (e) { }
+    return l;
+  }
   var prev = exerciseList;
   exerciseList = function (e) {
     if (depth > 0) return prev(e);
     depth++;
-    var P0 = S && S.profile, saved = P0 && P0.sessionMinutes516, lim = +saved, reserve = 0, res;
+    var P0 = S && S.profile, saved = P0 && P0.sessionMinutes516, lim = +saved, reserve = 0, res; realLim = lim || 0;
     try {
       var P = applyEx();
       var limited = P0 && lim >= 10 && lim <= 180 && e !== 'rest' && e !== 'mobility';
@@ -1196,7 +1204,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     if (!b) { b = document.createElement('button'); b.className = 'alt fwbtn539'; b.setAttribute('onclick', 'fuller539.toggle()'); box.appendChild(b); }
     if (b.textContent !== txt) b.textContent = txt;
   }
-  window.fuller539 = { toggle: function () { S.fuller539 = S.fuller539 || {}; S.fuller539.off = !S.fuller539.off; try { save(); } catch (e) {} render(); }, plan: plan, minutes: minutes, extras: extras };
+  window.fuller539 = { toggle: function () { S.fuller539 = S.fuller539 || {}; S.fuller539.off = !S.fuller539.off; try { save(); } catch (e) {} render(); }, plan: plan, minutes: minutes, limit: limit, extras: extras };
 
   var t = null;
   new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { try { inject(); } catch (e) { if (window.console) console.warn('fuller539', e); } }, 80); }).observe(app, { childList: true });

@@ -155,7 +155,7 @@
   };
   function ways() {
     var box = $('flWays'); if (!box) return;
-    box.innerHTML = '<div class="fl-4">' + [['photo', 'Photo'], ['barcode', 'Barcode'], ['drink', 'Drink'], ['hand', 'By hand']].map(function (w) {
+    box.innerHTML = '<div class="fl-4">' + [['photo', 'Photo'], ['hand', 'By hand'], ['drink', 'Drink'], ['barcode', 'Barcode']].map(function (w) {
       return '<button class="fl-way' + (st.way === w[0] ? ' on' : '') + '"' + (WAYS[w[0]] ? ' aria-expanded="' + (st.way === w[0]) + '"' : '') + ' onclick="foodlog716.way(\'' + w[0] + '\')">' + IC[w[0]] + '<span>' + w[1] + '</span></button>';
     }).join('') + '</div>' + (WAYS[st.way] ? '<div class="fl-opts">' + WAYS[st.way].map(function (o) { return '<button onclick="' + o[1] + '">' + o[0] + '</button>'; }).join('') + '</div>' : '');
   }
@@ -362,6 +362,7 @@
   window.foodlog716 = {
     open: open, close: close, go: go, next: next, undo: undo, toggle: toggle, qty: qty, estimate: estimate, digits: byDigits, planned: eatPlanned, meal: pickMeal, day: pickDay, eaten: eaten,
     when: function () { st.when = !st.when; paint(); }, show: function (x) { st.list = x; st.more = false; list(); }, more: function () { st.more = true; list(); },
+    hand: function () { $('date').value = today(); open(); st.way = 'hand'; ways(); }, // 7.28.0 the Food tab's pencil
     way: function (w) { if (w === 'drink') return openDrink5326(); st.way = st.way === w ? '' : w; ways(); },
     photo: function (m) { foodOpen('Log', m); $(m === 'camera' ? 'mealCameraInput' : 'mealGalleryInput').click(); },
     scan: function (cam) { foodOpen('Log', 'barcode'); if (cam) startBarcode(); else $('lookup').focus(); },

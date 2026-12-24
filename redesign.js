@@ -12,6 +12,7 @@
   var nice = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); };
   var ICON = {
     camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    hand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM13 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', // 7.28.0
     barcode: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 8v8M11 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.2 1.8 1 2.8 2 3.2C11 9 11 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
@@ -92,8 +93,8 @@
         return '<div><b>' + (m[0] == null ? '–' : fmt(m[0]) + ' g') + '</b><small>' + m[1] + '</small></div>';
       }).join('') + '</div></section>' +
       '<div class="rd-addfood"><button class="rd-primary" onclick="foodlog716.open()">+ Add food</button>' +
-      '<button class="rd-tile" aria-label="Snap meal" onclick="foodStart(\'camera\')">' + ICON.camera + '</button>' +
-      '<button class="rd-tile" aria-label="Barcode" onclick="foodStart(\'barcode\')">' + ICON.barcode + '</button></div>' +
+      '<button class="rd-tile" aria-label="Snap meal" onclick="foodStart(\'camera\')">' + ICON.camera + '<small>Photo</small></button>' +
+      '<button class="rd-tile" aria-label="Add food by hand" onclick="foodlog716.hand()">' + ICON.hand + '<small>By hand</small></button></div>' +
       '<div class="rd-row-head"><h2 class="rd-h2">Next meal</h2></div>' +
       (id ? '<section class="rd-card rd-idea"><div><small class="rd-eyebrow">' + E(id.slot) + (id.time ? ' \u00b7 ' + E(id.time) : '') + '</small><h3>' + E(id.name) + '</h3>' +
         '<p>' + fmt(id.k) + ' kcal · ' + fmt(id.p) + ' g protein</p></div>' +

@@ -25,7 +25,7 @@ run('redesign-food', async (t) => {
   assert(/1,000 ml of 2,000 ml/.test(await page.locator('.rd-water').innerText()));
 
   // One way in, with photo and barcode beside it
-  for (const l of ['Snap meal', 'Barcode']) assert(await page.locator(`.rd-addfood [aria-label="${l}"]`).isVisible(), l + ' shortcut');
+  for (const l of ['Snap meal', 'Add food by hand']) assert(await page.locator(`.rd-addfood [aria-label="${l}"]`).isVisible(), l + ' shortcut');
   assert(await page.locator('.rd-addfood', { hasText: 'Add food' }).isVisible(), 'Add food button');
   await page.waitForTimeout(300); // let the redraw after the water tap settle, as a person would
 
