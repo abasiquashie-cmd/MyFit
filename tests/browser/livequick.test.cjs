@@ -108,38 +108,48 @@ run('livequick', async (t) => {
   assert.strictEqual(await next({ load: 50, reps: 12, effort: 10, aim: 9 }), 'hold');
   assert.strictEqual(await next({ load: 50, reps: 12, effort: 9 }), 'hold', 'older logs as before');
 
-  // Spotter: recommended on heavy sets, required at effort 9 and up, once per set.
+  // Spotter, free weights only: recommended on heavy sets, required at effort 9 and up, once per set.
+  await page.evaluate(() => { window.plan0 = livePlan; window.livePlan = livePlan = () => [['Barbell back squat', '3', '8–12'], ['Leg extension', '3', '8–12']]; });
   const open = async (now, own) => { await page.evaluate(([now, own]) => {
     coachMethod730.gentle = () => false; coachMethod730.careful = () => false; coachMethod730.lighter = () => false; coachMethod730.style = () => 4;
-    S.recovery = {}; S.work = {}; S.detailUnified = {}; S.setDetails = { '2026-12-14|Leg press': [1, 2, 3].map(() => ({ load: 50, reps: 9, effort: 8, aim: 8, auto: 1 })) };
-    if (now) { S.setDetails[today() + '|Leg press'] = [1, 2].map(() => ({ load: 50, reps: 10, effort: 8, aim: 8, auto: 1 })); S.detailUnified[today() + '|Leg press'] = true; S.work[today() + '|Leg press'] = { sets: 2, weight: 50, reps: 10 }; }
+    S.recovery = {}; S.work = {}; S.detailUnified = {}; S.setDetails = { '2026-12-14|Barbell back squat': [1, 2, 3].map(() => ({ load: 50, reps: 9, effort: 8, aim: 8, auto: 1 })) };
+    if (now) { S.setDetails[today() + '|Barbell back squat'] = [1, 2].map(() => ({ load: 50, reps: 10, effort: 8, aim: 8, auto: 1 })); S.detailUnified[today() + '|Barbell back squat'] = true; S.work[today() + '|Barbell back squat'] = { sets: 2, weight: 50, reps: 10 }; }
     save(); try { closeSheet517(); } catch (e) { } entryMode = 'live'; tab = 'Home'; entryWorkout = 'lower'; entryExercise = 'Leg extension'; render();
-  }, [now, own]); await page.waitForTimeout(300); await page.evaluate(() => { entryExercise = 'Leg press'; render(); }); await page.waitForTimeout(400); };
+  }, [now, own]); await page.waitForTimeout(300); await page.evaluate(() => { entryExercise = 'Barbell back squat'; render(); }); await page.waitForTimeout(400); };
   await open(false);
   assert(/Heavy set\. Have a spotter/.test(await txt('.lq-spot')), 'recommended at 8: ' + await txt('.lq-spot'));
   await page.evaluate(() => { coachMethod730.style = () => 0; liveQuick725.paint(); }); // The Beast: 9 on the last set
   await page.locator('.lq-all').click(); await page.waitForTimeout(300);
-  assert.strictEqual((await sets('Leg press')).length, 0, 'the whole exercise waits for the box too');
+  assert.strictEqual((await sets('Barbell back squat')).length, 0, 'the whole exercise waits for the box too');
   await page.locator('.lq-spot input').check(); await page.locator('.lq-all').click(); await page.waitForTimeout(500);
-  assert.deepStrictEqual((await sets('Leg press')).map((s) => [s.effort, s.spotter || 0]), [[8, 0], [8, 0], [9, 1]]);
+  assert.deepStrictEqual((await sets('Barbell back squat')).map((s) => [s.effort, s.spotter || 0]), [[8, 0], [8, 0], [9, 1]]);
   await open(true);
   await chip(10);
-  assert.strictEqual((await sets('Leg press')).length, 2, 'blocked without the box');
+  assert.strictEqual((await sets('Barbell back squat')).length, 2, 'blocked without the box');
   assert(/Check the spotter box/.test(await txt('.lq-msg')));
   await page.locator('.lq-other').click(); await page.locator('.wo-log').click(); await page.waitForTimeout(200);
-  assert.strictEqual((await sets('Leg press')).length, 2, 'typing is blocked too');
+  assert.strictEqual((await sets('Barbell back squat')).length, 2, 'typing is blocked too');
   await page.locator('.lq-spot input').check(); await chip(10);
-  assert.strictEqual((await sets('Leg press'))[2].spotter, 1);
+  assert.strictEqual((await sets('Barbell back squat'))[2].spotter, 1);
   await open(true);
   await page.locator('.lq-alone').click(); await page.waitForTimeout(100);
   assert(/effort 8\. Stop with 2 reps left\. No spotter/.test(await txt('.lq-coach')), await txt('.lq-coach'));
-  await chip(10); assert.strictEqual((await sets('Leg press'))[2].aim, 8, 'no spotter: logged at 8');
+  await chip(10); assert.strictEqual((await sets('Barbell back squat'))[2].aim, 8, 'no spotter: logged at 8');
   // Typing a high effort yourself needs the box as well, and it is asked again for each set.
   await open(false);
   for (const n of [1, 2]) {
-    await page.fill('#entryEffort', '10'); await chip(10); assert.strictEqual((await sets('Leg press')).length, n - 1);
-    await page.locator('.lq-spot input').check(); await chip(10); assert.strictEqual((await sets('Leg press')).length, n);
+    await page.fill('#entryEffort', '10'); await chip(10); assert.strictEqual((await sets('Barbell back squat')).length, n - 1);
+    await page.locator('.lq-spot input').check(); await chip(10); assert.strictEqual((await sets('Barbell back squat')).length, n);
   }
+
+  // Machines, cables and bodyweight never ask, even at effort 9 or 10.
+  await page.evaluate(() => { entryExercise = 'Leg extension'; render(); }); await page.waitForTimeout(400);
+  await page.fill('#entryLoad', '50'); await page.fill('#entryEffort', '10'); await page.waitForTimeout(100);
+  assert.strictEqual(await txt('.lq-spot'), '');
+  await chip(10); assert.strictEqual((await sets('Leg extension'))[0].effort, 10);
+  const free = await page.evaluate(() => ['Barbell bench press', 'Dumbbell row', 'Kettlebell swing', 'EZ-bar curl', 'Trap bar deadlift', 'Barbell back squat · back-off', 'Zercher squat', 'Leg press', 'Hack squat', 'Smith machine squat', 'Cable row', 'Landmine press', 'Band curl', 'Push-up', 'Bodyweight squat', 'Pull-up'].map((n) => +liveQuick725.free(n)).join(''));
+  assert.strictEqual(free, '1111111000000000');
+  await page.evaluate(() => { window.livePlan = livePlan = plan0; });
 
   // On my own: no coach line, effort stays the person's, nothing extra is saved.
   await page.evaluate(() => coachLevel630.set('own')); await seed(9);

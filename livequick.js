@@ -29,13 +29,21 @@
 
   /* ---------- the coach's effort for a set ---------- */
   var BASE = [8, 8, 8, 7, 8, 7, 6];
-  /* Spotter: recommended on every heavy set, and required from this effort up. The set can't be logged until the
+  /* Spotter, for free weights only: recommended on every heavy set, and required from this effort up. The set can't be logged until the
      box is checked, once per set; without one, the coach keeps that exercise a step below. */
   var SPOT = 9, spotted = false, alone = '', wantAll = false;
-  function heavy(name, e) { var w = num('entryLoad'), r = range(name); return !(w === 0) && (e >= SPOT - 1 || (w > 0 && !!row(name) && r.hi <= 6)); }
+  /* free weights by the exercise library's own equipment; an exercise the person typed in goes by its name */
+  function free(name) {
+    var n = String(name).replace(/\s*\u00b7\s*back-off.*$/i, ''), x = safe(function () { return self543._t.LIB.find(function (y) { return y[0].toLowerCase() === n.toLowerCase(); }); }, null);
+    if (x) return /(^|\+)(barbell|dumbbells|kettlebell|ezbar|trapbar)(\+|$)/.test(x[2] || '');
+    if (/machine|smith|cable|band|landmine|leg press|hack|body ?weight|wall|jump/i.test(n)) return false;
+    return /barbell|dumbbell|kettlebell|\b(db|kb|bb)\b|ez[- ]?bar|trap bar|free weight|squat|dead ?lift|bench press|(overhead|military|shoulder|push) press|clean|snatch|skull/i.test(n);
+  }
+  function heavy(name, e) { var w = num('entryLoad'), r = range(name); return free(name) && !(w === 0) && (e >= SPOT - 1 || (w > 0 && !!row(name) && r.hi <= 6)); }
   /* the effort the next set is for: what the person typed, else what the coach asks */
   function going(name, i) { var a = aim(name, i); return mine ? num('entryEffort') || 0 : a ? a.n : num('entryEffort') || 0; }
   function needSpot(name, all) {
+    if (!free(name) || num('entryLoad') === 0) return false;
     var c = sets(name).length, n = all ? Math.max(1, planned(name) - c) : 1;
     for (var i = 0; i < n; i++) if ((i ? (aim(name, c + i) || { n: 0 }).n : going(name, c)) >= SPOT) return true;
     return false;
@@ -173,7 +181,7 @@
     if (moving || hold || !ready()) return;
     var name = entryExercise, c = sets(name).length, n = planned(name) - c, r = asked(name), w = num('entryLoad'), list = [];
     if (!(n > 0) || !r || !spotOk(true)) return;
-    for (var i = 0; i < n; i++) { var a = aim(name, c + i), s = { load: w, reps: r, effort: a ? a.n : 7 }; if (a) { s.aim = a.n; s.auto = 1; } if (s.effort >= SPOT) s.spotter = 1; list.push(s); }
+    for (var i = 0; i < n; i++) { var a = aim(name, c + i), s = { load: w, reps: r, effort: a ? a.n : 7 }; if (a) { s.aim = a.n; s.auto = 1; } if (s.effort >= SPOT && spotted) s.spotter = 1; list.push(s); }
     if (!list.every(setDetailValid) || !entryCommit(today(), name, list, false)) return alert('Not saved. Check the weight and your phone\u2019s storage.');
     restUntil = 0; entryNotice = '\u2713 Saved to workout history'; render(); done(name, c);
   }
@@ -309,6 +317,6 @@
     '#app .lq .lq-warm{border:1px solid #3a5545;border-left:4px solid #f5a83a;border-radius:14px;padding:0 12px;margin:0}#app .lq .lq-warm>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:16px;margin:0}.lq-warm>summary small{white-space:nowrap;color:#a6b9ad}#app .lq .lq-warm .wu687{border:0;background:none;padding:0 0 10px;margin:0}' +
     '#app .lq-warm .wu687:has(.wu693-own)>b{display:none}#app .lq-warm .wu687:has(.wu693-own)>b+small{margin:0}#app .lq .lq-feel p{margin:2px 0 6px;font-size:16px}.lq-feel small,.lq-ask small{color:#a6b9ad;font-weight:400}#app .lq .lq-felt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#app .lq .lq-felt button{margin:0;padding:4px;min-height:46px;width:auto;font-size:15px}#app .lq .lq-all{margin:0}#app .lq [hidden]{display:none!important}';
   document.head.append(css);
-  window.liveQuick725 = { aim: aim, warm: warm, guess: guess, paint: paint, plain: plain };
+  window.liveQuick725 = { aim: aim, warm: warm, free: free, guess: guess, paint: paint, plain: plain };
   sync();
 })();
