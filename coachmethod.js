@@ -233,7 +233,7 @@
     return r;
   };
 
-  window.coachMethod730 = { styleRow: styleRow, fix: fix, effort: effort, week: week, changes: changes, style: style, gentle: gentle, lighter: lighter, NAMES: NAMES, METHOD: METHOD,
+  window.coachMethod730 = { careful: careful, styleRow: styleRow, fix: fix, effort: effort, week: week, changes: changes, style: style, gentle: gentle, lighter: lighter, NAMES: NAMES, METHOD: METHOD,
     as: function (st, f) { var k = override; override = st; try { return f(); } finally { override = k; } } };
 
   document.head.insertAdjacentHTML('beforeend', '<style>' +

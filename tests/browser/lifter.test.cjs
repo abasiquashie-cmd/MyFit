@@ -31,9 +31,11 @@ run('lifter', async (t) => {
   const acc = page.getByText('I understand and accept · Start workout'); if (await acc.count()) { await acc.click(); await page.waitForTimeout(500); }
   { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   await page.fill('#entryLoad', '315'); await page.waitForTimeout(200);
+  await page.locator('#entryPanel .lq-warm > summary').click(); // 7.25.0 warm-up sets are a pull-down
   const card = await page.evaluate(() => { const w = document.querySelector('#entryPanel .wu687'); return w && { text: w.innerText, next: w.nextElementSibling && w.nextElementSibling.className }; });
   assert(card && /250 lb × 1/.test(card.text), 'warm-up card shows steps');
-  assert.strictEqual(card.next, 'wo-pair', 'sits right above weight and reps');
+  assert(await page.evaluate(() => { const w = document.querySelector('#entryPanel .wu687').parentElement; return w.classList.contains('lq-warm') && w.nextElementSibling.classList.contains('wo-pair'); }), 'its pull-down sits right above the weight');
+  { const o = page.locator('#entryPanel .lq-other'); if (await o.getAttribute('aria-expanded') === 'false') await o.click(); } // 7.25.0 typing is under Other
   await page.fill('#entryReps', '5'); await page.locator('#app button', { hasText: 'Log set' }).click(); await page.waitForTimeout(500);
   assert.strictEqual(await page.locator('#entryPanel .wu687').count(), 0, 'gone after the first work set');
 

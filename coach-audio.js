@@ -806,7 +806,7 @@
         .flatMap((row) => row.date === today() ? row.a.slice(0, -1) : strengthSets(row))
         .filter((past) => past.reps === set.reps && Number.isFinite(past.load));
       if (comparable.length && comparable.every((past) => set.load > past.load)) cue = 'personal-best';
-      else if (set.effort >= 9) cue = 'effort-high';
+      else if (set.effort >= 9 && set.effort > (set.aim || 0)) cue = 'effort-high';
     }
     if (!cue && remaining === 1) cue = 'last-set';
     const current = activeSession();

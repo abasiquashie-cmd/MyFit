@@ -3441,7 +3441,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
   function target(name, last, rng, recovery) {
     var a = last.a, W = topLoad(a), top = rng ? rng.hi : Math.max.apply(null, a.map(function (s) { return +s.reps; }));
     var atW = a.filter(function (s) { return (+s.load || 0) === W; });
-    var maxEff = a.reduce(function (m, s) { return Math.max(m, +s.effort || 0); }, 0);
+    var maxEff = a.reduce(function (m, s) { return Math.max(m, +s.effort > (+s.aim || 0) ? +s.effort : 0); }, 0); // 7.25.0 a hard set the coach asked for is not a grind
     var allTop = atW.length && atW.every(function (s) { return +s.reps >= top; }) && a.length >= Math.min(2, a.length);
     var unit = rng && rng.side ? ' a side' : '';
     var t = { W: W, kind: 'more', inc: 0, reps: rng ? (rng.lo === rng.hi ? rng.hi + '' : rng.lo + '–' + rng.hi) : top + '' };
@@ -3531,8 +3531,9 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);run=null;sr=nul
     if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
     if (/t560/.test(h)) app.querySelectorAll('.cue550').forEach(function (x) { x.remove(); }); // 5.94.0 one next-time message, the live target
     if (!h) { if (old) old.remove(); return; }
-    var at = p.querySelector('.wo-live .wo-sethead') || p.querySelector('.wo-live') || host;
-    if (box.nextElementSibling !== at) at.before(box);
+    var slot = p.querySelector('.lq-last'), at = p.querySelector('.wo-live .wo-sethead') || p.querySelector('.wo-live') || host;
+    if (slot) { if (box.parentNode !== slot) slot.append(box); } // 7.25.0 livequick.js keeps it under the buttons
+    else if (box.nextElementSibling !== at) at.before(box);
     /* the old one-line "Last session" note is now in the card */
     p.querySelectorAll('small').forEach(function (s) { if (/^Last session · /.test(s.textContent)) s.hidden = true; });
   }
