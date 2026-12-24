@@ -340,6 +340,23 @@
   var q = 0;
   new MutationObserver(function () { if (q || !$('entryPanel')) return; q = requestAnimationFrame(function () { q = 0; sync(); setTimeout(sync, 60); }); }).observe(app, { childList: true, subtree: true });
 
+  /* ---------- the end of a rest (7.31.2) ----------
+     Same sounds as the stretches: a short beep for each of the last 3 seconds, then the "go" beep. Quiet when the
+     rest was skipped, when the workout is all done, while a hold or a stretch is running its own beeps, and when
+     the phone wakes up after the rest already ended. */
+  var tk = '';
+  function restTick() {
+    var end = live() ? safe(function () { return restUntil; }, 0) : 0; if (!end) return;
+    var ms = end - Date.now(), c = Math.ceil(ms / 1000); if (c > 3 || ms < -1500) return;
+    var mark = end + ':' + Math.max(0, c); if (tk === mark) return; tk = mark;
+    if (timer551._t.running() || $('sl537') || over(entryExercise)) return;
+    if (c > 0) timer551._t.beep(520, 90, 1); else timer551._t.beep(880, 220, 1);
+  }
+  if (window.timer551 && timer551._t.prime) {
+    setInterval(function () { safe(restTick); }, 200);
+    document.addEventListener('click', function () { if (live()) timer551._t.prime(); }, true);
+  }
+
   var css = el('style'); css.textContent =
     '#entryPanel.lq>h2{display:flex;justify-content:space-between;font-size:16px;margin:0 0 2px;color:#b9cabe}' +
     '#app #entryPanel.lq .visual-movement-photo{height:132px!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover}' +
