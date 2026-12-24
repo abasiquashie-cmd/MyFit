@@ -83,6 +83,7 @@
         fold('equipment', 'Equipment <span class="sl684-n">' + (n ? n + ' ticked' : 'none ticked yet') + '</span>', [eqP, grid], !n && loc !== 'none');
       }
       var lim = find(shell, 'h3', /Movement limits/), dur = find(shell, 'label', /Session duration/);
+      if (dur) safe(function () { shortday728.note(dur); });
       if (lim && dur) {
         var le = between(shell, lim, dur).slice(1), k = ticked(le);
         lim.remove();
