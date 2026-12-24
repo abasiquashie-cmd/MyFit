@@ -42,11 +42,13 @@ run('longday', async (t) => {
   assert.deepStrictEqual(back, [], 'back day has a row, biceps and rear shoulders');
   assert.deepStrictEqual(st, { beast: true, shrug: true, named: true, finish: true, lighter: [true, true] });
   // The rest the coach names is the rest the plan counts.
-  await page.evaluate(() => { const p = coachPrefs(); p.auto = false; p.style = 0; S.profile.sessionMinutes516 = 60; save(); tab = 'Workout'; render(); }); await page.waitForTimeout(400);
-  const say = await page.evaluate(() => [shortday728.small60(), /60 sec on small moves/.test(document.querySelector('#app').textContent), shortday728.quick('Preacher curl', 3), shortday728.quick('Barbell bench press', 0), shortday728.quick('Leg press', 2)]);
-  assert.deepStrictEqual(say, [true, true, { min: 1.7, rest: 60 }, null, null]);
-  await page.evaluate(() => { coachPrefs().style = 4; save(); render(); }); await page.waitForTimeout(300);
-  assert.strictEqual(await page.evaluate(() => /60 sec on small moves/.test(document.querySelector('#app').textContent)), false);
+  await page.evaluate(() => { const p = coachPrefs(); p.auto = false; p.style = 0; S.profile.sessionMinutes516 = 60; save(); tab = 'Workout'; render(); });
+  const line = (re) => page.waitForFunction((re) => new RegExp(re).test(document.querySelector('#app').textContent), re, { timeout: 8000 }).then(() => true, () => false); // the coach's line is added a moment after the page
+  const said = await line('60 sec on small moves');
+  const say = await page.evaluate(() => [shortday728.small60(), shortday728.quick('Preacher curl', 3), shortday728.quick('Barbell bench press', 0), shortday728.quick('Leg press', 2)]);
+  assert(said, 'the coach says 60 seconds'); assert.deepStrictEqual(say, [true, { min: 1.7, rest: 60 }, null, null]);
+  await page.evaluate(() => { coachPrefs().style = 4; save(); render(); });
+  assert(await line('rest [^.]*(min|sec)[^.]*\\. Stop with'), 'a rest line'); assert.strictEqual(await page.evaluate(() => /60 sec on small moves/.test(document.querySelector('#app').textContent)), false);
   // Core work after a baby stays.
   const pp = await page.evaluate(() => { S.profile.sex = 'female'; S.bodyFocus700 = { parts: {}, build: [], lose: [], baby: true, recovered: false, cleared: false }; const r = ['lower', 'full'].map((k) => [exerciseList(k).filter((x) => /Core breathing|Heel slide|Pelvic tilt/.test(x)).length, fuller539.minutes(k) <= 63]); S.bodyFocus700 = null; return r; });
   assert.deepStrictEqual(pp, [[2, true], [2, true]]);

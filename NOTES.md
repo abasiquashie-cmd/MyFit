@@ -21,7 +21,7 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.30.0**.
+Current version: **7.30.1**.
 
 ## Tests
 
@@ -75,6 +75,7 @@ See `tests/README.md`. In short:
 - `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
 - Guided stretches (7.26.0, in `features.js`, `stTick` and friends): each move runs ready, go, and for two-sided moves switch, go. Ready is 10 s, 15 s when the person has to get down, get up or go to a wall (the `F`, `W`, `O` flags in `SM`); switching sides is 5 s, 8 s on the floor. `routineMin` and the workout length still count the moves only, not the breaks. Timed moves in the live workout get 10 s to get ready (was 5).
 - Short workouts (7.28.0, `shortday.js`, loads last): under 40 minutes, and with the "20-min option", the warm-up and stretch are their first three moves and the lifting is cut to what's left. `fuller539.limit()` is the time the person has. From 40 minutes nothing changes.
+- New goal, clean start (7.27.0 `fitfix.js`, 7.30.1 `foodtrend.js`): anything that changes calories must be tied to the goal it was made for (`S.foodtrend712.dir`), or be cleared in `cleanGoal`. Only weigh-ins since the goal changed count for the trend.
 - Session length (7.30.0, `shortday.js` `fitLong`): the time chosen is the time shown, at most 3 minutes over. Any layer that adds sets or moves loads before `shortday.js`, so it has the last word. Main lift, power move, focus areas (`bodyFocus700.isFocus`), core and balance work, sets the coach added, and what a day or coach is known for are cut last. A back day keeps a row. The Beast's extra sets fit because small moves rest 60 seconds (`dense`). Lighter weeks use about a fifth less time. No length chosen and own workouts are untouched.
 - Allergies (7.29.1, `allergy.js`, loads last): any remembered swap (`S.habit710`, pins) or a saved week must be checked with `recipeAllowed` before it's shown again, and `planned()` has a final check. A new recipe with a prepared food whose name hides an allergen needs adding to `MORE`. An ordinary dish in a treat slot follows cuisines and repeats like any other meal; only `HEAVY` dishes are treats.
 - Unsteady tests: find the cause before calling one unsteady. Three hid real bugs (See all exercises, allergies, cuisines).
