@@ -90,6 +90,27 @@
     try { const d = goalDirs518.find((g) => g[0] === dir); if (d) return d[5]; } catch (x) { /* fall through */ }
     return { cut: 'cut', bulk: 'bulk', recomp: 'recomp', mobility: 'mobility' }[dir] || 'maintain';
   }
+  /* 7.27.0 A new main goal starts clean. What belonged to the old one goes: a pace picked for losing (or gaining), and
+     lower goals that pull calories the other way or repeat the new main goal. Before this, going from Lose fat to Build
+     muscle could keep a fat-loss cut in the target, with its explanation. */
+  const AGAINST = { bulk: ['cut', 'recomp'], cut: ['bulk', 'recomp'], recomp: ['cut', 'bulk'] };
+  function cleanGoal(oldDir, oldGoal) {
+    const dir = S.goal518 && S.goal518.dir; if (!dir || dir === oldDir) return;
+    if (S.profile.goal !== oldGoal) delete S.profile.pace559;
+    if (Array.isArray(S.otherTargets)) S.otherTargets = S.otherTargets.filter((g) => g && g.dir !== dir && !(AGAINST[dir] || []).includes(g.dir));
+  }
+  // A training goal taken off the list stops shaping calories too.
+  function dropRemoved(before) {
+    const left = (S.train537 && S.train537.goals) || [];
+    const gone = before.filter((k) => !left.includes(k));
+    if (gone.length && Array.isArray(S.otherTargets)) S.otherTargets = S.otherTargets.filter((g) => g && !gone.includes(TO_TRAIN[g.dir]));
+  }
+  // Once: plans that already carry a lower goal the person no longer has.
+  if (S.goal518 && S.goal518.dir && Array.isArray(S.otherTargets) && S.otherTargets.length && !S.goalClean727) {
+    const l = (S.train537 && S.train537.goals) || [], dir = S.goal518.dir;
+    if (l.length && l.length < 3 && l[0] === TO_TRAIN[dir]) S.otherTargets = S.otherTargets.filter((g) => g && !((AGAINST[dir] || []).includes(g.dir) && !l.includes(TO_TRAIN[g.dir])));
+  }
+  if (S.goal518) S.goalClean727 = 1;
   // Training goal 1 changed -> food goal follows.
   function foodFollowsTraining() {
     const t = S.train537 || {}, g1 = (t.goals && t.goals[0]) || t.main;
@@ -102,6 +123,7 @@
     S.goal518 = { dir, weeks: (S.goal518 && S.goal518.weeks) || 12, startDate: today(), startWeight: w };
     S.goalTrim518 = 0;
     S.profile.goal = legacy(dir);
+    cleanGoal(cur, old);
     try { if (S.profile.goal !== old && typeof flagProgramReview === 'function') flagProgramReview('goal'); } catch (x) { /* ignore */ }
     save();
     note('Calories and protein now follow your goal: ' + goalName(dir) + '. Set a target weight and date in Goals and targets.');
@@ -124,7 +146,9 @@
     if (typeof c537 !== 'object' || !c537 || typeof c537.set !== 'function' || c537.set.fix578) return;
     const baseSet = c537.set;
     c537.set = function (k) {
+      const had = ((S.train537 && S.train537.goals) || []).slice();
       const r = baseSet.apply(this, arguments);
+      if (k === 'goal' || k === 'main') dropRemoved(had);
       if (!syncing && (k === 'goal' || k === 'main')) { syncing = true; try { foodFollowsTraining(); } finally { syncing = false; } }
       return r;
     };
@@ -134,8 +158,9 @@
   if (typeof saveGoal518 === 'function') {
     const baseSave = saveGoal518;
     window.saveGoal518 = saveGoal518 = function () {
-      const before = S.goal518 && S.goal518.dir;
+      const before = S.goal518 && S.goal518.dir, goal0 = S.profile.goal;
       const r = baseSave.apply(this, arguments);
+      if (S.goal518 && S.goal518.dir !== before) { cleanGoal(before, goal0); save(); render(); }
       try {
         if (!syncing && S.goal518 && S.goal518.dir !== before) { syncing = true; try { trainingFollowsFood(); } finally { syncing = false; } render(); }
       } catch (x) { /* ignore */ }

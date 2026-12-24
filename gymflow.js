@@ -35,21 +35,22 @@
   function flags() { S.gym695 = S.gym695 || {}; return S.gym695; }
   function anySets() { return safe(function () { var d = today() + '|'; return Object.keys(S.setDetails || {}).some(function (k) { return k.indexOf(d) === 0 && (S.setDetails[k] || []).length; }); }, false); }
 
+  function len(id) { return safe(function () { return c537x.min(id); }, 5) || 5; } // 7.27.0 with the time to get into position
   function start(id) { safe(function () { closeSheet517(); }); safe(function () { c537.stretch(id); }); }
   function offerWarm() {
-    sheet517('<div class="gf695"><h2>Warm up first?</h2><p>A 5-minute guided warm-up for today\u2019s session gets your joints and muscles ready before the first set.</p>' +
-      '<button class="wide" onclick="gymflow695.start(\'' + warmId() + '\')">Start warm-up \u00b7 5 min</button>' +
+    sheet517('<div class="gf695"><h2>Warm up first?</h2><p>A guided warm-up for today\u2019s session gets your joints and muscles ready before the first set.</p>' +
+      '<button class="wide" onclick="gymflow695.start(\'' + warmId() + '\')">Start warm-up \u00b7 ' + len(warmId()) + ' min</button>' +
       '<button class="alt wide" onclick="closeSheet517()">Skip</button></div>');
   }
   function offerCool() {
-    sheet517('<div class="gf695"><h2>Cool down?</h2><p>Five minutes of stretching for the muscles you just trained.</p>' +
-      '<button class="wide" onclick="gymflow695.start(\'' + coolId() + '\')">Start cool-down \u00b7 5 min</button>' +
+    sheet517('<div class="gf695"><h2>Cool down?</h2><p>Guided stretches for the muscles you just trained.</p>' +
+      '<button class="wide" onclick="gymflow695.start(\'' + coolId() + '\')">Start cool-down \u00b7 ' + len(coolId()) + ' min</button>' +
       '<button class="alt wide" onclick="closeSheet517()">Not now</button></div>');
   }
   function menu() {
     sheet517('<div class="gf695"><h2>Stretches</h2>' +
-      '<button class="wide" onclick="gymflow695.start(\'' + warmId() + '\')">Warm-up \u00b7 5 min</button>' +
-      '<button class="wide" onclick="gymflow695.start(\'' + coolId() + '\')">Cool-down \u00b7 5 min</button>' +
+      '<button class="wide" onclick="gymflow695.start(\'' + warmId() + '\')">Warm-up \u00b7 ' + len(warmId()) + ' min</button>' +
+      '<button class="wide" onclick="gymflow695.start(\'' + coolId() + '\')">Cool-down \u00b7 ' + len(coolId()) + ' min</button>' +
       '<button class="alt wide" onclick="closeSheet517();c537.library()">Stretch library</button>' +
       '<small>Your workout stays open. Close the stretch to come back to it.</small></div>');
   }

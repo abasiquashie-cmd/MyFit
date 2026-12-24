@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.26.0**.
+Current version: **7.27.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (99 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (100 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
@@ -74,6 +74,12 @@ See `tests/README.md`. In short:
 
 - `groclist.js` (loaded last) rearranges what `shoppingView()` and its layers draw: dates, cost, aisles, then pull-downs. It moves the app's own controls and works nothing out itself. Anything it doesn't recognise goes under **More**, and if it fails the plain page stays.
 - Guided stretches (7.26.0, in `features.js`, `stTick` and friends): each move runs ready, go, and for two-sided moves switch, go. Ready is 10 s, 15 s when the person has to get down, get up or go to a wall (the `F`, `W`, `O` flags in `SM`); switching sides is 5 s, 8 s on the floor. `routineMin` and the workout length still count the moves only, not the breaks. Timed moves in the live workout get 10 s to get ready (was 5).
+- Before the pilot (7.27.0):
+  - A routine's minutes (`routineMin`, `c537x.min`) include getting into position and changing sides. Never write "5 min" by hand. `fuller539.extras(day)` is moves only, for planning; `extras(day, true)` is what people see.
+  - A new main goal clears the old pace, the weekly trim and lower goals that pull the other way (`cleanGoal` in `fitfix.js`).
+  - The kitchen subtracts the foods that were logged (`meal.items`), never the plan's. `seen` lists meals logged before an amount was set; `S.kitchenBuys727` is what each tick added.
+  - `eaten.js` (loads last) keeps the logged recipe's name on the meal (`rx`), so later plan changes can't rename it.
+  - Any new choice on a profile field must also be allowed in `validState` (`app.js`). If it isn't, saved data can't be opened: "Extra active" (1.9) did that until 7.27.0.
 - Barbell plates (7.26.0, `livequick.js`): on moves whose library equipment is a barbell or trap bar, tapping a plate adds it to both sides of a 45 lb bar. `needsWeight(name)` lists what can't be done at 0 lb: there 0 is never "Bodyweight" and a set can't be logged without a weight.
 - Live workout with quick taps (7.25.0, `livequick.js`, loads last): rearranges `.wo-live` and still saves through `entrySave`/`entryCommit`, so `#entryLoad`, `#entryReps` and `#entryEffort` must stay in the page (reps sit under Other). Tapping a rep number logs the set; the next exercise opens 1.5 s after the last one. **Two efforts are kept apart:** `aim` is what the coach asked for (`liveQuick725.aim`), `effort` is how it felt. `auto: 1` means nobody answered "How did that set feel?" and the effort was worked out from the reps. Progression (`features.js` target, `adapt.js`) must never count a set that only met its `aim` as a grind, or demanding coaches would hold the weights back. A push (`push: true`, the coach's own words in `PUSH`) needs room: never for anyone `careful()`, on a lighter week, a light/recover/pain check-in, after a hard set or a tough last session, never above the method's `MOST`, and effort 9 only on the last set of an exercise. Warm-ups get `liveQuick725.warm`, effort 2 to 5. **Spotter (the owner's rule, free weights only, `liveQuick725.free`: barbell, dumbbells, kettlebell, EZ-bar, trap bar):** recommended on every heavy set (effort 8, or 6 reps and under), and from effort 9 up a set can't be logged until "I have a spotter for this set" is checked, each set, for everyone, typed efforts and "All sets done" included. "No spotter? Stay at effort 8" is the way on for people training alone. "On my own" gets no coach line, `aim` or `auto`.
 - Protein on short days (7.24.2, `proteinfit.js`, after `weeklimit.js`): a day planned under 95% of its protein gets a higher-protein snack; still under 90%, breakfast too. Same calories, diet, weekly limits and budget; own picks, favourites, treats and Strict are left alone. Same profiles before and after (1,500 kcal): 89% to 94% of target, days under 85% from 34% to 15%, about 40 cents more a day; on a $60 budget 87% to 89% at no extra cost.

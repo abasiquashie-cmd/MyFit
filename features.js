@@ -685,7 +685,9 @@ function lim(){try{return effectiveGymRestrictions(trainingEquipment())}catch(e)
 function okCardio(a){var l=lim(),i=a[4];if(l.indexOf("impact")>=0||l.indexOf("knee")>=0||l.indexOf("ankle")>=0||l.indexOf("hip")>=0||l.indexOf("back")>=0)if(i>=2)return false;if(l.indexOf("hold")>=0&&i>0)return false;if(l.indexOf("steps")>=0&&/stairs|stepups|stairm/.test(a[0]))return false;if(l.indexOf("shoulder")>=0&&/shadow|bag|mart|climb|kayak|swim|sup|xcski/.test(a[0]))return false;return true}
 function moveOk(m){var l=lim(),f=m[3]||"";if(l.indexOf("floor")>=0&&f.indexOf("F")>=0)return false;if((l.indexOf("overhead")>=0||l.indexOf("shoulder")>=0)&&f.indexOf("O")>=0)return false;if(l.indexOf("knee")>=0&&f.indexOf("K")>=0)return false;if(l.indexOf("back")>=0&&f.indexOf("B")>=0)return false;if((l.indexOf("wrist")>=0)&&f.indexOf("R")>=0)return false;return true}
 function movesOf(r){var o=[];r[4].forEach(function(id){var m=SM[id];if(m&&moveOk(m))o.push(id)});return o}
-function routineMin(r){var s=0;movesOf(r).forEach(function(id){s+=SM[id][1]});return Math.max(1,Math.round(s/60))}
+/* 7.27.0 the length people plan around: the moves plus the time to get into position and change sides */
+function routineMin(r){var s=0,mv=movesOf(r);mv.forEach(function(id,i){s+=SM[id][1]+gapAt(mv,i)+(SM[id][3].indexOf("X")>=0?sideGap(SM[id][3]):0)});return Math.max(1,Math.round(s/60))}
+function sideGap(f){return f.indexOf("F")>=0?8:5}
 function routineOk(r){return movesOf(r).length>=3}
 /* ---------- STATS ---------- */
 function actLog(){try{return activityData5324().log||[]}catch(e){return[]}}
@@ -807,16 +809,16 @@ function balanceBlock(){
  var line=all?say("done","This week is balanced. Strength, cardio and stretch are all on target."):low[0]==="Cardio"?say("push",(tg.cardio-st.cardio)+" more minutes of cardio will balance the week. A walk works."):low[0]==="Stretch"?say("push","a short stretch tonight keeps your stretch days on track."):say("push","your next lift keeps strength on track this week.");
  return{html:'<div class="r"><div>'+ring(fs,fc,fm)+'</div><div style="flex:1"><b>Weekly balance</b><br><small>'+tag("S")+st.strength+' of '+tg.strength+' lifts</small><br><small>'+tag("C")+st.cardio+' of '+tg.cardio+' min</small><br><small>'+tag("M")+st.stretchDays+' of '+tg.stretchDays+' days</small></div></div><p><small>'+E(line)+'</small></p>',tg:tg,st:st}}
 function quickRow(){
- var h=hrs(),bh=bedHr5925(),st=h>=5&&h<11?["am","Morning wake-up"]:h>=bh||h<5?["bed","Bedtime wind-down"]:["cool_full","5 min stretch"];
+ var h=hrs(),bh=bedHr5925(),st=h>=5&&h<11?["am","Morning wake-up"]:h>=bh||h<5?["bed","Bedtime wind-down"]:["cool_full",routineMin(SRM.cool_full)+" min stretch"];
  return'<div class="row537"><button class="b537 alt" onclick="c537.quick(\'walk\',20)">🚶 Walk 20 min</button><button class="b537" onclick="c537.cardio()">🏃 Cardio</button></div><div class="row537"><button class="b537 alt" onclick="c537.stretch(\''+st[0]+'\')">🧘 '+E(st[1])+'</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div>'}
 function sugBlock(){var s=suggestion();if(!s)return"";return'<div class="sug537"><b>'+E(cfirst())+' suggests</b><br><small>'+E(s.text)+'</small><div class="row537"><button class="b537 alt" onclick="c537.dismiss(\''+s.key+'\')">Not now</button><button class="b537" onclick="c537.apply(\''+s.key+'\')">Apply</button></div></div>'}
 function nudgeLine(){var n=T().nudge||{},h=hrs(),t=TD(),did=(T().stretch||[]).some(function(x){return x.d===t}),lifted=0;try{lifted=trainedDays518(t,t)}catch(e){}if(did)return"";
- if(n.post&&lifted)return say("push","a 5 minute cool-down after today's lift helps you recover.");if(n.am&&h>=5&&h<11)return say("push","a 6 minute morning wake-up is an easy way to start the day.");if(n.bed&&(h>=bedHr5925()||h<5))return say("push","a bedtime wind-down helps you sleep.");return""}
+ if(n.post&&lifted)return say("push","a short cool-down after today's lift helps you recover.");if(n.am&&h>=5&&h<11)return say("push","a "+routineMin(SRM.am)+" minute morning wake-up is an easy way to start the day.");if(n.bed&&(h>=bedHr5925()||h<5))return say("push","a bedtime wind-down helps you sleep.");return""}
 function homeSection(){var b=balanceBlock();if(!b)return"";var nl=nudgeLine();return'<section class="c537 c537inj"><h3>Cardio, stretch and strength</h3>'+b.html+(nl?'<p><small>'+E(nl)+'</small></p>':"")+quickRow()+sugBlock()+'</section>'}
 function todayItem(wp){var d=wp.plan[dow(TD())];if(!d)return"";var h="";
  if(d.main==="C")h='<div class="row537"><button class="b537" onclick="c537.start(\''+d.act+'\','+d.min+',\''+(d.eff==="Intervals"?"int":"std")+'\')">Start '+E(CMAP[d.act][1])+' · '+d.min+' min</button></div>';
  if(d.st)h+='<div class="row537"><button class="b537 alt" onclick="c537.stretch(\''+d.st.id+'\')">🧘 '+E(SRM[d.st.id][1])+' · '+routineMin(SRM[d.st.id])+' min</button></div>';
- if(d.main==="S"){h+='<div class="row537"><button class="b537 alt" onclick="c537.stretch(\'warm_lift\')">Warm-up 5 min</button>'+(d.cool?'<button class="b537 alt" onclick="c537.stretch(\''+d.cool.id+'\')">Cool-down 5 min</button>':"")+'</div>';if(d.fin)h+='<small>Finisher: '+d.fin+' min '+E(CMAP[d.finAct][1])+'</small>'}
+ if(d.main==="S"){h+='<div class="row537"><button class="b537 alt" onclick="c537.stretch(\'warm_lift\')">Warm-up '+routineMin(SRM.warm_lift)+' min</button>'+(d.cool?'<button class="b537 alt" onclick="c537.stretch(\''+d.cool.id+'\')">Cool-down '+routineMin(SRM[d.cool.id])+' min</button>':"")+'</div>';if(d.fin)h+='<small>Finisher: '+d.fin+' min '+E(CMAP[d.finAct][1])+'</small>'}
  return h}
 /* 6.8.1 say how the days chosen were split, and why */
 function mixNote(){var wp=weekPlan(),tg=wp.tg;if(tg.off||!wp.chose)return null;
@@ -895,10 +897,11 @@ function previewRoutine(id){var r=SRM[id];if(!r)return;sheet517('<div class="c53
    10 seconds, or 15 when you have to get down, get up or go to a wall. Two-sided moves pause while you change
    sides, and the last 10 seconds of a move count down to the next one. "I'm ready" starts early, "+10 sec" waits. */
 function flg(i){return i>=0&&sr.mv[i]?SM[sr.mv[i]][3]:""}
-function stGap(i){var a=flg(i-1),b=flg(i),has=function(x,c){return x.indexOf(c)>=0};
- return has(a,"F")!==has(b,"F")||(has(b,"W")&&!has(a,"W"))||(has(b,"O")&&!has(a,"O"))||/^foam/.test(sr.mv[i])?15:10}
+function stGap(i){return gapAt(sr.mv,i)}
+function gapAt(mv,i){var a=i>0?SM[mv[i-1]][3]:"",b=SM[mv[i]][3],has=function(x,c){return x.indexOf(c)>=0};
+ return has(a,"F")!==has(b,"F")||(has(b,"W")&&!has(a,"W"))||(has(b,"O")&&!has(a,"O"))||/^foam/.test(mv[i])?15:10}
 function sided(){return flg(sr.i).indexOf("X")>=0}
-function stLen(){var m=SM[sr.mv[sr.i]];return sr.ph==="ready"?stGap(sr.i)+sr.more:sr.ph==="switch"?(flg(sr.i).indexOf("F")>=0?8:5)+sr.more:sided()?m[1]/2:m[1]}
+function stLen(){var m=SM[sr.mv[sr.i]];return sr.ph==="ready"?stGap(sr.i)+sr.more:sr.ph==="switch"?sideGap(flg(sr.i))+sr.more:sided()?m[1]/2:m[1]}
 function stUsed(){return sr.acc+(sr.run?(Date.now()-sr.t0)/1000:0)}
 function stPhase(ph){sr.ph=ph;sr.acc=0;sr.t0=Date.now();sr.more=0;sr.tk=0}
 function stBeep(f,ms,n){try{timer551._t.beep(f,ms,n)}catch(e){buzz()}}
@@ -955,7 +958,7 @@ function openPlan(){var t=T(),tg=targets(),main=mainGoal(),lv=level();
  '<h3 style="margin-top:12px">Optional check-in</h3><small>Photos stay on your phone and are never analysed. Tell your coach what you notice:</small><div>'+[["looser","Clothes fit looser"],["def","More definition"],["same","No change yet"]].map(function(x){return'<button class="p537" onclick="c537.look(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'+
  '<small>General guidance, not medical advice. Your Safety guide and My Gym limits still apply.</small><div class="row537"><button class="b537" onclick="c537.confirmPlan()">Looks good</button></div></div>')}
 /* ---------- PUBLIC ---------- */
-window.c537x={level:level,goal:mainGoal,weeks:weeksIn,bias:function(){return BIAS[cfirst()]||[0,1,0]},deload:function(){try{return !!targets().deload}catch(e){return false}},ok:function(id){var r=SRM[id];return !!r&&routineOk(r)},min:function(id){var r=SRM[id];return r?routineMin(r):0},names:function(id){var r=SRM[id];return r?movesOf(r).map(function(m){return SM[m][0]}):[]}};
+window.c537x={level:level,goal:mainGoal,weeks:weeksIn,bias:function(){return BIAS[cfirst()]||[0,1,0]},deload:function(){try{return !!targets().deload}catch(e){return false}},ok:function(id){var r=SRM[id];return !!r&&routineOk(r)},min:function(id){var r=SRM[id];return r?routineMin(r):0},moves:function(id){var r=SRM[id];return r?Math.max(1,Math.round(movesOf(r).reduce(function(s,m){return s+SM[m][1]},0)/60)):0},names:function(id){var r=SRM[id];return r?movesOf(r).map(function(m){return SM[m][0]}):[]}};
 window.c537={
  plan:openPlan,cardio:openCardio,library:openLibrary,
  where:function(k){C0.where=k;openCardio()},
@@ -1162,9 +1165,11 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     else if (lm) wm = 5;
     return { wm: wm, lm: lm, sm: sm, tot: wm + lm + sm };
   }
-  function extras(day) {
-    var key = NAMES[day];
-    if (on() && key) return (X.ok('wu_' + key) ? X.min('wu_' + key) : 0) + (X.ok('cs_' + key) ? X.min('cs_' + key) : 0);
+  /* 7.27.0 real = true counts the time to get into position too, for the minutes people see. The planner fits sets
+     around the moves alone, as before, so honest minutes never cost anyone an exercise. */
+  function extras(day, real) {
+    var key = NAMES[day], m = real ? X.min : X.moves;
+    if (on() && key) return (X.ok('wu_' + key) ? m('wu_' + key) : 0) + (X.ok('cs_' + key) ? m('cs_' + key) : 0);
     return 5;
   }
   function minutes(day) {
