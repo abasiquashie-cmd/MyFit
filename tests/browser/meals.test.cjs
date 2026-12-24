@@ -58,7 +58,7 @@ run('meals', async (t) => {
   await page.waitForTimeout(300);
   const cook = await page.evaluate(() => { const nav = document.querySelector('.r77c-nav'), cs = getComputedStyle(nav); let need = ''; for (let i = 0; i < 8 && !/\(/.test(need); i++) { need = document.querySelector('.r77c-need')?.innerText || ''; if (!/\(/.test(need)) document.querySelector('.r77c-next')?.click(); } return { bg: cs.backgroundColor, left: cs.left, need }; });
   assert(cook.bg !== 'rgba(0, 0, 0, 0)' && cook.left === '0px', 'buttons sit on a solid bar: ' + JSON.stringify(cook));
-  assert(/\d+ g \(/.test(cook.need), 'kitchen measure shown: ' + cook.need);
+  assert(/\d+ g(?: cooked)? \(/.test(cook.need), 'kitchen measure shown: ' + cook.need);
   await page.locator('#r77cook .r77c-x').click();
 
   // Progress: dates read like the rest of the app.

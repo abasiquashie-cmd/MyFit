@@ -52,7 +52,8 @@ run('lookup', async (t) => {
   const scan = async () => {
     await page.evaluate(() => { document.getElementById('lookup').value = '0000000000017'; try { localStorage.clear.call; } catch (e) { } });
     await page.evaluate(() => { try { writeProfilePreference('myfit-barcode-cache', '{}'); } catch (e) { } return barcodeLookup(); });
-    await page.waitForTimeout(200);
+    await page.waitForFunction((k) => document.querySelector('#app') && [...document.querySelectorAll('#app, #sheet517, dialog')].some((e) => e.innerText.includes(String(k))), kcal, { timeout: 8000 }).catch(() => { });
+    await page.waitForTimeout(300);
     return page.locator('.warn5937').count();
   };
   assert.strictEqual(await scan(), 0, 'no warning when the numbers add up');

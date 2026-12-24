@@ -18,7 +18,7 @@ run('coachfood', async (t) => {
   const after = await page.evaluate(week);
   assert.notStrictEqual(after, before, 'switching coach replans this week');
   assert.strictEqual(await page.evaluate(() => planned('2026-12-23', 'Lunch').i), picked, 'a meal picked by hand stays');
-  assert(await page.evaluate(() => !!S.coachfood790.replanned), 'replan recorded');
+  await page.waitForFunction(() => !!S.coachfood790.replanned, null, { timeout: 8000 }); // replan recorded (just after the draw, later on a busy computer)
   // switching again replans again; switching back to the same coach doesn't
   await page.evaluate(coach, 2); await page.waitForTimeout(600);
   assert.notStrictEqual(await page.evaluate(week), after, 'second switch');
