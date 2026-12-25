@@ -104,7 +104,7 @@
         var cap = document.createElement('small'); cap.className = 'sl693-cap'; cap.textContent = 'Meals are planned around these times.'; row.appendChild(cap);
       }
     }
-    if (step === 6) { // 6.9.3 the chosen coach is in view in the swipe row
+    if (step === 0) { // 6.9.3 the chosen coach is in view in the swipe row
       var ro = shell.querySelector('.roster5171'), on = ro && ro.querySelector('[aria-pressed="true"]');
       if (ro && on && !ro.dataset.sl693) { ro.dataset.sl693 = '1'; ro.scrollLeft = Math.max(0, on.offsetLeft - ro.offsetLeft - 8); }
     }

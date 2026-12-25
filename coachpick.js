@@ -100,13 +100,14 @@
   function who(st, l) { return safe(function () { return character58(st, l)[0]; }, NAMES[st]); }
   function card(where) {
     var r = best(), top = r.top, nx = r.next, p = person();
-    var fn = where === 'setup' ? 'pickCoach530' : 'previewSelection', verb = where === 'setup' ? 'Choose ' : 'See ';
+    var fn = where === 'setup' ? 'pickCoach530' : window.meetCoach736 ? 'meetCoach736.look' : 'previewSelection', verb = where === 'setup' ? 'Choose ' : 'See ';
     var people = LOOK[top.st] || [0];
     var reasons = top.why.slice(0, 3);
+    var mine = where === 'setup' && window.meetCoach736 ? meetCoach736.chosen() : null, hit = people.some(function (l) { return 4 * top.st + l === mine; }); // 7.36.0 the button says who is selected
     return '<section class="cr750" id="cr750-' + where + '"><small class="cr750-eye">Recommended for you</small>' +
       '<h3>' + E(NAMES[top.st]) + '</h3><p class="cr750-who">' + E(people.map(function (l) { return who(top.st, l); }).join(' or ')) + '</p>' +
       (reasons[0] ? '<p class="cr750-r1">' + E(reasons[0]) + '</p>' : '') +
-      '<div class="cr750-acts">' + people.map(function (l, k) { return '<button type="button" class="' + (k ? 'alt cr750-b' : 'cr750-b cr750-main') + '" onclick="' + fn + '(' + top.st + ',' + l + ')">' + verb + E(who(top.st, l)) + '</button>'; }).join('') + '</div>' +
+      '<div class="cr750-acts">' + people.map(function (l, k) { var on = 4 * top.st + l === mine; return '<button type="button" class="' + ((hit ? !on : k || mine != null) ? 'alt cr750-b' : 'cr750-b cr750-main') + '" onclick="' + fn + '(' + top.st + ',' + l + ')">' + (on ? '\u2713 ' : verb) + E(who(top.st, l)) + (on ? ' selected' : '') + '</button>'; }).join('') + '</div>' +
       '<details class="cr750-more"><summary>Why this coach, and other good fits</summary>' +
       (reasons.length > 1 ? '<ul>' + reasons.slice(1).map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="cr750-also">Also a good fit: <b>' + E(NAMES[nx.st]) + '</b>' + (nx.why[0] ? ' \u00b7 ' + E(nx.why[0].replace(/^You want to [^.]+\. /, '')) : '') +
