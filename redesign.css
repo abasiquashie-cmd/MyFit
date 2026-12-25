@@ -174,6 +174,10 @@ body.rd-on-coach #app > :not(.rd) { display: none !important; }
 #app .rd-checkin .rd-cpanel { grid-column: 1 / -1; }
 #app .rd-cpanel { margin-top: 12px; }
 #app .rd-cpanel[hidden] { display: none !important; }
+/* 7.33.0 who plans: the first row in Manage coach */
+#app .rd-coaching { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 10px; padding: 10px 16px; text-align: left; }
+#app .rd-coaching small { display: block; font-weight: 500; font-size: 15px; color: #c5d6c9; margin-top: 2px; }
+#app .rd-coaching i { font-style: normal; font-size: 22px; color: #a5ef91; }
 #app .rd-cpanel > section, #app .rd-cpanel > details { margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
 #app .rd-cpanel .lu-th, #app .rd-cpanel .hrow538, #app .rd-cpanel .lu-cacts, #app .rd-cpanel .lu-review > summary .lu-week { display: none !important; }
 #app .rd-cpanel > details > summary { pointer-events: none; }
@@ -244,6 +248,12 @@ body.rd-on-plsub #app > h2.lu-banner, body.rd-on-plsub #app > .seg517 { display:
 #activeProfileButton { display: none !important; }
 body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 #app .rd-head .rd-switch { min-height: 44px; margin: 0; }
+/* 7.33.0 Front Desk: Maya at the desk, title on the dark wall beside her; then the person's Profile card */
+#app .rd-hero.rd-desk { background-position: 62% 6%; min-height: 158px; }
+#app .rd-hero.rd-desk::before { background: linear-gradient(90deg, rgba(10,24,18,.94) 0%, rgba(10,24,18,.72) 40%, rgba(10,24,18,0) 60%); }
+#app .rd-hero.rd-desk h1 { max-width: 5ch; line-height: .98; }
+#app .rd-hero.rd-desk .rd-switch { align-self: flex-start; padding: 0; text-align: left; }
+#app .ph524 .who524 > .rd-eyebrow { flex: 1 0 100%; margin: 0 0 -4px; }
 #app .ph524 .who524 { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 22px !important; padding: 18px !important; }
 #app .ph524 .who524 .face517 { width: 60px !important; height: 60px !important; border-radius: 50% !important; overflow: hidden; }
 #app .ph524 .who524 .face517 svg rect { rx: 24; }

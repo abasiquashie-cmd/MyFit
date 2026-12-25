@@ -278,7 +278,7 @@
       if (!mins(d.wake5924)) d.wake5924 = '07:00';
       if (!mins(d.bed5924)) d.bed5924 = '22:00';
       var f = function (k, label) { return '<label data-myday>' + label + '<input type="time" value="' + E(d[k] || '') + '" oninput="setupField596(\'' + k + '\',this.value)"></label>'; };
-      var add = '<p class="say5924">Your coach plans meals around your day. Work shifts or different hours on some days? Set them up in Profile → My day.</p>' +
+      var add = '<p class="say5924">Your coach plans meals around your day. Work shifts or different hours on some days? Set them up in Front Desk → My plan → My day.</p>' +
         f('wake5924', 'What time do you usually wake up?') + f('bed5924', 'What time do you usually go to bed?');
       var sm = setupMeals(d);
       return h.replace(/<label>Usual training time[\s\S]*?<\/label>/, function (x) { return add + x + sm; });

@@ -29,10 +29,10 @@
 
   /* ---------- shared pieces ---------- */
   // A tab with a banner photo gets its title and date on the photo; the others get a plain title line.
-  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp' };
+  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp', 'Front Desk': 'img/741c7a419d.webp' }; // the last one is Maya at the front desk, as in setup
   function head(title, extra) {
     var img = BANNER[title], side = extra || '<span class="rd-date">' + E(nice(today())) + '</span>';
-    if (img) return '<div class="rd-head rd-hero' + (title === 'Planner' ? ' rd-slim' : '') + '" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
+    if (img) return '<div class="rd-head rd-hero' + (title === 'Planner' ? ' rd-slim' : title === 'Front Desk' ? ' rd-desk' : '') + '" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
     return '<div class="rd-head"><h1>' + E(title) + '</h1>' + side + '</div>';
   }
   /* 7.17.0 "More" is a pull-down on every tab: closed to start with, and it stays as you left it until the app is reopened. */
@@ -374,7 +374,7 @@
       '<div><small class="rd-eyebrow">' + E(style) + '</small><h3 id="rdCName">' + E(name) + '</h3></div></div>' +
       '<div class="rd-actions"><button class="rd-primary" id="rdCTalk" onclick="redesign596.proxy(\'.lu-talk\')">Talk to ' + E(name === 'Your coach' ? 'your coach' : first) + '</button>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'manage\')">Manage coach</button></div>' +
-      '<div class="rd-cpanel" id="rdCP-manage" hidden></div></section>' +
+      '<div class="rd-cpanel" id="rdCP-manage" hidden>' + (window.coachLevel630 ? '<button class="rd-secondary rd-coaching" onclick="coachLevel630.sheet()"><span>How much coaching<small>' + E(coachLevel630.label()) + '</small></span><i>\u203a</i></button>' : '') + '</div></section>' +
       '<section class="rd-card rd-brief"><div class="rd-brief-top"><div><small class="rd-eyebrow">Daily briefing</small><h3 id="rdBriefWhat"></h3>' +
       (d.lift || d.mx ? '<p class="rd-meta">You\u2019re set for ' + E(d.at) + '.</p>' : '') + '</div>' +
       '<button class="rd-listen" id="rdListen" onclick="redesign596.proxy(\'.lu-listen\')" hidden>' + ICON.speaker + '<span>Listen</span></button></div>' +
@@ -545,11 +545,11 @@
     app.insertBefore(box, app.firstChild);
   }
 
-  /* ---------- Profile ---------- */
+  /* ---------- Front Desk (7.33.0; the tab is still called 'Profile' inside the app). The person's Profile is its first card. ---------- */
   function profileTab(app) {
     var ph = app.querySelector(':scope > .ph524'); if (!ph || app.querySelector(':scope > .rd-profile')) return;
     var box = document.createElement('div'); box.className = 'rd rd-profile';
-    box.innerHTML = head('Profile', '<button class="rd-link rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile ›</button>');
+    box.innerHTML = head('Front Desk', '<button class="rd-link rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile ›</button>');
     app.insertBefore(box, app.firstChild);
     adoptProfile(); setTimeout(adoptProfile, 60); setTimeout(adoptProfile, 400);
   }
@@ -588,6 +588,7 @@
   }
   function adoptProfile() {
     var who = document.querySelector('#app .ph524 .who524'); if (!who) return;
+    if (!who.querySelector('.rd-eyebrow')) who.insertAdjacentHTML('afterbegin', '<small class="rd-eyebrow">Profile</small>');
     var st = who.querySelector('.lu-pstats');
     if (st && !st.classList.contains('rd-pstats')) {
       st.classList.add('rd-pstats');

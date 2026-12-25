@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(typeof setup596!=='function'||typeof hostLine514==='undefined')return;
-const W={"tour-01-welcome": "Hi there! Welcome to Rep Your World! I’m Maya, and I’m so glad you’re here. Whether you want to build strength, lose weight, tone up, feel more energetic, improve your flexibility or simply develop healthier habits, you’ve come to the right place. Personal training, meals, groceries and progress, all under one roof. Come on in. Let’s get you settled!", "tour-02-way-of-training": "Everyone likes a different amount of guidance. A coach can plan your workouts and meals, you can plan everything yourself, or you can mix both. Pick what suits you now. You can change it any time in Profile."};
+const W={"tour-01-welcome": "Hi there! Welcome to Rep Your World! I’m Maya, and I’m so glad you’re here. Whether you want to build strength, lose weight, tone up, feel more energetic, improve your flexibility or simply develop healthier habits, you’ve come to the right place. Personal training, meals, groceries and progress, all under one roof. Come on in. Let’s get you settled!", "tour-02-way-of-training": "Everyone likes a different amount of guidance. A coach can plan your workouts and meals, you can plan everything yourself, or you can mix both. Pick what suits you now. You can change it any time at the Front Desk."};
 Object.assign(hostLine514,W);
 try{orientationInstructions[1]="";}catch(_){}
 function practicing(){try{return !!localStorage.getItem('myfit-practice-v1')}catch(_){return false}}

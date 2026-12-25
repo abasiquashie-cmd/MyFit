@@ -300,7 +300,7 @@
   function profile() {
     const ph = app.querySelector(':scope > .ph524');
     if (!ph) return;
-    title('Profile', ph);
+    title('Front Desk', ph);
     const upd = ph.querySelector('.upd524');
     if (upd && !upd.classList.contains('lu-links')) upd.classList.add('lu-links');
     const fold = () => { try { window.redesign596?.foldProfile(); } catch (e) { console.warn('profile', e); } };

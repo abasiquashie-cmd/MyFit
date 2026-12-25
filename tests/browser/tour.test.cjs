@@ -9,7 +9,7 @@ run('tour', async (t) => {
   page.setDefaultTimeout(8000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const state = () => page.evaluate(() => mayaTour732.state());
-  const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('myfit.maya.')).sort()));
+  const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('myfit.maya.') && !k.startsWith('myfit-tour')).sort()));
   const choose = (re) => page.locator('#mt-choice button', { hasText: re }).click();
   const lit = (key) => page.waitForFunction((k) => { const s = mayaTour732.state(), b = document.getElementById('mt-spot'); return s && s.key === k && !b.hidden && b.dataset.box && +b.dataset.box.split(',')[3] > 18; }, key);
   const look = () => page.evaluate(() => {
@@ -28,8 +28,8 @@ run('tour', async (t) => {
     // Let me try it: tap every highlighted button
     await page.evaluate(() => mayaTour732.start());
     await choose(/Let me try it/);
-    const lines = await page.evaluate(() => mayaTour732.chapters.flatMap((ch, i) => ch[2].map((l, j) => ({ key: l[0], c: i, t: j, tap: l[3].tap || '' }))));
-    assert(lines.length === 60, 'the script has 60 lines, found ' + lines.length);
+    const lines = await page.evaluate(() => mayaTour732.chapters.flatMap((ch, i) => ch[2].map((l, j) => ({ key: l[0], c: i, t: j, tap: l[3].tap || '', popup: ['warm', 'level', 'alone', 'month', 'build', 'days'].includes(l[3].on) }))));
+    assert(lines.length === 75, 'the script has 75 lines, found ' + lines.length);
     for (const l of lines) {
       await lit(l.key).catch(async () => { throw new Error(c.name + ': ' + l.key + ' never lit up. ' + JSON.stringify(await state())); });
       const s = await look(), at = c.name + ' · ' + (l.c + 1) + '.' + (l.t + 1) + ' ' + l.key;
@@ -37,7 +37,7 @@ run('tour', async (t) => {
       assert(s.real || c.examples.includes(l.key), at + ' points at the real thing');
       assert(!s.cut, at + ' shows all its words');
       assert(s.wide <= 1, at + ' fits the width of the phone, it is ' + s.wide + ' too wide');
-      assert(!s.sheet || l.key === 'warm', at + ' has no pop-up left open from the line before');
+      assert(!s.sheet || l.popup, at + ' has no pop-up left open from the line before');
       assert(s.top >= 0 && (s.bottom <= s.bar + 2 || s.top >= s.barLow - 2), at + ' is not under Maya’s card');
       if (l.tap) {
         assert(s.waiting, at + ' waits for a tap');

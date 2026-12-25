@@ -290,7 +290,7 @@
   }
   function buildBody(r) {
     var d = bodyData(r), h = '<h2>Body</h2><div class="s">' + nice(r.from) + ' to ' + nice(r.to) + ' · ' + d.entries + ' check-ins' + (d.goal ? ' · Goal: ' + esc(d.goal) : '') + '</div>', t = ['BODY (' + nice(r.from) + ' to ' + nice(r.to) + '): ' + d.entries + ' check-ins'];
-    if (!d.series.length) return { html: h + none('No weight or measurements saved in this period. Add them in Profile > Progression.'), text: t.concat(['  No entries.']) };
+    if (!d.series.length) return { html: h + none('No weight or measurements saved in this period. Add them in Front Desk > My progress.'), text: t.concat(['  No entries.']) };
     h += '<table>' + d.series.map(function (s) {
       t.push('  ' + s.name + ': ' + s.first.v + ' to ' + s.last.v + ' ' + s.unit + ' (' + (s.change > 0 ? '+' : '') + R(s.change, 1) + ')');
       return '<tr><td>' + esc(s.name) + '<div class="s">' + s.n + ' entries' + (s.perWeek != null ? ' · ' + (s.perWeek > 0 ? '+' : '') + R(s.perWeek, 2) + '/wk' : '') + '</div></td><td>' + spark(s.vals) + '</td><td class="n" style="white-space:nowrap"><b>' + s.last.v + ' ' + s.unit + '</b><div class="s">' + (s.change > 0 ? '+' : '') + R(s.change, 1) + '</div></td></tr>';

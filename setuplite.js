@@ -73,7 +73,7 @@
       var wk = find(shell, 'h3', /Work and activity/), last = [].slice.call(shell.querySelectorAll(':scope > label')).filter(function (l) { return /Arm \(in/.test(l.textContent); })[0];
       if (wk && last) {
         var els = between(shell, wk, last.nextElementSibling);
-        fold('profileExtras', 'Optional: your work week and body measurements', els, false, 'Helps your coach plan around busy days and track progress the scale misses. You can add these later in Profile.');
+        fold('profileExtras', 'Optional: your work week and body measurements', els, false, 'Helps your coach plan around busy days and track progress the scale misses. You can add these later at the Front Desk.');
       }
     }
     if (step === 5) { // My Gym

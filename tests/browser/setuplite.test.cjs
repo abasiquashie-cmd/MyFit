@@ -13,8 +13,7 @@ run('setuplite', async (t) => {
   let txt = await t.text();
   assert(!/Stop orientation|Skip orientation/.test(txt), 'old exit buttons gone');
   assert.strictEqual((txt.match(/Finish later/g) || []).length, 1, 'one Finish later button');
-  assert(/Let’s get to know you\./.test(txt) && !/Body measurements are optional/.test(txt), 'Maya shows her first sentence');
-  assert(/More from Maya/.test(txt));
+  assert(/Let’s get to know you\./.test(txt) && /Body measurements are optional/.test(txt), 'no recording for this step yet: all her words show');
   assert(/Optional: your work week and body measurements/.test(txt));
   assert(!(await visible('#app input[oninput*="baseline0"], #app label input')) || !/Waist \(in/.test(txt), 'measurements folded');
   // Opening the fold survives a redraw.
@@ -32,7 +31,10 @@ run('setuplite', async (t) => {
 
   // Food step: per-meal choices fold.
   await go(4); await page.waitForTimeout(300);
-  assert(/Optional: choices for each meal/.test(await t.text()));
+  txt = await t.text();
+  assert(/Optional: choices for each meal/.test(txt));
+  assert(/Training is only part of the picture\./.test(txt) && !/favourite cuisines and grocery budget/.test(txt), 'a recorded step shows Maya’s first sentence');
+  assert(/More from Maya/.test(txt));
 
   // Finish later: save answers and leave, or skip, or go back.
   await go(3); await page.waitForTimeout(200);
