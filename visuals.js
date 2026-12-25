@@ -3,7 +3,7 @@
   const app = document.getElementById('app');
   const nav = document.getElementById('nav');
   const icons = {
-    Dashboard: 'M3 10l9-7 9 7v10H3z M9 20v-6h6v6',
+    Today: 'M3 10l9-7 9 7v10H3z M9 20v-6h6v6',
     Food: 'M3 4v5a3 3 0 0 0 6 0V4 M6 4v16 M17 4c-3 0-4 4-4 8h4 M17 4v16',
     Workout: 'M2 9v6 M5 6v12 M19 6v12 M22 9v6 M5 12h14',
     Coach: 'M21 11a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 21 11z M9 11h6',
@@ -85,11 +85,12 @@
     if (descriptions.length) foldContent('coach-bio', 'About this coach', ...descriptions);
   }
 
-  function refresh() {
-    refreshMovementPhotos();
+  function tabBar() {
     for (const button of nav.querySelectorAll('button')) {
       const icon = button.firstElementChild;
       if (!icon || icon.tagName !== 'SPAN') continue;
+      const name = button.lastChild;
+      if (name && name.nodeType === 3 && name.nodeValue === 'Dashboard') name.nodeValue = 'Today'; // app.js still draws the old name
       const label = button.textContent.slice(icon.textContent.length).trim();
       if (!icons[label]) continue;
       icon.setAttribute('aria-hidden', 'true');
@@ -97,6 +98,16 @@
       if (button.classList.contains('active')) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
+  }
+  // 7.34.0 with the page itself, not a frame later: the first tab used to say Dashboard for a moment on every change
+  if (typeof render === 'function') {
+    const draw = render;
+    render = function () { const r = draw.apply(this, arguments); try { tabBar(); } catch (e) { } return r; };
+  }
+
+  function refresh() {
+    refreshMovementPhotos();
+    tabBar();
 
     const methods = app.querySelector('.meth538');
     if (methods && !methods.closest('.visual-food-methods')) {

@@ -29,7 +29,7 @@ run('tour', async (t) => {
     await page.evaluate(() => mayaTour732.start());
     await choose(/Let me try it/);
     const lines = await page.evaluate(() => mayaTour732.chapters.flatMap((ch, i) => ch[2].map((l, j) => ({ key: l[0], c: i, t: j, tap: l[3].tap || '', popup: ['warm', 'level', 'alone', 'month', 'build', 'days'].includes(l[3].on) }))));
-    assert(lines.length === 75, 'the script has 75 lines, found ' + lines.length);
+    assert(lines.length === 76, 'the script has 76 lines, found ' + lines.length);
     for (const l of lines) {
       await lit(l.key).catch(async () => { throw new Error(c.name + ': ' + l.key + ' never lit up. ' + JSON.stringify(await state())); });
       const s = await look(), at = c.name + ' · ' + (l.c + 1) + '.' + (l.t + 1) + ' ' + l.key;

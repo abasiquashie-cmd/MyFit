@@ -217,6 +217,7 @@
     var ds = plannerPeriod(day(), groceryRange), c = cfg();
     var start = c ? cycleDays(ds[0])[0] : ds[0];
     if (diff(start, ds[0]) > 0) start = ds[0];
+    if (window.kitchen734 && kitchen734.start(ds) > start) start = kitchen734.start(ds); // 7.34.0 someone's first list starts the day they join
     var meat = {}, bread = {};
     uses(ds).forEach(function (u) {
       var idx = diff(start, u.day);

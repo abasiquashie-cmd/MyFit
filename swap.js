@@ -56,7 +56,7 @@
   /* ---------- 7.15.0 three matches ---------- */
   var ui = null, last = null; // the open panel; the last quick swap, for Undo
   function plus(d, k) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + k); return dateKey(x); }
-  function facts(x, slot) { var t = kc(x.r, slot); return { r: x.r, i: x.i, name: x.r[1], k: t[0], p: t[1], min: safe(function () { return tagsOf521(x.r).time; }, 0) || 0, fam: safe(function () { return protein516(x.r); }, '') }; }
+  function facts(x, slot) { var t = kc(x.r, slot); return { r: x.r, i: x.i, name: x.r[1], k: t[0], p: t[1], min: safe(function () { return tagsOf521(x.r).time; }, 0) || 0, fam: safe(function () { return protein516(x.r); }, ''), home: safe(function () { return kitchen734.share(x.r, slot); }, 0) || 0, has: safe(function () { return kitchen734.says(kitchen734.count(x.r, slot)); }, '') }; }
   /* Recipes that fit: picks() already applies diet, allergies and chosen cuisines. Not planned within 3 days, not one
      the person keeps turning down. Coach rules, cost and treats also count, and give way only if too little is left. */
   function pool(slot, cur) {
@@ -81,9 +81,10 @@
       c = (other.length ? other : c).sort(function (a, b) { return val(a) - val(b) || gap(a) - gap(b) || a.i - b.i; });
       if (c[0]) { c[0].why = why; out.push(c[0]); }
     }
+    take(function (x) { return gap(x) <= 0.25 && x.home >= 0.5; }, function (x) { return -x.home; }, 'Uses what you have'); // 7.34.0
     take(function (x) { return gap(x) <= 0.1; }, function (x) { return gap(x) + Math.abs(x.p - cur.p) / Math.max(20, cur.p); }, 'Similar calories');
     take(function (x) { return gap(x) <= 0.25 && x.min > 0 && x.min <= 20; }, function (x) { return x.min; }, 'Quick to make');
-    take(function (x) { return gap(x) <= 0.15 && x.p >= cur.p + 3; }, function (x) { return -x.p; }, 'More protein');
+    if (out.length < 3) take(function (x) { return gap(x) <= 0.15 && x.p >= cur.p + 3; }, function (x) { return -x.p; }, 'More protein');
     for (var g = 0; g < 3 && out.length < 3; g++) take(function () { return true; }, gap, 'Something different');
     return out;
   }
@@ -105,7 +106,7 @@
     sheet517('<div class="sw630 sw715"><h2>Swap ' + E(ui.slot.toLowerCase()) + '</h2><p class="sw630-d">Instead of ' + E(ui.cur.name) + '<br>' + line(ui.cur) + '</p>' +
       ui.now.map(function (x) {
         var ph = safe(function () { return visualMealPhoto(x.name, ui.slot); }, null);
-        return '<button class="sw715-row" onclick="swap630.choose(' + x.i + ')">' + (ph ? '<img src="' + E(ph) + '" alt="">' : '') + '<span><small>' + E(x.why) + '</small><b>' + E(x.name) + '</b><i>' + line(x) + '</i></span></button>';
+        return '<button class="sw715-row" onclick="swap630.choose(' + x.i + ')">' + (ph ? '<img src="' + E(ph) + '" alt="">' : '') + '<span><small>' + E(x.why) + '</small><b>' + E(x.name) + '</b><i>' + line(x) + (x.has ? '<br>' + E(x.has) : '') + '</i></span></button>';
       }).join('') +
       '<button class="wide alt" onclick="swap630.others()">Show 3 others</button>' +
       '<button class="wide alt" onclick="swap630.finder(\'' + E(ui.slot) + '\')">Browse all recipes</button></div>');

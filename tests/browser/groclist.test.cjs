@@ -83,6 +83,6 @@ run('groclist', async (t) => {
   assert((await page.locator(`.aisle541 .name517[data-name="${item}"]`).first().innerText()).includes('3 big ones') || await page.evaluate((n) => Object.values(S.shoppingAdjustments).some((x) => x[n]?.quantity === '3 big ones'), item), 'amount saved');
   // Pull-downs stay open across a redraw, and a month list still works
   await sum('when').click(); await page.locator('.mini517 button', { hasText: 'This month' }).click(); await page.waitForTimeout(700);
-  assert(await page.locator('.mini517').isVisible() && /December 2026/.test(await sum('when').innerText()), 'month list, dates still open');
+  assert(await page.locator('.mini517').isVisible() && /Dec 23 . Dec 31[\s\S]*month/i.test(await sum('when').innerText()), 'month list from the day they joined, dates still open: ' + await sum('when').innerText());
   await t.noErrors();
 });
