@@ -108,6 +108,7 @@
      and the result doesn't depend on which meal is looked at first. */
   var wcache = {}, building = {}, SL = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   function variety() { return safe(function () { return prefs().style === 'Variety'; }, false); }
+  /* also: one more test a dish must pass; also.free: it does its own cost check (food that's already at home costs nothing) */
   function choose(s, d, slot, x, final, inner, wide, also) {
     var cost = costOf(x.r, slot), kc = tot(x.r, slot)[0], used = {}, prot = {};
     var ws = weekStart(d), pws = add(ws, -7), prev = pws >= weekStart(safe(function () { return today(); }, pws)) ? weekMap(s, pws) : null;
@@ -143,7 +144,7 @@
       if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
       if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
       if (kc > 0 && Math.abs(tot(c.r, slot)[0] - kc) > kc * (wide ? 0.25 : 0.15)) return false; // keeps the day's calories on plan (some dishes have a fixed portion)
-      if (cost > 0 && costOf(c.r, slot) > Math.max(cost * 1.25, cost + 1.5) * (wide ? 1.3 : 1)) return false; // about the same cost, at most $1.50 more
+      if (cost > 0 && !(also && also.free) && costOf(c.r, slot) > Math.max(cost * 1.25, cost + 1.5) * (wide ? 1.3 : 1)) return false; // about the same cost, at most $1.50 more
       return true;
     });
     if (!list.length) return x;

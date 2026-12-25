@@ -194,11 +194,12 @@
       ['style', 'How you like to eat', 'Do you like variety, or cooking once for the whole week? Tell us in How you like to eat.', { on: 'meals', at: () => one('details.ms620 > summary'), tap: 'Tap How you like to eat', act: el => { el.parentElement.open = true; }, then: () => one('details.ms620') }],
       ['schedule', 'Workouts', 'Next door, Workouts shows your training and recovery days, so you can plan the rest of your week around them.', { on: 'schedule', at: () => seg('Workouts') }],
       ['groceries', 'Groceries', 'Here’s a little time saver. Switch to Groceries, and your meals become your shopping list.', { on: 'groceries', at: () => seg('Groceries'), q: 1 }],
+      ['long', 'Your first list', 'Your first list may look long, because it covers everything your meals need. You probably have some of it already.', { on: 'groceries', at: () => one('.aisle541 > summary') || one('.gl-drop > summary') }],
+      ['kitchen', 'My kitchen', 'Whatever is in My kitchen stays off the list. Open it here any time to add what you have.', { on: 'groceries', at: () => say(/^my kitchen/i), q: 1 }],
       ['dates', 'Your shopping dates', 'Tap the dates to choose which days you’re shopping for.', { on: 'groceries', at: () => one('.gl-drop > summary'), tap: 'Tap the dates', act: el => { el.parentElement.open = true; }, then: () => one('.gl-drop') }],
       ['cost', 'What you’ll pay', 'Here’s about what you’ll pay, next to your food budget. Prices at the store can vary.', { on: 'groceries', at: () => all('.gl-drop > summary').find(e => /at the till|budget|\$/.test(e.textContent)) || one('.gl-drop > summary'), q: 1 }],
-      ['tick', 'Tick things off', 'Tick things off as they go into your cart.', { on: 'groceries', at: () => one('.aisle541[open] .item517') || one('.aisle541 > summary'), tap: 'Tick the first item', act: el => { const c = el.querySelector('input'); if (c) c.checked = true; }, q: 1 }],
+      ['tick', 'Tick things off', 'Tick something off and it goes into My kitchen. Eat a planned meal, and it comes back out.', { on: 'groceries', at: () => one('.aisle541[open] .item517') || one('.aisle541 > summary'), tap: 'Tick the first item', act: el => { const c = el.querySelector('input'); if (c) c.checked = true; }, q: 1 }],
       ['item', 'What it’s for', 'Wondering what the carrots are for? Tap an item to see its meals, or to put in your store’s price.', { on: 'groceries', at: () => all('.aisle541[open] .name517').find(e => /carrot/i.test(e.textContent)) || one('.aisle541[open] .name517') || one('.aisle541 > summary'), tap: 'Tap the item', act: el => el.click(), then: () => panel() }],
-      ['kitchen', 'My kitchen', 'Already have some at home? Add it to My kitchen.', { on: 'groceries', at: () => say(/^my kitchen/i) }],
       ['recipes', 'Recipes', 'And when you want something new, browse Recipes.', { on: 'recipes', at: () => seg('Recipes'), q: 1 }]
     ]],
     ['Front Desk', 'Profile', [

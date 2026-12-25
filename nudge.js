@@ -26,6 +26,7 @@
     if (window.myday5924 && myday5924.fitNow && myday5924.fitNow()) o.push({ key: 'time:fit', node: 'learn5924' });
     else if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
     if (tourCard()) o.push(tourCard());
+    if (kitchenCard()) o.push(kitchenCard());
     if (focusCard()) o.push({ key: FOCUS, open: 'nudge714.focus()', act: 'See body map', title: 'Is there an area you\u2019d like to work on?', text: 'Tap it on the body map and choose build up, tone or slim down. Your coach will build it into your training.' });
     return o;
   }
@@ -53,6 +54,14 @@
       text: left ? 'You stopped at ' + left + '. Finish the tour so you don\u2019t miss anything that\u2019s here for you.' : 'My tour is the best way to find out what\u2019s here for you. It takes about ' + t.minutes() + ' minutes, and you can stop and carry on any time.' };
   }
   function tourDone() { store().tour = 1; }
+  /* 7.34.0 My kitchen, once, for people who left it for later in setup or joined before setup asked. */
+  var KITCHEN = 'kitchen';
+  function kitchenCard() {
+    var n = store(), last = (n.last || {})[KITCHEN], k = S.kit734 || {};
+    if (!window.kitchen734 || n.kitchen || k.done || k.later === today() || (last && last !== today())) return null;
+    return { key: KITCHEN, from: 'From Maya', open: 'nudge714.kitchen()', act: 'Set up my kitchen', title: 'What\u2019s in your kitchen?', text: 'Tap what\u2019s in your freezer, fridge and cupboards. Your grocery list leaves it off, and your meals can use it first.' };
+  }
+  function kitchen() { store().kitchen = 1; save(); kitchen734.open(); }
   function tour() { tourDone(); save(); mayaTour732.start(); }
   /* Longest unseen first, so one that is ignored can't keep the others from showing. */
   function turns(list) {
@@ -75,6 +84,7 @@
     n.snooze[key] = plus(t, urgent ? 1 : REST);
     if (key === FOCUS) focusDone();
     if (key === TOUR) tourDone();
+    if (key === KITCHEN) store().kitchen = 1;
     if (!n.shown || n.shown.date !== t) n.shown = { date: t, key: key };
     save(); render();
   }
@@ -108,6 +118,7 @@
       '<button class="rd-secondary" onclick="nudge714.later(\'' + E(x.key) + '\')">Not now</button></div>';
     return s;
   }
+  function ownPick() { return [tourCard(), kitchenCard()].filter(function (x) { return x && !resting(x.key); })[0] || null; }
   function homeCard(app) {
     var th = app.querySelector(':scope > .th582'), thaw = 'thaw:' + today();
     if (th && !resting(thaw)) return adopt(th, 'Tonight', thaw);
@@ -118,8 +129,8 @@
       return adopt(ci, 'Check-in');
     }
     if (app.querySelector('.hc680-warn')) return null;
-    // without a coach there are no suggestions, but Maya's tour is not the coach's
-    var x = safe(function () { return coachLevel630.level(); }, '') === 'own' ? tourCard() : pick(); if (!x) return null;
+    // without a coach there are no suggestions, but Maya's tour and My kitchen are not the coach's
+    var x = safe(function () { return coachLevel630.level(); }, '') === 'own' ? ownPick() : pick(); if (!x) return null;
     var n = x.node ? document.getElementById(x.node) : null;
     if (x.node && !n) return null;
     mark(x.key);
@@ -170,6 +181,6 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid #3f8f4e;color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
     '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
-  window.nudge714 = { focus: focus, tour: tour, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
+  window.nudge714 = { focus: focus, tour: tour, kitchen: kitchen, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
   safe(place);
 })();

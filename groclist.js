@@ -99,13 +99,18 @@
     var out = [], hold = document.createElement('div');
     aisles.forEach(function (a) { hold.appendChild(a); });
     var c = counts(hold), range = line ? (line.querySelector('b') || {}).textContent || '' : '';
+    var ds0 = plannerPeriod(day(), groceryRange), from = window.kitchen734 ? kitchen734.start(ds0) : ds0[0]; // 7.34.0 the first list starts the day someone joins
+    if (range && from !== ds0[0]) { range = plannerShortDate(from) + ' \u2013 ' + plannerShortDate(ds0[ds0.length - 1]); line.querySelector('b').textContent = range; }
     var on = mini && mini.querySelector('.on');
     out.push(into(drop('when', range, on ? on.textContent.trim() : '', c.all ? c.done + ' of ' + c.all + ' picked up' : ''), [mini, line].concat(back, next)));
     if (total) {
       var t = costText(total), cost = drop('cost', t.title, t.sub); cost.classList.toggle('gl-over', t.over);
       out.push(into(cost, [total, topup, budget]));
     } else if (budget) used.pop();
-    if (ask) out.push(into(drop('ask', 'How often do you shop?', 'Set your shopping day and the list covers you until then'), [ask]));
+    /* 7.34.0 the first list looks long: one line says why. The shopping-day question waits below the list until that's answered, so the list still starts on the first screen. */
+    var maya = aisles.length ? safe(function () { return kitchen734.note(); }, null) : null;
+    if (maya) out.push(into(drop('maya', 'Already have some of this?', 'This covers everything your meals need'), [maya]));
+    var often = ask ? into(drop('ask', 'How often do you shop?', 'Set your shopping day and the list covers you until then'), [ask]) : null; if (often && !maya) out.push(often);
     if (aisles.length > 1) {
       var all = document.createElement('button'); all.className = 'open541'; all.type = 'button';
       all.onclick = function () {
@@ -120,6 +125,7 @@
     if (!aisles.length) { var none = one(kids.filter(function (n) { return n.tagName === 'P' && /No groceries/.test(n.textContent); })[0]); if (none) out.push(none); }
     if (hint) out.push(hint);
     if (scan) out.push(scan);
+    if (often && maya) out.push(often);
     if (chip || store) {
       var how = chip ? (chip.querySelector('b') || {}).textContent : '', where = S.store517 && store ? (store.querySelector('b') || {}).textContent : 'no store chosen';
       out.push(into(drop('shop', ask || !chip ? 'Store' : 'Shopping day and store', ask || !chip ? where.replace(/^no/, 'No') : how + ' \u00b7 ' + where), [chip, store]));
@@ -127,7 +133,7 @@
     var kit = basket && basket.querySelector('.bk583');
     if (kit || freeze || have) {
       var n = kit && (kit.textContent.match(/(\d+) items? already/) || [])[1];
-      out.push(into(drop('home', freeze ? 'My kitchen and freezing' : 'My kitchen', n ? n + ' item' + (n === '1' ? '' : 's') + ' already at home' : 'What you have, and what to freeze'), [kit, freeze, have]));
+      out.push(into(drop('home', freeze ? 'My kitchen and freezing' : 'My kitchen', n ? n + ' item' + (n === '1' ? '' : 's') + ' left off, already at home' : 'What you have' + (freeze ? ', and what to freeze' : '')), [kit, freeze, have]));
     }
     var share = null;
     if (basket) { share = document.createElement('details'); share.className = 'more517 gl-share'; share.open = !!open.share; share.innerHTML = '<summary>Which meals use what</summary>'; share.firstChild.addEventListener('click', function () { open.share = !share.open; }); share.appendChild(basket); }
@@ -177,8 +183,8 @@
         var p = document.querySelector('#sheet517 .panel517'), h = p && p.querySelector('h2'); if (!onList() || !h || h.textContent.indexOf(n) !== 0 || p.querySelector('.gl-item')) return;
         var ds = plannerPeriod(day(), groceryRange), st = listState517(ds), adj = st.adjustments[n], need = st.bag[n];
         var uses = safe(function () { return basket583.meals(n, ds); }, []);
-        var box = document.createElement('div'); box.className = 'gl-item';
-        box.innerHTML = (uses.length ? '<details' + (uses.length <= 3 ? ' open' : '') + '><summary>Used in ' + uses.length + ' meal' + (uses.length > 1 ? 's' : '') + '</summary>' + uses.map(function (u) {
+        var part = safe(function () { return kitchen583.some(n, ds); }, 0), box = document.createElement('div'); box.className = 'gl-item';
+        box.innerHTML = (part > 0 ? '<p class="gl-part">You have some at home (' + E(kitchen583.text(n, part)) + '), so this is the rest.</p>' : '') + (uses.length ? '<details' + (uses.length <= 3 ? ' open' : '') + '><summary>Used in ' + uses.length + ' meal' + (uses.length > 1 ? 's' : '') + '</summary>' + uses.map(function (u) {
           return '<div class="gl-use"><span>' + E(u.when) + '</span><div><b>' + E(u.name) + '</b><small>' + E(u.meal) + (u.thaw ? ' \u00b7 thaw ' + E(u.thaw) + ' night' : '') + '</small></div></div>';
         }).join('') + '</details>' : '') +
           '<label>Amount to buy<input id="glQty" maxlength="60" placeholder="' + E(shopQty(n, need)) + '" value="' + E(adj && adj.grams === need ? adj.quantity : '') + '"></label>' +
