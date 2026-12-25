@@ -50,7 +50,7 @@
     var b = null;
     en.forEach(function (e) {
       if (!test(e.name) || (from && e.date < from) || (to && e.date > to)) return;
-      e.sets.forEach(function (s) { var v = e1(s); if (v && (!b || v > b.v)) b = { v: v, load: +s.load, reps: +s.reps, date: e.date, name: e.name }; });
+      e.sets.forEach(function (s) { var v = e1(s); if (v && (!b || v > b.v)) b = { v: v, load: +s.load, reps: +s.reps, dist: s.dist, date: e.date, name: e.name }; });
     });
     return b;
   }
@@ -164,7 +164,7 @@
     });
     return out.sort(function (x, y) { return y.b.v - y.a.v - (x.b.v - x.a.v); }).slice(0, 3);
   }
-  function setText(s) { return (s.load > 0 ? s.load + ' lb \u00d7 ' : '') + s.reps; }
+  function setText(s) { return (s.load > 0 ? s.load + ' lb \u00d7 ' : '') + measure737.count(s); }
   function month(k) { return new Date(k + 'T12:00:00').toLocaleDateString(undefined, { month: 'long' }); }
   function seen(sec, P) {
     var s = stats();

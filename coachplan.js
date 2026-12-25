@@ -268,6 +268,8 @@
   var MAINWHY = { 0: ' It gets an extra set: The Beast puts more volume where it pays off most.', 2: ' Kept heavy, because performance starts with strength.', 3: ' Pick a weight that leaves 2\u20133 reps in the tank (RPE 7\u20138).', 5: ' Just a few sets, so the session stays short and doable.', 6: ' Smooth and controlled; no grinding reps.' };
   function whyReps(r, n, isMain, seen) {
     if (/sec/.test(r)) return 'Held for time, to build endurance and control.';
+    var kd = measure737.kind(n); // 7.37.0 a sled goes by metres, an assisted machine by how little help it gives
+    if (kd === 'sled') return 'Measured in metres, not reps: keep moving for the whole distance, then add weight.';
     if (FINISHER.test(n) && seen._last) return 'Done last, as a finisher: push the pace, but keep every rep clean.';
     if (POWER.test(n)) return 'Few reps, so every one is fast and explosive. It\u2019s done first, while you\u2019re fresh, because power fades quickly with fatigue.';
     var m = String(r).match(/(\d+)(?:\s*[\u2013-]\s*(\d+))?/); if (!m) return '';
@@ -281,7 +283,7 @@
       high: 'Lighter and higher reps, so you can keep good form as you tire.', mid: 'The same muscle-building range, with a weight you can control for every rep.' }[cls];
     var t = seen[cls] ? short : full; seen[cls] = 1;
     if (isMain) t += ' It comes first among the lifts, while you\u2019re freshest, because it\u2019s the most demanding move.' + (MAINWHY[st()] || '');
-    if (!m[2] && !/side/.test(r)) t += ' A fixed target: hit it on every set, then add weight.';
+    if (!m[2] && !/side/.test(r)) t += ' A fixed target: hit it on every set, then ' + (kd === 'help' ? 'take a little help off.' : 'add weight.');
     return t;
   }
   function exercises() {

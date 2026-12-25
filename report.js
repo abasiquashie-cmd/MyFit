@@ -103,33 +103,35 @@
       if (!sets.length) {
         var reps = +h.r.reps || 0, nsets = +h.r.sets || 0;
         if (nsets > 0 && reps > 0) { sets = [{ load: 0, reps: reps }]; bodyOnly = true; }
-        else if (h.a.length) { sets = h.a.filter(function (a) { return +a.reps > 0; }).map(function (a) { return { load: +a.load || 0, reps: +a.reps, height: +a.height || 0 }; }); bodyOnly = true; }
+        else if (h.a.length) { sets = h.a.filter(function (a) { return +a.reps > 0; }).map(function (a) { return { load: +a.load || 0, reps: +a.reps, height: +a.height || 0, assist: a.assist, dist: a.dist }; }); bodyOnly = true; }
       }
       if (!sets.length) return;
       var nset = h.a.length ? sets.length : (+h.r.sets || sets.length);
       if (h.a.length === 0 && sets.length === 1) sets = new Array(Math.max(1, nset)).fill(sets[0]);
-      var e = by[h.name] = by[h.name] || { name: h.name, sessions: {}, sets: 0, hasLoad: false, box: false };
+      var e = by[h.name] = by[h.name] || { name: h.name, sessions: {}, sets: 0, hasLoad: false, box: false, help: false, sled: measure737.kind(h.name) === 'sled' };
       var best = 0, bestSet = sets[0];
       sets.forEach(function (s) {
         var load = +s.load || 0, reps = +s.reps || 0;
         if (load > 0) e.hasLoad = true;
         if (s.height > 0) e.box = true; // 7.37.0 box jumps go by height
-        var m = s.height > 0 ? s.height : load > 0 ? load * (1 + Math.min(reps, 15) / 30) : reps;
-        if (m > best) { best = m; bestSet = { load: load, reps: reps, height: +s.height || 0 }; }
+        if (s.assist != null) e.help = true; // and assisted machines by the body weight that's left to lift
+        var m = s.height > 0 ? s.height : s.assist != null ? measure737.lifted(s) * (1 + Math.min(reps, 15) / 30) : e.sled ? load || 0.1 : load > 0 ? load * (1 + Math.min(reps, 15) / 30) : reps;
+        if (m > best) { best = m; bestSet = { load: load, reps: reps, height: +s.height || 0, assist: s.assist, dist: s.dist }; }
         volume += load * reps;
       });
       var cur = e.sessions[h.date];
-      if (!cur || best > cur.m) e.sessions[h.date] = { m: best, load: bestSet.load, reps: bestSet.reps, height: +bestSet.height || 0, date: h.date };
+      if (!cur || best > cur.m) e.sessions[h.date] = { m: best, load: bestSet.load, reps: bestSet.reps, height: +bestSet.height || 0, assist: bestSet.assist, dist: bestSet.dist, date: h.date };
       e.sets += sets.length; totalSets += sets.length; dates[h.date] = 1;
       var wk = Math.floor(diffD(r.from, h.date) / 7); weekCount[wk] = weekCount[wk] || {}; weekCount[wk][h.date] = 1;
     });
     var ex = Object.keys(by).map(function (k) {
       var e = by[k], ss = Object.keys(e.sessions).sort().map(function (d) { return e.sessions[d]; });
       if (e.box) ss = ss.filter(function (s) { return s.height > 0; }); // older jumps were saved without a height
-      var pr = ss.reduce(function (a, s) { return e.box ? (s.height > a.height || (s.height === a.height && s.reps > a.reps) ? s : a) : (s.load > a.load || (s.load === a.load && s.reps > a.reps)) ? s : a; }, ss[0]);
-      var vals = ss.map(function (s) { return s.m; });
+      if (e.help) ss = ss.filter(function (s) { return s.assist != null; });
+      var pr = ss.reduce(function (a, s) { return e.help ? (s.assist < a.assist || (s.assist === a.assist && s.reps > a.reps) ? s : a) : e.sled ? (s.load > a.load || (s.load === a.load && s.dist > a.dist) ? s : a) : e.box ? (s.height > a.height || (s.height === a.height && s.reps > a.reps) ? s : a) : (s.load > a.load || (s.load === a.load && s.reps > a.reps)) ? s : a; }, ss[0]);
+      var vals = (e.sled && ss.some(function (s) { return s.load > 0; }) ? ss.filter(function (s) { return s.load > 0; }) : ss).map(function (s) { return s.m; }); // from an empty sled, any weight is an endless % gain
       var last = ss[ss.length - 1];
-      return { name: k, muscle: muscle(k), n: ss.length, sets: e.sets, hasLoad: e.hasLoad && !e.box, box: e.box, pr: pr, last: last, vals: vals, change: trendPct(vals) };
+      return { name: k, muscle: muscle(k), n: ss.length, sets: e.sets, hasLoad: e.hasLoad && !e.box && !e.help, box: e.box, help: e.help, sled: e.sled, pr: pr, last: last, vals: vals, change: trendPct(vals) };
     });
     var groups = {};
     ex.forEach(function (e) {
@@ -259,13 +261,15 @@
     var loaded = d.ex.filter(function (e) { return e.hasLoad; }).sort(function (a, b) { return b.pr.load - a.pr.load; });
     var boxes = d.ex.filter(function (e) { return e.box; });
     h += '<h3>Heaviest lifts (personal records)</h3>';
-    h += loaded.length ? tbl(['Exercise', 'Best', 'Date'], loaded.slice(0, 12).map(function (e) { return [esc(e.name), e.pr.load + ' lb × ' + e.pr.reps, nice(e.pr.date)]; })) : none('No weights logged yet.');
+    h += loaded.length ? tbl(['Exercise', 'Best', 'Date'], loaded.slice(0, 12).map(function (e) { return [esc(e.name), e.pr.load + ' lb × ' + measure737.count(e.pr), nice(e.pr.date)]; })) : none('No weights logged yet.');
+    var aided = d.ex.filter(function (e) { return e.help; });
+    if (aided.length) { h += '<h3>Least help on assisted moves</h3>' + tbl(['Exercise', 'Best', 'Date'], aided.map(function (e) { return [esc(e.name), measure737.line(e.pr), nice(e.pr.date)]; })); t.push('Least help on assisted moves:'); aided.forEach(function (e) { t.push('  ' + e.name + ': ' + measure737.amount(e.pr) + ' x ' + e.pr.reps + ' (' + nice(e.pr.date) + ')'); }); }
     if (boxes.length) { h += '<h3>Highest box jumps</h3>' + tbl(['Exercise', 'Best', 'Date'], boxes.map(function (e) { return [esc(e.name), e.pr.height + ' in × ' + e.pr.reps, nice(e.pr.date)]; })); t.push('Highest box jumps:'); boxes.forEach(function (e) { t.push('  ' + e.name + ': ' + e.pr.height + ' in box x ' + e.pr.reps + ' (' + nice(e.pr.date) + ')'); }); }
-    t.push('Heaviest lifts:'); loaded.slice(0, 8).forEach(function (e) { t.push('  ' + e.name + ': ' + e.pr.load + ' lb x ' + e.pr.reps + ' (' + nice(e.pr.date) + ')'); });
+    t.push('Heaviest lifts:'); loaded.slice(0, 8).forEach(function (e) { t.push('  ' + e.name + ': ' + e.pr.load + ' lb x ' + measure737.count(e.pr) + ' (' + nice(e.pr.date) + ')'); });
     var tr = d.ex.filter(function (e) { return e.change != null; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
-    h += '<h3>Trend per exercise</h3><div class="s">Estimated one-rep max (reps for bodyweight moves, height for box jumps). Change from your first to your latest sessions.</div>';
+    h += '<h3>Trend per exercise</h3><div class="s">Estimated one-rep max (reps for bodyweight moves, height for box jumps, weight for sleds, and body weight minus the help for assisted moves). Change from your first to your latest sessions.</div>';
     if (tr.length) {
-      h += '<table>' + tr.map(function (e) { return '<tr><td>' + esc(e.name) + '<div class="s">' + e.n + ' sessions · ' + (e.hasLoad ? 'now ' + R(e.vals[e.vals.length - 1]) + ' lb est. 1RM' : e.box ? 'now a ' + R(e.vals[e.vals.length - 1]) + ' in box' : 'now ' + R(e.vals[e.vals.length - 1]) + ' reps') + '</div></td><td>' + spark(buckets(e.vals, 6), e.change < -2) + '</td><td class="n ' + cls(e.change) + '">' + sgn(e.change) + '</td></tr>'; }).join('') + '</table>';
+      h += '<table>' + tr.map(function (e) { return '<tr><td>' + esc(e.name) + '<div class="s">' + e.n + ' sessions · ' + (e.help ? 'now ' + (e.last.assist > 0 ? e.last.assist + ' lb of help' : 'no help') : e.sled ? 'now ' + (e.last.load ? e.last.load + ' lb' : 'an empty sled') : e.hasLoad ? 'now ' + R(e.vals[e.vals.length - 1]) + ' lb est. 1RM' : e.box ? 'now a ' + R(e.vals[e.vals.length - 1]) + ' in box' : 'now ' + R(e.vals[e.vals.length - 1]) + ' reps') + '</div></td><td>' + spark(buckets(e.vals, 6), e.change < -2) + '</td><td class="n ' + cls(e.change) + '">' + sgn(e.change) + '</td></tr>'; }).join('') + '</table>';
       t.push('Trends:'); tr.slice(0, 8).forEach(function (e) { t.push('  ' + e.name + ': ' + sgn(e.change) + ' over ' + e.n + ' sessions'); });
     } else h += none('Needs at least 2 sessions of an exercise to show a trend.');
     h += '</div><div class="pg"><h2>Muscle groups</h2>';

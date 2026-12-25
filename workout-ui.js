@@ -171,7 +171,7 @@
     if (load && reps) {
       const pair = el('div', 'wo-pair');
       const t = [...load.childNodes].find((c) => c.nodeType === 3 && c.textContent.trim());
-      const height = /height/i.test(t?.textContent || ''); // 7.37.0 box jumps go by height
+      const height = /height|help|sled/i.test(t?.textContent || ''); // 7.37.0 box jumps, assisted machines and sleds keep their own label
       if (t && !height) t.textContent = 'Weight (lb)';
       const li = load.querySelector('input');
       if (li && !li.placeholder && !height) li.placeholder = '0 = bodyweight';

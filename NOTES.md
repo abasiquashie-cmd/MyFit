@@ -26,7 +26,8 @@ Current version: **7.37.0**.
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (116 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (117 tests, about 12–14 minutes). Run it in the background.
+- `frontdesk.test.cjs` failed once in the full 7.37.0 run (the tap on Skip the tour timed out), then passed 9 of 9 repeats and with the browser slowed 4 and 8 times. Cause not found.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
@@ -123,11 +124,16 @@ See `tests/README.md`. In short:
 - The coach's choice is made once per week and kept in `S.kitWeeks734`, so meals don't move while someone shops. It is made again when the kitchen is filled in or the coach changes; when the week under it changes, only the meals that changed. Own picks, logged meals, treats, favourites and the Strict style are left alone. People who used the app before are asked first (**Yes, use what I have** / **Keep my meals**).
 - Measured on eight coach and diet setups with 16 foods at home, over 18 days: 92 to 100% of the value of that food gets used, up from 45 to 87%, with the same calories and protein and at least as many different dishes. Vegetarian and vegan plans can only use the part that fits them.
 
-## Box jumps and bodyweight moves (7.37.0)
+## The measure fits the move (7.37.0)
 
 - The owner's rule: the measure has to fit the move. A box jump gets harder with a higher box, not with weight.
-- `boxjump.js` decides which names count (box or depth jump/hop), the box heights (12, 16, 20, 24, 30 in), the next box up or down, and warm-up jumps. A saved set (and a warm-up) keeps `height` in inches with `load: 0`, so inches never count as pounds. On screen `#entryLoad` holds the height; `boxSets()` in `app.js` turns it into `height` when it's saved. Show a set with `setAmount()`.
+- `boxjump.js` decides which names count (box or depth jump/hop), the box heights (12, 16, 20, 24, 30 in), the next box up or down, and warm-up jumps. A saved set (and a warm-up) keeps `height` in inches with `load: 0`, so inches never count as pounds. On screen `#entryLoad` holds the height; `boxSets()` in `app.js` turns it into `height` when it's saved. `boxSets()` calls `measure737.save()`.
 - The target (`jump()` in the lasttime part of `features.js`) never asks for more reps. It goes one box up after two sessions with every rep made and nothing hard, or one that felt easy, and to a lower box on a tired day or after a break. Coaches stop at 20 in for beginners and anyone who needs care, 30 in for the rest. No last-set push. Jumps saved before 7.37.0 have no height, so they count as history but not as a target.
+- `movemeasure.js` covers the other two. **Load `boxjump.js` and `movemeasure.js` before `app.js`**: the first render already reads the history through them.
+  - Sled push, pull or drag: a set keeps `dist` (metres) with `reps: 1`. Progress is 10 lb more over the plan's distance, never a longer push. 0 is an empty sled.
+  - Assisted pull-up, chin-up or dip: a set keeps `assist` (lb of help) with `load: 0`. Less help is progress: 10 lb less at a time, 5 lb from 40 down, then none. Tired days, breaks and warm-ups get **more** help. The report compares body weight minus the help.
+  - `measure737.save()` turns what's on screen into those fields. `read()` does the same for older sets (an old sled number was metres, an old weight on the machine was help) without changing what's stored; `workoutHistory()` already goes through it. Show a set with `measure737.line()`.
+  - Adding a move with its own measure? Look for every place that says "more", "heavier" or "reps": targets, warm-ups, comeback days, badges, records, recap, coach voice, report, plan text.
 - `liveQuick725.body(name)`: library moves with no equipment start at 0 added weight, so one tap logs them. Lunges and calf raises are left out, because many people hold dumbbells.
 - **Log a past workout** was invisible: the redesigned Workout tab (since 5.96–6.x) hides everything outside `.rd`, and the form is outside it. It's now a page of its own (`rd-on-past`), lists the whole week's exercises plus anything logged before, and Done logging goes back to today. A button that exists isn't a button that works: tap it and look.
 
@@ -172,7 +178,6 @@ See `tests/README.md`. In short:
   - iPhones may keep the old icon and name until the app is removed and added again. Back up first: removing it can erase saved data.
   - A transparent and a vector logo, before any printing.
 - **French**, later. Canada is the focus.
-- **Two more moves with the wrong measure (found in 7.37.0, not changed yet).** Sled push and pull: the plan says 20 m, the live screen asks for 20 reps. Assisted pull-up: more weight on that machine makes it easier, but the target adds weight as someone improves.
 - **Record Maya's new lines (the owner picks the voice first).** Built silent in 7.32.0: see "Maya's tour". 15 recordings: seven chapters of the tour, seven setup lines (the kitchen step is new in 7.34.0) and the line after skipping setup. The owner has a recording sheet (a private doc, words identical to 7.36.0) and will upload the MP3s to `voice/` on the working branch. If any line changes, update the app, the tour script and the sheet together.
   - Their names and where they go: `setup-1-welcome` → `voice/Maya-Secretary/tour-01-welcome`, `setup-2-profile` → `tour-03-about-you`, `setup-3-goals` → `tour-04-goals`, `setup-4-gym-and-day` → `tour-05-safety-gym`, `setup-5-food` → `tour-06-food`, `setup-6-kitchen` → `tour-08-kitchen` (new name; `tour-08-coach-chosen` is an old clip), `setup-7-coach` → `tour-07-meet-coaches`, `skip-setup` → `tour-17-skip`. `tour-1-today` to `tour-7-front-desk` → `voice/tour4/0.mp3` to `6.mp3`. A chapter may come in halves (`tour-5a`, `tour-5b`): join them.
   - Then: even out the loudness, find the one-second gaps to fill in `takes` (one start time per line; the last Front Desk line is the coach's own clip), and empty `unrecorded`. Phones keep a clip after it first plays, so check that a changed file under an old name is fetched again.
