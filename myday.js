@@ -278,9 +278,9 @@
       if (!mins(d.wake5924)) d.wake5924 = '07:00';
       if (!mins(d.bed5924)) d.bed5924 = '22:00';
       var f = function (k, label) { return '<label data-myday>' + label + '<input type="time" value="' + E(d[k] || '') + '" oninput="setupField596(\'' + k + '\',this.value)"></label>'; };
-      var add = '<p class="say5924">Your coach plans meals around your day. Work shifts or different hours on some days? Set them up in Front Desk → My plan → My day.</p>' +
+      var add = '<div data-two735="ask">' + twoAsk(d) + '</div>' +
         f('wake5924', 'What time do you usually wake up?') + f('bed5924', 'What time do you usually go to bed?');
-      var sm = setupMeals(d);
+      var sm = setupMeals(d) + '<div data-two735="hours">' + twoHours(d) + '</div>';
       return h.replace(/<label>Usual training time[\s\S]*?<\/label>/, function (x) { return add + x + sm; });
     } catch (e) { return h; }
   };
@@ -297,6 +297,81 @@
   function setupShow() {
     var d = setup596().draft, st = setupTimes(d);
     document.querySelectorAll('[data-sm]').forEach(function (x) { x.value = st[+x.dataset.sm]; });
+    twoShow();
+  }
+  /* 7.35.0 Setup: a second set of hours, for weekends or days off. draft.two735 = { on, days, set: { wake, bed, work }, own: { slot: time } }.
+     Times nobody has touched are suggestions that follow the usual day. Night shifts and a third set stay in My day. */
+  function later(p, wake) { // a day off suggested from the usual one: up later, to bed a little later, training as soon after waking as usual if that's in the morning
+    var W = mins(p.wake), B = mins(p.bed), T = mins(p.work), w = mins(wake) != null ? mins(wake) : W != null && W >= 180 && W < 600 ? Math.min(570, W + (W < 390 ? 120 : 90)) : 510;
+    var gap = W != null && T != null && wrap(T - W) <= 180 ? wrap(T - W) : 150;
+    return { wake: hhmm(w), bed: hhmm(B != null && B >= 1080 ? Math.max(B, Math.min(1425, B + 90)) : B != null ? B : 1410), work: hhmm(w + gap) };
+  }
+  function two(d) { var x = d.two735; if (!x) x = d.two735 = { on: false, days: [5, 6], set: {}, own: {} }; return x; }
+  function weekendOnly(days) { return days.join() === '5,6'; }
+  function twoNames(days) { return weekendOnly(days) ? ['Weekdays', 'Weekends'] : ['Workdays', 'Days off']; }
+  function twoTrains(d) { var t = d.trainDays; return !Array.isArray(t) || t.some(function (i) { return two(d).days.indexOf(i) >= 0; }); }
+  function twoTimes(d) {
+    var x = two(d), t = Object.assign(later({ wake: d.wake5924, bed: d.bed5924, work: d.time }, x.set.wake), x.set), trains = twoTrains(d);
+    if (wrap(mins(t.bed) - mins(t.wake)) < 8 * 60) t.bed = later({ wake: d.wake5924, bed: d.bed5924 }).bed;
+    var g = derive(t.wake, t.bed, trains ? t.work : null, +d.duration || sessionLen()) || derive('08:30', '23:30', '11:00', 60);
+    t.starts = place(g, x.own, t.wake) || g; return t;
+  }
+  function twoAsk(d) {
+    var x = two(d), b = function (on, t) { return '<button type="button" class="' + (x.on === on ? 'on' : '') + '" aria-pressed="' + (x.on === on) + '" onclick="myday5925.two(' + on + ')">' + t + '</button>'; };
+    return '<div class="two735"><b>Are your hours the same every day?</b><div class="seg735" role="group" aria-label="Are your hours the same every day?">' + b(false, 'Yes, the same') + b(true, 'No, some differ') + '</div>' +
+      (x.on ? '<p>Which days are different? Tap them.</p>' + traindays735.row(x.days, 'myday5925.twoDay', 'Days with different hours') + '<h3>' + twoNames(x.days)[0] + '</h3>' : '') + '</div>';
+  }
+  function twoHours(d) {
+    var x = two(d); if (!x.on) return '';
+    var t = twoTimes(d), n = twoNames(x.days)[1], f = function (k, label) { return '<label>' + label + '<input type="time" data-two="' + k + '" value="' + E(t[k]) + '" onchange="myday5925.twoSet(\'' + k + '\',this.value)"></label>'; };
+    var m = function (i) { return '<label>' + NAMES[i] + '<input type="time" data-two="' + i + '" value="' + E(t.starts[i]) + '" onchange="myday5925.twoSet(' + i + ',this.value)"></label>'; };
+    return '<div class="two735 two735-b"><h3>' + n + '</h3><p>Suggested from your ' + twoNames(x.days)[0].toLowerCase() + '. Change anything that\u2019s off.</p><div class="grid7240">' + f('wake', 'Wake up') + f('bed', 'Bedtime') + (twoTrains(d) ? f('work', 'Training') : '') + '</div>' +
+      '<details' + (twoOpen ? ' open' : '') + ' ontoggle="myday5925.twoOpen(this.open)"><summary>Meal times<small data-two="say">' + twoSay(t) + '</small></summary><div class="grid7240">' + [0, 2, 4, 1, 3, 5].map(m).join('') + '</div></details></div>';
+  }
+  function twoReview(d) { var x = d.two735; return x && x.on && twoTrains(d) ? ' (' + twoNames(x.days)[1].toLowerCase() + ' ' + nice(twoTimes(d).work) + ')' : ''; }
+  var twoOpen = false;
+  function twoSay(t) { return 'Breakfast ' + nice(t.starts[0]) + ', lunch ' + nice(t.starts[2]) + ', dinner ' + nice(t.starts[4]); }
+  /* Redraw only this part, so the page doesn't jump. */
+  function twoDraw() {
+    var d = setup596().draft, a = document.querySelector('[data-two735="ask"]'), h = document.querySelector('[data-two735="hours"]');
+    if (a) a.innerHTML = twoAsk(d); if (h) h.innerHTML = twoHours(d);
+  }
+  function twoShow() {
+    var d = setup596().draft, h = document.querySelector('[data-two735="hours"]'); if (!h || !two(d).on) return;
+    if (!!h.querySelector('[data-two="work"]') !== twoTrains(d)) return twoDraw();
+    var t = twoTimes(d);
+    h.querySelectorAll('input[data-two]').forEach(function (i) { var k = i.dataset.two; i.value = k in t ? t[k] : t.starts[+k]; });
+    var s = h.querySelector('[data-two="say"]'); if (s) s.textContent = twoSay(t);
+  }
+  function twoOn(on) { var x = two(setup596().draft); x.on = !!on; save(); twoDraw(); }
+  function twoDay(i) {
+    var x = two(setup596().draft), at = x.days.indexOf(i);
+    if (at >= 0 ? x.days.length < 2 : x.days.length > 5) return; // both sets need at least one day
+    if (at >= 0) x.days.splice(at, 1); else x.days.push(i);
+    x.days.sort(); save(); twoDraw();
+  }
+  function twoSet(k, v) {
+    var d = setup596().draft, x = two(d), bag = typeof k === 'number' ? x.own : x.set, was = bag[k];
+    if (mins(v) != null) bag[k] = v; else delete bag[k];
+    var t = Object.assign(later({ wake: d.wake5924, bed: d.bed5924, work: d.time }, x.set.wake), x.set), bad = '';
+    if (wrap(mins(t.bed) - mins(t.wake)) < 8 * 60) bad = 'Check the wake-up time and bedtime. Rep Your World plans for at least 8 hours awake.';
+    else if (typeof k === 'number' && !place(derive(t.wake, t.bed, twoTrains(d) ? t.work : null, 60), x.own, t.wake)) bad = 'Meal times need to go in order through your day, from breakfast to evening snack.';
+    if (bad) { if (was) bag[k] = was; else delete bag[k]; alert(bad); }
+    save(); twoShow();
+  }
+  /* The two sets of hours as schedules, named for the days they cover. */
+  function autoName(s) {
+    var keys = Object.keys(s.list), auto = /^(Usual|Weekdays|Weekends|Workdays|Days off)$/;
+    if (!s.list.off) { if (auto.test(nameOf('usual')) && s.list.usual) s.list.usual.name = 'Usual'; return; }
+    var off = s.week.map(function (k, i) { return k === 'off' ? i : -1; }).filter(function (i) { return i >= 0; }), n = twoNames(off);
+    if (auto.test(s.list.off.name)) s.list.off.name = n[1];
+    if (s.list.usual && auto.test(s.list.usual.name || 'Usual')) s.list.usual.name = keys.length === 2 && off.length ? n[0] : 'Usual';
+  }
+  function twoSave(d) {
+    var x = d.two735; if (!x || !x.on || !x.days.length) return;
+    var s = ensureSched(), t = twoTimes(d), p = { wake: t.wake, bed: t.bed, work: t.work, own7240: Object.assign({}, x.own), auto5924: 1, name: 'Days off' };
+    apply(p, t.starts); s.list.off = p; s.week = DAYS.map(function (_, i) { return x.days.indexOf(i) >= 0 ? 'off' : 'usual'; });
+    autoName(s); rhythm();
   }
   function setupMeal(i, v) {
     var d = setup596().draft, was = d.own7240; d.own7240 = Object.assign({}, was);
@@ -322,7 +397,7 @@
         r.wake = W; r.bed = B;
         var g = derive(W, B, r.work, +d.duration || sessionLen()), n = place(g, d.own7240, W);
         if (!n) delete r.own7240; // Today asks about the times
-        if (apply(r, n || g)) { r.auto5924 = 1; save(); render(); }
+        if (apply(r, n || g)) { r.auto5924 = 1; twoSave(d); save(); render(); }
       }
     } catch (e) { console.warn('myday setup', e); }
     return out;
@@ -354,9 +429,9 @@
     var P = profileOf(editKey);
     var row = function (k, label, v) { return '<label>' + label + '<input id="md_' + k + '" type="time" value="' + E(v || '') + '" onchange="myday5924.day()"></label>'; };
     var keys = s ? Object.keys(s.list) : ['usual'];
-    var h = '<div class="sheet522 md5924"><h2>My day</h2>';
+    var h = '<div class="sheet522 md5924"><h2>My day</h2>' + traindays735.fold() + (keys.length < 2 ? more735(s, keys) : '');
     if (s) {
-      h += '<p class="today5925">Today you\'re on <b>' + E(nameOf(cur)) + '</b>.</p><div class="chips5925" role="group" aria-label="Today\'s schedule">' +
+      h += '<p class="today5925">Today you\u2019re on <b>' + E(nameOf(cur)) + '</b>.</p><div class="chips5925" role="group" aria-label="Today\'s schedule">' +
         keys.map(function (k) { return '<button class="' + (k === cur ? '' : 'alt') + '" aria-pressed="' + (k === cur) + '" onclick="myday5925.today(\'' + k + '\')">' + E(nameOf(k)) + '</button>'; }).join('') +
         '</div><small>Hours change week to week? Tap today\'s schedule here, or set your usual week below.</small>' +
         '<h3 class="edit5925">Edit the hours for</h3><div class="tabs5925">' + keys.map(function (k) { return '<button class="' + (k === editKey ? 'on' : '') + '" onclick="myday5925.edit(\'' + k + '\')">' + E(nameOf(k)) + '</button>'; }).join('') + '</div>';
@@ -365,7 +440,7 @@
     }
     if (s && editKey !== 'usual') h += '<label>Name<input id="md_name" maxlength="24" value="' + E(nameOf(editKey)) + '"></label>';
     h += row('wake', 'Wake up', P.wake) + row('work', 'Usual training time', P.work) + row('bed', 'Bedtime', P.bed) +
-      (s ? '<label>Workouts on ' + E(nameOf(editKey)) + ' days<select id="md_train"><option value="">Train as usual, at the training time above</option><option value="move"' + (P.train5927 === 'move' ? ' selected' : '') + '>Move workouts to other days</option></select></label>' : '') +
+      (s ? '<label>Workouts on these days (' + E(nameOf(editKey)) + ')<select id="md_train"><option value="">Train as usual, at the training time above</option><option value="move"' + (P.train5927 === 'move' ? ' selected' : '') + '>Move workouts to other days</option></select></label>' : '') +
       '<h3>Meal times</h3><div class="grid7240">' + (P.starts || []).map(function (t, i) { return '<label>' + NAMES[i] + '<input id="md_s' + i + '" type="time" value="' + E(t) + '" onchange="myday5924.meal(' + i + ')"></label>'; }).join('') + '</div>' +
       '<button class="alt wide" onclick="myday5924.suggest()">Suggest times for me</button>' +
       '<button class="wide" onclick="myday5924.save()">Save</button>';
@@ -376,16 +451,19 @@
       }).join('') + '</div><button class="alt wide" onclick="myday5925.week()">Save my week</button>';
       if (editKey !== 'usual') h += '<button class="alt wide" onclick="myday5925.remove(\'' + editKey + '\')">Remove ' + E(nameOf(editKey)) + '</button>';
     }
-    if (keys.length < 3) {
-      h += '<details class="add5925"' + (s ? '' : '') + '><summary>' + (s ? 'Add another schedule' : 'My hours change (shifts, weekends)') + '</summary>' +
-        '<p>Add a second set of hours. Your coach switches to it on the days you choose.</p>' +
-        Object.keys(TEMPLATES).filter(function (k) { return !(s && s.list[k]); }).map(function (k) {
-          var t = TEMPLATES[k]; return '<button class="alt wide" onclick="myday5925.add(\'' + k + '\')">' + t.name + '<small>Up ' + nice(t.wake) + ' · bed ' + nice(t.bed) + '</small></button>';
-        }).join('') + '</details>';
-    }
+    if (keys.length === 2) h += more735(s, keys);
     h += '<small>Rep Your World also watches when you log meals. If you usually eat at a different time, your coach will offer to move it.</small></div>';
     sheet517(h);
   }
+  function more735(s, keys) {
+    return '<details class="add5925"><summary><span>' + (keys.length > 1 ? 'Add another schedule' : 'Different hours on some days<small>Weekends, days off or shifts</small>') + '</span></summary>' +
+      '<p>Add another set of hours. Your coach switches to it on the days you choose.</p>' +
+      Object.keys(TEMPLATES).filter(function (k) { return !(s && s.list[k]); }).map(function (k) {
+        var t = template(k); return '<button class="alt wide" onclick="myday5925.add(\'' + k + '\')">' + (k === 'off' ? 'Weekends or days off' : t.name) + '<small>Up ' + nice(t.wake) + ' · bed ' + nice(t.bed) + '</small></button>';
+      }).join('') + '</details>';
+  }
+  /* 7.35.0 weekends start from this person's own day, not from 8:30 for everyone */
+  function template(k) { return k === 'off' ? Object.assign({}, TEMPLATES.off, later(profileOf('usual'))) : TEMPLATES[k]; }
   function val(id) { var el = document.getElementById('md_' + id); return el ? el.value : ''; }
   /* Note the day when this week's blocked days change, so earlier days keep their plan. */
   function stamp(change) {
@@ -411,12 +489,12 @@
   }
   function addSchedule(k) { return stamp(function () { return addSchedule0(k); }); }
   function addSchedule0(k) {
-    var s = ensureSched(), t = TEMPLATES[k]; if (!t || s.list[k]) return;
+    var s = ensureSched(), t = TEMPLATES[k] && template(k); if (!t || s.list[k]) return;
     var p = { name: t.name, wake: t.wake, bed: t.bed, work: t.work }; if (t.train5927) p.train5927 = t.train5927;
     apply(p, derive(t.wake, t.bed, t.work, sessionLen())); p.auto5924 = 1; p.own7240 = {};
     s.list[k] = p;
     if (k === 'off') { s.week[5] = 'off'; s.week[6] = 'off'; }
-    editKey = k; rhythm(); save(); sheet(); render();
+    autoName(s); editKey = k; rhythm(); save(); sheet(); render();
   }
   function removeSchedule(k) { return stamp(function () { return removeSchedule0(k); }); }
   function removeSchedule0(k) {
@@ -426,7 +504,7 @@
     delete s.list[k];
     s.week = s.week.map(function (x) { return x === k ? 'usual' : x; });
     Object.keys(s.override).forEach(function (d) { if (s.override[d] === k) delete s.override[d]; });
-    if (Object.keys(s.list).length < 2) delete r.sched5925;
+    autoName(s); if (Object.keys(s.list).length < 2) delete r.sched5925;
     editKey = 'usual'; rhythm(); save(); sheet(); render();
   }
   function setToday(k) { return stamp(function () { return setToday0(k); }); }
@@ -444,7 +522,7 @@
   function saveWeek() { return stamp(saveWeek0); }
   function saveWeek0() {
     var s = sched(); if (!s) return;
-    s.week = DAYS.map(function (_, i) { return val('w' + i) || 'usual'; });
+    s.week = DAYS.map(function (_, i) { return val('w' + i) || 'usual'; }); autoName(s);
     rhythm(); save(); sheet(); render();
   }
 
@@ -579,7 +657,9 @@
     if (mv[i] === -1) note = ' · no free day left this week for today\u2019s workout';
     else if (blocked(logicalDay()) && HEAVY(schedule0()[i])) note = ' · workout moved to another day';
     else if (mv[i] > 0) note = ' · ' + ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][mv[i] - 1] + '\u2019s workout moved here';
-    var h = '<section id="shift5925" class="shift5925"><span>Today: <b>' + E(nameOf(s.active)) + '</b> · up ' + E(nice(r.wake)) + ' · bed ' + E(nice(r.bed)) + E(note) + '</span>' +
+    // 7.35.0 a regular week needs only a quiet line; a moved workout or a schedule tapped for today keeps the card
+    var plain = !note && !(s.override || {})[logicalDay()] && Object.keys(s.list).every(function (k) { return k === 'usual' || k === 'off'; });
+    var h = '<section id="shift5925" class="shift5925' + (plain ? ' plain735' : '') + '"><span>' + (plain ? '' : 'Today: ') + '<b>' + E(nameOf(s.active)) + '</b> · up ' + E(nice(r.wake)) + ' · bed ' + E(nice(r.bed)) + E(note) + '</span>' +
       '<button class="alt" onclick="myday5924.open()">Change</button></section>';
     var first = app.firstElementChild;
     if (first && first.nextSibling) first.insertAdjacentHTML('afterend', h); else app.insertAdjacentHTML('afterbegin', h);
@@ -588,8 +668,10 @@
     var list = document.querySelector('.ph524 .list524'); if (!list || document.getElementById('row5924')) return;
     var r = rhythm(), s = sched(), b = document.createElement('button');
     b.id = 'row5924'; b.setAttribute('onclick', 'myday5924.open()');
-    var sub = s ? Object.keys(s.list).map(nameOf).join(' · ') + ' · today: ' + nameOf(s.active)
-      : 'Up ' + nice(r.wake) + ' · bed ' + nice(r.bed) + ' · breakfast ' + nice(r.starts[0]);
+    var tn = traindays735.own() ? '' : traindays735.current().length + ' training days · ';
+    var sub = tn + (s ? Object.keys(s.list).map(nameOf).join(' and ') + ' hours'
+      : 'up ' + nice(r.wake) + ' · bed ' + nice(r.bed) + ' · breakfast ' + nice(r.starts[0]));
+    if (!tn) sub = sub.charAt(0).toUpperCase() + sub.slice(1);
     b.innerHTML = '<div>My day<span>' + E(sub) + '</span></div>';
     var act = [].filter.call(list.children, function (x) { return /^My activity/.test(x.textContent.trim()); })[0];
     if (act) act.after(b); else list.appendChild(b);
@@ -639,7 +721,8 @@
     schedule: moveSessions, v: V, now: function () { rhythm(); return vAt(new Date()); }, at: vAt, logicalDay: logicalDay, logicalDayAt: logicalDayAt, keyFor: keyFor, derive: derive, observed: observed, suggestion: suggestion, moved: moved,
     open: function () { editKey = null; sheet(); }, save: saveSheet, meal: mealEdit, day: dayEdit, suggest: suggest, setupMeal: setupMeal, place: place, asked: asked,
     accept: accept, keep: keep, fit: fitAnswer, fitNow: function () { return fit() || ask(); }, refit: refit, add: addSchedule, remove: removeSchedule, today: setToday, week: saveWeek,
-    edit: function (k) { editKey = k; sheet(); }
+    edit: function (k) { editKey = k; sheet(); }, redraw: sheet, setupShow: setupShow,
+    on: function (date) { return profileOf(keyFor(date)); }, two: twoOn, twoDay: twoDay, twoSet: twoSet, twoReview: twoReview, twoOpen: function (v) { twoOpen = v; }
   };
   window.myday5924 = api;
   window.myday5925 = api;

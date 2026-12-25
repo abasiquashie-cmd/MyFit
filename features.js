@@ -729,6 +729,9 @@ function weekPlan(){
  var restIdx=-1;for(i=6;i>=0;i--)if(base[i]==="rest"){restIdx=i;break}
  if(restIdx<0&&free.length)restIdx=free[free.length-1];
  var cand=free.filter(function(x){return x!==restIdx});
+ /* 7.35.0 someone who picked their days gets cardio on those days too, never on a day off */
+ var pk735=window.traindays735?traindays735.others(lifts):null;if(pk735)cand=pk735.filter(function(x){return free.indexOf(x)>=0});
+ if(pk735&&cand.indexOf(restIdx)>=0){restIdx=-1;free.forEach(function(x){if(cand.indexOf(x)<0)restIdx=x})}
  /* 6.8.1 workout days (strength + cardio) match the days the person chose; cardio that doesn't fit becomes finishers */
  var nW=Math.max(1,Math.min(5,Math.round(tg.cardio/30))),len=Math.max(10,Math.min(60,Math.round(tg.cardio/nW/5)*5));
  var dChose=+(S.profile&&S.profile.days)||0,nC=dChose?Math.max(0,Math.min(nW,dChose-lifts.length)):nW;
@@ -760,6 +763,7 @@ var SPLIT594={1:["full"],2:["full","full"],3:["full","full","full"],4:["lower","
 function adjustBase(base,nS){var a=base.slice(),lifts=[],i;for(i=0;i<7;i++)if(a[i]!=="rest"&&a[i]!=="mobility")lifts.push(i);
  if(!lifts.length)return a;
  var keep=Math.max(1,Math.min(lifts.length,nS)),n=lifts.length,pick=[];
+ var td735=window.traindays735?traindays735.arrange(lifts,keep):null;if(td735){lifts.forEach(function(x){a[x]=td735[x]||"mobility"});return a}
  for(i=0;i<keep;i++)pick.push(lifts[keep===1?0:Math.round(i*(n-1)/(keep-1))]);
  lifts.forEach(function(x){if(pick.indexOf(x)<0)a[x]="mobility"});
  var sp=SPLIT594[keep];if(sp)pick.forEach(function(x,k){a[x]=sp[k]});

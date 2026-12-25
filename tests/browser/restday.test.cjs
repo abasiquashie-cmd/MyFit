@@ -5,6 +5,7 @@ run('restday', async (t) => {
   const { page, assert } = t;
   await t.at('2026-12-20T09:00:00'); // Sunday: rest day in the 5-day plan
   await t.user();
+  await page.evaluate(() => { S.joined734 = '2026-12-01'; save(); }); // 7.35.0 nothing counts as missed before someone joined
   await t.tab('Home');
   const card = page.locator('.rd-today-wo');
   assert(/Rest day/.test(await card.innerText()), 'Sunday is a rest day');

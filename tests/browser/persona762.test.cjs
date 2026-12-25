@@ -36,8 +36,9 @@ run('persona762', async (t) => {
   });
   // 2. cardio days: a planned day gets real time, the others are short and optional
   const cardio = await page.evaluate(() => { const p = coachPrefs(); p.style = 1; save(); tab = 'Workout'; render();
-    const out = {}; ['2026-12-22', '2026-12-23'].forEach(d => { $('date').value = d; out[d] = exerciseList(workout())[0]; }); return out; });
-  assert(/\|1\|30 min$/.test(cardio['2026-12-22']), 'planned cardio day is 30 min: ' + cardio['2026-12-22']);
+    const out = {}; ['2026-12-24', '2026-12-23'].forEach(d => { $('date').value = d; out[d] = exerciseList(workout())[0]; }); return out; });
+  // 7.35.0: Mon, Tue, Thu, Fri with three strength days puts the cardio on Thursday, so the body gets a break before Friday
+  assert(/\|1\|30 min$/.test(cardio['2026-12-24']), 'planned cardio day is 30 min: ' + cardio['2026-12-24']);
   assert(/^Easy walk\|1\|10 min$/.test(cardio['2026-12-23']), 'optional day is a short walk: ' + cardio['2026-12-23']);
   // the plan page says what the week plans, and the recommendation uses the 4 days she chose
   await page.evaluate(() => { tab = 'Coach'; $('date').value = today(); coachPlan740.open(); }); await page.waitForTimeout(300);
