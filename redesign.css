@@ -363,3 +363,21 @@ header h1.brand b, .entry-bar strong.ryw731 b { font: inherit; color: #B9FF88; }
 #app .kt-later{display:block;margin:8px auto 0;min-height:44px}
 #app .kt-have{display:block;margin:8px 0 12px;padding:10px 12px;border:1px solid #3a5545;border-radius:12px;background:#16201b}#app .kt-have b{color:#a5ef91;font-size:16px}#app .kt-have small{display:block;margin:2px 0 0;font-size:14.5px;color:#c5d6c9}
 #app .kt-note p{margin:0 0 10px;font-size:16.5px;line-height:1.4}#app .kt-note .rd-actions{display:block}#app .kt-note .rd-actions button{width:100%;margin:8px 0 0}#app .kt-note .rd-primary{background:#a5ef91;color:#0d1a11}.gl-part{color:#a5ef91;font-size:16px;margin:8px 0}
+
+/* 7.35.0 training days and a second set of hours */
+.td735{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0}
+#app .td735 button,#sheet517 .td735 button{width:100%;min-width:0;min-height:46px;margin:0;padding:0;border:1px solid #3a5545;border-radius:12px;background:#1b2721;color:#dbe7dd;font-size:15px;font-weight:700}
+#app .td735 button.on,#sheet517 .td735 button.on{border-color:#a5ef91;background:#a5ef91;color:#0d1a11}
+#app .td735-say,#sheet517 .td735-say{margin:0 0 6px;color:#c5d6c9;font-size:15.5px;line-height:1.4}.td735-say b{color:#eef5ef}
+.td735-q{margin:18px 0}.td735-q>b,.two735>b{display:block;color:#eef5ef;font-size:17px}
+.td735-fold>summary,.add5925>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;cursor:pointer;font-weight:700}
+.td735-fold>summary small,.add5925>summary small,.two735-b summary small{display:block;margin:2px 0 0;color:#a5ef91;font-size:14.5px;font-weight:500}
+#app .td735-card{padding:8px 18px}#app .td735-card>details+details{border-top:1px solid #2d3d33}#app .td735-card>details{margin:0;padding:0}
+.two735{margin:20px 0 6px}.two735 h3{margin:18px 0 4px}.two735 p{margin:8px 0;color:#c5d6c9;font-size:15.5px}
+.two735-b{border-top:1px solid #2d3d33;padding-top:2px}.two735-b summary{min-height:48px;cursor:pointer;font-weight:700}
+.seg735{display:flex;gap:4px;border:1px solid #2d3d33;border-radius:16px;padding:4px;margin:10px 0}
+#app .seg735 button{flex:1;min-height:46px;margin:0;padding:6px 4px;border:0;border-radius:12px;background:none;color:#eef5ef;font-size:15.5px;font-weight:700}
+#app .seg735 button.on{background:#a5ef91;color:#0d1a11}
+#app .shift5925.plain735.plain735{padding:0 2px;margin:-10px 0 4px;min-height:0;border:0;background:none;box-shadow:none;color:#b3c2b8;font-size:15px}
+#app .shift5925.plain735.plain735 button{flex:none;width:auto;min-height:44px;padding:0 4px;border:0;background:none;color:#a5ef91;font-size:15px;box-shadow:none}
+#sheet517 .edit5925{margin:22px 0 8px}

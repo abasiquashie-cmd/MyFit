@@ -73,9 +73,10 @@
   function summary() {
     const end=addDays518(today(),-new Date(today()+'T12:00:00').getDay());
     const dates=Array.from({length:7},(_,i)=>addDays518(end,i-6));
-    const planned=dates.filter((d,i)=>!['rest','mobility'].includes(schedule()[i]));
+    const typeOn=d=>window.traindays735?traindays735.typeOn(d):schedule()[dates.indexOf(d)]; // 7.35.0 last week as it was planned
+    const planned=dates.filter(d=>!['rest','mobility'].includes(typeOn(d)));
     const completed=planned.filter((d)=>{
-      const type=schedule()[dates.indexOf(d)];
+      const type=typeOn(d);
       return trainingStatus(S,d,exerciseList(type)).kind==='complete';
     });
     const logged=dates.filter(d=>S.meals?.[d]?.length);

@@ -47,7 +47,8 @@
   function missed() {
     var t = tdy(), b = plain(), sw = swaps(), used = {};
     Object.keys(sw).forEach(function (d) { if (sw[d] && sw[d].from && d !== t) used[sw[d].from] = 1; });
-    return week(t).filter(function (d) { return d < t && LIFT.indexOf(b[idx(d)]) >= 0 && !trained(d) && !used[d]; })
+    var from = safe(function () { return traindays735.since(); }, '') || ''; // 7.35.0 nothing is missed before they joined or changed their days
+    return week(t).filter(function (d) { return d < t && d >= from && LIFT.indexOf(b[idx(d)]) >= 0 && !trained(d) && !used[d]; })
       .map(function (d) { return { date: d, type: b[idx(d)] }; });
   }
   function current() { var s = swaps()[tdy()]; return s && s.type ? s : null; }

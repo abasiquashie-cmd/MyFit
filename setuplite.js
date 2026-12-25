@@ -101,7 +101,7 @@
           if (tn) { l.setAttribute('aria-label', tn.textContent.trim()); tn.textContent = short[i]; }
           row.appendChild(l);
         });
-        var cap = document.createElement('small'); cap.className = 'sl693-cap'; cap.textContent = 'Your usual day. Meals are planned around it.'; row.appendChild(cap);
+        var cap = document.createElement('small'); cap.className = 'sl693-cap'; cap.textContent = 'Meals are planned around these times.'; row.appendChild(cap);
       }
     }
     if (step === 6) { // 6.9.3 the chosen coach is in view in the swipe row

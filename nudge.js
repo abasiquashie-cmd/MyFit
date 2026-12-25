@@ -25,6 +25,7 @@
     if (l) o.push({ key: 'level:' + l.to, coach: 'gr770', title: 'You\u2019ve earned a new level', text: 'Your training shows you\u2019re ready for a step up.' });
     if (window.myday5924 && myday5924.fitNow && myday5924.fitNow()) o.push({ key: 'time:fit', node: 'learn5924' });
     else if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
+    if (daysCard()) o.push(daysCard());
     if (tourCard()) o.push(tourCard());
     if (kitchenCard()) o.push(kitchenCard());
     if (focusCard()) o.push({ key: FOCUS, open: 'nudge714.focus()', act: 'See body map', title: 'Is there an area you\u2019d like to work on?', text: 'Tap it on the body map and choose build up, tone or slim down. Your coach will build it into your training.' });
@@ -61,6 +62,15 @@
     if (!window.kitchen734 || n.kitchen || k.done || k.later === today() || (last && last !== today())) return null;
     return { key: KITCHEN, from: 'From Maya', open: 'nudge714.kitchen()', act: 'Set up my kitchen', title: 'What\u2019s in your kitchen?', text: 'Tap what\u2019s in your freezer, fridge and cupboards. Your grocery list leaves it off, and your meals can use it first.' };
   }
+  /* 7.35.0 Training days, once, for people who set up when the app asked only how many. */
+  var DAYS = 'days';
+  function daysCard() {
+    var n = store(), last = (n.last || {})[DAYS], T = window.traindays735;
+    if (!T || n.days || T.own() || T.picked() || !safe(function () { return setup596().completed; }, false) || (last && last !== today())) return null;
+    var j = safe(function () { return kitchen734.joined(); }, ''); if (!j || j >= today()) return null;
+    return { key: DAYS, open: 'nudge714.days()', act: 'Pick my days', title: 'Do your training days suit you?', text: 'Your workouts are on ' + T.names(T.current()) + '. You can pick other days, and set different hours for weekends.' };
+  }
+  function days() { store().days = 1; save(); myday5924.open(); safe(function () { document.querySelector('#sheet517 .td735-fold').open = true; }); }
   function kitchen() { store().kitchen = 1; save(); kitchen734.open(); }
   function tour() { tourDone(); save(); mayaTour732.start(); }
   /* Longest unseen first, so one that is ignored can't keep the others from showing. */
@@ -85,6 +95,7 @@
     if (key === FOCUS) focusDone();
     if (key === TOUR) tourDone();
     if (key === KITCHEN) store().kitchen = 1;
+    if (key === DAYS) store().days = 1;
     if (!n.shown || n.shown.date !== t) n.shown = { date: t, key: key };
     save(); render();
   }
@@ -181,6 +192,6 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid #3f8f4e;color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
     '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
-  window.nudge714 = { focus: focus, tour: tour, kitchen: kitchen, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
+  window.nudge714 = { focus: focus, tour: tour, kitchen: kitchen, days: days, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
   safe(place);
 })();

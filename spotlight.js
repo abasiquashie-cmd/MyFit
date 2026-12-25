@@ -207,7 +207,7 @@
       ['progress', 'My progress', 'It can be hard to see a change from one day to the next. My progress shows your weight, strength, measurements and photos over time.', { on: 'profile', at: () => more('ProfileProgress'), tap: 'Tap My progress', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="ProfileProgress"]'), q: 1 }],
       ['report', 'Progress report', 'You can print a report or share it. You choose what goes in.', { on: 'profile', at: () => inMore('ProfileProgress', /report/i) || more('ProfileProgress') }],
       ['gym', 'My Gym', 'Now open My plan. Switched gyms? Update My Gym so your workouts match the equipment you have.', { on: 'profile', at: () => inMore('ProfilePlan', /my gym/i) || more('ProfilePlan'), q: 1 }],
-      ['day', 'My day', 'If your hours change, My day lets you move your meal times, or add another schedule for those days.', { on: 'profile', at: () => $('row5924') || more('ProfilePlan'), q: 1 }],
+      ['day', 'My day', 'My day is where you change the days you train and your meal times. Different hours at the weekend? Set those here too.', { on: 'profile', at: () => $('row5924') || more('ProfilePlan'), q: 1 }],
       ['switch', 'Profiles', 'Sharing a device? Everyone can have their own profile.', { on: 'profile', at: () => one('.rd-switch') }],
       ['backup', 'Data & backup', 'Getting a new phone? Back up first, so you can take your history with you.', { on: 'profile', at: () => inMore('ProfileApp', /data & backup/i) || more('ProfileApp'), q: 1 }],
       ['settings', 'Settings', 'Reminders and the Safety guide are in Settings, up here at the top.', { on: 'profile', at: () => $('set711') }],

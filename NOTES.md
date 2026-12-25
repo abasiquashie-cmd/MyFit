@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.34.0**.
+Current version: **7.35.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (113 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (114 tests, about 12–14 minutes). Run it in the background.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
 - `meals.test.cjs` failed once in five runs of 7.20.0 (one day with the same dish twice) and once in four of 7.19.0 (a different check). 448 days in each version showed no repeats, so it is rare. Cause unknown.
@@ -122,6 +122,14 @@ See `tests/README.md`. In short:
 - Amounts are a little, some or plenty: about 2, 4 or 8 meals of `per(food)` grams. Exact grams are still possible in My kitchen.
 - The coach's choice is made once per week and kept in `S.kitWeeks734`, so meals don't move while someone shops. It is made again when the kitchen is filled in or the coach changes; when the week under it changes, only the meals that changed. Own picks, logged meals, treats, favourites and the Strict style are left alone. People who used the app before are asked first (**Yes, use what I have** / **Keep my meals**).
 - Measured on eight coach and diet setups with 16 foods at home, over 18 days: 92 to 100% of the value of that food gets used, up from 45 to 87%, with the same calories and protein and at least as many different dishes. Vegetarian and vegan plans can only use the part that fits them.
+
+## Training days and hours (7.35.0)
+
+- `traindays.js` loads right after `app.js`, so every other layer builds on the week it returns. `S.profile.trainDays` holds the days people picked (0 = Monday, 2 to 6 of them); `S.profile.days` stays the number. If the two disagree, the number wins and the old fixed week is used, which is also what someone who never picked keeps.
+- Strength and cardio go only on picked days. When the goal needs fewer strength days than were picked, the ones with the most rest between them lift. Full body is never planned two days running: back-to-back days split the body instead.
+- Changing days doesn't rewrite the past: `traindays735.typeOn(date)` is the week as it was, and nothing counts as missed before someone joined or changed their days.
+- Different hours at the weekend or on days off are the `off` schedule in `S.rhythm58.sched5925` (`myday.js`). Setup asks for them now. Times nobody touched are suggestions from the usual day; night shifts and a third set are added in My day. For another day's times use `myday5925.on(date)`, not `rhythm()`, which is today's.
+- People who set up before this get one card on Today ("Do your training days suit you?").
 
 ## Prompts and nudges
 

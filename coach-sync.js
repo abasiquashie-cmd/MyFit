@@ -18,7 +18,8 @@
   function context(d) {
     const i = (new Date(d+'T12:00:00').getDay()+6)%7;
     const r = (typeof rhythm==='function' ? rhythm() : S.rhythm58) || {};
-    const time = r.commit?.[d] || r.work || S.dailyCoach?.workout || '17:00';
+    const hours = window.myday5925?.on?.(d) || r; // 7.35.0 a weekend meal is planned around weekend hours
+    const time = r.commit?.[d] || hours.work || S.dailyCoach?.workout || '17:00';
     const key = schedule()[i];
     let mix;
     try { mix = window.c537?._t?.weekPlan()?.plan?.[i]; } catch (_) {}
@@ -37,7 +38,7 @@
     const week = start ? Math.floor((Date.parse(d+'T12:00:00Z')-Date.parse(start+'T12:00:00Z'))/604800000)+1 : 1;
     const deload = !self && !!(coach?.r?.deload && week>1 && week%coach.r.deload===0);
     const demand = active && (lower||cardio||mix?.fin>0||work) && !deload && !tired;
-    const starts = r.starts || ['07:00','10:00','11:00','14:00','17:00','21:00'];
+    const starts = hours.starts || ['07:00','10:00','11:00','14:00','17:00','21:00'];
     return {d,key,active,cardio,lower,work,tired,deload,demand,time,starts,done:typeof workDone522==='function'&&workDone522(d)};
   }
   function timing(c,slot) {

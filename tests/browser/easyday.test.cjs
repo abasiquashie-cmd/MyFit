@@ -15,11 +15,11 @@ run('easyday', async (t) => {
     assert((await t.text()).includes(title), 'Today card names the easy day');
   }
   // the planned cardio day keeps its name; the plan page counts easy days
-  const tue = await page.evaluate(() => { const p = coachPrefs(); p.style = 1; save(); return coachMoves760.easyTitle('2026-12-22'); });
-  assert(tue === null, 'Tuesday is the planned cardio day');
+  const tue = await page.evaluate(() => { const p = coachPrefs(); p.style = 1; save(); return coachMoves760.easyTitle('2026-12-24'); });
+  assert(tue === null, 'Thursday is the planned cardio day');
   await page.evaluate(() => coachPlan740.open()); await page.waitForTimeout(300);
   const txt = await t.text();
-  assert(/Tuesday: Cardio & mobility/.test(txt) && /Wednesday: Active recovery/.test(txt), 'plan page week');
+  assert(/Thursday: Cardio & mobility/.test(txt) && /Wednesday: Active recovery/.test(txt), 'plan page week');
   assert(/3 strength days, 1 cardio day, 2 easy days and 1 rest day/.test(txt), 'plan page count');
   await t.noErrors();
 });

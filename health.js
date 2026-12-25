@@ -114,7 +114,7 @@
           '<option value=""' + (lv ? '' : ' selected') + '>Choose one</option>' +
           LEVELS.map(function (l) { return '<option value="' + l[0] + '"' + (lv === l[0] ? ' selected' : '') + '>' + E(l[1]) + '</option>'; }).join('') +
           '</select></label>';
-        var anchor = h.indexOf('<p class="say5924">') >= 0 ? '<p class="say5924">' : '<label>Usual training time';
+        var anchor = h.indexOf('<div data-two735="ask">') >= 0 ? '<div data-two735="ask">' : '<label>Usual training time';
         if (h.indexOf(anchor) >= 0) h = h.replace(anchor, exp + anchor);
         else h = h.replace('<label>Session duration (minutes)', exp + '<label>Session duration (minutes)');
         var hc = healthHTML(Array.isArray(d.health680) ? d.health680 : [], 'setup');

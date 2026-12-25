@@ -142,7 +142,8 @@
         if (!dates[dt] && !dates[add(dt, 1)]) miss++;
       }
       if (weeks >= 3 && miss >= 3) {
-        var to = -1; for (var j = 1; j < 7 && to < 0; j++) { var c = (i + j) % 7; if (!LIFT.test(days[c]) && c !== 6) to = c; }
+        var mine = safe(function () { return traindays735.picked(); }, null); // 7.35.0 days they picked: offer one they don't train on yet, Sunday included
+        var to = -1; for (var j = 1; j < 7 && to < 0; j++) { var c = (i + j) % 7; if (mine ? mine.indexOf(c) < 0 : !LIFT.test(days[c]) && c !== 6) to = c; }
         out = { from: i, to: to, k: k, miss: miss, weeks: weeks };
       }
     });
@@ -249,7 +250,7 @@
         at2.insertAdjacentHTML('beforebegin', '<section class="rd-card ad780-card" id="ad780skip"><small class="rd-eyebrow">From your coach</small><h3>' + E(DN[s.from]) + 's keep getting missed</h3>' +
           '<p>Your ' + E(DN[s.from]) + ' ' + E(name) + ' session was missed ' + s.miss + ' of the last ' + s.weeks + ' weeks. That\u2019s fine; let\u2019s make the plan fit your week.</p><div class="rd-actions">' +
           (s.to >= 0 ? '<button class="rd-primary" onclick="adapt780.move(' + s.from + ',' + s.to + ')">Move it to ' + E(DN[s.to]) + '</button>' : '') +
-          (fewer ? '<button class="rd-secondary" onclick="adapt780.fewer(' + fewer + ')">Train ' + fewer + ' days a week</button>' : '') +
+          (fewer ? '<button class="rd-secondary" onclick="adapt780.fewer(' + fewer + ',' + s.from + ')">Train ' + fewer + ' days a week</button>' : '') +
           '<button class="rd-link" onclick="adapt780.keep(' + s.from + ')">Keep ' + E(DN[s.from]) + '</button></div></section>');
       }
     }
@@ -260,9 +261,10 @@
   window.adapt780 = {
     review: function (force) { if (force) A().checked = ''; review(); }, changes: changes, seen: seen, skipped: function () { return skipped(byName()); },
     unprefer: function (f) { var a = A(); if (a.prefer[f]) a.noPrefer[f] = a.prefer[f].to; delete a.prefer[f]; done('Changed back.'); },
-    move: function (f, to) { var a = A(); a.move = {}; a.move[f] = to; a.moved = T(); done('Moved to ' + DN[to] + '.'); },
+    move: function (f, to) { var a = A(); if (safe(function () { return traindays735.swap(f, to); }, false)) return done('Moved to ' + DN[to] + '.'); a.move = {}; a.move[f] = to; a.moved = T(); done('Moved to ' + DN[to] + '.'); },
     unmove: function (f) { var a = A(); delete a.move[f]; a.moved = T(); done('Moved back.'); },
-    fewer: function (n) { S.profile.days = n; A().moved = T(); done('Your plan now has ' + n + ' training days.'); },
+    fresh: function () { var a = A(); a.move = {}; a.moved = T(); },
+    fewer: function (n, from) { if (!safe(function () { return traindays735.drop(from); }, false)) S.profile.days = n; A().moved = T(); done('Your plan now has ' + n + ' training days.'); },
     keep: function (f) { A().keepSkip[f] = T(); done(); }
   };
 })();

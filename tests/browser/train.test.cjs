@@ -11,7 +11,7 @@ run('train', async (t) => {
   // The night template moves workouts by default; the setting shows when editing that schedule.
   await page.evaluate(() => myday5925.edit('night'));
   assert.strictEqual(await page.locator('#md_train').inputValue(), 'move', 'night shifts move workouts by default');
-  assert(/Workouts on Night shift days/.test(await page.locator('.md5924').innerText()));
+  assert(/Workouts on these days \(Night shift\)/.test(await page.locator('.md5924').innerText()));
   // Tue, Wed, Thu on nights.
   for (const i of [1, 2, 3]) await page.selectOption('#md_w' + i, 'night');
   await page.evaluate(() => myday5925.week());
