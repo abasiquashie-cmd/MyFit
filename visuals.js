@@ -8,7 +8,7 @@
     Workout: 'M2 9v6 M5 6v12 M19 6v12 M22 9v6 M5 12h14',
     Coach: 'M21 11a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 21 11z M9 11h6',
     Planner: 'M3 6h18v15H3z M3 10h18 M8 3v5 M16 3v5 M8 15h2 M14 15h2',
-    Profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M4 21v-2a8 8 0 0 1 16 0v2'
+    'Front Desk': 'M15 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0z M6.5 15a5.5 5.5 0 0 1 11 0 M2.5 15h19 M4.5 15v6h15v-6'
   };
 
   function drawIcon(container, pathData) {

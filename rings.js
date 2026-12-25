@@ -9,7 +9,7 @@
     const left = Math.round(t[0] - a[0]);
     return '<h2>Calories</h2><p><b>' + Math.round(a[0]) + '</b> eaten of ' + Math.round(t[0]) + ' kcal · ' +
       (left >= 0 ? left + ' left' : Math.abs(left) + ' over') + '</p>' + bars(a.map(Math.round), t.map(Math.round)) +
-      '<p><small>Values are estimates. Targets come from Profile, Goals &amp; targets.</small></p>' +
+      '<p><small>Values are estimates. Targets come from Goals &amp; targets at the Front Desk.</small></p>' +
       '<div class="grid"><button onclick="closeSheet517();dashboardFood(\'text\')">Log food</button>' +
       '<button class="alt" onclick="closeSheet517();openMainTab(\'Food\')">See Food log</button></div>';
   }

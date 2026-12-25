@@ -201,8 +201,8 @@
       ['kitchen', 'My kitchen', 'Already have some at home? Add it to My kitchen.', { on: 'groceries', at: () => say(/^my kitchen/i) }],
       ['recipes', 'Recipes', 'And when you want something new, browse Recipes.', { on: 'recipes', at: () => seg('Recipes'), q: 1 }]
     ]],
-    ['Profile', 'Profile', [
-      ['profile', 'Your goals', 'Last stop, Profile. This is where Rep Your World gets to know you. When life changes, update your goals here.', { on: 'profile', at: () => say(/^goals & targets/i), q: 1 }],
+    ['Front Desk', 'Profile', [
+      ['profile', 'Your goals', 'Last stop, the Front Desk. This is where Rep Your World gets to know you. When life changes, update your goals here.', { on: 'profile', at: () => say(/^goals & targets/i), q: 1 }],
       ['progress', 'My progress', 'It can be hard to see a change from one day to the next. My progress shows your weight, strength, measurements and photos over time.', { on: 'profile', at: () => more('ProfileProgress'), tap: 'Tap My progress', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="ProfileProgress"]'), q: 1 }],
       ['report', 'Progress report', 'You can print a report or share it. You choose what goes in.', { on: 'profile', at: () => inMore('ProfileProgress', /report/i) || more('ProfileProgress') }],
       ['gym', 'My Gym', 'Now open My plan. Switched gyms? Update My Gym so your workouts match the equipment you have.', { on: 'profile', at: () => inMore('ProfilePlan', /my gym/i) || more('ProfilePlan'), q: 1 }],
@@ -385,6 +385,17 @@
     if ($('mt-spot')) { $('mt-spot').hidden = true; $('mt-spot').classList.remove('mt-wait'); }
   }
   const minutes = short => Math.max(1, Math.round(chapters.flatMap(c => c[2]).filter(l => !short || quick(l[3])).reduce((n, l) => n + (l[2].length || 60), 0) / 15.2 / 60));
+  // '' never opened, 'done' seen to the end, or the day it was last left early. Today's suggestion card (nudge.js) goes by it.
+  const toured = () => safe(() => readProfilePreference('myfit-tour'), '') || '';
+  function beforeSkip() {
+    const box = $('mt-choice');
+    [...box.children].slice(1).forEach(n => n.remove());
+    box.querySelector('h2').textContent = 'Before you go';
+    box.insertAdjacentHTML('beforeend', '<p class="mt-advice">The tour is the best way to find out what’s here for you: quick meal swaps, your grocery list, building your own schedule and a lot more.</p>');
+    const add = (name, caption, fn) => { const b = document.createElement('button'); b.innerHTML = '<b>' + esc(name) + '</b><small>' + esc(caption) + '</small>'; b.onclick = fn; box.append(b); return b; };
+    add('Back to the tour', 'About ' + minutes() + ' minutes, or ' + minutes(true) + ' for a quick look.', () => choose()).focus({ preventScroll: true });
+    add('Skip for now', 'You’ll find it at the Front Desk, under Help & tours.', () => stopSecretaryTour(true));
+  }
   function choose(chapterList = false) {
     halt();
     const box = $('mt-choice');
@@ -392,7 +403,7 @@
     let resume = safe(() => JSON.parse(localStorage.getItem(place())), null);
     box.innerHTML = '<div class="mt-row"><span class="host-avatar"></span><div class="mt-title"><small>MAYA · REP YOUR WORLD</small><h2>' + (chapterList ? 'Jump to a chapter' : 'Let me show you around') + '</h2></div><button id="mt-dismiss" aria-label="' + (chapterList ? 'Back to the tour' : 'Exit tour') + '">×</button></div>';
     $('mt-dismiss').onclick = () => chapterList ? go(run.chapter, run.tip) : stopSecretaryTour();
-    const option = (name, caption, fn) => { const b = document.createElement('button'); b.innerHTML = '<b>' + esc(name) + '</b><small>' + esc(caption) + '</small>'; b.onclick = fn; box.append(b); };
+    const option = (name, caption, fn, tag) => { const b = document.createElement('button'); if (tag) b.dataset[tag] = ''; b.innerHTML = '<b>' + esc(name) + '</b><small>' + esc(caption) + '</small>'; b.onclick = fn; box.append(b); };
     const begin = (mode, c = 0, t = 0) => {
       run.mode = mode; run.paused = false;
       if (run.voice) { player513.src = silent513; player513.play().catch(() => {}); }
@@ -403,18 +414,20 @@
       option('Change tour style', '', () => choose());
     } else {
       if (resume && chapters[resume[1]]?.[2][resume[2]] && (resume[1] || resume[2])) option('Carry on · ' + chapters[resume[1]][0], chapters[resume[1]][2][resume[2]][1], () => begin(...resume));
-      option('Show me everything · about ' + minutes() + ' min', 'Every tab, one at a time. Follow the green light.', () => begin('guided'));
+      option('Show me everything · about ' + minutes() + ' min', 'Every tab, one at a time. Follow the green light.', () => begin('guided'), 'full');
       option('Quick look · about ' + minutes(true) + ' min', 'Just the essentials on each tab.', () => begin('quick'));
       option('Let me try it · at your own pace', 'Tap the highlighted buttons yourself. Nothing is saved.', () => begin('practice'));
       if (takes) option(run.voice ? 'Voice on · switch to text' : 'Text only · turn on voice', '', () => { run.voice = !run.voice; choose(); });
-      option('Skip the tour', 'It’s always in Profile, under Help & tours.', () => stopSecretaryTour(true));
+      option('Skip the tour', 'It’s always at the Front Desk, under Help & tours.', () => toured() === 'done' ? stopSecretaryTour(true) : beforeSkip());
+      box.querySelector('.mt-row').insertAdjacentHTML('afterend', '<p class="mt-advice">There’s a lot here for you. I recommend the full tour, so you know everything you can do. You can stop and carry on any time.</p>');
+      box.querySelector('[data-full] b')?.insertAdjacentHTML('beforebegin', '<em>Recommended</em>');
     }
     box.querySelector('button').focus({ preventScroll: true });
   }
 
   /* ---------- moving through it ---------- */
   function go(c, t, continuing = false) {
-    if (c >= LAST) { safe(() => localStorage.removeItem(place())); return stopSecretaryTour(true); }
+    if (c >= LAST) { safe(() => localStorage.removeItem(place())); run.done = true; return stopSecretaryTour(true); }
     if (continuing) { cancelAnimationFrame(raf); clearTimeout(retry); clearTimeout(waitAct); active = []; } else halt();
     const token = generation;
     Object.assign(run, { chapter: c, tip: t, waiting: false, after: false, ready: continuing, held: false, done: false });
@@ -515,9 +528,11 @@
   };
   stopSecretaryTour = function (finished) {
     if (run) {
+      const seen = run.done || toured() === 'done';
       try { halt(); } finally {
         run = null;
         handBack();
+        safe(() => writeProfilePreference('myfit-tour', seen ? 'done' : today())); // only now: nothing is saved while the tour runs
         $('mt-root')?.remove();
         document.querySelector('main').inert = false; $('nav').inert = false;
         document.body.classList.remove('mt-active');
@@ -548,6 +563,7 @@
   };
   window.mayaTour732 = {
     start: () => startSecretaryTour(setup596().draft?.secretaryMode === 'text' ? 'text' : 'voice', false),
+    toured, minutes, left: () => { const at = safe(() => JSON.parse(localStorage.getItem(place())), null); return at && chapters[at[1]] && (at[1] || at[2]) ? chapters[at[1]][0] : ''; },
     chapters, state: () => run && { mode: run.mode, chapter: run.chapter, tip: run.tip, key: key(), real: run.real, waiting: run.waiting, after: run.after }
   };
 })();

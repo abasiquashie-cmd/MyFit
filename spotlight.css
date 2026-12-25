@@ -46,7 +46,9 @@ body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-root #mt-spot{transition:border-radius .24s ease}
 #mt-root #mt-spot:focus-visible{outline:3px solid white}
 #mt-serving{color:#aff492}
-#mt-choice>button:nth-of-type(2){border:1px solid #98d784}
+#mt-choice>button[data-full]{border:1px solid #98d784}
+#mt-choice em{display:table;margin:0 0 5px;padding:2px 8px;border-radius:99px;background:var(--lime);color:#101714;font:700 12px/1.4 system-ui}
+#mt-choice .mt-advice{margin:10px 2px 2px;font-size:15px;line-height:1.4;color:#eef5ef}
 body.mt-active #mt-root #mt-face.mt-coach{background-image:none}
 #mt-root .mt-coach>*{margin:0;width:100%;height:100%;object-fit:cover}
 #mt-root #mt-choice>button:has(small:empty){padding:9px 12px}

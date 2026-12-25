@@ -248,6 +248,12 @@ body.rd-on-plsub #app > h2.lu-banner, body.rd-on-plsub #app > .seg517 { display:
 #activeProfileButton { display: none !important; }
 body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 #app .rd-head .rd-switch { min-height: 44px; margin: 0; }
+/* 7.33.0 Front Desk: Maya at the desk, title on the dark wall beside her; then the person's Profile card */
+#app .rd-hero.rd-desk { background-position: 62% 6%; min-height: 158px; }
+#app .rd-hero.rd-desk::before { background: linear-gradient(90deg, rgba(10,24,18,.94) 0%, rgba(10,24,18,.72) 40%, rgba(10,24,18,0) 60%); }
+#app .rd-hero.rd-desk h1 { max-width: 5ch; line-height: .98; }
+#app .rd-hero.rd-desk .rd-switch { align-self: flex-start; padding: 0; text-align: left; }
+#app .ph524 .who524 > .rd-eyebrow { flex: 1 0 100%; margin: 0 0 -4px; }
 #app .ph524 .who524 { background: #1b2721 !important; border: 1px solid #2d3d33 !important; border-radius: 22px !important; padding: 18px !important; }
 #app .ph524 .who524 .face517 { width: 60px !important; height: 60px !important; border-radius: 50% !important; overflow: hidden; }
 #app .ph524 .who524 .face517 svg rect { rx: 24; }

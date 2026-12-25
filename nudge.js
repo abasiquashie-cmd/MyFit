@@ -25,6 +25,7 @@
     if (l) o.push({ key: 'level:' + l.to, coach: 'gr770', title: 'You\u2019ve earned a new level', text: 'Your training shows you\u2019re ready for a step up.' });
     if (window.myday5924 && myday5924.fitNow && myday5924.fitNow()) o.push({ key: 'time:fit', node: 'learn5924' });
     else if (t) o.push({ key: 'time:' + t.slot, node: 'learn5924' });
+    if (tourCard()) o.push(tourCard());
     if (focusCard()) o.push({ key: FOCUS, open: 'nudge714.focus()', act: 'See body map', title: 'Is there an area you\u2019d like to work on?', text: 'Tap it on the body map and choose build up, tone or slim down. Your coach will build it into your training.' });
     return o;
   }
@@ -39,8 +40,20 @@
   function focus() { focusDone(); save(); bodyFocus700.open(); }
   if (typeof setupFinish596 === 'function') {
     var finish = setupFinish596;
-    setupFinish596 = function () { if (!safe(function () { return setup596().completed; }, true)) safe(focusDone); return finish.apply(this, arguments); };
+    // Maya's tour opens right after setup, so its card waits until the next day
+    setupFinish596 = function () { if (!safe(function () { return setup596().completed; }, true)) { safe(focusDone); safe(function () { if (readProfilePreference('myfit-tour') !== 'done') writeProfilePreference('myfit-tour', today()); }); } return finish.apply(this, arguments); };
   }
+  /* 7.33.0 Maya's tour, once, for people who haven't seen it to the end: not on the day they left it. */
+  var TOUR = 'tour';
+  function tourCard() {
+    var n = store(), last = (n.last || {})[TOUR], t = window.mayaTour732, at = t && t.toured ? t.toured() : 'done';
+    if (document.getElementById('mt-root') || n.tour || at === 'done' || at === today() || (last && last !== today())) return null;
+    var left = t.left();
+    return { key: TOUR, from: 'From Maya', open: 'nudge714.tour()', act: left ? 'Carry on' : 'Take the tour', title: left ? 'Finish the tour' : 'See everything you can do here',
+      text: left ? 'You stopped at ' + left + '. Finish the tour so you don\u2019t miss anything that\u2019s here for you.' : 'My tour is the best way to find out what\u2019s here for you. It takes about ' + t.minutes() + ' minutes, and you can stop and carry on any time.' };
+  }
+  function tourDone() { store().tour = 1; }
+  function tour() { tourDone(); save(); mayaTour732.start(); }
   /* Longest unseen first, so one that is ignored can't keep the others from showing. */
   function turns(list) {
     var l = store().last || {};
@@ -61,6 +74,7 @@
     Object.keys(n.snooze).forEach(function (k) { if (n.snooze[k] <= t) delete n.snooze[k]; });
     n.snooze[key] = plus(t, urgent ? 1 : REST);
     if (key === FOCUS) focusDone();
+    if (key === TOUR) tourDone();
     if (!n.shown || n.shown.date !== t) n.shown = { date: t, key: key };
     save(); render();
   }
@@ -89,7 +103,7 @@
   }
   function own(x) {
     var s = document.createElement('section'); s.className = 'rd-card nd714'; s.setAttribute('data-key', x.key);
-    s.innerHTML = '<small class="rd-eyebrow">From your coach</small><h3>' + E(x.title) + '</h3><p>' + E(x.text) + '</p>' +
+    s.innerHTML = '<small class="rd-eyebrow">' + (x.from || 'From your coach') + '</small><h3>' + E(x.title) + '</h3><p>' + E(x.text) + '</p>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="' + (x.open || "nudge714.options('" + x.coach + "')") + '">' + (x.act || 'See options') + '</button>' +
       '<button class="rd-secondary" onclick="nudge714.later(\'' + E(x.key) + '\')">Not now</button></div>';
     return s;
@@ -103,8 +117,9 @@
       var rs = ci.querySelector('[onclick*="reschedule"]'); if (rs) rs.setAttribute('onclick', 'closeCheckin514();openWorkoutSchedule()');
       return adopt(ci, 'Check-in');
     }
-    if (safe(function () { return coachLevel630.level(); }, '') === 'own' || app.querySelector('.hc680-warn')) return null;
-    var x = pick(); if (!x) return null;
+    if (app.querySelector('.hc680-warn')) return null;
+    // without a coach there are no suggestions, but Maya's tour is not the coach's
+    var x = safe(function () { return coachLevel630.level(); }, '') === 'own' ? tourCard() : pick(); if (!x) return null;
     var n = x.node ? document.getElementById(x.node) : null;
     if (x.node && !n) return null;
     mark(x.key);
@@ -155,6 +170,6 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid #3f8f4e;color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
     '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
-  window.nudge714 = { focus: focus, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
+  window.nudge714 = { focus: focus, tour: tour, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
   safe(place);
 })();

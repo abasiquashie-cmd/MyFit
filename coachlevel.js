@@ -83,7 +83,7 @@
     roster597 = function () {
       var h = r0.apply(this, arguments);
       if (done()) return h;
-      return h + '<section class="cl630-setup"><h3>How much coaching do you want?</h3>' + cards(level(), true) + '<p class="cl630-note">You can change this any time in Profile.</p></section>';
+      return h + '<section class="cl630-setup"><h3>How much coaching do you want?</h3>' + cards(level(), true) + '<p class="cl630-note">You can change this any time at the Front Desk.</p></section>';
     };
   }
   if (window.self543 && typeof self543.answer === 'function') {

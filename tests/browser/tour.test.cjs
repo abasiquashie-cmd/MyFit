@@ -9,7 +9,7 @@ run('tour', async (t) => {
   page.setDefaultTimeout(8000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const state = () => page.evaluate(() => mayaTour732.state());
-  const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('myfit.maya.')).sort()));
+  const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('myfit.maya.') && !k.startsWith('myfit-tour')).sort()));
   const choose = (re) => page.locator('#mt-choice button', { hasText: re }).click();
   const lit = (key) => page.waitForFunction((k) => { const s = mayaTour732.state(), b = document.getElementById('mt-spot'); return s && s.key === k && !b.hidden && b.dataset.box && +b.dataset.box.split(',')[3] > 18; }, key);
   const look = () => page.evaluate(() => {

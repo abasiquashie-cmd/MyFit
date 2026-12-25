@@ -29,10 +29,10 @@
 
   /* ---------- shared pieces ---------- */
   // A tab with a banner photo gets its title and date on the photo; the others get a plain title line.
-  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp' };
+  var BANNER = { Food: 'img/hdr-food.a160a3b72d.webp', Workout: 'img/training-banner.76398bfc7b.webp', Planner: 'img/hdr-planner.5308fb709c.webp', 'Front Desk': 'img/741c7a419d.webp' }; // the last one is Maya at the front desk, as in setup
   function head(title, extra) {
     var img = BANNER[title], side = extra || '<span class="rd-date">' + E(nice(today())) + '</span>';
-    if (img) return '<div class="rd-head rd-hero' + (title === 'Planner' ? ' rd-slim' : '') + '" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
+    if (img) return '<div class="rd-head rd-hero' + (title === 'Planner' ? ' rd-slim' : title === 'Front Desk' ? ' rd-desk' : '') + '" style="background-image:url(\'' + img + '\')"><div><h1>' + E(title) + '</h1>' + side + '</div></div>';
     return '<div class="rd-head"><h1>' + E(title) + '</h1>' + side + '</div>';
   }
   /* 7.17.0 "More" is a pull-down on every tab: closed to start with, and it stays as you left it until the app is reopened. */
@@ -545,11 +545,11 @@
     app.insertBefore(box, app.firstChild);
   }
 
-  /* ---------- Profile ---------- */
+  /* ---------- Front Desk (7.33.0; the tab is still called 'Profile' inside the app). The person's Profile is its first card. ---------- */
   function profileTab(app) {
     var ph = app.querySelector(':scope > .ph524'); if (!ph || app.querySelector(':scope > .rd-profile')) return;
     var box = document.createElement('div'); box.className = 'rd rd-profile';
-    box.innerHTML = head('Profile', '<button class="rd-link rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile ›</button>');
+    box.innerHTML = head('Front Desk', '<button class="rd-link rd-switch" onclick="profileSection598(\'Profiles\')">Switch or add profile ›</button>');
     app.insertBefore(box, app.firstChild);
     adoptProfile(); setTimeout(adoptProfile, 60); setTimeout(adoptProfile, 400);
   }
@@ -588,6 +588,7 @@
   }
   function adoptProfile() {
     var who = document.querySelector('#app .ph524 .who524'); if (!who) return;
+    if (!who.querySelector('.rd-eyebrow')) who.insertAdjacentHTML('afterbegin', '<small class="rd-eyebrow">Profile</small>');
     var st = who.querySelector('.lu-pstats');
     if (st && !st.classList.contains('rd-pstats')) {
       st.classList.add('rd-pstats');

@@ -13,7 +13,7 @@ run('setupvoice', async (t) => {
   assert(/lose weight, tone up/.test(welcome), 'Maya’s welcome is on screen in the new words');
   assert(await page.evaluate(() => window.__played.length === 0), 'the old welcome is not played');
 
-  const steps = [[3, true, /Let’s get to know you/], [2, false, /body map/], [5, false, /when you like to eat/], [4, true, /favourite cuisines/], [0, false, /how much coaching you want/]];
+  const steps = [[3, false, /At the Front Desk, My activity/], [2, false, /body map/], [5, false, /when you like to eat/], [4, true, /favourite cuisines/], [0, false, /how much coaching you want/]];
   for (const [step, recorded, words] of steps) {
     await page.evaluate((s) => {
       document.querySelector('.arrival')?.remove(); window.__played = []; window.__spoke = 0;
@@ -44,7 +44,7 @@ run('setupvoice', async (t) => {
       await page.locator('#mt-choice button', { hasText: 'Show me everything' }).click(); await page.waitForTimeout(400);
       for (let i = 0; i < 6; i++) { await page.locator('#mt-forward').click(); await page.waitForTimeout(120); }
       await page.locator('#mt-close').click();
-    } else await page.locator('#mt-choice button', { hasText: 'Skip the tour' }).click();
+    } else { await page.locator('#mt-choice button', { hasText: 'Skip the tour' }).click(); await page.locator('#mt-choice button', { hasText: 'Skip for now' }).click(); }
     await page.waitForTimeout(200);
     return page.evaluate(() => { const d = JSON.parse(localStorage.getItem('myfit-v1')); return { health: d.health680, care: d.care686, train: d.train537, myday: d.myday5924, water: d.water, meals: d.meals, sets: d.setDetails, all: JSON.stringify(d) }; });
   };
@@ -55,7 +55,7 @@ run('setupvoice', async (t) => {
   assert(await page.evaluate(() => setup596().completed && tab === 'Home' && !document.getElementById('mt-root')), 'skipping lands on Today');
 
   /* the body focus card: not for people who have just seen the map in setup */
-  await t.reset(); await t.user({ coach: 16 }); // the doctor warning of the profile above takes the card's place
+  await t.reset(); await t.user({ coach: 16 }); await page.evaluate(() => writeProfilePreference('myfit-tour', 'done')); // the doctor warning of the profile above takes the card's place
   const card = () => page.evaluate(() => { tab = 'Home'; render(); const c = document.querySelector('.nd714[data-key="focus:map"]'); return c ? c.textContent : ''; });
   assert(await card() === '', 'no card right after setup');
   const forget = (day) => page.evaluate((d) => { S.nudge714 = {}; save(); }, day);
