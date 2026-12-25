@@ -252,6 +252,11 @@
           if (row.date < from) before[row.name] = Math.max(before[row.name] || 0, load);
           else if (row.date <= end) after[row.name] = Math.max(after[row.name] || 0, load);
         });
+        (row.a || []).forEach(function (st) { // 7.37.0 a higher box counts too
+          if (!(st.height > 0)) return;
+          if (row.date < from) before[row.name] = Math.max(before[row.name] || 0, st.height);
+          else if (row.date <= end) after[row.name] = Math.max(after[row.name] || 0, st.height);
+        });
       });
       return Object.keys(after).some(function (n) { return before[n] && after[n] > before[n]; });
     } catch (e) { return false; }

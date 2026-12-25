@@ -96,6 +96,8 @@ body.rd-on-food #recordDate, body.rd-on-food .lu-banner { display: none !importa
 
 /* ---------- Workout ---------- */
 body.rd-on-workout #recordDate, body.rd-on-workout #app > :not(.rd) { display: none !important; }
+body.rd-on-past #app > :not(#entryPanel) { display: none !important; }
+body.rd-on-past #entryPanel > button.wide { margin-top: 14px; }
 #app .rd-session { padding: 16px; }
 #app .rd-session-top { display: flex; gap: 14px; align-items: stretch; }
 #app .rd-session-top > div { flex: 1; min-width: 0; }

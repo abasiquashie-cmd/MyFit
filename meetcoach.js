@@ -92,7 +92,7 @@
   function play(from) {
     if (!now) return;
     if (from === undefined && now.going) { now.going = false; now.held = true; try { player513.pause(); } catch (e) {} return paint(); }
-    if (from === undefined && now.held && now.turn === voiceTurn513) { now.going = true; now.held = false; player513.play().catch(function () { now.going = false; now.held = true; paint(); }); return paint(); }
+    if (from === undefined && now.held && now.turn === voiceTurn513) { now.going = true; now.held = false; var her = now; player513.play().catch(function (e) { if (now !== her || (e && e.name === 'AbortError')) return; now.going = false; now.held = true; paint(); }); return paint(); } // 7.37.0 AbortError only means the next recording took over: holding there left the introduction stuck
     safe(function () { cancelSecretaryAudio(); });
     stopVoice513();
     var me = now, turn = me.turn = voiceTurn513; me.going = true; me.held = false; me.at = from || 0; paint();

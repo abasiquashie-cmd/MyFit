@@ -804,9 +804,9 @@
     if (set) {
       const comparable = workoutHistory(S)
         .filter((row) => row.name === exercise && row.date <= today())
-        .flatMap((row) => row.date === today() ? row.a.slice(0, -1) : strengthSets(row))
-        .filter((past) => past.reps === set.reps && Number.isFinite(past.load));
-      if (comparable.length && comparable.every((past) => set.load > past.load)) cue = 'personal-best';
+        .flatMap((row) => row.date === today() ? row.a.slice(0, -1) : set.height > 0 ? row.a : strengthSets(row)) // a box jump's best is its height
+        .filter((past) => past.reps === set.reps && Number.isFinite(past.load) && !(set.height > 0 && !(past.height > 0)));
+      if (comparable.length && comparable.every((past) => (set.height || set.load) > (past.height || past.load))) cue = 'personal-best';
       else if (set.effort >= 9 && set.effort > (set.aim || 0)) cue = 'effort-high';
     }
     if (!cue && remaining === 1) cue = 'last-set';

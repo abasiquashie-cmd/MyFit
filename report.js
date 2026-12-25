@@ -103,31 +103,33 @@
       if (!sets.length) {
         var reps = +h.r.reps || 0, nsets = +h.r.sets || 0;
         if (nsets > 0 && reps > 0) { sets = [{ load: 0, reps: reps }]; bodyOnly = true; }
-        else if (h.a.length) { sets = h.a.filter(function (a) { return +a.reps > 0; }).map(function (a) { return { load: +a.load || 0, reps: +a.reps }; }); bodyOnly = true; }
+        else if (h.a.length) { sets = h.a.filter(function (a) { return +a.reps > 0; }).map(function (a) { return { load: +a.load || 0, reps: +a.reps, height: +a.height || 0 }; }); bodyOnly = true; }
       }
       if (!sets.length) return;
       var nset = h.a.length ? sets.length : (+h.r.sets || sets.length);
       if (h.a.length === 0 && sets.length === 1) sets = new Array(Math.max(1, nset)).fill(sets[0]);
-      var e = by[h.name] = by[h.name] || { name: h.name, sessions: {}, sets: 0, hasLoad: false };
+      var e = by[h.name] = by[h.name] || { name: h.name, sessions: {}, sets: 0, hasLoad: false, box: false };
       var best = 0, bestSet = sets[0];
       sets.forEach(function (s) {
         var load = +s.load || 0, reps = +s.reps || 0;
         if (load > 0) e.hasLoad = true;
-        var m = load > 0 ? load * (1 + Math.min(reps, 15) / 30) : reps;
-        if (m > best) { best = m; bestSet = { load: load, reps: reps }; }
+        if (s.height > 0) e.box = true; // 7.37.0 box jumps go by height
+        var m = s.height > 0 ? s.height : load > 0 ? load * (1 + Math.min(reps, 15) / 30) : reps;
+        if (m > best) { best = m; bestSet = { load: load, reps: reps, height: +s.height || 0 }; }
         volume += load * reps;
       });
       var cur = e.sessions[h.date];
-      if (!cur || best > cur.m) e.sessions[h.date] = { m: best, load: bestSet.load, reps: bestSet.reps, date: h.date };
+      if (!cur || best > cur.m) e.sessions[h.date] = { m: best, load: bestSet.load, reps: bestSet.reps, height: +bestSet.height || 0, date: h.date };
       e.sets += sets.length; totalSets += sets.length; dates[h.date] = 1;
       var wk = Math.floor(diffD(r.from, h.date) / 7); weekCount[wk] = weekCount[wk] || {}; weekCount[wk][h.date] = 1;
     });
     var ex = Object.keys(by).map(function (k) {
       var e = by[k], ss = Object.keys(e.sessions).sort().map(function (d) { return e.sessions[d]; });
-      var pr = ss.reduce(function (a, s) { return (s.load > a.load || (s.load === a.load && s.reps > a.reps)) ? s : a; }, ss[0]);
+      if (e.box) ss = ss.filter(function (s) { return s.height > 0; }); // older jumps were saved without a height
+      var pr = ss.reduce(function (a, s) { return e.box ? (s.height > a.height || (s.height === a.height && s.reps > a.reps) ? s : a) : (s.load > a.load || (s.load === a.load && s.reps > a.reps)) ? s : a; }, ss[0]);
       var vals = ss.map(function (s) { return s.m; });
       var last = ss[ss.length - 1];
-      return { name: k, muscle: muscle(k), n: ss.length, sets: e.sets, hasLoad: e.hasLoad, pr: pr, last: last, vals: vals, change: trendPct(vals) };
+      return { name: k, muscle: muscle(k), n: ss.length, sets: e.sets, hasLoad: e.hasLoad && !e.box, box: e.box, pr: pr, last: last, vals: vals, change: trendPct(vals) };
     });
     var groups = {};
     ex.forEach(function (e) {
@@ -255,13 +257,15 @@
     t.push('STRENGTH (' + nice(r.from) + ' to ' + nice(r.to) + '): ' + d.workouts + ' workouts, ' + d.sets + ' sets');
     if (!d.ex.length) return { html: h + none('No logged sets in this period. Log weights and reps in Workout to fill this page.'), text: t.concat(['  No logged sets.']) };
     var loaded = d.ex.filter(function (e) { return e.hasLoad; }).sort(function (a, b) { return b.pr.load - a.pr.load; });
+    var boxes = d.ex.filter(function (e) { return e.box; });
     h += '<h3>Heaviest lifts (personal records)</h3>';
     h += loaded.length ? tbl(['Exercise', 'Best', 'Date'], loaded.slice(0, 12).map(function (e) { return [esc(e.name), e.pr.load + ' lb × ' + e.pr.reps, nice(e.pr.date)]; })) : none('No weights logged yet.');
+    if (boxes.length) { h += '<h3>Highest box jumps</h3>' + tbl(['Exercise', 'Best', 'Date'], boxes.map(function (e) { return [esc(e.name), e.pr.height + ' in × ' + e.pr.reps, nice(e.pr.date)]; })); t.push('Highest box jumps:'); boxes.forEach(function (e) { t.push('  ' + e.name + ': ' + e.pr.height + ' in box x ' + e.pr.reps + ' (' + nice(e.pr.date) + ')'); }); }
     t.push('Heaviest lifts:'); loaded.slice(0, 8).forEach(function (e) { t.push('  ' + e.name + ': ' + e.pr.load + ' lb x ' + e.pr.reps + ' (' + nice(e.pr.date) + ')'); });
     var tr = d.ex.filter(function (e) { return e.change != null; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
-    h += '<h3>Trend per exercise</h3><div class="s">Estimated one-rep max (reps for bodyweight moves). Change from your first to your latest sessions.</div>';
+    h += '<h3>Trend per exercise</h3><div class="s">Estimated one-rep max (reps for bodyweight moves, height for box jumps). Change from your first to your latest sessions.</div>';
     if (tr.length) {
-      h += '<table>' + tr.map(function (e) { return '<tr><td>' + esc(e.name) + '<div class="s">' + e.n + ' sessions · ' + (e.hasLoad ? 'now ' + R(e.vals[e.vals.length - 1]) + ' lb est. 1RM' : 'now ' + R(e.vals[e.vals.length - 1]) + ' reps') + '</div></td><td>' + spark(buckets(e.vals, 6), e.change < -2) + '</td><td class="n ' + cls(e.change) + '">' + sgn(e.change) + '</td></tr>'; }).join('') + '</table>';
+      h += '<table>' + tr.map(function (e) { return '<tr><td>' + esc(e.name) + '<div class="s">' + e.n + ' sessions · ' + (e.hasLoad ? 'now ' + R(e.vals[e.vals.length - 1]) + ' lb est. 1RM' : e.box ? 'now a ' + R(e.vals[e.vals.length - 1]) + ' in box' : 'now ' + R(e.vals[e.vals.length - 1]) + ' reps') + '</div></td><td>' + spark(buckets(e.vals, 6), e.change < -2) + '</td><td class="n ' + cls(e.change) + '">' + sgn(e.change) + '</td></tr>'; }).join('') + '</table>';
       t.push('Trends:'); tr.slice(0, 8).forEach(function (e) { t.push('  ' + e.name + ': ' + sgn(e.change) + ' over ' + e.n + ' sessions'); });
     } else h += none('Needs at least 2 sessions of an exercise to show a trend.');
     h += '</div><div class="pg"><h2>Muscle groups</h2>';

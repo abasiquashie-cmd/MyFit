@@ -145,7 +145,7 @@
     if (welcome()) {
       app.querySelectorAll('.t560:not([data-rs620])').forEach(function (box) {
         box.setAttribute('data-rs620', '1');
-        var big = box.querySelector('.big'), why = box.querySelector('p'); if (!big) return;
+        var big = box.querySelector('.big'), why = box.querySelector('p'); if (!big || / in box/.test(big.textContent)) return; // a box jump's target already starts lower (features.js)
         var m = big.textContent.match(/^([\d.]+) lb × (.+)$/);
         if (m) {
           var w = +m[1], inc = w <= 20 ? 1 : 2.5, nw = Math.max(inc, Math.floor(w * 0.9 / inc) * inc);

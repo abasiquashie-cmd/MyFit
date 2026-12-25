@@ -103,7 +103,7 @@
     if (typeof tab !== 'undefined' && tab === 'WorkoutRecap') {
       var app = document.getElementById('app'), w = safe(function () { return S.warmup693 || {}; }, {}), d = safe(function () { return (finishedWorkout && finishedWorkout.date) || today(); }, '');
       var rows = Object.keys(w).filter(function (k) { return k.indexOf(d + '|') === 0 && w[k].length; }).map(function (k) {
-        return '<li><b>' + E(k.slice(d.length + 1)) + '</b>: ' + w[k].map(function (x) { return (x.load === 45 ? 'Bar' : x.load + ' lb') + ' \u00d7 ' + x.reps; }).join(', ') + '</li>';
+        return '<li><b>' + E(k.slice(d.length + 1)) + '</b>: ' + w[k].map(function (x) { return (x.height ? x.height + ' in box' : x.load === 45 ? 'Bar' : x.load + ' lb') + ' \u00d7 ' + x.reps; }).join(', ') + '</li>';
       });
       if (app && rows.length && !app.querySelector('.gf695-wu')) {
         var s = document.createElement('section'); s.className = 'gf695-wu';
