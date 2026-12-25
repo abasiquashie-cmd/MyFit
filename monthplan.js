@@ -264,6 +264,7 @@
   document.head.appendChild(css);
 
   window.monthplan650 = {
+    leave: function () { editWs = null; place = null; }, // 7.33.0 drop a half-made edit without opening the month again
     open: open, on: function () { return wkOn(); }, takeOver: takeOver, day: dayTap, copy: copy, doCopy: doCopy, tpl: tpl,
     place: function (k) { place = k == null || (place && place.k === k) ? null : { k: k }; open(); },
     saveRoutine: saveRoutine, keep: keep, routines: routines,

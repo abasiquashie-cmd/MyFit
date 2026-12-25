@@ -2484,6 +2484,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     add: addMove,
     own: function () { var i = document.getElementById('own543'), v = i ? String(i.value).replace(/[|\r\n]/g, '').trim().slice(0, 60) : '', d = D(); if (!v) return; if (!d.m.some(function (r) { return r.split('|')[0].toLowerCase() === v.toLowerCase(); })) { d.m.push(v + '|3|10'); if (d.t !== 'S') d.t = 'S'; } pickDraw(); },
     back: drawEdit, saveWeek: saveWeek, saveDay: saveWeek,
+    sync: syncNames, // 7.33.0 the tour changes who plans on a copy, then puts the names back
     _t: { LIB: LIB, DT: DT, WT: WT, fitList: fitList, schedule: selfSchedule, mode: mode }
   };
   syncNames();

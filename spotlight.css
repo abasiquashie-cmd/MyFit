@@ -1,5 +1,5 @@
 body.mt-active #app,body.mt-active #ov560{padding-bottom:68vh}
-body.mt-active #sheet517 .panel517{padding-bottom:max(30vh,250px)}
+body.mt-active #sheet517 .panel517{padding-bottom:max(42vh,350px)}
 body.mt-active #hearMaya574{display:none!important}
 body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-root{--lime:#aff492;--panel:#15231efc;color:#f5faf6;font:15px/1.35 system-ui}
@@ -32,6 +32,7 @@ body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-meter i{display:block;height:100%;background:var(--lime);transition:width .3s}
 #mt-words{max-height:21vh;overflow:auto;padding:6px}
 #mt-tools,#mt-nav{margin-top:5px}
+#mt-root #mt-skip{display:block;width:100%;background:transparent;color:var(--lime);min-height:34px;padding:4px 6px;font-size:13px;text-align:left}
 #mt-tools button,#mt-nav button{flex:1;font-size:13px}
 #mt-root #mt-forward,#mt-task{background:var(--lime);color:#102317}
 #mt-task{border-radius:9px;text-align:center;font-weight:700;padding:6px;margin-bottom:6px}

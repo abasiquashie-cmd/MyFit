@@ -37,7 +37,7 @@ run('tourpaths', async (t) => {
   await choose(/Quick look/);
   const tabs = new Set(); let n = 0;
   while (await page.evaluate(() => !!mayaTour732.state()) && n < 60) { tabs.add((await state()).chapter); n++; await page.locator('#mt-forward').click(); }
-  assert(tabs.size === 6 && n > 20 && n < 40, 'the quick look covers six tabs in fewer lines, it had ' + n);
+  assert(tabs.size === 7 && n > 20 && n < 42, 'the quick look covers every chapter in fewer lines, it had ' + n);
 
   /* the tour never speaks of what setup covers, or by the old names */
   const words = await page.evaluate(() => mayaTour732.chapters.flatMap((c) => c[2].map((l) => l[2])).join(' '));

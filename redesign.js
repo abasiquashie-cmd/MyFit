@@ -374,7 +374,7 @@
       '<div><small class="rd-eyebrow">' + E(style) + '</small><h3 id="rdCName">' + E(name) + '</h3></div></div>' +
       '<div class="rd-actions"><button class="rd-primary" id="rdCTalk" onclick="redesign596.proxy(\'.lu-talk\')">Talk to ' + E(name === 'Your coach' ? 'your coach' : first) + '</button>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'manage\')">Manage coach</button></div>' +
-      '<div class="rd-cpanel" id="rdCP-manage" hidden></div></section>' +
+      '<div class="rd-cpanel" id="rdCP-manage" hidden>' + (window.coachLevel630 ? '<button class="rd-secondary rd-coaching" onclick="coachLevel630.sheet()"><span>How much coaching<small>' + E(coachLevel630.label()) + '</small></span><i>\u203a</i></button>' : '') + '</div></section>' +
       '<section class="rd-card rd-brief"><div class="rd-brief-top"><div><small class="rd-eyebrow">Daily briefing</small><h3 id="rdBriefWhat"></h3>' +
       (d.lift || d.mx ? '<p class="rd-meta">You\u2019re set for ' + E(d.at) + '.</p>' : '') + '</div>' +
       '<button class="rd-listen" id="rdListen" onclick="redesign596.proxy(\'.lu-listen\')" hidden>' + ICON.speaker + '<span>Listen</span></button></div>' +
