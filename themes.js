@@ -6,7 +6,7 @@
   'use strict';
   if (window.themes738) return;
   // each look's small photo, for the page where people choose
-  var SMALL = {'boxing':'52beec2771','hockey':'ca45780494','basketball':'be18770528','mma':'54919be5b1','baseball':'393660bde5','cricket':'c7aa837945','boombap':'c60a6072c5','trap':'983e17872a','garage':'0cf272faef','arena':'d409db63d4','roots':'2932a2e563','dub':'c283a3bf10','quiet':'f90b076d49','neosoul':'cfbd73122e','house':'7f32977191','techno':'eae2dc2494','honky':'f509e3ae84','americana':'c5a846172e','nightshift':'a9cf4c2dbf','homebase':'ab26ed2393','trailhead':'cf3276e50c','road':'3b172981aa','sunday':'651eb239aa','prairie':'3d0c315783','citynights':'8fa9b9fbbf','y2k':'9565345fdf','seventies':'be4a4c9ca2','terrazzo':'1e39b1375a'};
+  var SMALL = {'boxing':'52beec2771','hockey':'ca45780494','skate':'bf652a5cad','basketball':'be18770528','soccer':'fa69556587','football':'f61195adbd','mma':'54919be5b1','baseball':'393660bde5','cricket':'c7aa837945','boombap':'c60a6072c5','trap':'983e17872a','garage':'0cf272faef','arena':'d409db63d4','roots':'2932a2e563','dub':'c283a3bf10','quiet':'f90b076d49','neosoul':'cfbd73122e','house':'7f32977191','techno':'eae2dc2494','honky':'f509e3ae84','americana':'c5a846172e','nightshift':'a9cf4c2dbf','homebase':'ab26ed2393','trailhead':'cf3276e50c','road':'3b172981aa','sunday':'651eb239aa','prairie':'3d0c315783','citynights':'8fa9b9fbbf','y2k':'9565345fdf','seventies':'be4a4c9ca2','denim':'478e25e615','steel':'58c4ddbb2a','terrazzo':'1e39b1375a'};
   var ICO = { cal: 'M12 3c.6 3.2 5 5 5 9.8a5 5 0 0 1-10 0c0-1.9.9-3 1.9-4 .2 1.5.9 2.2 1.6 2.5C10.3 8.3 11 5.2 12 3z', water: 'M12 3.5c3 3.8 5.2 6.5 5.2 9.7a5.2 5.2 0 0 1-10.4 0C6.8 10 9 7.3 12 3.5z' };
   function safe(f, d) { try { var v = f(); return v === undefined ? d : v; } catch (e) { return d; } }
   function n(v) { return Math.round(+v || 0).toLocaleString('en-CA'); }
@@ -69,7 +69,7 @@
     },
     /* a ball played up the pitch to the goal */
     soccer: function (x) {
-      return train('', x, function () { var t = part(x), bx = r1(20 + 296 * t);
+      return train('', x, function () { var t = part(x), bx = r1(20 + 306 * t);
         return head(x) + svg('th-pitch', 340, 100, '<rect class="grass" x="1" y="1" width="338" height="98" rx="8"/><path class="mow" d="M57 1h56v98H57zM169 1h56v98h-56zM281 1h50v98h-50z"/><path class="chalk" d="M12 10h316v80H12zM170 10v80M12 28h34v44H12M328 28h-34v44h34M12 40h12v20H12M328 40h-12v20h12"/><circle class="chalk" cx="170" cy="50" r="17"/><path class="run" d="M20 50H' + bx + '"/><circle class="here" cx="' + bx + '" cy="50" r="8"/><path class="spot" d="M' + bx + ' 46.5l3.4 2.5-1.3 4h-4.2l-1.3-4z"/>'); });
     },
     /* yards gained */
@@ -160,7 +160,7 @@
         return head(x) + svg('th-zip', 340, 58, '<path class="tapes" d="M6 10h328M6 38h328"/><path class="todo" d="' + b + '"/><path class="done" d="' + a + '"/><rect class="here" x="' + (at - 9) + '" y="8" width="18" height="24" rx="4"/><rect class="here" x="' + (at - 5) + '" y="30" width="10" height="24" rx="4"/>'); });
     },
     /* slots cut in steel */
-    steel: function (x) { return train('', x, function () { var all = total(x), rows = Math.ceil(all / 14); return head(x) + marks(x, rows > 1 ? Math.ceil(all / rows) : Math.max(8, all), 'th-slot'); }); },
+    steel: function (x) { return train('', x, function () { var all = total(x), rows = Math.ceil(all / 14); return head(x) + marks(x, rows > 1 ? Math.ceil(all / rows) : Math.max(8, all), 'th-slot' + (rows > 1 ? ' th-low' : '')); }); },
     /* an arena scoreboard, and a puck on its way to the net */
     hockey: function (x) {
       var f = function (t) { return [28 + 280 * t, 46 + 15 * Math.sin(t * 2 * Math.PI)]; }, t = x.kind === 'sets' ? part(x) : 0, p = f(t);

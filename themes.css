@@ -15,7 +15,10 @@
    tab, tabi: the tab people are on. tint: the ink the Workout and Planner photos are printed in. */
 [data-look="boxing"] { --th-pic:url("img/look-boxing.3788f436a5.webp"); --th-f:#29121a; --title738:"RYW Poster"; --th-r:12px; --th-rb:8px; --th-tab:#f6cc82; --th-tabi:#f6cc82; --th-tint:#7d454a; }
 [data-look="hockey"] { --th-pic:url("img/look-hockey.cceb48f470.webp"); --th-f:#0c2238; --title738:"RYW Oswald"; --th-r:10px; --th-rb:8px; --th-two:#1c6a94; --th-tab:#14567a; --th-tabi:#fff; --th-tint:#3d6f8c; --th-up:uppercase; }
+[data-look="skate"] { --th-pic:url("img/look-skate.027a3d7d10.webp"); --th-f:#fef1da; --title738:"RYW Plex"; --th-r:4px; --th-rb:4px; --th-two:#a5371d; --th-tab:#a5371d; --th-tabi:#fff; --th-tint:#8a5a45; --th-meter:#17332e; --th-m:#17524a; }
 [data-look="basketball"] { --th-pic:url("img/look-basketball.6684a79635.webp"); --th-f:#2a1a13; --th-r:12px; --th-rb:8px; --th-two:#a53a10; --th-tab:#c4481a; --th-tabi:#fff; --th-tint:#9a5a38; }
+[data-look="soccer"] { --th-pic:url("img/look-soccer.608cc9bae2.webp"); --th-f:#1b3b2c; --title738:"RYW Lora"; --th-r:12px; --th-rb:8px; --th-two:#2b6a48; --th-tab:#dcebc3; --th-tabi:#1b3b2c; --th-tint:#4d7a5f; }
+[data-look="football"] { --th-pic:url("img/look-football.82e5b3144f.webp"); --th-f:#10120d; --title738:"RYW Oswald"; --th-r:8px; --th-rb:6px; --th-tab:#ffd27a; --th-tabi:#191c16; --th-tint:#6b6a4a; --th-up:uppercase; }
 [data-look="mma"] { --th-pic:url("img/look-mma.e960894eaf.webp"); --th-f:#0a1210; --title738:"RYW Oswald"; --th-r:10px; --th-rb:8px; --th-tab:#8dffc0; --th-tabi:#0c1614; --th-tint:#2f6a52; }
 [data-look="baseball"] { --th-pic:url("img/look-baseball.fd90ec71a5.webp"); --th-f:#22304a; --title738:"RYW Play"; --th-r:10px; --th-rb:7px; --th-two:#96302f; --th-tab:#96302f; --th-tabi:#fff; --th-tint:#4f6385; --th-it:italic; }
 [data-look="cricket"] { --th-pic:url("img/look-cricket.9e505cfe01.webp"); --th-f:#223f33; --title738:"RYW Lora"; --th-r:12px; --th-rb:8px; --th-two:#7a5c1a; --th-tab:#ecd9a4; --th-tabi:#223f33; --th-tint:#567a66; }
@@ -40,6 +43,8 @@
 [data-look="citynights"] { --th-pic:url("img/look-citynights.2193912c5c.webp"); --th-f:#121a22; --title738:"RYW Oswald"; --th-r:10px; --th-rb:8px; --th-tab:#fdd07f; --th-tabi:#1a232c; --th-tint:#506679; }
 [data-look="y2k"] { --th-pic:url("img/look-y2k.13077a5585.webp"); --th-f:#f5fafe; --title738:"RYW Plex"; --th-r:24px; --th-rb:99px; --th-two:#2d609c; --th-tab:#2d609c; --th-tabi:#fff; --th-tint:#6d92b8; --th-k1:44%; --th-k2:58%; }
 [data-look="seventies"] { --th-pic:url("img/look-seventies.584e48a283.webp"); --th-f:#fbe8c8; --title738:"RYW Lora"; --th-r:4px; --th-rb:3px; --th-two:#943a22; --th-tab:#f6c77e; --th-tabi:#56362a; --th-tint:#a06a4c; --th-it:italic; }
+[data-look="denim"] { --th-pic:url("img/look-denim.9c38da2656.webp"); --th-f:#1a2740; --title738:"RYW Lora"; --th-r:8px; --th-rb:6px; --th-tab:#f7cd8c; --th-tabi:#1f2e45; --th-tint:#4d6a96; }
+[data-look="steel"] { --th-pic:url("img/look-steel.6fbdf4002d.webp"); --th-f:#e6eaeb; --th-r:10px; --th-rb:6px; --th-two:#1b444e; --th-tab:#cde4ea; --th-tabi:#26353d; --th-tint:#6f8189; --th-k1:46%; --th-k2:62%; }
 [data-look="terrazzo"] { --th-pic:url("img/look-terrazzo.a403748922.webp"); --th-f:#fff6e8; --title738:"RYW Lora"; --th-r:14px; --th-rb:10px; --th-two:#9d4633; --th-tab:#cfe3d3; --th-tabi:#24443f; --th-tint:#6d8a80; --th-it:italic; }
 
 /* ---------- shared rules ---------- */
@@ -157,9 +162,14 @@
 /* Basketball */
 #app .th-hoop .todo { stroke-dasharray: 1 8; } #app .th-hoop .post { stroke: #55433a; stroke-width: 3.5; } #app .th-hoop .rim { stroke: #c4481a; stroke-width: 4; } #app .th-hoop .mesh { stroke: #9d8b7a; stroke-width: 1.3; }
 #app .th-hoop .ball circle { fill: #e07a2f; } #app .th-hoop .ball { stroke: #33201a; stroke-width: 1.4; }
-/* Soccer and football, ready for their photos */
-#app .th-pitch .grass { fill: #2f7a4d; } #app .th-pitch .mow { fill: #35855a; } #app .th-pitch .chalk { stroke: #dff0e2; stroke-width: 1.5; } #app .th-pitch .run { stroke: #ffe08a; stroke-width: 3.5; } #app .th-pitch .here { fill: #fff; stroke: #1c2a22; stroke-width: 1.4; } #app .th-pitch .spot { fill: #1c2a22; }
-#app .th-draw .track { fill: color-mix(in srgb, var(--rd-text) 10%, transparent); } #app .th-draw .gain { fill: color-mix(in srgb, var(--m) 24%, transparent); } #app .th-draw .yard { stroke: color-mix(in srgb, var(--rd-text) 40%, transparent); stroke-width: 1.2; } #app .th-draw .lace { stroke: #fff; stroke-width: 1.4; }
+/* Soccer and Football */
+#app .th-pitch .grass { fill: #2f7a4d; } #app .th-pitch .mow { fill: #35855a; } #app .th-pitch .chalk { stroke: #dff0e2; stroke-width: 1.5; } #app .th-pitch .run { stroke: #ffe08a; stroke-width: 3.5; } #app .th-pitch circle.here { fill: #fff; stroke: #1c2a22; stroke-width: 1.4; } #app .th-pitch .spot { fill: #1c2a22; }
+#app .th-draw .track { fill: color-mix(in srgb, var(--rd-text) 10%, transparent); } #app .th-draw .gain { fill: color-mix(in srgb, var(--m) 24%, transparent); } #app .th-draw .yard { stroke: color-mix(in srgb, var(--rd-text) 40%, transparent); stroke-width: 1.2; } #app .th-draw ellipse.here { fill: #9c4a26; stroke: #f0d3a2; stroke-width: 1.2; } #app .th-draw .lace { stroke: #fff; stroke-width: 1.4; }
+/* Skateboarding: a magazine page, with the photo taped on at an angle */
+[data-look="skate"] #app .rd-today-wo::before { inset: 20px 20px 96px auto; width: 35%; transform: rotate(4deg); border: 3px solid #fffaf0; box-sizing: border-box; border-radius: 0; box-shadow: 6px 6px 0 #a5371d; }
+[data-look="skate"] #app .th-rings .th-plain { background: #e8eecb; }
+/* Brushed Steel: dark words on a grey photo, so the photo is lit a little more and the second button is filled */
+[data-look="steel"] #app .rd-today-wo.rd-today-wo .rd-actions .rd-secondary { background: #eef1f2 !important; }
 /* MMA: the cage */
 #app .th-mid { align-items: center; } #app .th-rings svg.th-oct { max-width: 250px; margin: 0 auto; }
 #app .th-oct .todo { stroke-width: 6; stroke-linecap: butt; } #app .th-oct .done { stroke-width: 6; stroke-linecap: butt; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m) 60%, transparent)); }
@@ -203,10 +213,10 @@
 #app .th-rings .th-stat:has(.th-jug) { position: relative; } #app .th-rings svg.th-jug { position: absolute; right: 8px; top: 12px; width: 32px; height: 38px; fill: none; stroke: var(--k-7cc8ef,#7cc8ef); stroke-width: 2.2; stroke-linecap: round; } #app .th-jug .fill { fill: color-mix(in srgb, var(--k-7cc8ef,#7cc8ef) 42%, transparent); stroke: none; }
 /* Trailhead: the climb */
 #app .th-trail .hill { fill: color-mix(in srgb, var(--rd-accent) 20%, transparent); } #app .th-trail .done { stroke: var(--rd-accent); } #app .th-trail :is(.here, circle.on) { fill: var(--rd-accent); } #app .th-trail .here { stroke: var(--rd-card); stroke-width: 2; } #app .th-trail .flag { stroke: var(--m); stroke-width: 2; fill: var(--m); }
-/* Streetwear, Denim and Steel, ready for their photos */
+/* Streetwear (still waiting for its photo), Denim and Brushed Steel */
 #app .th-seam { padding: 12px 8px; border-block: 1.5px dashed var(--m0); } #app .th-dots.th-stitch i { aspect-ratio: auto; height: 16px; border: 0; background: linear-gradient(45deg, transparent 42%, var(--m0) 43% 57%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--m0) 43% 57%, transparent 58%); } #app .th-stitch i.on { background: linear-gradient(45deg, transparent 40%, var(--m) 41% 59%, transparent 60%), linear-gradient(-45deg, transparent 40%, var(--m) 41% 59%, transparent 60%); }
 #app .th-zip .tapes { stroke: var(--m0); stroke-width: 6; } #app .th-zip .done, #app .th-zip .todo { stroke-width: 4.5; } #app .th-zip .here { stroke: var(--rd-card); stroke-width: 1.5; }
-#app .th-dots.th-slot { grid-template-columns: repeat(var(--per), minmax(0, 1fr)); } #app .th-slot i { aspect-ratio: auto; height: 34px; border-radius: 3px; background: color-mix(in srgb, var(--rd-text) 12%, transparent); border: 0; box-shadow: inset 0 2px 3px #00000038; } #app .th-slot i.on { background: var(--m); box-shadow: 0 0 8px color-mix(in srgb, var(--m) 40%, transparent); }
+#app .th-dots.th-slot { grid-template-columns: repeat(var(--per), minmax(0, 1fr)); } #app .th-slot i { aspect-ratio: auto; height: 48px; border-radius: 7px; background: color-mix(in srgb, var(--rd-text) 14%, transparent); border: 1.5px solid color-mix(in srgb, var(--rd-text) 30%, transparent); box-shadow: inset 0 2px 4px #00000038; } #app .th-dots.th-low i { height: 30px; border-radius: 5px; } #app .th-slot i.on { background: var(--m); border-color: color-mix(in srgb, var(--m) 60%, #000); box-shadow: inset 0 3px 0 -1px #ffffff66; }
 /* On the Road: the boarding pass */
 #app .th-rings .th-pass { position: relative; display: grid; grid-template-columns: 1fr auto; padding: 0; overflow: hidden; background: var(--rd-card); border: 1px solid var(--rd-line); border-radius: var(--th-r); }
 #app .th-pass::before, #app .th-pass::after { content: ""; position: absolute; right: 95px; width: 18px; height: 18px; border-radius: 50%; background: var(--k-101714,#101714); border: 1px solid var(--rd-line); box-sizing: border-box; } #app .th-pass::before { top: -10px; } #app .th-pass::after { bottom: -10px; }

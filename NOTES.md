@@ -21,7 +21,7 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.38.0**.
+Current version: **7.39.0**.
 
 ## Tests
 
@@ -148,10 +148,10 @@ See `tests/README.md`. In short:
 - Test: `meetcoach`.
 
 ## Looks (7.38.0)
-People choose how the app looks: Original, or one of 28 looks with their own photo, lettering and progress meter, from the owner's own catalogue.
+People choose how the app looks: Original, or one of 33 looks with their own photo, lettering and progress meter, from the owner's own catalogue.
 
-- **Looks with a photo** (from the 34-look catalogue; the owner sent the photos): Sports (Boxing, Ice Hockey, Basketball, MMA, Baseball, Cricket), Music (Boom Bap, Trap, Garage Rock, Arena Rock, Roots Reggae, Dub, Quiet Storm, Neo-Soul, House, Techno, Honky-Tonk, Americana), Lifestyle (Night Shift, Home Base, Trailhead, On the Road, Slow Sunday), Places and styles (Prairie Mornings, City Nights, Y2K, '70s Print, Terrazzo).
-  - Soccer, Football, Skate, Streetwear, Denim and Steel have a meter in `themes.js` but no photo yet, so they are not in the list. To finish one: add `img/look-<id>.<hash>.webp` (1000 wide) and `img/look-<id>-s.<hash>.webp` (340×170), a line in `LOOKS` (`skins.js`), one in `SMALL` (`themes.js`) and a `[data-look="<id>"]` line at the top of `themes.css`. The hash is the first 10 characters of the file's SHA-256; the test checks it, because phones keep these files for good.
+- **Looks with a photo** (from the 34-look catalogue; the owner sent the photos): Sports (Boxing, Ice Hockey, Skateboarding, Basketball, Soccer, Football, MMA, Baseball, Cricket), Music (Boom Bap, Trap, Garage Rock, Arena Rock, Roots Reggae, Dub, Quiet Storm, Neo-Soul, House, Techno, Honky-Tonk, Americana), Lifestyle (Night Shift, Home Base, Trailhead, On the Road, Slow Sunday), Places and styles (Prairie Mornings, City Nights, Y2K, '70s Print, Denim, Brushed Steel, Terrazzo). Skateboarding (`skate`), Soccer, Football, Denim and Brushed Steel (`steel`) came in 7.39.0.
+  - Streetwear, the last look in the catalogue, is left out: the owner could not find its photo and decided to skip it (December 26). Don't ask for it again. Its meter is still in `themes.js`, unused. To add a look: add `img/look-<id>.<hash>.webp` (1000 wide) and `img/look-<id>-s.<hash>.webp` (340×170), a line in `LOOKS` (`skins.js`), one in `SMALL` (`themes.js`) and a `[data-look="<id>"]` line at the top of `themes.css`. The hash is the first 10 characters of the file's SHA-256; the test checks it, because phones keep these files for good.
   - `LOOKS` flags: `light` (a light page), `chrome` (dark top and tab bars on a light page), `nav` (only the tab bar), `split` (the photo sits beside the words instead of behind them), `paper` (the workout card itself is light).
   - **Rule: every button keeps its place and its job in every look; only the drawing changes.** `themes.test.cjs` compares the buttons on a training, cardio and rest day.
   - A meter (`METERS` in `themes.js`) must cope with any day: 1 to 40 sets, more done than planned, cardio, rest, and a 320-pixel phone.
