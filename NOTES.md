@@ -26,8 +26,9 @@ Current version: **7.37.1**.
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (117 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (118 tests, about 12–14 minutes). Run it in the background.
 - **Saved data has to pass `validState()` in `app.js` or the app opens an empty profile and turns saving off.** 7.35.0 let people pick 2 training days and that rule still said 3 to 6, so they were locked out (fixed in 7.37.1; their data was never overwritten and loads again). When a new choice changes a value that rule checks, change the rule too. Every browser test now ends by checking its own saved data against it (`helpers.cjs`; set `t.broken` when a test saves bad data on purpose).
+- **`app.js` draws the page once before the later files load.** If that first draw throws, the rest of `app.js` never runs and the app stays broken on every open. 7.34.0 added setup step 7 in `kitchen.js`, so closing the app on that step broke it (fixed in 7.37.1). Anything `app.js` reads from saved data has to cope with values only a later file understands; `setupreopen.test.cjs` reopens the app on every setup step.
 - `frontdesk.test.cjs` failed once in the full 7.37.0 run (the tap on Skip the tour timed out), then passed 9 of 9 repeats and with the browser slowed 4 and 8 times. Cause not found.
 - `coachmoves.test.cjs` fails about one run in four when several tests run at once ("plan page lists and explains"); 7.16.0 does it too. Cause not found yet.
 - `portions.test.cjs` was unsteady until 7.24.1: on small plans about 1 day in 20 was 111–122% of the calorie target, because fixed portions were only shrunk from 30% over their share. Now from 10% over; every snack can shrink to about a third of the recipe; a light breakfast on a small plan can get one slice of toast (`portions.js`, steps 2 and 3). Measured on 378 small-plan days: 94–105% of calories; protein about 88% of target (93% before, from the bigger portions). `redesign-workout` ("every exercise listed") failed 1 run in 8 on 7.24.0.
