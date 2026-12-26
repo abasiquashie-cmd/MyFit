@@ -260,7 +260,7 @@
   // Compare the best matching sets on the latest training day with the
   // closest earlier day at that load or rep count. Recompute after edits.
   function performance(rows,date){
-    const sets=r=>(r.a.length?r.a:[{load:r.r?.weight,reps:r.r?.reps}])
+    const sets=r=>(r.a.length?r.a.map(s=>s.dist?{...s,reps:s.dist}:s):[{load:r.r?.weight,reps:r.r?.reps}]) // a sled goes by metres
       .filter(s=>Number(s.load)>0&&Number.isFinite(+s.load)&&Number.isInteger(+s.reps)&&+s.reps>0);
     const latest=rows.find(r=>r.date<=date&&hasTrainingSet(r))?.date;
     if(!latest)return null;
@@ -282,8 +282,9 @@
           const absolute=metric==='load'&&current>top&&current===Math.max(...now.map(s=>+s.load));
           const rank=absolute?4:record?3:current>before?2:1;
           if(best&&best.rank>=rank)continue;
-          const unit=metric==='load'?' lb':' reps';
-          const at=metric==='load'?match+' reps':match+' lb';
+          const count=now.some(s=>s.dist)?' m':' reps';
+          const unit=metric==='load'?' lb':count;
+          const at=metric==='load'?match+count:match+' lb';
           best={rank,metric,record,absolute,date:latest,
             text:row.name+' at '+at+' · '+before+unit+' ('+prev.date+') → '+current+unit+' ('+latest+')'};
         }
@@ -804,9 +805,9 @@
     if (set) {
       const comparable = workoutHistory(S)
         .filter((row) => row.name === exercise && row.date <= today())
-        .flatMap((row) => row.date === today() ? row.a.slice(0, -1) : strengthSets(row))
-        .filter((past) => past.reps === set.reps && Number.isFinite(past.load));
-      if (comparable.length && comparable.every((past) => set.load > past.load)) cue = 'personal-best';
+        .flatMap((row) => row.date === today() ? row.a.slice(0, -1) : set.height > 0 || set.assist != null ? row.a : strengthSets(row)) // a box jump's best is its height, an assisted set's is less help
+        .filter((past) => past.reps === set.reps && (past.dist || 0) === (set.dist || 0) && Number.isFinite(past.load) && !(set.height > 0 && !(past.height > 0)) && !(set.assist != null && past.assist == null));
+      if (comparable.length && comparable.every((past) => set.assist != null ? set.assist < past.assist : (set.height || set.load) > (past.height || past.load))) cue = 'personal-best';
       else if (set.effort >= 9 && set.effort > (set.aim || 0)) cue = 'effort-high';
     }
     if (!cue && remaining === 1) cue = 'last-set';

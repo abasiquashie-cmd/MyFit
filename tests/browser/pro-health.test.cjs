@@ -17,10 +17,15 @@ run('pro-health', async (t) => {
   await t.at('2026-12-21T10:00:00');
   await t.user({ name: 'Dale', limitations: 'lower back pain, sore left knee', health680: ['heart', 'meds'], care686: { diab: true } });
   await page.evaluate(() => { S.prep = Object.assign(S.prep || {}, { allergies516: ['peanuts'] }); save(); });
+  await page.evaluate(() => { Object.assign(S.setDetails ??= {}, { '2026-12-18|Assisted pull-up': [{ load: 0, assist: 60, reps: 8, effort: 7 }, { load: 0, assist: 50, reps: 7, effort: 8 }], '2026-12-18|Box jump': [{ load: 0, height: 20, reps: 5, effort: 7 }], '2026-12-18|Sled push': [{ load: 90, dist: 20, reps: 1, effort: 7 }], '2026-12-18|Leg press': [{ load: 200, reps: 10, effort: 7 }] }); save(); });
   await page.evaluate(() => pro1Code()); await page.waitForTimeout(200);
   await page.fill('#pro1code', 'ABCD-EFGH'); await page.click('text=Continue'); await page.waitForTimeout(300);
   assert(/Allergies, injuries and health/.test(await t.text()), 'consent names injuries and health');
   await page.click('#pro1ok'); await page.waitForTimeout(800);
+  // 7.37.0 the trainer's chart gets the number that fits the move, named so it can't be read as weight lifted
+  const day = synced[0].days['2026-12-18'];
+  assert.deepStrictEqual(day.ex.map((x) => [x.n, x.l, x.s]).sort(), [['Assisted pull-up (lb of help)', 50, 2], ['Box jump (box height, in)', 20, 1], ['Leg press', 200, 1], ['Sled push', 90, 1]]);
+  assert.strictEqual(day.sets, 5); assert.strictEqual(day.vol, 2090);
   const h = synced[0].profile.health;
   assert.strictEqual(synced[0].consent.health2, true);
   assert.strictEqual(h.allergies, 'peanuts');

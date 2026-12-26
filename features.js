@@ -334,6 +334,9 @@ function build(cons){
  Object.keys(S.meals||{}).forEach(function(d){var o=D(d);if(!o)return;var en=S.meals[d]||[],items=[],water=0;en.forEach(function(x){if(x.drink5326){(x.items||[]).forEach(function(i){water+=+i.g||0})}else items=items.concat(x.items||[])});
   var t=totals(items);o.k=t[0];o.p=t[1];o.c=t[2];o.f=t[3];o.meals=en.length;if(water)o.water=Math.round(water)});
  var ex={};Object.keys(S.setDetails||{}).forEach(function(k){var p=k.split("|"),d=/^\d{4}-\d{2}-\d{2}$/.test(p[0])?p[0]:p[1],n=/^\d{4}-\d{2}-\d{2}$/.test(p[0])?p[1]:p[0];if(!D(d))return;
+  var sets=measure737.read(n,S.setDetails[k]||[]),kd=measure737.kind(n),of=sets.filter(function(z){return kd==="box"?z.height>0:z.assist!=null});
+  /* 7.37.0 the trainer's page charts one number per exercise: the box height, or the least help, with a name that says so */
+  if((kd==="box"||kd==="help")&&of.length){var v=of.map(function(z){return measure737.num(z)}),o7=days[d];(ex[d]=ex[d]||[]).push({n:n+(kd==="box"?" (box height, in)":" (lb of help)"),s:sets.length,l:kd==="box"?Math.max.apply(null,v):Math.min.apply(null,v),r:+of[0].reps||0});o7.sets=(o7.sets||0)+sets.length;o7.vol=o7.vol||0;return}
   var sets=S.setDetails[k]||[];(ex[d]=ex[d]||[]).push({n:n,s:sets.length,l:Math.max.apply(null,sets.map(function(z){return+z.load||0}).concat([0])),r:+(sets.slice().sort(function(a,b){return(+b.load||0)-(+a.load||0)})[0]||{}).reps||0});
   var o=days[d];o.sets=(o.sets||0)+sets.length;o.vol=(o.vol||0)+Math.round(sets.reduce(function(a,z){return a+(+z.load||0)*(+z.reps||0)},0))});
  Object.keys(ex).forEach(function(d){days[d].ex=ex[d].slice(0,40)});
@@ -3197,9 +3200,11 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
       if (/^(Coach.s|Your) target:/.test(x.textContent) && !(host.nextElementSibling && host.nextElementSibling.classList.contains('cue550'))) {
         var s = document.createElement('p'); s.className = 'cue550'; s.style.cssText = 'color:#c5d6c9;font-size:16px;margin:4px 0 10px';
         var nm = typeof entryExercise === 'string' ? entryExercise : '', top = 0;
+        if (window.boxJump737 && boxJump737.is(nm)) return;
         try { (S.setDetails[today() + '|' + nm] || []).forEach(function (q) { top = Math.max(top, +q.load || 0); }); } catch (e) { }
         var step = window.inc594 ? inc594(nm, top || (/raise|curl|fly|kickback|face pull|pushdown|extension/i.test(nm) ? 15 : 100)) : 5;
-        s.textContent = '💪 Hit the top of the rep range on every set? Add ' + step + ' lb next time.';
+        var kd = measure737.kind(nm); // 7.37.0
+        s.textContent = kd === 'help' ? '💪 Hit your reps on every set? Take a little help off next time.' : kd === 'sled' ? '💪 Covered the full distance on every set? Add ' + measure737.step(nm, top) + ' lb next time.' : '💪 Hit the top of the rep range on every set? Add ' + step + ' lb next time.';
         host.after(s);
       }
     });
@@ -3449,7 +3454,19 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var BIG = /squat|deadlift|leg press|hip thrust|romanian|good morning/i;
   function day0() { try { return today(); } catch (e) { return new Date().toISOString().slice(0, 10); } }
-  function sets(date, name) { try { return (S.setDetails && S.setDetails[date + '|' + name] || []).filter(function (s) { return s && isFinite(s.reps) && s.reps > 0; }); } catch (e) { return []; } }
+  /* 7.37.0 a box jump's height stands in for the load here, so "more" means a higher box */
+  function isBox(name) { return !!(window.boxJump737 && boxJump737.is(name)); }
+  /* 7.37.0 movemeasure.js: on an assisted machine `load` stands for the help here, so less is better; on a sled `reps` stands for metres */
+  function isHelp(name) { return measure737.kind(name) === 'help'; }
+  function isSled(name) { return measure737.kind(name) === 'sled'; }
+  function unit(name) { return isBox(name) ? ' in' : isHelp(name) ? ' lb of help' : ' lb'; }
+  function far(name) { return isSled(name) ? ' m' : ''; }
+  function zero(name) { return isHelp(name) ? 'No help' : isSled(name) ? 'Empty sled' : 'Bodyweight'; }
+  function chip(name, s) { return (+s.load ? lb(s.load) + (isBox(name) ? ' in' : isHelp(name) ? ' lb help' : '') : isHelp(name) ? 'No help' : isSled(name) ? 'Empty' : 'BW') + ' × ' + s.reps + far(name); }
+  function beats(name, x, y) { return isHelp(name) ? x < y : x > y; }
+  function body(name) { try { return liveQuick725.body(name); } catch (e) { return false; } }
+  function sets(date, name) { try { var a = (S.setDetails && S.setDetails[date + '|' + name] || []).filter(function (s) { return s && isFinite(s.reps) && s.reps > 0; }); a = measure737.read(name, a); return isBox(name) ? a.map(function (s) { return Object.assign({}, s, { load: +s.height || 0 }); }) : isHelp(name) ? a.map(function (s) { return Object.assign({}, s, { load: +s.assist || 0 }); }) : isSled(name) ? a.map(function (s) { return Object.assign({}, s, { reps: s.dist }); }) : a; } catch (e) { return []; } }
+  function past(date, name) { var a = sets(date, name); return isBox(name) ? a.filter(function (s) { return s.load > 0; }) : isHelp(name) ? a.filter(function (s) { return s.assist != null; }) : a; } // jumps logged before 7.37.0 have no height
   /* the most recent earlier session of this exercise that has detailed sets */
   function lastSession(name, before) {
     var best = null;
@@ -3457,7 +3474,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
       Object.keys(S.setDetails || {}).forEach(function (k) {
         var i = k.indexOf('|'), d = k.slice(0, i), n = k.slice(i + 1);
         if (n !== name || d >= before) return;
-        var a = sets(d, n); if (!a.length) return;
+        var a = past(d, n); if (!a.length) return;
         if (!best || d > best.date) best = { date: d, a: a };
       });
     } catch (e) { }
@@ -3465,7 +3482,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   }
   function allBefore(name, before) {
     var out = [];
-    try { Object.keys(S.setDetails || {}).forEach(function (k) { var i = k.indexOf('|'), d = k.slice(0, i); if (k.slice(i + 1) === name && d < before) out = out.concat(sets(d, name)); }); } catch (e) { }
+    try { Object.keys(S.setDetails || {}).forEach(function (k) { var i = k.indexOf('|'), d = k.slice(0, i); if (k.slice(i + 1) === name && d < before) out = out.concat(past(d, name)); }); } catch (e) { }
     return out;
   }
   function range(txt) {
@@ -3473,9 +3490,9 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     if (!m || /sec|min/i.test(txt)) return null;
     return { lo: +m[1], hi: +(m[2] || m[1]), side: /side/i.test(txt) };
   }
-  function topLoad(a) { return a.reduce(function (m, s) { return Math.max(m, +s.load || 0); }, 0); }
-  function e1(s) { return (+s.load || 0) * (1 + (+s.reps || 0) / 30) + (+s.load ? 0 : (+s.reps || 0)); }
-  function bestSet(a) { return a.reduce(function (b, s) { return !b || e1(s) > e1(b) ? s : b; }, null); }
+  function topLoad(a, name) { if (name && isHelp(name)) return a.length ? Math.min.apply(null, a.map(function (s) { return +s.load || 0; })) : 0; return a.reduce(function (m, s) { return Math.max(m, +s.load || 0); }, 0); }
+  function e1(s, name) { if (name && isHelp(name)) return measure737.lifted({ assist: s.load }) * (1 + (+s.reps || 0) / 30); return (+s.load || 0) * (1 + (+s.reps || 0) / 30) + (+s.load ? 0 : (+s.reps || 0)); }
+  function bestSet(a, name) { return a.reduce(function (b, s) { return !b || e1(s, name) > e1(b, name) ? s : b; }, null); }
   function lb(n) { return Math.round(n * 10) / 10; }
   /* 5.94.0 the jump fits the lift: 10 lb on heavy barbell and leg press work, 2.5 lb on small
      dumbbell and cable moves (a 15 lb lateral raise to 20 lb is a 33% jump), 5 lb otherwise */
@@ -3487,8 +3504,55 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   }
   window.inc594 = inc594;
   function rec() { try { return recoveryAdvice(S.recovery && S.recovery[day0()]); } catch (e) { return 'baseline'; } }
+  /* 7.37.0 box jumps: same reps, and a higher box after two sessions with every rep made and nothing hard (or one that felt easy) */
+  function jump(name, last, rng, recovery) {
+    var a = last.a, H = topLoad(a), top = rng ? rng.hi : Math.max.apply(null, a.map(function (s) { return +s.reps; })), B = boxJump737;
+    var t = { W: H, load: H, inc: 0, kind: 'more', reps: rng ? (rng.lo === rng.hi ? rng.hi + '' : rng.lo + '–' + rng.hi) : top + '' };
+    function hard(l) { return l.some(function (s) { return +s.effort >= 9 || (s.aim && +s.effort > +s.aim); }); }
+    function made(l) { var m = topLoad(l), at = l.filter(function (s) { return +s.load === m; }); return at.length >= Math.min(2, l.length) && at.every(function (s) { return +s.reps >= top; }) && !hard(l); }
+    var safe = function (f) { try { return f(); } catch (e) { return false; } }, M = window.coachMethod730;
+    var away = safe(function () { return restday620.welcome(); }), easyWeek = safe(function () { return M.lighter(M.style()); });
+    var before = lastSession(name, last.date), easy = a.filter(function (s) { return s.aim && !s.auto && +s.effort < +s.aim; }).length * 2 > a.length;
+    var next = B.up(H), low = B.down(H) || H;
+    if (recovery === 'stop' || recovery === 'recover' || recovery === 'light') { t.kind = 'hold'; t.load = low; t.why = 'Your check-in says take it easier, so use a lower box today, or skip the jumps.'; }
+    else if (away) { t.kind = 'hold'; t.load = low; t.why = 'You’ve been away for a bit, so start on a lower box. Next time builds back up from today.'; }
+    else if (hard(a)) { t.kind = 'hold'; t.load = +a[a.length - 1].load || H; t.why = 'Last time was hard. Stay on this box until your landings are soft and quiet.'; }
+    else if (easyWeek) { t.kind = 'hold'; t.why = 'This is your lighter week, so stay on this box.'; }
+    else if (made(a) && (easy || (before && topLoad(before.a) >= H && made(before.a))) && next) { t.kind = 'up'; t.load = next; t.why = (easy ? H + ' in felt easy last time.' : 'You made every jump at ' + H + ' in twice.') + ' Try the ' + next + ' in box.'; }
+    else if (made(a)) { t.why = next ? 'You made every jump last time. Do it again, then go higher.' : 'Stay at this height and make each landing softer.'; }
+    else { t.why = 'Same box. Go higher once you make all ' + top + ' reps on every set.'; }
+    t.inc = t.load - H;
+    return t;
+  }
+  /* 7.37.0 an assisted machine and a sled. Same idea as every other lift: do all of it on every set, then make it
+     harder. On the machine harder means less help; on the sled it means more weight over the same distance. */
+  function helpOrSled(name, last, rng, recovery) {
+    var H = isHelp(name), a = last.a, W = topLoad(a, name), top = rng ? rng.hi : Math.max.apply(null, a.map(function (s) { return +s.reps; })), st = measure737.step(name, W);
+    var t = { W: W, load: W, inc: 0, kind: 'more', reps: rng ? (rng.lo === rng.hi ? rng.hi + '' : rng.lo + '–' + rng.hi) : top + '' };
+    var safe = function (f) { try { return f(); } catch (e) { return false; } }, M = window.coachMethod730;
+    var atW = a.filter(function (s) { return (+s.load || 0) === W; }), all = atW.length >= Math.min(2, a.length) && atW.every(function (s) { return +s.reps >= top; });
+    var hard = a.some(function (s) { return +s.effort >= 9 && +s.effort > (+s.aim || 0); });
+    var easier = H ? W + st : Math.floor(W * 0.8 / 10) * 10, full = name.replace(/^\s*assisted\s+/i, '').toLowerCase();
+    var same = H ? W ? 'the same help' : 'no help' : 'the same weight';
+    if (recovery === 'stop' || recovery === 'recover') { t.kind = 'hold'; t.load = easier; t.why = H ? 'Your check-in says recover today, so take a bit more help and stop well short of failure.' : 'Your check-in says recover today, so go lighter and walk it.'; }
+    else if (safe(function () { return restday620.welcome(); })) { t.kind = 'hold'; t.load = easier; t.why = 'You’ve been away for a bit, so ' + (H ? 'take a bit more help' : 'start lighter') + ' today. Next time builds back up from here.'; }
+    else if (recovery === 'light') { t.kind = 'hold'; t.why = 'Your check-in says take it easier, so keep ' + same + '.'; }
+    else if (hard) { t.kind = 'hold'; t.why = H ? 'Last time was tough. Keep ' + same + ' and make the reps cleaner.' : 'Last time was tough. Keep the same weight, with short, quick steps.'; }
+    else if (safe(function () { return M.lighter(M.style()); })) { t.kind = 'hold'; t.why = 'This is your lighter week, so keep ' + same + '.'; }
+    else if (all && H && !W) { t.kind = 'hold'; t.why = 'You don’t need the help any more. You can swap this for a full ' + full + '.'; }
+    else if (all && H) { t.kind = 'up'; t.load = Math.max(0, W - st); t.why = 'Every set hit ' + top + ' last time. ' + (t.load ? 'Try ' + (W - t.load) + ' lb less help.' : 'Try it without help.'); }
+    else if (all) { t.kind = 'up'; t.load = W + st; t.why = 'You covered ' + top + ' m on every set last time. Add ' + st + ' lb.'; }
+    else if (H) { t.why = 'Keep ' + same + '. Aim for one more rep than last time on each set, up to ' + top + '.'; }
+    else { t.why = 'Same weight. Go heavier once you cover all ' + top + ' m on every set.'; }
+    t.inc = t.load - W;
+    t.note = t.kind === 'up' ? H ? t.load ? 'go down to ' + lb(t.load) + ' lb of help' : 'try it without help' : 'go up to ' + lb(t.load) + ' lb' :
+      H ? (W ? lb(t.load) + ' lb of help again' : 'no help again') + (all ? '' : ', one more rep') : (W ? lb(t.load) + ' lb' : 'empty sled') + ' again, all ' + top + ' m';
+    return t;
+  }
   /* the target for a session that follows `last` */
   function target(name, last, rng, recovery) {
+    if (isBox(name)) return jump(name, last, rng, recovery);
+    if (isHelp(name) || isSled(name)) return helpOrSled(name, last, rng, recovery);
     var a = last.a, W = topLoad(a), top = rng ? rng.hi : Math.max.apply(null, a.map(function (s) { return +s.reps; }));
     var atW = a.filter(function (s) { return (+s.load || 0) === W; });
     var maxEff = a.reduce(function (m, s) { return Math.max(m, +s.effort > (+s.aim || 0) ? +s.effort : 0); }, 0); // 7.25.0 a hard set the coach asked for is not a grind
@@ -3504,14 +3568,15 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     t.load = W + t.inc;
     return t;
   }
-  function badge(now, then) {
+  function badge(now, then, name) {
     if (!then) return '<span class="eq560">New set</span>';
     var dl = (+now.load || 0) - (+then.load || 0), dr = (+now.reps || 0) - (+then.reps || 0);
-    if (dl > 0) return '<span class="up560">▲ +' + lb(dl) + ' lb</span>';
-    if (dl === 0 && dr > 0) return '<span class="up560">▲ +' + dr + ' rep' + (dr > 1 ? 's' : '') + '</span>';
+    if (isHelp(name) && dl) return dl < 0 ? '<span class="up560">▲ ' + lb(-dl) + ' lb less help</span>' : '<span class="eq560">More help</span>';
+    if (dl > 0) return '<span class="up560">▲ +' + lb(dl) + unit(name) + '</span>';
+    if (dl === 0 && dr > 0) return '<span class="up560">▲ +' + dr + (far(name) || ' rep' + (dr > 1 ? 's' : '')) + '</span>';
     if (dl === 0 && dr === 0) return '<span class="eq560">= Same</span>';
-    if (dl < 0 && e1(now) >= e1(then)) return '<span class="up560">▲ More reps</span>';
-    return '<span class="eq560">' + (dl < 0 ? 'Lighter' : 'Close') + '</span>';
+    if (dl < 0 && !isBox(name) && !isSled(name) && e1(now) >= e1(then)) return '<span class="up560">▲ More reps</span>';
+    return '<span class="eq560">' + (dl < 0 ? isBox(name) ? 'Lower box' : 'Lighter' : 'Close') + '</span>';
   }
   var css = document.createElement('style');
   css.textContent =
@@ -3539,41 +3604,42 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     if (bo) {
       h = '<div class="c560 t560"><h4>Back-off target</h4><div class="big">' + lb(bo.load) + ' lb × ' + E(rng ? (rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) : '6–9') + '</div><p>About 85% of ' + E(bo.src) + ' (' + lb(bo.from) + ' lb). Keep 1 or 2 reps in the tank.</p></div>';
     } else if (!last) {
-      h = now.length ? '' : '<div class="c560"><h4>First time logging this</h4><p>Pick a weight you can lift for ' + (rng ? E(rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) + ' reps' : 'your reps') + ' with 1 or 2 reps left in the tank. Next time Rep Your World sets your target from today.</p></div>';
+      h = now.length ? '' : '<div class="c560"><h4>First time logging this</h4><p>' + (isBox(name) ? 'Pick a low box you can land on softly, with your whole foot. Step down, don’t jump down.' : isHelp(name) ? 'Start with plenty of help, about half your body weight. You should finish with 1 or 2 good reps left in the tank.' : isSled(name) ? 'Start light, or with the sled empty. You should be able to keep moving for the full ' + (rng ? rng.hi : 20) + ' m.' : body(name) ? 'Use your bodyweight, and stop with 1 or 2 good reps left in the tank.' : 'Pick a weight you can lift for ' + (rng ? E(rng.lo === rng.hi ? rng.hi : rng.lo + '–' + rng.hi) + ' reps' : 'your reps') + ' with 1 or 2 reps left in the tank.') + ' Next time Rep Your World sets your target from today.</p></div>';
     } else {
       var t = target(name, last, rng, rec());
       if (!now.length) {
-        h += '<div class="c560"><h4>Last time · ' + E(fmtDate(last.date)) + '</h4><div class="sets">' + last.a.map(function (s) { return '<span>' + (+s.load ? lb(s.load) : 'BW') + ' × ' + s.reps + '</span>'; }).join('') + '</div></div>';
-        h += '<div class="c560 t560"><h4>Today\'s target</h4><div class="big">' + (t.load ? lb(t.load) + ' lb' : 'Bodyweight') + ' × ' + E(t.reps) + '</div><p>' + E(t.why) + '</p></div>';
+        h += '<div class="c560"><h4>Last time · ' + E(fmtDate(last.date)) + '</h4><div class="sets">' + last.a.map(function (s) { return '<span>' + chip(name, s) + '</span>'; }).join('') + '</div></div>';
+        h += '<div class="c560 t560"><h4>Today\'s target</h4><div class="big">' + (t.load ? lb(t.load) + unit(name) + (isBox(name) ? ' box' : '') : zero(name)) + ' × ' + E(t.reps) + far(name) + '</div><p>' + E(t.why) + '</p></div>';
       } else {
         var rest = last.a.slice(now.length);
-        if (rest.length) h += '<div class="c560"><h4>Still to beat from last time</h4><div class="sets">' + rest.map(function (b, j) { return '<span>Set ' + (now.length + j + 1) + ': ' + (+b.load ? lb(b.load) : 'BW') + ' × ' + b.reps + '</span>'; }).join('') + '</div></div>';
+        if (rest.length) h += '<div class="c560"><h4>Still to beat from last time</h4><div class="sets">' + rest.map(function (b, j) { return '<span>Set ' + (now.length + j + 1) + ': ' + chip(name, b) + '</span>'; }).join('') + '</div></div>';
         /* a ▲ / = badge on each set the app lists */
         setTimeout(function () {
           var k = 0;
           p.querySelectorAll('.line').forEach(function (ln) {
             var sp = ln.querySelector('span'), m = sp && /^Set (\d+) ·/.exec(sp.textContent.trim()); if (!m) return;
             var i = +m[1] - 1; if (!now[i] || ln.querySelector('.bd560')) return;
-            var w = document.createElement('span'); w.className = 'bd560'; w.innerHTML = badge(now[i], last.a[i]);
+            var w = document.createElement('span'); w.className = 'bd560'; w.innerHTML = badge(now[i], last.a[i], name);
             sp.appendChild(document.createTextNode(' ')); sp.appendChild(w); k++;
           });
         }, 0);
       }
       /* new best: heaviest load ever, or more reps at the heaviest load */
-      var prior = allBefore(name, d), pW = topLoad(prior), tW = topLoad(now);
+      var prior = allBefore(name, d), pW = topLoad(prior, name), tW = topLoad(now, name);
       if (now.length && prior.length) {
         var pR = prior.filter(function (s) { return (+s.load || 0) === pW; }).reduce(function (m, s) { return Math.max(m, +s.reps); }, 0);
         var tR = now.filter(function (s) { return (+s.load || 0) === tW; }).reduce(function (m, s) { return Math.max(m, +s.reps); }, 0);
-        if (tW > pW && tW > 0) h += '<div class="pr560">🏆 New best: ' + lb(tW) + ' lb × ' + tR + '<small>Heaviest ' + E(name.toLowerCase()) + ' you\'ve logged</small></div>';
-        else if (tW === pW && tR > pR) h += '<div class="pr560">🏆 Rep best: ' + (tW ? lb(tW) + ' lb' : 'bodyweight') + ' × ' + tR + '<small>Most reps you\'ve done at this weight</small></div>';
+        if (beats(name, tW, pW) && (tW > 0 || isHelp(name))) h += '<div class="pr560">🏆 New best: ' + (tW ? lb(tW) + unit(name) : zero(name)) + ' × ' + tR + far(name) + '<small>' + (isHelp(name) ? 'Least help you\'ve needed on this' : (isBox(name) ? 'Highest ' : 'Heaviest ') + E(name.toLowerCase()) + ' you\'ve logged') + '</small></div>';
+        else if (tW === pW && tR > pR) h += '<div class="pr560">🏆 ' + (isSled(name) ? 'Distance' : 'Rep') + ' best: ' + (tW ? lb(tW) + unit(name) : zero(name).toLowerCase()) + ' × ' + tR + far(name) + '<small>' + (isSled(name) ? 'Furthest you\'ve gone' : 'Most reps you\'ve done') + ' at this ' + (isBox(name) ? 'height' : isHelp(name) ? 'level of help' : 'weight') + '</small></div>';
       }
       /* fill in the next set with the target */
       var L = p.querySelector('#entryLoad'), R = p.querySelector('#entryReps');
       if (L && !L.__p560) {
         L.__p560 = 1;
         var k = now.length, ref = last.a[Math.min(k, last.a.length - 1)];
-        var load = k ? (+now[k - 1].load || t.load) : t.load;
+        var load = k ? (isHelp(name) || isSled(name) ? +now[k - 1].load || 0 : +now[k - 1].load || t.load) : t.load;
         var reps = t.kind === 'up' ? (ref ? Math.min(+ref.reps, rng ? rng.hi : +ref.reps) : '') : ref ? Math.min((+ref.reps || 0) + (t.kind === 'hold' ? 0 : 1), rng ? rng.hi + (t.kind === 'reps' ? 1 : 0) : 99) : '';
+        if (isSled(name)) reps = rng ? rng.hi : ref ? ref.reps : ''; // the plan's distance
         if (document.activeElement !== L) L.value = load;
         if (R && document.activeElement !== R && reps) R.value = reps;
       }
@@ -3599,21 +3665,21 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     list.forEach(function (name) {
       if (seen[name]) return; seen[name] = 1;
       var now = sets(d, name); if (!now.length) return;
-      var last = lastSession(name, d), b = bestSet(now), tag;
-      var desc = (+now[0].load ? lb(now[0].load) : 'Bodyweight') + ' × ' + now.map(function (s) { return s.reps; }).join(', ');
+      var last = lastSession(name, d), b = bestSet(now, name), tag;
+      var desc = (+now[0].load ? lb(now[0].load) + (isBox(name) ? ' in box' : isHelp(name) ? ' lb of help' : isSled(name) ? ' lb' : '') : zero(name)) + ' × ' + now.map(function (s) { return s.reps; }).join(', ') + far(name);
       if (!last) tag = '<span class="eq560">First time</span>';
       else {
         comp++;
-        var lb0 = bestSet(last.a), prior = allBefore(name, d), pb = bestSet(prior);
-        var dl = topLoad(now) - topLoad(last.a), totNow = now.filter(function (s) { return (+s.load || 0) === topLoad(now); }).reduce(function (m, s) { return m + (+s.reps); }, 0), totThen = last.a.filter(function (s) { return (+s.load || 0) === topLoad(last.a); }).reduce(function (m, s) { return m + (+s.reps); }, 0);
-        if (pb && e1(b) > e1(pb) + 0.01 && (topLoad(now) > topLoad(prior) || (+b.load === 0))) { tag = '<span class="up560">🏆 Best</span>'; beat++; }
-        else if (dl > 0) { tag = '<span class="up560">▲ +' + lb(dl) + ' lb</span>'; beat++; }
-        else if (dl === 0 && totNow > totThen) { tag = '<span class="up560">▲ +' + (totNow - totThen) + ' rep' + (totNow - totThen > 1 ? 's' : '') + '</span>'; beat++; }
+        var prior = allBefore(name, d), pb = bestSet(prior, name), topNow = topLoad(now, name), topThen = topLoad(last.a, name);
+        var dl = isHelp(name) ? topThen - topNow : topNow - topThen, totNow = now.filter(function (s) { return (+s.load || 0) === topNow; }).reduce(function (m, s) { return m + (+s.reps); }, 0), totThen = last.a.filter(function (s) { return (+s.load || 0) === topThen; }).reduce(function (m, s) { return m + (+s.reps); }, 0);
+        if (pb && e1(b, name) > e1(pb, name) + 0.01 && (beats(name, topNow, topLoad(prior, name)) || (+b.load === 0))) { tag = '<span class="up560">🏆 Best</span>'; beat++; }
+        else if (dl > 0) { tag = '<span class="up560">▲ ' + (isHelp(name) ? lb(dl) + ' lb less help' : '+' + lb(dl) + unit(name)) + '</span>'; beat++; }
+        else if (dl === 0 && totNow > totThen) { tag = '<span class="up560">▲ +' + (totNow - totThen) + (far(name) || ' rep' + (totNow - totThen > 1 ? 's' : '')) + '</span>'; beat++; }
         else if (dl === 0 && totNow === totThen) tag = '<span class="eq560">= Same</span>';
-        else tag = '<span class="eq560">Lighter day</span>';
+        else tag = '<span class="eq560">' + (isBox(name) ? 'Lower box' : isHelp(name) ? 'More help' : 'Lighter day') + '</span>';
       }
       var row = (finishedWorkout.plan || []).find(function (r) { return r[0] === name; }), t = target(name, { date: d, a: now }, range(row ? row[2] : ''), 'normal');
-      if (notes.length < 3) notes.push(t.kind === 'up' ? E(name) + ': go up to ' + lb(t.load) + ' lb' : t.kind === 'reps' ? E(name) + ': aim for ' + E(t.reps) + ' reps' : E(name) + ': ' + (t.load ? lb(t.load) + ' lb again, ' : '') + 'one more rep');
+      if (notes.length < 3) notes.push(t.note ? E(name) + ': ' + E(t.note) : t.kind === 'up' ? E(name) + ': go up to ' + lb(t.load) + (isBox(name) ? ' in box' : ' lb') : isBox(name) ? E(name) + ': ' + (t.load ? lb(t.load) + ' in box again' : 'pick a box height') : t.kind === 'reps' ? E(name) + ': aim for ' + E(t.reps) + ' reps' : E(name) + ': ' + (t.load ? lb(t.load) + ' lb again, ' : '') + 'one more rep');
       rows += '<div class="x560"><span>' + E(name) + '<small>' + E(desc) + '</small></span>' + tag + '</div>';
     });
     if (!rows) return;

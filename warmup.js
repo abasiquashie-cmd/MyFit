@@ -67,20 +67,35 @@
   function wsave(name, list) { S.warmup693 = S.warmup693 || {}; if (list.length) S.warmup693[key(name)] = list; else delete S.warmup693[key(name)]; try { save(); } catch (e) { } }
   function isBar(name) { return (LIFT.test(name) && !/dumbbell|smith|machine/i.test(name)) || !!(window.liveQuick725 && liveQuick725.bar(name)); } // 7.26.0 every barbell move, by its equipment
   function lbl(w) { return (w === BAR ? 'Bar' : w + ' lb'); }
+  /* 7.37.0 a box jump warms up on a lower box, saved as `height` with no load */
+  function kind(name) { return measure737.kind(name); }
+  function jump(name) { return kind(name) === 'box'; }
+  function one(name, w, r) { return measure737.save(name, [{ load: w, reps: r }])[0]; }
+  function amt(x) { return measure737.num(x); }
+  function cnt(x) { return measure737.reps(x); }
+  function show(x) { return x.height || x.assist != null || x.dist ? measure737.line(x) : lbl(x.load) + ' \u00d7 ' + x.reps; }
+  /* on an assisted machine a warm-up has more help, and on a sled it's a lighter push over the same distance */
+  function plan(name, W, r) {
+    var k = kind(name); if (k === 'box') return boxJump737.warm(W);
+    if (k === 'help') return [[W + 30, 5]];
+    if (k === 'sled') return W >= 40 ? [[Math.round(W / 20) * 10, Math.min(20, r || 20)]] : [];
+    return !W && isBar(name) ? [[BAR, 10]] : steps(W, !isBar(name)); // 7.26.0 the empty bar is always a warm-up
+  }
+  function effort(name, w, W) { try { return kind(name) === 'help' ? liveQuick725.warm(measure737.lifted({ assist: w }), measure737.lifted({ assist: W })) : liveQuick725.warm(w, W); } catch (e) { return null; } }
   function toggle(name, w, r) {
     var l = wlist(name).slice(), i = -1;
-    l.forEach(function (x, k) { if (x.load === w && x.reps === r) i = k; });
-    if (i >= 0) l.splice(i, 1); else l.push({ load: w, reps: r });
+    l.forEach(function (x, k) { if (amt(x) === w && cnt(x) === r) i = k; });
+    if (i >= 0) l.splice(i, 1); else l.push(one(name, w, r));
     wsave(name, l); draw();
   }
   function logBoxes(name) {
     var L = document.getElementById('entryLoad'), R = document.getElementById('entryReps');
     var w = L && L.value !== '' ? +L.value : 0, r = R && R.value !== '' ? +R.value : 0;
-    if (!(r >= 1 && r <= 100) || !(w >= 0 && w <= 2000)) { var n = document.querySelector('#app .wu687 .wu693-msg'); if (n) n.textContent = 'Enter the warm-up weight and reps in the boxes first.'; return; }
-    var l = wlist(name).slice(); l.push({ load: w, reps: r }); wsave(name, l); draw();
+    if (!(r >= 1 && r <= 100) || !(w >= 0 && w <= 2000) || (jump(name) && !w)) { var n = document.querySelector('#app .wu687 .wu693-msg'); if (n) n.textContent = 'Enter the warm-up ' + (jump(name) ? 'height' : kind(name) === 'help' ? 'help' : 'weight') + ' and ' + (kind(name) === 'sled' ? 'distance' : 'reps') + ' in the boxes first.'; return; }
+    var l = wlist(name).slice(); l.push(one(name, w, r)); wsave(name, l); draw();
   }
   function draw() {
-    var p = document.querySelector('#app #entryPanel'); if (!p) return;
+    var p = document.querySelector('#app #entryPanel'); if (!p || p.querySelector('#entryCount')) return; // 7.37.0 today's warm-ups don't belong on a past workout
     var name = typeof entryExercise !== 'undefined' ? entryExercise : '';
     try { drawPlates(p, name, document.getElementById('entryLoad')); } catch (e) { }
     var box = p.querySelector('.wu687');
@@ -98,20 +113,20 @@
     var E = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var h;
     if (started) {
-      h = '<b>Warm-ups</b> <small>logged, not counted as work sets</small><div>' + done.map(function (x) { return '<span>' + lbl(x.load) + ' \u00d7 ' + x.reps + '</span>'; }).join('<i> \u00b7 </i>') + '</div>';
+      h = '<b>Warm-ups</b> <small>logged, not counted as work sets</small><div>' + done.map(function (x) { return '<span>' + show(x) + '</span>'; }).join('<i> \u00b7 </i>') + '</div>';
     } else {
-      var W = load ? +load.value : 0, sug = !W && isBar(name) ? [[BAR, 10]] : steps(W, !isBar(name)); // 7.26.0 the empty bar is always a warm-up
+      var W = load ? +load.value : 0, J = jump(name), K = kind(name), rb = document.getElementById('entryReps'), sug = load && load.value === '' && K ? [] : plan(name, W, rb ? +rb.value : 0);
       // 7.25.0 the coach's effort for each warm-up (livequick.js); none when coaching yourself
-      var aims = sug.map(function (x) { try { return liveQuick725.warm(x[0], W); } catch (e) { return null; } }).filter(Boolean);
-      var eff = function (w) { var a = null; try { a = liveQuick725.warm(w, W); } catch (e) { } return a ? ' <small>effort ' + a.n + '</small>' : ''; };
+      var aims = sug.map(function (x) { return effort(name, x[0], W); }).filter(Boolean);
+      var eff = function (w) { var a = effort(name, w, W); return a ? ' <small>effort ' + a.n + '</small>' : ''; };
       var span = aims.length ? aims[0].n === aims[aims.length - 1].n ? aims[0].n + '' : aims[0].n + ' to ' + aims[aims.length - 1].n : '';
       if (box.dataset.effort !== span) box.dataset.effort = span;
-      var chips = sug.map(function (x) { var on = done.some(function (d) { return d.load === x[0] && d.reps === x[1]; }); return '<button type="button" class="wu693' + (on ? ' on' : '') + '" data-w="' + x[0] + '" data-r="' + x[1] + '" aria-pressed="' + on + '">' + (on ? '\u2713 ' : '') + lbl(x[0]) + ' \u00d7 ' + x[1] + eff(x[0]) + '</button>'; });
-      done.forEach(function (d) { if (!sug.some(function (x) { return x[0] === d.load && x[1] === d.reps; })) chips.push('<button type="button" class="wu693 on" data-w="' + d.load + '" data-r="' + d.reps + '" aria-pressed="true">\u2713 ' + lbl(d.load) + ' \u00d7 ' + d.reps + '</button>'); });
+      var chips = sug.map(function (x) { var on = done.some(function (d) { return amt(d) === x[0] && cnt(d) === x[1]; }); return '<button type="button" class="wu693' + (on ? ' on' : '') + '" data-w="' + x[0] + '" data-r="' + x[1] + '" aria-pressed="' + on + '">' + (on ? '\u2713 ' : '') + show(one(name, x[0], x[1])) + eff(x[0]) + '</button>'; });
+      done.forEach(function (d) { if (!sug.some(function (x) { return x[0] === amt(d) && x[1] === cnt(d); })) chips.push('<button type="button" class="wu693 on" data-w="' + amt(d) + '" data-r="' + cnt(d) + '" aria-pressed="true">\u2713 ' + show(d) + '</button>'); });
       h = '<b>Warm-up sets</b> <small>tap one when you\u2019ve done it \u00b7 not counted as work sets</small>' +
         (aims.length ? '<p class="wu725"><b>' + E(aims[0].who) + ':</b> ' + E(aims[0].say) + '</p>' : '') +
-        (chips.length ? '<div class="wu693-row">' + chips.join('') + '</div>' : '<div>' + (W ? 'Light enough to start without warm-up sets.' : 'Enter today\u2019s working weight below to see your warm-up sets.') + '</div>') +
-        '<button type="button" class="wu693-own">+ Log the weight and reps below as a warm-up</button><small class="wu693-msg"></small>' +
+        (chips.length ? '<div class="wu693-row">' + chips.join('') + '</div>' : '<div>' + (J ? W ? 'Low enough to start without warm-up jumps.' : 'Pick today\u2019s box height below to see your warm-up jumps.' : K === 'help' ? 'Enter today\u2019s machine help below to see your warm-up set.' : K === 'sled' && load && load.value !== '' ? 'Light enough to start without a warm-up set.' : W ? 'Light enough to start without warm-up sets.' : 'Enter today\u2019s working weight below to see your warm-up sets.') + '</div>') +
+        '<button type="button" class="wu693-own">+ Log the ' + (J ? 'height' : K === 'help' ? 'help' : 'weight') + ' and ' + (K === 'sled' ? 'distance' : 'reps') + ' below as a warm-up</button><small class="wu693-msg"></small>' +
         (sug.length ? '<small>Rest about a minute between them, then start your first work set.</small>' : '');
     }
     box.dataset.name = name;

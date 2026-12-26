@@ -129,7 +129,7 @@
   // ---------- Live workout ----------
   function livePanel() {
     const p = app.querySelector('#entryPanel');
-    if (!p || p.dataset.wo) return;
+    if (!p || p.dataset.wo || p.querySelector('#entryCount')) return; // the past-workout form keeps its own layout
     p.dataset.wo = '1';
     p.classList.add('wo-livepanel');
     const heading = p.querySelector('.live-exercise-heading');
@@ -171,9 +171,10 @@
     if (load && reps) {
       const pair = el('div', 'wo-pair');
       const t = [...load.childNodes].find((c) => c.nodeType === 3 && c.textContent.trim());
-      if (t) t.textContent = 'Weight (lb)';
+      const height = /height|help|sled/i.test(t?.textContent || ''); // 7.37.0 box jumps, assisted machines and sleds keep their own label
+      if (t && !height) t.textContent = 'Weight (lb)';
       const li = load.querySelector('input');
-      if (li && !li.placeholder) li.placeholder = '0 = bodyweight';
+      if (li && !li.placeholder && !height) li.placeholder = '0 = bodyweight';
       pair.append(load, reps);
       live.append(pair);
     }

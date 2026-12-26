@@ -629,7 +629,11 @@
       hd.className = 'rd rd-pghead'; hd.innerHTML = head('Progress') + past();
       if (bk) bk.after(hd); else app.prepend(hd);
     }
-    var wo = tab === 'Workout' && !live;
+    /* 7.37.0 the past-workout form is a page of its own; this tab used to hide it, so the button seemed to do nothing */
+    var log = tab === 'Workout' && typeof entryMode !== 'undefined' && entryMode === 'past';
+    if (log && !document.body.classList.contains('rd-on-past')) setTimeout(function () { window.scrollTo(0, 0); }, 0);
+    document.body.classList.toggle('rd-on-past', log);
+    var wo = tab === 'Workout' && !live && !log;
     document.body.classList.toggle('rd-on-workout', wo);
     if (wo && !app.querySelector(':scope > .rd-workout')) workoutTab(app);
   }

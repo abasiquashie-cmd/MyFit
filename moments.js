@@ -244,7 +244,7 @@
 
   function beatBest(end) {
     try {
-      var from = addDays518(end, -6), before = {}, after = {};
+      var from = addDays518(end, -6), before = {}, after = {}, lessB = {}, lessA = {};
       workoutHistory(S).forEach(function (row) {
         strengthSets(row).forEach(function (st) {
           var load = Number(st.load);
@@ -252,8 +252,17 @@
           if (row.date < from) before[row.name] = Math.max(before[row.name] || 0, load);
           else if (row.date <= end) after[row.name] = Math.max(after[row.name] || 0, load);
         });
+        (row.a || []).forEach(function (st) { // 7.37.0 a higher box counts too, and less help from an assisted machine
+          if (st.assist != null) {
+            if (row.date < from) lessB[row.name] = Math.min(lessB[row.name] == null ? 9999 : lessB[row.name], st.assist);
+            else if (row.date <= end) lessA[row.name] = Math.min(lessA[row.name] == null ? 9999 : lessA[row.name], st.assist);
+          }
+          if (!(st.height > 0)) return;
+          if (row.date < from) before[row.name] = Math.max(before[row.name] || 0, st.height);
+          else if (row.date <= end) after[row.name] = Math.max(after[row.name] || 0, st.height);
+        });
       });
-      return Object.keys(after).some(function (n) { return before[n] && after[n] > before[n]; });
+      return Object.keys(after).some(function (n) { return before[n] && after[n] > before[n]; }) || Object.keys(lessA).some(function (n) { return lessB[n] != null && lessA[n] < lessB[n]; });
     } catch (e) { return false; }
   }
 

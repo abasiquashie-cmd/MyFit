@@ -70,7 +70,8 @@ run('meetcoach', async (t) => {
 
   // 8. Change coach: look first, then choose, and the same window confirms it
   await t.reset(); await t.at('2026-12-23T09:00:00'); await t.open(); await t.user({ coach: 16 });
-  await t.tab('Profile'); await ev(() => { for (let p = document.querySelector('[onclick^="openCoachAppearance"]'); p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; });
+  await t.tab('Profile'); await wait(700); // the page redraws once after it opens, which folds the pull-downs again
+  await ev(() => { for (let p = document.querySelector('[onclick^="openCoachAppearance"]'); p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; });
   await page.locator('[onclick^="openCoachAppearance"]').first().click(); await wait(600);
   const top = () => ev(() => { const a = document.getElementById('coachAppearance'); return a && a.offsetHeight ? a.getBoundingClientRect().top : null; });
   assert(await top() !== null && await top() < 200, 'the picker is open and on screen, coming from the Front Desk ' + await top());
