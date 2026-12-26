@@ -10,7 +10,7 @@ function seed() {
     S.setDetails[k(3) + '|Trap bar deadlift'] = [1, 2, 3].map(() => ({ load: 315 + (6 - w) * 10, reps: 5, effort: 8 }));
     S.setDetails[k(0) + '|Leg press'] = [1, 2, 3].map(() => ({ load: 300 + (6 - w) * 20, reps: 10, effort: 8 })); // improving
     up.forEach((p, i) => {
-      if (!/^\d/.test(p[2])) return;
+      if (!/^\d/.test(p[2]) || /sec|min| m$/.test(p[2])) return; // timed moves and sleds have no reps to save
       const top = +p[2].split('–').pop().replace('/side', '');
       S.setDetails[k(1) + '|' + p[0]] = Array.from({ length: +p[1] }, () => ({ load: i === 0 ? 205 : 50, reps: top, effort: 6 }));
     });

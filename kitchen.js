@@ -339,4 +339,8 @@
     skip: skip, open: open, save: commit, plan: plan, undo: takeBack, amount: amount, set: set, count: count, says: says, share: share, note: note, off: off
   };
   if (document.readyState === 'complete') safe(render);
+
+  /* 7.37.1 app.js draws setup before the later files have added their steps and questions. Someone who comes back
+     partway through setup gets it drawn again once everything is here, or this step would be missing. */
+  document.addEventListener('DOMContentLoaded', function () { if (safe(function () { var s = setup596(); return !s.completed && s.step !== 1; }, false)) render(); });
 })();

@@ -77,6 +77,19 @@ async function run(name, body) {
   try {
     await body(t);
     t.noErrors();
+    // 7.37.1 whatever the test did, the app must accept its own saved data next time it opens. (2 training days did not pass
+    // this check once, and people saw an empty profile.) Set t.broken when a test saves bad data on purpose.
+    const bad = await page.evaluate(() => {
+      try {
+        if (storageBlocked) return '';
+        const kept = JSON.parse(JSON.stringify(S)); if (validState(kept)) return '';
+        const fresh = freshUserState(), out = [], cut = (x) => (JSON.stringify(x) || '').slice(0, 300);
+        Object.keys(kept).forEach((k) => { if (k !== 'profile' && !validState({ ...fresh, [k]: kept[k] })) out.push(k + ' ' + cut(kept[k])); });
+        Object.keys(kept.profile).forEach((k) => { if (!validState({ ...fresh, profile: { ...fresh.profile, [k]: kept.profile[k] } })) out.push('profile.' + k + ' ' + cut(kept.profile[k])); });
+        return out.join(' | ') || 'unknown part';
+      } catch (e) { return ''; }
+    }).catch(() => '');
+    if (!t.broken) assert(!bad, 'the saved data would not open again: ' + bad);
     console.log(`${name}: ok`);
   } catch (e) {
     try { await page.screenshot({ path: path.join(__dirname, `failed-${name}.png`) }); } catch (x) { }

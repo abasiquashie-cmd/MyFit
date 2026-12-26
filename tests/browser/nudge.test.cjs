@@ -12,7 +12,7 @@ function seed() {
   }
   for (let i = 1; i <= 10; i++) {
     const d = new Date('2026-12-22T12:00:00'); d.setDate(d.getDate() - i); const k = key(d);
-    S.meals[k] = [[2, '15:15:00', 'Lunch'], [4, '19:30:00', 'Dinner']].map(([s, h, n]) => ({ type: n, time: new Date(k + 'T' + h).toISOString(), rhythmSlot: s, name: n, items: [{ name: 'Rice bowl', g: 300, n: [900, 30, 100, 30] }] }));
+    S.meals[k] = [[2, '15:15:00', 'Lunch'], [4, '19:30:00', 'Dinner']].map(([s, h, n]) => ({ type: n, time: new Date(k + 'T' + h).toISOString(), rhythmSlot: s, name: n, items: [{ name: 'Rice bowl', g: 300, k: 900, p: 30, c: 100, f: 30 }] }));
   }
   save();
 }

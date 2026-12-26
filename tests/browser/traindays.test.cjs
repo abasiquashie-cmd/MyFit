@@ -115,4 +115,22 @@ run('traindays', async (t) => {
   assert.deepStrictEqual(await page.locator('.chips5925 button').allInnerTexts(), ['Weekdays', 'Weekends']);
   await ev(() => closeSheet517()); await t.at('2026-12-24T09:00:00'); await t.tab('Home'); await page.waitForTimeout(300);
   assert(!/training days suit you/.test(await t.text()), 'and never again');
+
+  // 8. 7.37.1: two days a week. The app used to refuse its own saved data ("could not be read") and open an empty profile.
+  const me = () => ev(() => [S.profile.name, S.profile.trainDays, S.profile.days, Object.keys(S.work).length, S.measure.length, storageBlocked]);
+  await t.reset(); await t.at('2026-12-21T09:00:00'); await t.open(); await t.user({ days: 3, name: 'Two Days' });
+  await ev(() => { S.work['2026-12-18|Leg press'] = { sets: 3, weight: 200, reps: 10 }; S.measure = [{ date: '2026-12-14', v: ['185', '', '', '', ''] }]; save(); myday5924.open(); }); await page.waitForTimeout(300);
+  const f3 = page.locator('#sheet517 .td735-fold'); await f3.evaluate((d) => { d.open = true; });
+  await f3.locator('button', { hasText: 'Fri' }).click(); await f3.locator('.td735-save').click(); await page.waitForTimeout(300);
+  await t.open(); assert.deepStrictEqual(await me(), ['Two Days', [0, 2], 2, 1, 1, false], 'everything is there after closing and opening the app');
+  assert(!t.alerts.some((a) => /could not be read/.test(a)), t.alerts.join());
+  const lifts = await ev(() => schedule().filter((k) => /^(push|pull|lower|upper|full|posterior)$/.test(k)).length); assert.strictEqual(lifts, 2);
+  // in setup, two days can be picked and Continue moves on
+  await t.reset(); await t.open(); await ev(() => { Object.assign(setup596().draft, { goal: 'bulk', name: 'Lee', age: '34', height: '178', weight: '190', days: 3 }); setup596().paused = false; tab = 'Home'; setupGo596(5); }); await page.waitForTimeout(300);
+  await page.locator('#app .td735 button', { hasText: 'Fri' }).click(); await ev(() => orientationMove(1)); await page.waitForTimeout(200);
+  assert.deepStrictEqual(await ev(() => [setup596().step, setup596().draft.days]), [4, 2], 'Continue works with two days');
+  await ev(() => setupFinish596()); await t.open(); assert.deepStrictEqual((await me()).slice(0, 3), ['Lee', [0, 2], 2]);
+  // every choice the app offers for the fields that rule checks
+  assert.deepStrictEqual(await ev(() => { const bad = [], keep = JSON.stringify(S), q = (k, v) => { const x = JSON.parse(keep); x.profile[k] = v; if (!validState(x)) bad.push(k + ' ' + v); };
+    [2, 3, 4, 5, 6].forEach((v) => q('days', v)); Object.keys(goals).forEach((v) => q('goal', v)); [1.2, 1.375, 1.5, 1.725].forEach((v) => q('activity', v)); ['male', 'female'].forEach((v) => q('sex', v)); return bad; }), []);
 });
