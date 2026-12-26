@@ -368,19 +368,19 @@
   }
 
   /* ---------- styles ---------- */
-  var PAPER = '.rp560{font:16px/1.4 system-ui,sans-serif;color:#111}.rp560 h1{margin:0;font-size:24px}.rp560 h2{margin:0 0 2px;font-size:22px}.rp560 h3{margin:16px 0 4px;font-size:18px;border-bottom:2px solid #222;padding-bottom:3px}.rp560 table{width:100%;border-collapse:collapse}.rp560 td,.rp560 th{padding:6px 0;border-bottom:1px solid #ddd;text-align:left;font-size:15px;vertical-align:middle}.rp560 th{font-size:13px;color:#444}.rp560 td.n,.rp560 th.n{text-align:right}.rp560 .s{color:#444;font-size:14px}.rp560 .up{color:#0a6a28;font-weight:700}.rp560 .dn{color:#b3261e;font-weight:700}.rp560 .fl{color:#555;font-weight:700}.rp560 .bar2{height:14px;background:#e3e3e3;border-radius:7px;overflow:hidden;flex:1}.rp560 .bar2 i{display:block;height:100%;background:#1f7a3a}.rp560 .mg{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:15px}.rp560 .mg b{width:92px}.rp560 .mg em{width:64px;text-align:right;font-style:normal;font-weight:700}.rp560 .pg{margin-top:20px;padding-top:6px;border-top:3px solid #222;page-break-before:always}.rp560 .pg:first-of-type{page-break-before:auto}.rp560 p{margin:8px 0}.rp560 .foot{margin-top:20px}';
+  var PAPER = '.rp560{font:16px/1.4 system-ui,sans-serif;color:#111}.rp560 h1{margin:0;font-size:24px}.rp560 h2{margin:0 0 2px;font-size:22px}.rp560 h3{margin:16px 0 4px;font-size:18px;border-bottom:2px solid #222;padding-bottom:3px}.rp560 table{width:100%;border-collapse:collapse}.rp560 td,.rp560 th{padding:6px 0;border-bottom:1px solid #ddd;text-align:left;font-size:15px;vertical-align:middle}.rp560 th{font-size:13px;color:#444}.rp560 td.n,.rp560 th.n{text-align:right}.rp560 .s{color:#444;font-size:14px}.rp560 .up{color:#0a6a28;font-weight:700}.rp560 .dn{color:#b3261e;font-weight:700}.rp560 .fl{color:#555;font-weight:700}.rp560 .bar2{height:14px;background:#e3e3e3;border-radius:7px;overflow:hidden;flex:1}.rp560 .bar2 i{display:block;height:100%;background:var(--k-1f7a3a,#1f7a3a)}.rp560 .mg{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:15px}.rp560 .mg b{width:92px}.rp560 .mg em{width:64px;text-align:right;font-style:normal;font-weight:700}.rp560 .pg{margin-top:20px;padding-top:6px;border-top:3px solid var(--k-222222,#222);page-break-before:always}.rp560 .pg:first-of-type{page-break-before:auto}.rp560 p{margin:8px 0}.rp560 .foot{margin-top:20px}';
   var css = '' + PAPER +
-    '#ov560{position:fixed;inset:0;z-index:2000;background:#101714;color:#e8f0ea;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 60px;font-size:17px}' +
-    '#ov560 h1.t{margin:0 0 4px;font-size:30px;color:#a5ef91}#ov560 .sub{color:#cfdcd3;font-size:15px;letter-spacing:.06em;margin-bottom:10px}' +
-    '#ov560 .card{background:#1a251f;border:1px solid #3a5545;border-radius:16px;padding:14px;margin:12px 0}' +
-    '#ov560 .ck{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #2a3a31;cursor:pointer;min-height:48px}#ov560 .ck:first-of-type{border-top:0}' +
-    '#ov560 .bx{width:28px;height:28px;border-radius:8px;border:2px solid #7d9a88;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#142019}#ov560 .bx.on{background:#a5ef91;border-color:#a5ef91}' +
-    '#ov560 .ck b{display:block;font-size:18px;color:#fff}#ov560 .ck span.d{color:#cfdcd3;font-size:15px}' +
-    '#ov560 button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:0;padding:10px 16px;background:#2a3a31;color:#fff;cursor:pointer}#ov560 button.go{background:#a5ef91;color:#142019}' +
+    '#ov560{position:fixed;inset:0;z-index:2000;background:var(--k-101714,#101714);color:var(--k-e8f0ea,#e8f0ea);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 60px;font-size:17px}' +
+    '#ov560 h1.t{margin:0 0 4px;font-size:30px;color:var(--k-a5ef91,#a5ef91)}#ov560 .sub{color:var(--k-cfdcd3,#cfdcd3);font-size:15px;letter-spacing:.06em;margin-bottom:10px}' +
+    '#ov560 .card{background:var(--k-1a251f,#1a251f);border:1px solid var(--k-3a5545,#3a5545);border-radius:16px;padding:14px;margin:12px 0}' +
+    '#ov560 .ck{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--k-2a3a31,#2a3a31);cursor:pointer;min-height:48px}#ov560 .ck:first-of-type{border-top:0}' +
+    '#ov560 .bx{width:28px;height:28px;border-radius:8px;border:2px solid var(--k-7d9a88,#7d9a88);flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--k-142019,#142019)}#ov560 .bx.on{background:var(--k-a5ef91,#a5ef91);border-color:var(--k-a5ef91,#a5ef91)}' +
+    '#ov560 .ck b{display:block;font-size:18px;color:var(--k-ffffff,#fff)}#ov560 .ck span.d{color:var(--k-cfdcd3,#cfdcd3);font-size:15px}' +
+    '#ov560 button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:0;padding:10px 16px;background:var(--k-2a3a31,#2a3a31);color:var(--k-ffffff,#fff);cursor:pointer}#ov560 button.go{background:var(--k-a5ef91,#a5ef91);color:var(--k-142019,#142019)}' +
     '#ov560 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#ov560 .row>button{flex:1;min-width:130px}' +
-    '#ov560 button.on{background:#a5ef91;color:#142019}#ov560 .paper{background:#fff;border-radius:12px;padding:16px;margin:12px 0;overflow:hidden}' +
-    '#ov560 .note{color:#cfdcd3;font-size:15px}.rb560{width:100%;text-align:left}' +
-    '@media print{body>*:not(#ov560){display:none!important}#ov560{position:static;background:#fff;color:#111;overflow:visible;padding:0}#ov560 .noprint{display:none!important}#ov560 .paper{padding:0;margin:0}}';
+    '#ov560 button.on{background:var(--k-a5ef91,#a5ef91);color:var(--k-142019,#142019)}#ov560 .paper{background:var(--k-ffffff,#fff);border-radius:12px;padding:16px;margin:12px 0;overflow:hidden}' +
+    '#ov560 .note{color:var(--k-cfdcd3,#cfdcd3);font-size:15px}.rb560{width:100%;text-align:left}' +
+    '@media print{body>*:not(#ov560){display:none!important}#ov560{position:static;background:var(--k-ffffff,#fff);color:var(--k-111111,#111);overflow:visible;padding:0}#ov560 .noprint{display:none!important}#ov560 .paper{padding:0;margin:0}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- screens ---------- */
@@ -407,7 +407,7 @@
       '<div class="note noprint">Share opens your phone\'s share sheet (Gmail, Drive, Messages). Nothing is sent until you choose where. To save a PDF, pick "Save as PDF" in the print window.</div>';
   }
   function fileHTML() {
-    return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rep Your World progress report</title><style>body{margin:0;padding:16px;background:#fff}' + PAPER + '</style><body><div class="rp560">' + built.html + '</div></html>';
+    return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rep Your World progress report</title><style>body{margin:0;padding:16px;background:var(--k-ffffff,#fff)}' + PAPER + '</style><body><div class="rp560">' + built.html + '</div></html>';
   }
   window.report560 = {
     open: open, close: close,
@@ -440,7 +440,7 @@
     if (typeof tab === 'undefined' || tab !== 'Profile' || app.querySelector('.entry560')) return;
     var gh = [].slice.call(app.querySelectorAll('.gh538')).filter(function (n) { return /^PROGRESS$/i.test((n.textContent || '').trim()); })[0];
     var row = document.createElement('div'); row.className = 'entry560';
-    row.innerHTML = '<button type="button" class="alt" style="width:100%;text-align:left;min-height:56px;font-size:17px;font-weight:700;margin:8px 0">📄 Progress report<br><span style="font-weight:400;font-size:15px;color:#cfdcd3">Print, save as PDF, share or email</span></button>';
+    row.innerHTML = '<button type="button" class="alt" style="width:100%;text-align:left;min-height:56px;font-size:17px;font-weight:700;margin:8px 0">📄 Progress report<br><span style="font-weight:400;font-size:15px;color:var(--k-cfdcd3,#cfdcd3)">Print, save as PDF, share or email</span></button>';
     row.firstChild.onclick = open;
     if (gh && gh.nextElementSibling) gh.nextElementSibling.after(row);
     else if (gh) gh.after(row);

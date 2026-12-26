@@ -5,7 +5,7 @@
   var st = function () { return (S.ai81 = S.ai81 || {}); };
   var enabled = function () { return !!cfg().server; };
   var pending = '';
-  function banner(html) { return '<div class="msg522" style="border:2px solid #e8d36a;background:#2a2a14;color:#f2f7f3;font-size:17px">' + html + '</div>'; }
+  function banner(html) { return '<div class="msg522" style="border:2px solid var(--k-e8d36a,#e8d36a);background:var(--k-2a2a14,#2a2a14);color:var(--k-f2f7f3,#f2f7f3);font-size:17px">' + html + '</div>'; }
   function ctx() {
     var c = {};
     try { c.name = firstName520() || ''; } catch (e) {}

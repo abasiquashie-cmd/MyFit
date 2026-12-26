@@ -7,12 +7,13 @@ Object.assign(hostLine514,T);
 /* 7.32.0 lines with new words that Maya has not recorded yet: they show on screen, and nothing is played (neither the
    old recording, which says something else, nor the phone's own voice). When a new recording is in voice/Maya-Secretary,
    take its name out of this list. The tour's switch is `takes` in spotlight.js. */
-const unrecorded=['tour-01-welcome','tour-03-about-you','tour-04-goals','tour-05-safety-gym','tour-08-kitchen','tour-07-meet-coaches','tour-17-skip'];
+const unrecorded=['tour-01-welcome','tour-02-look','tour-03-about-you','tour-04-goals','tour-05-safety-gym','tour-08-kitchen','tour-07-meet-coaches','tour-17-skip'];
 window.mayaSilent732=k=>unrecorded.includes(k);
 const silentLine=window.mayaSilentLine732=t=>unrecorded.some(k=>hostLine514[k]&&String(t)===hostLine514[k]);
+T['tour-02-look']='Let’s start creating your world. Which look suits you best? You can change it any time at the Front Desk.';hostLine514['tour-02-look']=T['tour-02-look']; // 7.38.0 looks.js
 const L=k=>T[k];
 /* setup questions: new Maya clips */
-const setupMap={3:'tour-03-about-you',2:'tour-04-goals',5:'tour-05-safety-gym',4:'tour-06-food',7:'tour-08-kitchen',0:'tour-07-meet-coaches'};
+const setupMap={8:'tour-02-look',3:'tour-03-about-you',2:'tour-04-goals',5:'tour-05-safety-gym',4:'tour-06-food',7:'tour-08-kitchen',0:'tour-07-meet-coaches'};
 for(const [step,key] of Object.entries(setupMap))orientationInstructions[step]=L(key);
 /* studio tour: new stops, in this order */
 secretaryTabs.splice(0,secretaryTabs.length,
@@ -35,7 +36,7 @@ function rename(root){
 }
 /* lime ring on the tab Maya is talking about */
 const css=document.createElement('style');
-css.textContent='#nav button.tour572{outline:3px solid #a5ef91;outline-offset:-3px;border-radius:14px;animation:tour572 1.4s ease-in-out infinite}@keyframes tour572{50%{box-shadow:0 0 0 6px rgba(165,239,145,.28)}}@media(prefers-reduced-motion:reduce){#nav button.tour572{animation:none}}';
+css.textContent='#nav button.tour572{outline:3px solid var(--k-a5ef91,#a5ef91);outline-offset:-3px;border-radius:14px;animation:tour572 1.4s ease-in-out infinite}@keyframes tour572{50%{box-shadow:0 0 0 6px var(--k-a5ef9147,rgba(165,239,145,.28))}}@media(prefers-reduced-motion:reduce){#nav button.tour572{animation:none}}';
 document.head.appendChild(css);
 function mark(){
  const nav=document.getElementById('nav');if(!nav)return;

@@ -207,7 +207,7 @@
 
   /* ---------- small text: the coach's rule on the workout card and the Planner ---------- */
   var css = document.createElement('style');
-  css.textContent = '.cr61{font-size:16px;line-height:1.4;color:#e8f0ea;margin:6px 0 10px}.cr61 b{color:#a5ef91}';
+  css.textContent = '.cr61{font-size:16px;line-height:1.4;color:var(--k-e8f0ea,#e8f0ea);margin:6px 0 10px}.cr61 b{color:var(--k-a5ef91,#a5ef91)}';
   document.head.appendChild(css);
   function put(sel, cls, html, where) {
     var host = document.querySelector(sel); if (!host) return;

@@ -21,12 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.37.1**.
+Current version: **7.38.0**.
 
 ## Tests
 
 See `tests/README.md`. In short:
-- `node tests/run.cjs`: everything (118 tests, about 12–14 minutes). Run it in the background.
+- `node tests/run.cjs`: everything (120 tests, about 12–14 minutes). Run it in the background.
 - **Saved data has to pass `validState()` in `app.js` or the app opens an empty profile and turns saving off.** 7.35.0 let people pick 2 training days and that rule still said 3 to 6, so they were locked out (fixed in 7.37.1; their data was never overwritten and loads again). When a new choice changes a value that rule checks, change the rule too. Every browser test now ends by checking its own saved data against it (`helpers.cjs`; set `t.broken` when a test saves bad data on purpose).
 - **`app.js` draws the page once before the later files load.** If that first draw throws, the rest of `app.js` never runs and the app stays broken on every open. 7.34.0 added setup step 7 in `kitchen.js`, so closing the app on that step broke it (fixed in 7.37.1). Anything `app.js` reads from saved data has to cope with values only a later file understands; `setupreopen.test.cjs` reopens the app on every setup step.
 - `frontdesk.test.cjs` failed once in the full 7.37.0 run (the tap on Skip the tour timed out), then passed 9 of 9 repeats and with the browser slowed 4 and 8 times. Cause not found.
@@ -146,6 +146,28 @@ See `tests/README.md`. In short:
 - Setup only says Selected after a real tap (`draft.met736`); before that it says "Your coach unless you choose another" (Carlos is the default).
 - "Change coach or look" from the Front Desk used to land on Coach with the picker still closed inside Manage coach. `openCoachAppearance` now opens it and scrolls to it.
 - Test: `meetcoach`.
+
+## Looks (7.38.0)
+People choose how the app looks: Original, or one of 28 looks with their own photo, lettering and progress meter, from the owner's own catalogue.
+
+- **Looks with a photo** (from the 34-look catalogue; the owner sent the photos): Sports (Boxing, Ice Hockey, Basketball, MMA, Baseball, Cricket), Music (Boom Bap, Trap, Garage Rock, Arena Rock, Roots Reggae, Dub, Quiet Storm, Neo-Soul, House, Techno, Honky-Tonk, Americana), Lifestyle (Night Shift, Home Base, Trailhead, On the Road, Slow Sunday), Places and styles (Prairie Mornings, City Nights, Y2K, '70s Print, Terrazzo).
+  - Soccer, Football, Skate, Streetwear, Denim and Steel have a meter in `themes.js` but no photo yet, so they are not in the list. To finish one: add `img/look-<id>.<hash>.webp` (1000 wide) and `img/look-<id>-s.<hash>.webp` (340×170), a line in `LOOKS` (`skins.js`), one in `SMALL` (`themes.js`) and a `[data-look="<id>"]` line at the top of `themes.css`. The hash is the first 10 characters of the file's SHA-256; the test checks it, because phones keep these files for good.
+  - `LOOKS` flags: `light` (a light page), `chrome` (dark top and tab bars on a light page), `nav` (only the tab bar), `split` (the photo sits beside the words instead of behind them), `paper` (the workout card itself is light).
+  - **Rule: every button keeps its place and its job in every look; only the drawing changes.** `themes.test.cjs` compares the buttons on a training, cardio and rest day.
+  - A meter (`METERS` in `themes.js`) must cope with any day: 1 to 40 sets, more done than planned, cardio, rest, and a 320-pixel phone.
+  - Headings read `var(--title738, "MyFit Title")`; the logo keeps its own font. Fonts must be free to use (SIL OFL) and are listed in `fonts/README.md`. A phone only downloads the photo and lettering of the look it uses.
+  - Words over photos were measured on the picture itself (320 and 390 wide, long workout names): 4.5:1, large headings 3:1. `--th-k1` and `--th-k2` set how far the dark fade reaches.
+- Also in 7.38.0: on Front Desk the icon on Goals & targets and the name of the Progress details row depended on which layer ran first, so about one opening in four looked different. `visuals.js` and `polish.js` now find those rows wherever `redesign.js` has put them.
+- Six looks that were colours only (Studio Noir, Redline, Indigo Wash, Alpine Air, Varsity Club, Daybreak) were made first and taken out before release, at the owner's request.
+- **Colour alone must not move anything.** `looks.test.cjs` adds a dark and a light look of its own that only change colours, and compares every box and word on every tab with the Original.
+
+- **Never write a plain colour in the app's files.** Every colour is `var(--k-a5ef91,#a5ef91)`: the name is the original colour, and so is the fallback. Write new code with plain colours, then run `node tools/skin-colours.cjs`: it converts them and updates the list in `skins.js`. `--check` only reports. The test fails if a plain colour is left. `KEEP` in that file lists what must not change: the body map, the printed report, camera drawing, dark screens behind windows.
+- **Original sets nothing.** With no look chosen every fallback applies, so the app is drawn exactly as before (checked picture by picture over 60 screens).
+- `skins.js` loads first, before any stylesheet. A look is 4 colours (page, card, main, water); `painter` works out every other one, keeping greys in their place between page and words. Amber and red stay amber and red.
+- **Words on photos** (`.rd-hero`, `.rd-today-wo`, `.lu-wo`) stay light on dark in light looks: those areas use the look's `night` colours. A new area with words on a photo has to be added to `nights` in `skins.js`, and a new colour variable set on `:root` or `#app` to `OWN`.
+- `--s-` names are shadows. Maya's welcome photo (`.arrival`) is the same in every look.
+- `looks.js`: the choice is setup step 8, shown second, straight after the welcome ("Let’s start creating your world. Which look suits you best?"), then **Front Desk → App and data → App look**, and Settings. Saved per profile in `S.look738`; `myfit-look-v1` keeps a copy so the app opens in the right colours. People who joined before it get one card on Today (`look` in `nudge.js`).
+- After adding a look, open every tab in it and measure the text (4.5:1). The list is grouped in pull-downs; the group of the look in use opens first.
 
 ## Training days and hours (7.35.0)
 

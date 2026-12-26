@@ -284,8 +284,8 @@
       const pts = w.map((x, i) => [Math.round(i / (w.length - 1) * 334), Math.round(6 + (hi - x.w) / r * 32)]);
       const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ');
       const last = pts.at(-1);
-      body = `<svg viewBox="0 0 340 46" aria-hidden="true"><path d="${line} L334 46 L0 46Z" fill="rgba(165,239,145,.16)"/>` +
-        `<path d="${line}" fill="none" stroke="#a5ef91" stroke-width="3" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#a5ef91"/></svg>` +
+      body = `<svg viewBox="0 0 340 46" aria-hidden="true"><path d="${line} L334 46 L0 46Z" fill="var(--k-a5ef9129,rgba(165,239,145,.16))"/>` +
+        `<path d="${line}" fill="none" stroke="var(--k-a5ef91,#a5ef91)" stroke-width="3" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="var(--k-a5ef91,#a5ef91)"/></svg>` +
         `<p class="lu-wends"><span>${esc(shortDate(w[0].d))} · ${w[0].w} lb</span><span>Latest · ${w.at(-1).w} lb</span></p>`;
     } else {
       body = '<p class="lu-wnone">Log your weight about once a week and your trend line shows up here.</p>';

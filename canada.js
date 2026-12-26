@@ -167,12 +167,12 @@
       if (j < 0 && k < 0) return;
       var box = document.createElement('div');
       box.className = 'lighter559';
-      box.style.cssText = 'margin:12px 0;padding:14px;border-radius:14px;background:#1b2721;border:1px solid #64796b;display:grid;gap:10px';
+      box.style.cssText = 'margin:12px 0;padding:14px;border-radius:14px;background:var(--k-1b2721,#1b2721);border:1px solid var(--k-64796b,#64796b);display:grid;gap:10px';
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'wide alt';
       b.style.cssText = 'font-size:17px;min-height:48px';
       var t = document.createElement('div');
-      t.style.cssText = 'font-size:17px;color:#fff;line-height:1.4';
+      t.style.cssText = 'font-size:17px;color:var(--k-ffffff,#fff);line-height:1.4';
       if (j >= 0) {
         var kc = function (x) { return Math.round(recipes[x][2].reduce(function (s, it) { var f = foods.find(function (q) { return q[0] === it[0]; }); return s + (f ? f[1] * it[1] / 100 : 0); }, 0)); };
         var coach = ''; try { coach = String(coachMessage()[0] || '').split(' ')[0]; } catch (e) {}

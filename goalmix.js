@@ -83,5 +83,5 @@
     // later layers (the redesign) draw their cards after this wrapper returns, so look once they're done
     render = function () { var x = render0.apply(this, arguments); safe(enhance); setTimeout(function () { safe(enhance); }, 0); return x; };
   }
-  document.head.insertAdjacentHTML('beforeend', '<style>#app .gm683{display:block;margin-top:8px;font-size:13px;line-height:1.4;color:var(--rd-muted,#9fb3a4)}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>#app .gm683{display:block;margin-top:8px;font-size:13px;line-height:1.4;color:var(--rd-muted,var(--k-9fb3a4,#9fb3a4))}</style>');
 })();

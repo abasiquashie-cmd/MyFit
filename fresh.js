@@ -25,7 +25,7 @@
   const st = document.createElement('style');
   st.textContent = 'body.fresh67 .wo-today,body.fresh67 .lu-today,body.fresh67 .meals517,body.fresh67 .visual-meal-ideas,body.fresh67 .hint517{display:none!important}' +
     '.fresh67-hide{display:none!important}.fresh67-note .btns{display:grid;gap:8px;margin-top:10px}' +
-    '.fresh67-note{background:#1b2721;border:1px solid #365044;border-radius:16px;padding:16px;margin:12px 0;font-size:17px;line-height:1.45}.fresh67-note b{display:block;font-size:19px;margin-bottom:4px}';
+    '.fresh67-note{background:var(--k-1b2721,#1b2721);border:1px solid var(--k-365044,#365044);border-radius:16px;padding:16px;margin:12px 0;font-size:17px;line-height:1.45}.fresh67-note b{display:block;font-size:19px;margin-bottom:4px}';
   document.head.appendChild(st);
   window.starter67 = function () { try { S.starter67 = true; save(); render(); } catch (x) { /* ignore */ } };
   const HIDE = /^(Live workout|Plan next week|Workout queue)/;

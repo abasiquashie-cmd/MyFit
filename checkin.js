@@ -54,6 +54,6 @@
     var r0 = render;
     window.render = render = function () { var x = r0.apply(this, arguments); safe(coachCard); setTimeout(function () { safe(coachCard); }, 0); setTimeout(function () { safe(coachCard); }, 450); return x; };
   }
-  document.head.insertAdjacentHTML('beforeend', '<style>.ci693 h3{margin:0 0 4px}.ci693 p{margin:0 0 8px}.ci693-sum{color:var(--rd-accent,#a5ef91);font-weight:600}.faces518 button.on,.faces518 button.on small{color:#142019!important}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.ci693 h3{margin:0 0 4px}.ci693 p{margin:0 0 8px}.ci693-sum{color:var(--rd-accent,var(--k-a5ef91,#a5ef91));font-weight:600}.faces518 button.on,.faces518 button.on small{color:var(--k-142019,#142019)!important}</style>');
   window.checkin693 = { open: open, summary: summary };
 })();

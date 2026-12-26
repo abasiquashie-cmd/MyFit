@@ -43,7 +43,7 @@ assert.deepEqual(run('banana','text','Enter',true),['',false],'Enter that confir
 
 // 4. Chat composer: opaque, sticky, reaches the panel edge.
 const css=app.match(/\.chatin527\{[^}]+\}/)[0];
-for(const bit of ['position:sticky','bottom:-18px','background:#17221c','env(safe-area-inset-bottom)'])assert.ok(css.includes(bit),'composer css has '+bit);
+for(const bit of ['position:sticky','bottom:-18px','background:var(--k-17221c,#17221c)','env(safe-area-inset-bottom)'])assert.ok(css.includes(bit),'composer css has '+bit);
 
 // 5. Cardio and stretch days (5.91.2): every screen names and starts the weekly-mix session the Workout tab shows.
 const ff=read('fitfix2.js');

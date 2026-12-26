@@ -231,13 +231,13 @@
     if (!st || document.getElementById('snapExtra558')) return;
     var box = document.createElement('div');
     box.id = 'snapExtra558';
-    box.style.cssText = 'margin:14px 0;padding:14px;border:1px solid #64796b;border-radius:14px;display:grid;gap:10px';
+    box.style.cssText = 'margin:14px 0;padding:14px;border:1px solid var(--k-64796b,#64796b);border-radius:14px;display:grid;gap:10px';
     box.innerHTML =
-      '<b style="font-size:19px;color:#fff">Missing a food? Add it yourself</b>' +
+      '<b style="font-size:19px;color:var(--k-ffffff,#fff)">Missing a food? Add it yourself</b>' +
       '<input id="snapType558" placeholder="Type a food, e.g. 5 slices cucumber" style="font-size:18px;min-height:48px">' +
       '<button type="button" class="wide" id="snapAdd558" style="font-size:17px;min-height:48px">Add to my meal</button>' +
-      '<small id="snapNote558" style="font-size:16px;color:#c5d6c9"></small>' +
-      '<small style="font-size:16px;color:#e4eee7;line-height:1.4;margin-top:6px">Not sure what it is? Check with Google Lens, then type what it says above. Rep Your World remembers it for next time. The photo only leaves your phone if you tap one of these buttons.</small>' +
+      '<small id="snapNote558" style="font-size:16px;color:var(--k-c5d6c9,#c5d6c9)"></small>' +
+      '<small style="font-size:16px;color:var(--k-e4eee7,#e4eee7);line-height:1.4;margin-top:6px">Not sure what it is? Check with Google Lens, then type what it says above. Rep Your World remembers it for next time. The photo only leaves your phone if you tap one of these buttons.</small>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
       '<button type="button" class="wide alt" id="snapShare558" style="font-size:17px;min-height:48px">Share photo to Lens</button>' +
       '<button type="button" class="wide alt" id="snapLens558" style="font-size:17px;min-height:48px">Open Google Lens</button></div>';
@@ -308,7 +308,7 @@
     };
   }
   var st560 = document.createElement('style');
-  st560.textContent = '#app button.meth-on560{outline:3px solid #a5ef91;outline-offset:-3px;color:#fff}';
+  st560.textContent = '#app button.meth-on560{outline:3px solid var(--k-a5ef91,#a5ef91);outline-offset:-3px;color:var(--k-ffffff,#fff)}';
   document.head.appendChild(st560);
   window.__snap558 = { buildPool: buildPool, candidates: candidates, CATS: CATS, learn: learn };
 })();

@@ -77,7 +77,7 @@
       if (c.classList.contains('gh538') && /HELP/i.test(txt(c))) { seenHelp = true; c.dataset.luPane = 'app'; }
       else if (seenHelp && (c.classList.contains('list524') || c.classList.contains('upd524'))) c.dataset.luPane = 'app';
     });
-    var pr = ph.querySelector('.visual-profile-progress button > div');
+    var pr = ph.querySelector('.visual-profile-progress button > div, .g538 > button[onclick*="Progress"] > div');
     if (pr && !pr.dataset.pl) {
       pr.dataset.pl = 1;
       var sp = pr.querySelector('span');

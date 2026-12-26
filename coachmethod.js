@@ -237,7 +237,7 @@
     as: function (st, f) { var k = override; override = st; try { return f(); } finally { override = k; } } };
 
   document.head.insertAdjacentHTML('beforeend', '<style>' +
-    '.cm730{margin:14px 0;padding:14px;border-radius:14px;background:rgba(165,239,145,.07);border:1px solid #35503c}.cm730 p{margin:8px 0 4px}.cm730 ul{margin:4px 0 0 18px;padding:0}.cm730 li{margin:3px 0}' +
-    '.cm730-safe{color:#f0d29a;font-size:.9rem}.cm730-note{margin:10px 0 0;font-size:.88rem;color:#b9cfbc;line-height:1.4}' +
+    '.cm730{margin:14px 0;padding:14px;border-radius:14px;background:var(--k-a5ef9112,rgba(165,239,145,.07));border:1px solid var(--k-35503c,#35503c)}.cm730 p{margin:8px 0 4px}.cm730 ul{margin:4px 0 0 18px;padding:0}.cm730 li{margin:3px 0}' +
+    '.cm730-safe{color:var(--k-f0d29a,#f0d29a);font-size:.9rem}.cm730-note{margin:10px 0 0;font-size:.88rem;color:var(--k-b9cfbc,#b9cfbc);line-height:1.4}' +
     '</style>');
 })();

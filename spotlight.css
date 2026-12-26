@@ -2,24 +2,24 @@ body.mt-active #app,body.mt-active #ov560{padding-bottom:68vh}
 body.mt-active #sheet517 .panel517{padding-bottom:max(42vh,350px)}
 body.mt-active #hearMaya574{display:none!important}
 body.mt-active #nav .tour572{animation:none!important;outline:none!important}
-#mt-root{--lime:#aff492;--panel:#15231efc;color:#f5faf6;font:15px/1.35 system-ui}
+#mt-root{--lime:var(--k-aff492,#aff492);--panel:var(--k-15231efc,#15231efc);color:var(--k-f5faf6,#f5faf6);font:15px/1.35 system-ui}
 #mt-root [hidden]{display:none!important}
 #mt-block,#mt-spot,#mt-choice,#mt-bar{position:fixed;z-index:3200;box-sizing:border-box}
-#mt-block{inset:0;touch-action:none;background:#07110ba3}
+#mt-block{inset:0;touch-action:none;background:var(--k-07110ba3,#07110ba3)}
 #mt-root:has(#mt-choice[hidden]) #mt-block{background:transparent}
-#mt-root #mt-spot{z-index:3201;padding:0;margin:0;border:3px solid var(--lime);min-height:0;background:transparent;border-radius:16px;box-shadow:0 0 0 200vmax #030b08a6,0 0 22px #a6fe82aa,inset 0 0 11px #a6fe8230;overflow:visible;pointer-events:none}
+#mt-root #mt-spot{z-index:3201;padding:0;margin:0;border:3px solid var(--lime);min-height:0;background:transparent;border-radius:16px;box-shadow:0 0 0 200vmax var(--s-030b08a6,#030b08a6),0 0 22px var(--k-a6fe82aa,#a6fe82aa),inset 0 0 11px var(--k-a6fe8230,#a6fe8230);overflow:visible;pointer-events:none}
 #mt-root #mt-spot.mt-round{border-radius:30px}
 #mt-root #mt-spot.mt-wait{pointer-events:auto;animation:mt-glow 1.5s infinite}
 #mt-spot:not(.mt-tap) span{display:none}
-#mt-spot span{position:absolute;bottom:-13px;right:1px;font-size:27px;animation:mt-touch 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 3px #0008)}
-#mt-choice,#mt-bar,.mt-example,#maya-live,#maya-meal-example{border:1px solid #578565;background:#14211dfc;color:#fff;border-radius:20px;padding:14px}
-#mt-choice,#mt-bar{z-index:3202;left:9px;right:9px;max-width:490px;margin:auto;box-shadow:0 8px 34px #0008;overflow:auto}
+#mt-spot span{position:absolute;bottom:-13px;right:1px;font-size:27px;animation:mt-touch 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 3px var(--s-00000088,#0008))}
+#mt-choice,#mt-bar,.mt-example,#maya-live,#maya-meal-example{border:1px solid var(--k-578565,#578565);background:var(--k-14211dfc,#14211dfc);color:var(--k-ffffff,#fff);border-radius:20px;padding:14px}
+#mt-choice,#mt-bar{z-index:3202;left:9px;right:9px;max-width:490px;margin:auto;box-shadow:0 8px 34px var(--s-00000088,#0008);overflow:auto}
 #mt-choice{top:50%;transform:translateY(-50%);max-height:92dvh}
-#mt-root button{color:#f6fff7;background:#293e33;border:0;margin:0;padding:8px;border-radius:12px;min-height:40px;font-size:14px;font-weight:650;width:auto}
+#mt-root button{color:var(--k-f6fff7,#f6fff7);background:var(--k-293e33,#293e33);border:0;margin:0;padding:8px;border-radius:12px;min-height:40px;font-size:14px;font-weight:650;width:auto}
 #mt-choice>button{display:block;width:100%;padding:12px;text-align:left;margin-top:9px}
 #mt-choice>button:hover,#mt-root button:focus-visible{outline:2px solid var(--lime)}
 #mt-choice button b{color:var(--lime);font-size:16px}
-#mt-choice small,#mt-bar small{display:block;color:#c5d5cc;font-size:12px;line-height:1.35}
+#mt-choice small,#mt-bar small{display:block;color:var(--k-c5d5cc,#c5d5cc);font-size:12px;line-height:1.35}
 #mt-choice h2{font-size:21px;margin:2px 0}
 #mt-bar{bottom:calc(73px + env(safe-area-inset-bottom));max-height:48dvh;padding:6px 9px 7px;border-radius:16px}
 .mt-row,#mt-tools{display:flex;gap:5px;align-items:center}
@@ -28,27 +28,27 @@ body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 .mt-title{flex:1;min-width:0}
 #mt-name{color:var(--lime);font-size:14px;display:block}
 #mt-root #mt-close,#mt-root #mt-menu{font-size:17px;min-width:34px;padding:4px}
-#mt-meter{height:3px;background:#314038;margin-top:4px;border-radius:6px;overflow:hidden}
+#mt-meter{height:3px;background:var(--k-314038,#314038);margin-top:4px;border-radius:6px;overflow:hidden}
 #mt-meter i{display:block;height:100%;background:var(--lime);transition:width .3s}
 #mt-words{max-height:21vh;overflow:auto;padding:6px}
 #mt-tools,#mt-nav{margin-top:5px}
 #mt-root #mt-skip{display:block;width:100%;background:transparent;color:var(--lime);min-height:34px;padding:4px 6px;font-size:13px;text-align:left}
 #mt-tools button,#mt-nav button{flex:1;font-size:13px}
-#mt-root #mt-forward,#mt-task{background:var(--lime);color:#102317}
+#mt-root #mt-forward,#mt-task{background:var(--lime);color:var(--k-102317,#102317)}
 #mt-task{border-radius:9px;text-align:center;font-weight:700;padding:6px;margin-bottom:6px}
 #mt-bar.playing .host-avatar{animation:mt-glow 1.6s infinite}
 .mt-open{animation:mt-appear .35s ease-out}
 @keyframes mt-appear{from{opacity:.2;transform:translateY(-8px)}}
 @keyframes mt-touch{0%,100%{transform:translateY(7px)}45%,60%{transform:translateY(-3px) scale(.88)}}
-@keyframes mt-glow{50%{outline:5px solid #b8ff9766;outline-offset:3px}}
+@keyframes mt-glow{50%{outline:5px solid var(--k-b8ff9766,#b8ff9766);outline-offset:3px}}
 @media(prefers-reduced-motion:reduce){#mt-root *,body.mt-active .mt-open{animation:none!important;transition:none!important}}
 #mt-root #mt-spot span{bottom:0;right:5px}
 #mt-root #mt-spot{transition:border-radius .24s ease}
 #mt-root #mt-spot:focus-visible{outline:3px solid white}
-#mt-serving{color:#aff492}
-#mt-choice>button[data-full]{border:1px solid #98d784}
-#mt-choice em{display:table;margin:0 0 5px;padding:2px 8px;border-radius:99px;background:var(--lime);color:#101714;font:700 12px/1.4 system-ui}
-#mt-choice .mt-advice{margin:10px 2px 2px;font-size:15px;line-height:1.4;color:#eef5ef}
+#mt-serving{color:var(--k-aff492,#aff492)}
+#mt-choice>button[data-full]{border:1px solid var(--k-98d784,#98d784)}
+#mt-choice em{display:table;margin:0 0 5px;padding:2px 8px;border-radius:99px;background:var(--lime);color:var(--k-101714,#101714);font:700 12px/1.4 system-ui}
+#mt-choice .mt-advice{margin:10px 2px 2px;font-size:15px;line-height:1.4;color:var(--k-eef5ef,#eef5ef)}
 body.mt-active #mt-root #mt-face.mt-coach{background-image:none}
 #mt-root .mt-coach>*{margin:0;width:100%;height:100%;object-fit:cover}
 #mt-root #mt-choice>button:has(small:empty){padding:9px 12px}

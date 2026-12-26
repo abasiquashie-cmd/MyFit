@@ -255,7 +255,7 @@
   function done() {
     var d = st.done; if (!d) return;
     var left = targets()[0] - totals((S.meals[today()] || []).flatMap(function (m) { return m.items; }))[0];
-    $('flDone').innerHTML = '<svg viewBox="0 0 72 72" aria-hidden="true" fill="none" stroke="#a5ef91" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="36" r="33" stroke-width="4"/><path d="M22 37l10 10 19-21" stroke-width="5"/></svg><h2 role="status">' + E(d.title) + '</h2><p>' + n(d.t[0]) + ' kcal and ' + n(d.t[1]) + ' g protein. ' +
+    $('flDone').innerHTML = '<svg viewBox="0 0 72 72" aria-hidden="true" fill="none" stroke="var(--k-a5ef91,#a5ef91)" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="36" r="33" stroke-width="4"/><path d="M22 37l10 10 19-21" stroke-width="5"/></svg><h2 role="status">' + E(d.title) + '</h2><p>' + n(d.t[0]) + ' kcal and ' + n(d.t[1]) + ' g protein. ' +
       (d.day === today() ? (left >= 0 ? 'You have ' + n(left) + ' kcal left today.' : 'That’s ' + n(-left) + ' kcal over today’s target.') : 'Added to ' + E(dayName(d.day)) + '.') + '</p><div><button class="rd-secondary" onclick="foodlog716.undo()">Undo</button><button class="rd-primary" onclick="foodlog716.close()">Done</button></div>';
   }
 

@@ -189,7 +189,7 @@ const orientationTargets = (() => {
     return html.replace('</section>',()=>'<details class="daily-disclosure"><summary>Other goals · '+more.map(title).join(' + ')+'</summary>'+
       more.map(g=>summary(g,S.otherTargets.indexOf(g))).join('')+'</details></section>');
   };
-  document.head.insertAdjacentHTML('beforeend','<style>.goal518 .gc518{position:relative}.goal518 .target-rank{position:absolute;right:4px;top:4px;border-radius:50%;background:#acf13a;color:#14210d;font-weight:800;width:22px;line-height:22px}.target-row{padding:12px 0}</style>');
+  document.head.insertAdjacentHTML('beforeend','<style>.goal518 .gc518{position:relative}.goal518 .target-rank{position:absolute;right:4px;top:4px;border-radius:50%;background:var(--k-acf13a,#acf13a);color:var(--k-14210d,#14210d);font-weight:800;width:22px;line-height:22px}.target-row{padding:12px 0}</style>');
   return {select,update,log,measure};
 })();
 
