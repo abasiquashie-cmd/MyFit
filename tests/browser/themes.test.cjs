@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto'), ro
 run('themes', async (t) => {
   const { page, assert } = t; const ev = (f, a) => page.evaluate(f, a);
   await t.at('2026-12-21T09:00:00'); await t.user({ coach: 16 }); await ev(() => { S.nudge714 = { focus: 1, tour: 1, kitchen: 1, days: 1, look: 1 }; save(); });
-  const ids = await ev(() => skins738.list.filter((p) => p.pic).map((p) => p.id)); assert(ids.length >= 28 && ids.includes('boxing') && ids.includes('trap'));
+  const ids = await ev(() => skins738.list.filter((p) => p.pic).map((p) => p.id)); assert(ids.length >= 33 && ids.includes('boxing') && ids.includes('trap') && ids.includes('soccer') && ids.includes('steel'));
   assert.strictEqual(await page.locator('.th-rings').count(), 0, 'the Original keeps its rings');
 
   // every look is complete: a meter, a photo, a small photo, colours, a group; and a file's name changes when the file does, or phones would keep the old one
