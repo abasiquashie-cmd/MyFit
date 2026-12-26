@@ -16,7 +16,10 @@
     { id: '', name: 'Original', say: 'Deep green', bg: '#101714', card: '#1b2721', acc: '#a5ef91', hyd: '#7cc8ef', text: '#eef5ef' },
     { id: 'boxing', name: 'Boxing', say: 'Maroon and gold', group: 'Sports', pic: 1, bg: '#29121a', card: '#36212a', acc: '#f6cc82', hyd: '#a9cfdc', text: '#fff3dc' },
     { id: 'hockey', name: 'Ice Hockey', say: 'Navy and ice blue', group: 'Sports', pic: 1, light: 1, bg: '#eaf4fb', card: '#fbfeff', acc: '#14567a', hyd: '#1c7690', text: '#12283c', night: ['#0c2238', '#14304a', '#b6e8fa', '#b5dbe6'] },
+    { id: 'skate', name: 'Skateboarding', say: 'Cream, teal and sunset red', group: 'Sports', pic: 1, light: 1, nav: 1, split: 1, paper: 1, bg: '#f5e5cc', card: '#fef1da', acc: '#17524a', hyd: '#2c6577', text: '#1d3430', night: ['#17332e', '#24453e', '#f3d9b0', '#b5dbe6'] },
     { id: 'basketball', name: 'Basketball', say: 'Orange and cream', group: 'Sports', pic: 1, light: 1, chrome: 1, bg: '#f9e8cf', card: '#fff4e0', acc: '#a53a10', hyd: '#2d6a7c', text: '#33201a', night: ['#2a1a13', '#3b261b', '#ffb455', '#b5dbe6'] },
+    { id: 'soccer', name: 'Soccer', say: 'Pitch green and chalk', group: 'Sports', pic: 1, light: 1, chrome: 1, bg: '#eef0e0', card: '#fbfbec', acc: '#1f5138', hyd: '#2c6577', text: '#1e392b', night: ['#1b3b2c', '#28503d', '#dcebc3', '#b5dbe6'] },
+    { id: 'football', name: 'Football', say: 'Night turf and stadium gold', group: 'Sports', pic: 1, bg: '#191c16', card: '#262b21', acc: '#ffd27a', hyd: '#a9d3e0', text: '#f9f3e1' },
     { id: 'mma', name: 'MMA', say: 'Black and neon green', group: 'Sports', pic: 1, bg: '#0c1614', card: '#15241f', acc: '#8dffc0', hyd: '#a5d8ea', text: '#eefcf4' },
     { id: 'baseball', name: 'Baseball', say: 'Navy and stitch red', group: 'Sports', pic: 1, light: 1, chrome: 1, split: 1, bg: '#f7ecd9', card: '#fffaec', acc: '#96302f', hyd: '#2c5d7c', text: '#24304a', night: ['#22304a', '#2d3d5a', '#f3d9a4', '#b5dbe6'] },
     { id: 'cricket', name: 'Cricket', say: 'Pavilion green and cream', group: 'Sports', pic: 1, light: 1, chrome: 1, bg: '#f5ecd9', card: '#fff9ea', acc: '#285240', hyd: '#2c6577', text: '#23382e', night: ['#223f33', '#2d4e40', '#ecd9a4', '#b5dbe6'] },
@@ -41,6 +44,8 @@
     { id: 'citynights', name: 'City Nights', say: 'Slate and window gold', group: 'Places and styles', pic: 1, bg: '#1a232c', card: '#25313d', acc: '#fdd07f', hyd: '#a9cfe6', text: '#fbf4e6' },
     { id: 'y2k', name: 'Y2K', say: 'Silver blue and glass', group: 'Places and styles', pic: 1, light: 1, paper: 1, bg: '#e4effa', card: '#f5fafe', acc: '#2d609c', hyd: '#1c7187', text: '#1d3552', night: ['#1c3454', '#294670', '#cfe4fb', '#b5dbe6'] },
     { id: 'seventies', name: '\u201970s Print', say: 'Rust, mustard and cream', group: 'Places and styles', pic: 1, light: 1, chrome: 1, split: 1, paper: 1, bg: '#f1dfc5', card: '#fbe8c8', acc: '#943a22', hyd: '#2f6670', text: '#4a2a20', night: ['#56362a', '#6a4637', '#f6c77e', '#b5dbe6'] },
+    { id: 'denim', name: 'Denim', say: 'Indigo and brass', group: 'Places and styles', pic: 1, bg: '#1f2e45', card: '#293a55', acc: '#f7cd8c', hyd: '#a9cfe6', text: '#fdf3e0' },
+    { id: 'steel', name: 'Brushed Steel', say: 'Silver grey and teal', group: 'Places and styles', pic: 1, light: 1, chrome: 1, paper: 1, bg: '#e5e8e9', card: '#f7f8f8', acc: '#2a5a66', hyd: '#22647f', text: '#26353d', night: ['#3a474e', '#4a5a62', '#cde4ea', '#b5dbe6'] },
     { id: 'terrazzo', name: 'Terrazzo', say: 'Clay, mint and stone', group: 'Places and styles', pic: 1, light: 1, split: 1, paper: 1, bg: '#f6ebe0', card: '#fff6e8', acc: '#9d4633', hyd: '#2f6a66', text: '#24443f', night: ['#24443f', '#325751', '#f7d2bd', '#b5dbe6'] }
   ];
   function nights(p) { return '.rd-hero,.lu-wo,.th-dark' + (p.paper ? '' : ',.rd-today-wo') + (p.chrome ? ',main>header' : '') + (p.chrome || p.nav ? ',#nav' : ''); }
