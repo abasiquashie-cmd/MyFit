@@ -47,7 +47,7 @@ function enter(shell){
       <details><summary>Show me how</summary><p></p></details>
     </details></div>
     <div class="entry-copy">
-      <small>01 / 06 &nbsp; · &nbsp; MAYA &nbsp; / &nbsp; FRONT DESK</small>
+      <small>01 / 08 &nbsp; · &nbsp; MAYA &nbsp; / &nbsp; FRONT DESK</small>
       <h1>Welcome to <span class="nw731">Rep Your World</span><span>.</span></h1>
       <p>I’m Maya. We’ll set your goals, explore your gym and meals, then meet your coach.</p>
       <button class="begin">Start setup &nbsp; →</button>

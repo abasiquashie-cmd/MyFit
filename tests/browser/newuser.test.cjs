@@ -15,6 +15,12 @@ run('newuser', async (t) => {
   await page.locator('button.begin').click();
   await page.waitForTimeout(500);
   for (let i = 0; i < 3; i++) {
+    assert(await page.getByText('Create your world').isVisible(), 'the look step stays visible (redraw ' + i + ')');
+    await page.evaluate(() => render());
+  }
+  await page.locator('#app button', { hasText: /^Continue$/ }).click();
+  await page.waitForTimeout(500);
+  for (let i = 0; i < 3; i++) {
     assert(await page.getByText('Create your profile').isVisible(), 'the profile step stays visible (redraw ' + i + ')');
     await page.evaluate(() => render());
   }

@@ -8,13 +8,13 @@ body.pl-setup-note #app > .slim538 { display: none !important; }
 #app > .fresh67-note.pl-mini .btns button { min-height: 48px; font-size: 17px; padding: 0 18px; }
 /* "About this tab" as a ? in the header */
 details.tip538.pl-tip:not([open]) { display: none !important; }
-#plHelp { min-width: 48px; min-height: 48px; border-radius: 50%; border: 2px solid #a5ef91; background: #1b2721; color: #a5ef91; font-size: 24px; font-weight: 800; padding: 0; margin: 0 8px 0 auto; cursor: pointer; }
+#plHelp { min-width: 48px; min-height: 48px; border-radius: 50%; border: 2px solid var(--k-a5ef91,#a5ef91); background: var(--k-1b2721,#1b2721); color: var(--k-a5ef91,#a5ef91); font-size: 24px; font-weight: 800; padding: 0; margin: 0 8px 0 auto; cursor: pointer; }
 header #plHelp + #activeProfileButton { margin-left: 0; }
 header { display: flex; align-items: center; }
 header > div:first-child { flex: 1; min-width: 0; }
 /* coach tab */
 #coach-followup > div:empty { display: none; }
-details.pl-voice { margin-top: 12px; border: 1px solid #2c3a32; border-radius: 16px; background: #1b2721; }
+details.pl-voice { margin-top: 12px; border: 1px solid var(--k-2c3a32,#2c3a32); border-radius: 16px; background: var(--k-1b2721,#1b2721); }
 details.pl-voice > summary { min-height: 52px; display: flex; align-items: center; padding: 0 16px; font-size: 18px; font-weight: 700; cursor: pointer; }
 details.pl-voice > :not(summary) { margin-left: 16px; margin-right: 16px; }
 details.pl-voice > :last-child { margin-bottom: 16px; }
@@ -25,40 +25,40 @@ details.pl-voice > button { margin-top: 8px; margin-right: 8px; min-height: 48px
 #ask517 { transition: opacity .25s; }
 body.pl-scrolling #ask517 { opacity: .25; pointer-events: none; }
 /* 5.92.2 height in feet and inches */
-.ht5922 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; color: #c5d6c9; }
+.ht5922 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; color: var(--k-c5d6c9,#c5d6c9); }
 .ht5922 > span { grid-column: 1 / -1; }
 .ht5922 label { font-size: .9rem; }
 /* 5.92.4 my day and learned meal times */
-.say5924 { color: #c5d6c9; font-size: .92rem; margin: 6px 0 2px; }
+.say5924 { color: var(--k-c5d6c9,#c5d6c9); font-size: .92rem; margin: 6px 0 2px; }
 .list5924 { list-style: none; padding: 0; margin: 4px 0 12px; }
-.list5924 li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #304238; }
+.list5924 li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--k-304238,#304238); }
 .md5924 details { margin: 4px 0 12px; }
-.md5924 small { display: block; margin-top: 10px; color: #a6b9ad; }
+.md5924 small { display: block; margin-top: 10px; color: var(--k-a6b9ad,#a6b9ad); }
 .learn5924 p { margin: 6px 0 10px; }
 .learn5924 .line { display: flex; gap: 8px; flex-wrap: wrap; }
 .learn5924 .line button { flex: 1 1 auto; }
 /* 5.92.5 schedules that change */
 .chips5925, .tabs5925 { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .chips5925 button, .tabs5925 button { flex: 1 1 auto; min-height: 44px; }
-.tabs5925 { border-bottom: 1px solid #304238; padding-bottom: 8px; }
+.tabs5925 { border-bottom: 1px solid var(--k-304238,#304238); padding-bottom: 8px; }
 .edit5925 { margin: 18px 0 0; }
-.tabs5925 button { background: transparent; color: #a6b9ad; border: 1px solid #304238; }
-.tabs5925 button.on { background: #243630; color: #eef7ef; border-color: #a5ef91; }
+.tabs5925 button { background: transparent; color: var(--k-a6b9ad,#a6b9ad); border: 1px solid var(--k-304238,#304238); }
+.tabs5925 button.on { background: var(--k-243630,#243630); color: var(--k-eef7ef,#eef7ef); border-color: var(--k-a5ef91,#a5ef91); }
 .week5925 { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0 8px; }
-.add5925 button small { display: block; color: #a6b9ad; font-weight: 400; }
+.add5925 button small { display: block; color: var(--k-a6b9ad,#a6b9ad); font-weight: 400; }
 .today5925 { margin: 4px 0 0; }
 .shift5925 { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; }
 .shift5925 button { width: auto; min-height: 40px; margin: 0; }
 /* 5.93.0 a side added to reach the meal's calories */
-.side5930, .recipe-ingredients .side5930 { color: #9fd3b0; font-size: .78rem; white-space: nowrap; }
+.side5930, .recipe-ingredients .side5930 { color: var(--k-9fd3b0,#9fd3b0); font-size: .78rem; white-space: nowrap; }
 .meal517 summary .side5930 { display: block; white-space: normal; }
 .recipe-ingredients .side5930 { white-space: normal; } /* 7.32.0 the label made the recipe wider than the phone */
 /* 5.93.7 barcode listing that doesn't add up */
-.warn5937 { color: #ffd28a; font-size: .85rem; margin: .4rem 0; }
+.warn5937 { color: var(--k-ffd28a,#ffd28a); font-size: .85rem; margin: .4rem 0; }
 
 /* 7.24.0 meal times the person picks (setup and My day) */
 .grid7240 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .grid7240 label { margin: 0; font-size: 14px; min-width: 0; }
 .grid7240 input { width: 100%; min-width: 0; padding-left: 8px; padding-right: 4px; }
 .meals7240 { margin: 16px 0; }
-.meals7240 small { display: block; color: #a6b9ad; }
+.meals7240 small { display: block; color: var(--k-a6b9ad,#a6b9ad); }

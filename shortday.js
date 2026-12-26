@@ -282,8 +282,8 @@
   }
   var css = document.createElement('style');
   css.textContent = '.sd729 p{font-size:17px;line-height:1.45;margin:0 0 12px}.sd729 .b543{width:100%;margin-top:8px}' +
-    '#app .sd729-line{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 0 0;background:none;border:0;text-align:left;color:#a5ef91;font:600 15px/1.35 system-ui}' +
-    '.sd729-note{display:block;margin-top:6px;color:#ffd58a;font-size:15px;line-height:1.35}.sd729-note:empty{display:none}';
+    '#app .sd729-line{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 0 0;background:none;border:0;text-align:left;color:var(--k-a5ef91,#a5ef91);font:600 15px/1.35 system-ui}' +
+    '.sd729-note{display:block;margin-top:6px;color:var(--k-ffd58a,#ffd58a);font-size:15px;line-height:1.35}.sd729-note:empty{display:none}';
   document.head.appendChild(css);
   window.shortday728 = { fitLong: fitLong, small60: function () { return hard() || dense(); }, fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
 })();

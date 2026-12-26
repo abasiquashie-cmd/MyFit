@@ -208,7 +208,7 @@
     let el=old;
     if(!el){
       el=document.createElement('details');el.className='sync563';
-      el.style.cssText='margin:12px 0;padding:12px;border:1px solid #344c3d;border-radius:14px;background:#192921';
+      el.style.cssText='margin:12px 0;padding:12px;border:1px solid var(--k-344c3d,#344c3d);border-radius:14px;background:var(--k-192921,#192921)';
       const summary=document.createElement('summary');summary.textContent='Why these meals fit your training';
       const p=document.createElement('p');p.style.marginBottom='0';el.append(summary,p);
       const anchor=app.querySelector(':scope > h2,:scope > .dash');

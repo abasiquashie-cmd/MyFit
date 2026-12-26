@@ -194,7 +194,7 @@
       if (btn) {
         btn.parentNode.insertBefore(go, btn);
         btn.classList.add('alt');
-        btn.style.cssText += ';margin-top:8px;background:transparent;border:1px solid #a5ef91;color:#e9f3ec';
+        btn.style.cssText += ';margin-top:8px;background:transparent;border:1px solid var(--k-a5ef91,#a5ef91);color:var(--k-e9f3ec,#e9f3ec)';
         if (cardio && w === 'mobility') btn.textContent = 'Easy mobility moves instead';
         else if (!cardio && /min/.test(btn.textContent)) btn.textContent = 'Shorter: ' + btn.textContent;
       } else card.appendChild(go);

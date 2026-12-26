@@ -114,8 +114,8 @@
     window.render = render = function () { var x = r0.apply(this, arguments); try { scan(); notes(); } catch (e) { } return x; };
   }
   var st = document.createElement('style');
-  st.textContent = '.care686{margin:-2px 0 4px 28px;display:grid;gap:6px;font-size:.92rem}.care686>span{color:#cfe6cf}' +
-    '.care686 label{display:flex;gap:8px;align-items:center}.care686 input{width:auto;margin:0;accent-color:#a5ef91}';
+  st.textContent = '.care686{margin:-2px 0 4px 28px;display:grid;gap:6px;font-size:.92rem}.care686>span{color:var(--k-cfe6cf,#cfe6cf)}' +
+    '.care686 label{display:flex;gap:8px;align-items:center}.care686 input{width:auto;margin:0;accent-color:var(--k-a5ef91,#a5ef91)}';
   document.head.appendChild(st);
   window.care686 = { preg: preg, diab: diab, scan: scan };
 })();

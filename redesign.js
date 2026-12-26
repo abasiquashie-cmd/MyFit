@@ -254,7 +254,7 @@
   /* ---------- Today ---------- */
   function ring(val, sub, label, frac, color, act) {
     var p = Math.max(0, Math.min(1, frac || 0)), r = 34, c = 2 * Math.PI * r;
-    return '<button class="rd-ring" onclick="' + act + '"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="' + r + '" class="rd-ring-bg"/>' +
+    return '<button class="rd-ring" data-ring="' + (/^Cal/.test(label) ? 'cal' : /^Sets/.test(label) ? 'sets' : 'water') + '" onclick="' + act + '"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="' + r + '" class="rd-ring-bg"/>' +
       '<circle cx="40" cy="40" r="' + r + '" stroke="' + color + '" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 40 40)" class="rd-ring-fg"/></svg>' +
       '<span class="rd-ring-val"><b>' + E(val) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</span><span class="rd-ring-lab">' + E(label) + '</span></button>';
   }
@@ -277,10 +277,10 @@
       '<p class="rd-note" id="rdNote" hidden></p>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.homeStart()">' + (d.lift ? 'Start workout' : d.mx ? 'Start' : 'See this week') + '</button>' +
       (d.lift && !busy ? '<button class="rd-secondary" onclick="shortday728.start()">20-min option</button>' : '') + '</div></div></section>' +
-      '<section class="rd-card rd-rings">' +
-      ring(fmt(Math.abs(left)), left >= 0 ? '' : 'over', left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), '#a5ef91', "tab='Food';render()") +
-      ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Sets today', plan ? done / plan : 0, '#a5ef91', "tab='Workout';render()") +
-      ring(fmt(w), 'of ' + fmt(wg), 'Water (ml)', w / Math.max(1, wg), '#7cc8ef', 'waterChange(250)') + '</section>' +
+      (safe(function () { return themes738.progress({ kind: d.lift ? 'sets' : d.mx ? 'cardio' : 'rest', done: done, plan: plan, left: left, goal: tg[0], eaten: eaten, water: w, waterGoal: wg }); }, '') || '<section class="rd-card rd-rings">' +
+      ring(fmt(Math.abs(left)), left >= 0 ? '' : 'over', left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), 'var(--k-a5ef91,#a5ef91)', "tab='Food';render()") +
+      ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Sets today', plan ? done / plan : 0, 'var(--k-a5ef91,#a5ef91)', "tab='Workout';render()") +
+      ring(fmt(w), 'of ' + fmt(wg), 'Water (ml)', w / Math.max(1, wg), 'var(--k-7cc8ef,#7cc8ef)', 'waterChange(250)') + '</section>') +
       '<div class="rd-quick">' +
       '<button onclick="dashboardFood(\'camera\')">' + ICON.camera + '<span>Snap meal</span></button>' +
       '<button onclick="dashboardFoodMenu()">' + ICON.plate + '<span>Log food</span></button>' +
@@ -421,7 +421,7 @@
     if (rv && bars && !bars.firstChild) {
       [].forEach.call(rv.querySelectorAll('.lu-wrow'), function (r, i) {
         var v = clean(r.querySelector('b')), n = v.split('/'), pc = +n[1] ? Math.min(100, Math.round(100 * n[0] / n[1])) : 0;
-        bars.insertAdjacentHTML('beforeend', '<div class="rd-wbar"><span>' + E(clean(r.querySelector('span'))) + '</span><b>' + E(v.replace('/', ' / ')) + '</b><i><em style="width:' + pc + '%;background:' + (i ? '#7cc8ef' : '#a5ef91') + '"></em></i></div>');
+        bars.insertAdjacentHTML('beforeend', '<div class="rd-wbar"><span>' + E(clean(r.querySelector('span'))) + '</span><b>' + E(v.replace('/', ' / ')) + '</b><i><em style="width:' + pc + '%;background:' + (i ? 'var(--k-7cc8ef,#7cc8ef)' : 'var(--k-a5ef91,#a5ef91)') + '"></em></i></div>');
       });
     }
     if (bars && bars.firstChild) foldHint('CoachWeek', [].map.call(bars.children, function (r) { return clean(r.querySelector('span')) + ' ' + clean(r.querySelector('b')); }).join(' · '));
@@ -494,7 +494,7 @@
       (over ? '<button class="rd-link rd-overline" onclick="document.querySelector(\'#app .rd-budget\').scrollIntoView({ block: \'center\' })">This week is over your budget \u203a</button>' : '') +
       '<div id="rdMeals"></div>' +
       '<section class="rd-card rd-budget"><span class="rd-ico">' + ICON.cart + '</span><div><b>Food this week</b><small>About ' + money(cost) + ' of food' + (bud > 0 ? ' \u00b7 budget ' + money(bud) : '') + (over ? ' \u00b7 over' : '') + '</small>' +
-      (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:#f0b66e' : '') + '"></em></i>' : '') +
+      (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:var(--k-f0b66e,#f0b66e)' : '') + '"></em></i>' : '') +
       (shop > cost + 5 ? '<small class="rd-shop">' + money(shop) + ' at the store \u00b7 oil, spices and staples last past this week</small>' : '') +
       '</div>' +
       '<button class="rd-secondary" onclick="openPlannerSection517(\'Groceries\')">Grocery list</button>' +

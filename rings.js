@@ -23,7 +23,7 @@
   function waterBlock() {
     const w = waterToday(), g = waterGoal();
     return '<h2>Hydration</h2><p><b>' + (w / 1000).toFixed(2) + ' L</b> of ' + g / 1000 + ' L today</p>' +
-      '<progress value="' + Math.min(w, g) + '" max="' + g + '" style="width:100%;accent-color:#65bdf5" aria-label="Water today"></progress>' +
+      '<progress value="' + Math.min(w, g) + '" max="' + g + '" style="width:100%;accent-color:var(--k-65bdf5,#65bdf5)" aria-label="Water today"></progress>' +
       '<div class="grid"><button class="alt" ' + (w === 0 ? 'disabled' : '') + ' onclick="ring65Water(-250)">− 250 ml</button><button onclick="ring65Water(250)">+ 250 ml</button></div>' +
       '<label>Daily water target (ml)<input id="waterGoal" type="number" min="250" max="10000" value="' + g + '"></label>' +
       '<button class="alt wide" onclick="ring65Target()">Save target</button>' +

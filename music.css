@@ -1,25 +1,25 @@
 /* MyFit 5.91.0 Music button: large, high-contrast, dark like the rest of the app. */
-.mu591{background:#1b2721;border:1px solid #a5ef91;border-radius:20px;padding:16px;margin:12px 0}
-.mu591 h3{margin:0 0 6px;font-size:20px;color:#fff}
-.mu591 p{margin:0 0 4px;font-size:17px;line-height:1.4;color:#e1ebe4}
+.mu591{background:var(--k-1b2721,#1b2721);border:1px solid var(--k-a5ef91,#a5ef91);border-radius:20px;padding:16px;margin:12px 0}
+.mu591 h3{margin:0 0 6px;font-size:20px;color:var(--k-ffffff,#fff)}
+.mu591 p{margin:0 0 4px;font-size:17px;line-height:1.4;color:var(--k-e1ebe4,#e1ebe4)}
 .mu591-go,.mu591-more{display:block;width:100%;box-sizing:border-box;text-align:center;border-radius:16px;font-size:18px;font-weight:800;min-height:52px;padding:14px;margin-top:10px;text-decoration:none;font-family:inherit;cursor:pointer}
-.mu591-go{background:#a5ef91;color:#0b1a10;border:0}
-.mu591-more{background:#27382f;color:#fff;border:1px solid #3a5446}
+.mu591-go{background:var(--k-a5ef91,#a5ef91);color:var(--k-0b1a10,#0b1a10);border:0}
+.mu591-more{background:var(--k-27382f,#27382f);color:var(--k-ffffff,#fff);border:1px solid var(--k-3a5446,#3a5446)}
 .mu591-live{display:block;width:100%;margin-top:8px;font-size:18px;font-weight:700;min-height:48px}
 #mu591{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
-.mu591-card{background:#101714;color:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;border:1px solid #2f4439;padding:18px 16px 24px;box-sizing:border-box}
+.mu591-card{background:var(--k-101714,#101714);color:var(--k-ffffff,#fff);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;border:1px solid var(--k-2f4439,#2f4439);padding:18px 16px 24px;box-sizing:border-box}
 .mu591-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.mu591-top h2{margin:0;font-size:22px;color:#fff}
-.mu591-x{background:#27382f;color:#fff;border:1px solid #3a5446;border-radius:999px;width:44px;height:44px;font-size:18px;cursor:pointer}
-.mu591-sub{font-size:16px;line-height:1.4;color:#d3e0d8;margin:8px 0}
-.mu591-card section{background:#1b2721;border:1px solid #2f4439;border-radius:18px;padding:14px;margin-top:12px}
-.mu591-card h3{margin:0 0 8px;font-size:19px;color:#fff}
+.mu591-top h2{margin:0;font-size:22px;color:var(--k-ffffff,#fff)}
+.mu591-x{background:var(--k-27382f,#27382f);color:var(--k-ffffff,#fff);border:1px solid var(--k-3a5446,#3a5446);border-radius:999px;width:44px;height:44px;font-size:18px;cursor:pointer}
+.mu591-sub{font-size:16px;line-height:1.4;color:var(--k-d3e0d8,#d3e0d8);margin:8px 0}
+.mu591-card section{background:var(--k-1b2721,#1b2721);border:1px solid var(--k-2f4439,#2f4439);border-radius:18px;padding:14px;margin-top:12px}
+.mu591-card h3{margin:0 0 8px;font-size:19px;color:var(--k-ffffff,#fff)}
 .mu591-chips{display:flex;flex-wrap:wrap;gap:8px}
-.mu591-chip{background:#27382f;color:#fff;border:1px solid #3a5446;border-radius:999px;padding:10px 16px;font-size:17px;font-weight:700;min-height:44px;cursor:pointer;font-family:inherit}
-.mu591-chip.on{background:#a5ef91;color:#0b1a10;border-color:#a5ef91}
-.mu591-vibe{display:block;background:#27382f;color:#fff;border:1px solid #3a5446;border-radius:16px;padding:14px;margin-top:8px;font-size:18px;font-weight:700;text-decoration:none;min-height:24px}
-.mu591-vibe.best{border-color:#a5ef91}
-.mu591-vibe small{display:block;font-size:14px;font-weight:600;color:#a5ef91;margin-top:2px}
+.mu591-chip{background:var(--k-27382f,#27382f);color:var(--k-ffffff,#fff);border:1px solid var(--k-3a5446,#3a5446);border-radius:999px;padding:10px 16px;font-size:17px;font-weight:700;min-height:44px;cursor:pointer;font-family:inherit}
+.mu591-chip.on{background:var(--k-a5ef91,#a5ef91);color:var(--k-0b1a10,#0b1a10);border-color:var(--k-a5ef91,#a5ef91)}
+.mu591-vibe{display:block;background:var(--k-27382f,#27382f);color:var(--k-ffffff,#fff);border:1px solid var(--k-3a5446,#3a5446);border-radius:16px;padding:14px;margin-top:8px;font-size:18px;font-weight:700;text-decoration:none;min-height:24px}
+.mu591-vibe.best{border-color:var(--k-a5ef91,#a5ef91)}
+.mu591-vibe small{display:block;font-size:14px;font-weight:600;color:var(--k-a5ef91,#a5ef91);margin-top:2px}
 /* beat the app-wide "#app a[target=_blank]" link-button style (▶ prefix, grey background) */
-#app a.mu591-go[target="_blank"]{display:block;background:#a5ef91 !important;color:#0b1a10 !important;margin:10px 0 0;padding:14px;font-size:18px;border-radius:16px}
+#app a.mu591-go[target="_blank"]{display:block;background:var(--k-a5ef91,#a5ef91) !important;color:var(--k-0b1a10,#0b1a10) !important;margin:10px 0 0;padding:14px;font-size:18px;border-radius:16px}
 #app a.mu591-go[target="_blank"]::before{content:none}

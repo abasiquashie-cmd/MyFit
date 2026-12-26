@@ -15,7 +15,7 @@ run('kitchen', async t => {
   await ev(d => { const s = setup596(); const a = document.querySelector('.arrival'); if (a) a.remove(); Object.assign(s.draft, d, { allergy516_milk: true }); setupGo596(4); }, DRAFT);
   await page.locator('.secretary-buttons button', { hasText: 'Continue' }).click();
   await page.locator('.kt-setup').waitFor();
-  assert.match(await t.text(), /Step 6 of 7/); assert.match(await t.text(), /What’s in your kitchen\?/);
+  assert.match(await t.text(), /Step 7 of 8/); assert.match(await t.text(), /What’s in your kitchen\?/);
   await chip('Chicken breast').click(); await chip('Salmon').click();
   await page.locator('.kt-row', { hasText: 'Chicken breast' }).locator('button', { hasText: 'Plenty' }).click(); await shot('k1');
   await tabs('Fridge').click();
@@ -27,7 +27,7 @@ run('kitchen', async t => {
   await page.locator('#ktFind').fill('zzzz'); assert.match(await page.locator('#ktHits').innerText(), /None of our recipes use that/, 'an unknown food vanished without a word');
   await page.locator('#ktFind').fill('mozzarella'); assert.match(await page.locator('#ktHits').innerText(), /diet or allergy answers/);
   await page.locator('.secretary-buttons button', { hasText: 'Continue' }).click();
-  assert.match(await t.text(), /Step 7 of 7/);
+  assert.match(await t.text(), /Step 8 of 8/);
   await page.locator('.secretary-buttons button', { hasText: 'Back' }).first().click(); assert.ok(await page.locator('.kt-setup').count(), 'Back returns to the kitchen');
   await tabs('Freezer').click(); assert.equal(await page.locator('.kt-row').count(), 2, 'answers are kept');
   await ev(() => { setupGo596(0); setupFinish596(); });
@@ -106,7 +106,7 @@ run('kitchen', async t => {
   /* 8. "I'll do this later": Today reminds them once, on another day. */
   await t.reset(); await t.at('2026-12-23T09:00:00'); await t.open();
   await ev(d => { const s = setup596(); const a = document.querySelector('.arrival'); if (a) a.remove(); Object.assign(s.draft, d); setupGo596(7); }, DRAFT);
-  await page.locator('.kt-later').click(); assert.match(await t.text(), /Step 7 of 7/); await ev(() => { setupFinish596(); });
+  await page.locator('.kt-later').click(); assert.match(await t.text(), /Step 8 of 8/); await ev(() => { setupFinish596(); });
   await page.locator('#mt-choice button', { hasText: 'Skip the tour' }).click(); await page.locator('#mt-choice button', { hasText: 'Skip for now' }).click();
   await ev(() => { nudge714.later('tour'); }); assert.ok(!(await ev(() => nudge714.suggestions().some(x => x.key === 'kitchen'))), 'not on the day of setup');
   await t.at('2026-12-24T09:00:00'); await t.open(); await ev(() => { tab = 'Home'; render(); });

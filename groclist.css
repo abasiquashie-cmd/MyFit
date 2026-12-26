@@ -1,15 +1,15 @@
 /* 7.18.0 Groceries: list first, pull-downs around it (groclist.js) */
 #app .groc517.gl { background: none; border: 0; box-shadow: none; padding: 0 !important; margin: 0 !important; }
-#app details.gl-drop { margin: 0 0 10px !important; padding: 0 !important; border: 1px solid var(--rd-line, #2c3d34) !important; border-radius: 18px !important; background: var(--rd-card, #1b2721) !important; box-shadow: none; overflow: hidden; }
+#app details.gl-drop { margin: 0 0 10px !important; padding: 0 !important; border: 1px solid var(--rd-line, var(--k-2c3d34,#2c3d34)) !important; border-radius: 18px !important; background: var(--rd-card, var(--k-1b2721,#1b2721)) !important; box-shadow: none; overflow: hidden; }
 #app details.gl-drop.gl-drop.gl-drop > summary { display: flex; align-items: center; gap: 10px; min-height: 58px; box-sizing: border-box; padding: 9px 16px !important; cursor: pointer; list-style: none; }
 #app details.gl-drop > summary::-webkit-details-marker { display: none; }
 #app details.gl-drop > summary > span { flex: 1; min-width: 0; }
-#app details.gl-drop > summary b { display: block; color: #fff; font: 700 17px system-ui; }
-#app details.gl-drop > summary small { display: block; margin-top: 2px; color: var(--rd-muted, #b3c2b8); font-size: 14px; font-weight: 400; }
-#app details.gl-drop > summary em { flex: none; color: var(--rd-accent, #a5ef91); font: 700 14px system-ui; }
-#app details.gl-drop.gl-over > summary small { color: #f0b66e; }
+#app details.gl-drop > summary b { display: block; color: var(--k-ffffff,#fff); font: 700 17px system-ui; }
+#app details.gl-drop > summary small { display: block; margin-top: 2px; color: var(--rd-muted, var(--k-b3c2b8,#b3c2b8)); font-size: 14px; font-weight: 400; }
+#app details.gl-drop > summary em { flex: none; color: var(--rd-accent, var(--k-a5ef91,#a5ef91)); font: 700 14px system-ui; }
+#app details.gl-drop.gl-over > summary small { color: var(--k-f0b66e,#f0b66e); }
 #app details.gl-drop.gl-drop.gl-drop > summary::after, #app .gl details.aisle541.aisle541.aisle541 > summary::after {
-  content: ""; position: static; flex: none; width: 9px; height: 9px; margin: -4px 4px 0; border: solid var(--rd-accent, #a5ef91); border-width: 0 2px 2px 0; transform: rotate(45deg) !important; }
+  content: ""; position: static; flex: none; width: 9px; height: 9px; margin: -4px 4px 0; border: solid var(--rd-accent, var(--k-a5ef91,#a5ef91)); border-width: 0 2px 2px 0; transform: rotate(45deg) !important; }
 #app details.gl-drop.gl-drop.gl-drop[open] > summary::after, #app .gl details.aisle541.aisle541.aisle541[open] > summary::after { content: ""; transform: rotate(-135deg) !important; margin-top: 4px; }
 #app .gl-body { padding: 2px 14px 14px; }
 #app .gl-body > :first-child { margin-top: 0; }
@@ -24,11 +24,11 @@
 #app .gl .item517.have .name517 { opacity: .55; text-decoration: line-through; }
 #app .gl .hint517 { display: block; margin: 6px 4px 12px; text-align: center; }
 #app .gl > button.wide { margin: 0 0 12px; }
-#sheet517 .gl-item { margin-top: 14px; padding-top: 12px; border-top: 1px solid #2c3d34; }
+#sheet517 .gl-item { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--k-2c3d34,#2c3d34); }
 #sheet517 .gl-item > * { margin-bottom: 8px; }
-#sheet517 .gl-use { display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid #23322a; }
-#sheet517 .gl-use > span { flex: none; width: 92px; color: #a5ef91; font-weight: 700; font-size: 14px; }
+#sheet517 .gl-use { display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid var(--k-23322a,#23322a); }
+#sheet517 .gl-use > span { flex: none; width: 92px; color: var(--k-a5ef91,#a5ef91); font-weight: 700; font-size: 14px; }
 #sheet517 .gl-use b { display: block; }
-#sheet517 .gl-use small { color: #b3c2b8; }
+#sheet517 .gl-use small { color: var(--k-b3c2b8,#b3c2b8); }
 #app .gl-body > section:has(> .pill) { background: none; border: 0; padding: 8px 0 !important; margin: 0; }
 #app .gl-body > section:has(> .pill) > p.muted { display: none; }

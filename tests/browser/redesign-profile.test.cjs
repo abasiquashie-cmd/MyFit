@@ -51,4 +51,9 @@ run('redesign-profile', async (t) => {
   await page.locator('.rd-switch').click(); await page.waitForTimeout(400);
   assert(/Create new profile/.test(await page.locator('#app').innerText()), 'Switch profile opens profiles');
   assert.deepStrictEqual(t.errors, [], 'no page errors');
+  // 7.38.0 the rows look the same every time the tab opens, whichever layer gets to them first
+  for (let i = 0; i < 8; i++) {
+    await t.open(); await page.evaluate(() => { tab = 'Profile'; render(); }); await page.waitForTimeout(700);
+    assert.deepStrictEqual(await page.evaluate(() => [document.querySelector('.pf-goals > button').dataset.visualIcon, document.querySelector('[data-pf="progress"] .g538 > button > div').firstChild.nodeValue, !!document.querySelector('[data-pf="progress"] .visual-profile-progress')]), ['◎', 'Progress details', true], 'opening ' + i);
+  }
 });

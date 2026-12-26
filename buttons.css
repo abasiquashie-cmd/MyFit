@@ -3,7 +3,7 @@
    - Other actions: green outline and light green text. Before, these were a dark grey-green fill that
      looked switched off.
    - Disabled: faded, grey and a dashed edge, and the cursor says no. */
-:root { --btn2-line: rgba(165, 239, 145, .6); --btn2-fill: rgba(165, 239, 145, .08); --btn2-ink: #d4f5c9; }
+:root { --btn2-line: var(--k-a5ef9199,rgba(165, 239, 145, .6)); --btn2-fill: var(--k-a5ef9114,rgba(165, 239, 145, .08)); --btn2-ink: var(--k-d4f5c9,#d4f5c9); }
 #app button.alt:not(:disabled),
 #sheet517 button.alt:not(:disabled),
 #app .rd-secondary:not(:disabled),
@@ -15,9 +15,9 @@
   color: var(--btn2-ink) !important;
 }
 #app button.alt:not(:disabled):active, #sheet517 button.alt:not(:disabled):active,
-#app .rd-secondary:not(:disabled):active, #app .rd-swap:not(:disabled):active { background: rgba(165, 239, 145, .2) !important; }
+#app .rd-secondary:not(:disabled):active, #app .rd-swap:not(:disabled):active { background: var(--k-a5ef9133,rgba(165, 239, 145, .2)) !important; }
 #app button.alt:not(:disabled):focus-visible, #sheet517 button.alt:not(:disabled):focus-visible,
-#app .rd-secondary:not(:disabled):focus-visible { outline: 2px solid #eef5ef; outline-offset: 2px; }
+#app .rd-secondary:not(:disabled):focus-visible { outline: 2px solid var(--k-eef5ef,#eef5ef); outline-offset: 2px; }
 button:disabled, button[aria-disabled="true"] {
   opacity: .4 !important; filter: grayscale(1); cursor: not-allowed;
   border-style: dashed !important; box-shadow: none !important;

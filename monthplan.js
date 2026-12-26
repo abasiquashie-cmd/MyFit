@@ -254,13 +254,13 @@
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '.mp650 h3{margin:18px 0 6px}.mp650-wk{background:#1b2721;border:1px solid #2d3d33;border-radius:16px;padding:12px 10px 4px;margin:12px 0}' +
-    '.mp650-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 2px 8px}.mp650-hd b{font-size:18px;color:#eef5ef}.mp650-hd small{font-size:14px;color:#c5d6c9}' +
-    '.mp650-strip button{font-size:12px!important;line-height:1.2;color:#c5d6c9;min-height:70px!important}.mp650-strip button i{display:block;font-style:normal;font-size:13px;color:#8fa596;margin:1px 0 2px}' +
-    '.mp650-strip button:not(.off){color:#a5ef91;font-weight:800}.mp650-strip button.past{opacity:.5}.mp650-strip button.on{opacity:1}' +
+    '.mp650 h3{margin:18px 0 6px}.mp650-wk{background:var(--k-1b2721,#1b2721);border:1px solid var(--k-2d3d33,#2d3d33);border-radius:16px;padding:12px 10px 4px;margin:12px 0}' +
+    '.mp650-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 2px 8px}.mp650-hd b{font-size:18px;color:var(--k-eef5ef,#eef5ef)}.mp650-hd small{font-size:14px;color:var(--k-c5d6c9,#c5d6c9)}' +
+    '.mp650-strip button{font-size:12px!important;line-height:1.2;color:var(--k-c5d6c9,#c5d6c9);min-height:70px!important}.mp650-strip button i{display:block;font-style:normal;font-size:13px;color:var(--k-8fa596,#8fa596);margin:1px 0 2px}' +
+    '.mp650-strip button:not(.off){color:var(--k-a5ef91,#a5ef91);font-weight:800}.mp650-strip button.past{opacity:.5}.mp650-strip button.on{opacity:1}' +
     '.mp650-chips{display:flex;flex-wrap:wrap}.mp650-row{margin:2px 0 4px}.mp650-row .lnk554.in{font-size:16px;margin-right:14px}' +
-    '.mp650-say{background:#223329;border:1px solid #42564a;border-radius:12px;padding:10px 12px;font-size:16px}' +
-    '#app .rd-month b{flex:1;text-align:left}#app .rd-month b small{display:block;font-weight:500;font-size:15px;color:#c5d6c9;margin-top:2px}';
+    '.mp650-say{background:var(--k-223329,#223329);border:1px solid var(--k-42564a,#42564a);border-radius:12px;padding:10px 12px;font-size:16px}' +
+    '#app .rd-month b{flex:1;text-align:left}#app .rd-month b small{display:block;font-weight:500;font-size:15px;color:var(--k-c5d6c9,#c5d6c9);margin-top:2px}';
   document.head.appendChild(css);
 
   window.monthplan650 = {

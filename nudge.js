@@ -28,6 +28,7 @@
     if (daysCard()) o.push(daysCard());
     if (tourCard()) o.push(tourCard());
     if (kitchenCard()) o.push(kitchenCard());
+    if (lookCard()) o.push(lookCard());
     if (focusCard()) o.push({ key: FOCUS, open: 'nudge714.focus()', act: 'See body map', title: 'Is there an area you\u2019d like to work on?', text: 'Tap it on the body map and choose build up, tone or slim down. Your coach will build it into your training.' });
     return o;
   }
@@ -43,7 +44,7 @@
   if (typeof setupFinish596 === 'function') {
     var finish = setupFinish596;
     // Maya's tour opens right after setup, so its card waits until the next day
-    setupFinish596 = function () { if (!safe(function () { return setup596().completed; }, true)) { safe(focusDone); safe(function () { if (readProfilePreference('myfit-tour') !== 'done') writeProfilePreference('myfit-tour', today()); }); } return finish.apply(this, arguments); };
+    setupFinish596 = function () { if (!safe(function () { return setup596().completed; }, true)) { safe(focusDone); store().look = 1; safe(function () { if (readProfilePreference('myfit-tour') !== 'done') writeProfilePreference('myfit-tour', today()); }); } return finish.apply(this, arguments); };
   }
   /* 7.33.0 Maya's tour, once, for people who haven't seen it to the end: not on the day they left it. */
   var TOUR = 'tour';
@@ -71,6 +72,13 @@
     return { key: DAYS, open: 'nudge714.days()', act: 'Pick my days', title: 'Do your training days suit you?', text: 'Your workouts are on ' + T.names(T.current()) + '. You can pick other days, and set different hours for weekends.' };
   }
   function days() { store().days = 1; save(); myday5924.open(); safe(function () { document.querySelector('#sheet517 .td735-fold').open = true; }); }
+  /* 7.38.0 Looks, once, for people who set up before setup asked. */
+  var LOOK = 'look';
+  function lookCard() {
+    var n = store(), last = (n.last || {})[LOOK], j = safe(function () { return kitchen734.joined(); }, '');
+    if (!window.looks738 || n.look || looks738.chosen() || !j || j >= today() || (last && last !== today())) return null;
+    return { key: LOOK, open: 'looks738.open()', act: 'Pick a look', title: 'Make the app yours', text: 'Pick a look from sports, music, lifestyle and more. Every button stays where it is.' };
+  }
   function kitchen() { store().kitchen = 1; save(); kitchen734.open(); }
   function tour() { tourDone(); save(); mayaTour732.start(); }
   /* Longest unseen first, so one that is ignored can't keep the others from showing. */
@@ -96,6 +104,7 @@
     if (key === TOUR) tourDone();
     if (key === KITCHEN) store().kitchen = 1;
     if (key === DAYS) store().days = 1;
+    if (key === LOOK) store().look = 1;
     if (!n.shown || n.shown.date !== t) n.shown = { date: t, key: key };
     save(); render();
   }
@@ -190,8 +199,8 @@
   var r0 = render;
   window.render = render = function () { var x = r0.apply(this, arguments); safe(place); return x; };
 
-  document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid #3f8f4e;color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
-    '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:#a5ef91;font-weight:700;cursor:pointer}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid var(--k-3f8f4e,#3f8f4e);color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
+    '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:var(--k-a5ef91,#a5ef91);font-weight:700;cursor:pointer}</style>');
   window.nudge714 = { focus: focus, tour: tour, kitchen: kitchen, days: days, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
   safe(place);
 })();

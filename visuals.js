@@ -177,10 +177,10 @@
         progressHeading.textContent.trim() === 'PROGRESS' &&
         profileCard.nextElementSibling !== progressHeading) {
       profileCard.after(progressHeading, progressGroup);
-      progressGroup.classList.add('visual-profile-progress');
     }
+    if (progressGroup) progressGroup.classList.add('visual-profile-progress'); // also when redesign.js has already moved it into its pull-down
 
-    for (const button of app.querySelectorAll('.prim538 > button, .list524 > button')) {
+    for (const button of app.querySelectorAll('.prim538 > button, .list524 > button, .pf-list > button')) {
       const label = button.textContent.trim();
       const icon = Object.keys(actionIcons).find((name) => label.startsWith(name) || label.endsWith(name));
       if (icon) button.dataset.visualIcon = actionIcons[icon];
@@ -730,7 +730,7 @@
 
   const actionIcons = {
     'Search food': '⌕', 'Goals & targets': '◎', 'My Gym': '↔', Progress: '↗',
-    'Data & backup': '⇩', 'Help & tours': '?', 'My activity': '◷', 'Switch profile': '⇄'
+    'App look': '◉', 'Data & backup': '⇩', 'Help & tours': '?', 'My activity': '◷', 'Switch profile': '⇄'
   };
 
   const movementPhotos = {

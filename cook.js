@@ -52,11 +52,11 @@
   };
   document.head.insertAdjacentHTML('beforeend', '<style>' +
     '.recipe-best562{padding-left:1.5rem;margin:6px 0}' +
-    '.recipe-best562 li{padding:.6rem 0 .75rem;border-bottom:1px solid #34443b}' +
+    '.recipe-best562 li{padding:.6rem 0 .75rem;border-bottom:1px solid var(--k-34443b,#34443b)}' +
     '.recipe-best562 label{display:flex!important;gap:.65rem;align-items:baseline;line-height:1.5}' +
     '.recipe-best562 input{flex:none;width:auto;margin:0}' +
     '.recipe-best562 button{margin:.45rem 0 0 1.5rem;padding:.45rem .7rem}' +
     '.best562 small{display:block;margin:8px 0}' +
-    '.best562-link{display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 14px;border-radius:14px;background:#2a3a31;color:#eef5ec!important;font-weight:700;text-decoration:none;margin:4px 0 14px}' +
+    '.best562-link{display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 14px;border-radius:14px;background:var(--k-2a3a31,#2a3a31);color:var(--k-eef5ec,#eef5ec)!important;font-weight:700;text-decoration:none;margin:4px 0 14px}' +
     '</style>');
 })();

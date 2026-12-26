@@ -54,7 +54,7 @@ if(!inPractice)return;
 /* inside practice: skip the first-run tour, show the banner, and say the practice line */
 try{const s=setup596();if(!s.completed&&!s.skipped){Object.assign(s,{paused:true,skipped:true,showSkipSafety:false});save()}}catch(_){}
 const css=document.createElement('style');
-css.textContent='#practice572{position:sticky;top:0;z-index:60;background:#a5ef91;color:#101714;font:700 16px/1.3 system-ui,sans-serif;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}#practice572 button{min-height:44px;border:2px solid #101714;background:#101714;color:#a5ef91;border-radius:12px;padding:0 14px;font:700 15px system-ui,sans-serif}';
+css.textContent='#practice572{position:sticky;top:0;z-index:60;background:var(--k-a5ef91,#a5ef91);color:var(--k-101714,#101714);font:700 16px/1.3 system-ui,sans-serif;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}#practice572 button{min-height:44px;border:2px solid var(--k-101714,#101714);background:var(--k-101714,#101714);color:var(--k-a5ef91,#a5ef91);border-radius:12px;padding:0 14px;font:700 15px system-ui,sans-serif}';
 document.head.appendChild(css);
 function banner(){
  if(document.getElementById('practice572'))return;

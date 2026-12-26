@@ -130,12 +130,12 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.cl630{display:grid;gap:8px;margin:10px 0}.cl630-opt{display:block;width:100%;text-align:left;background:#1b2721;border:2px solid #2d3d33;border-radius:16px;padding:12px 14px;color:#eef5ef}' +
-    '.cl630-opt b{display:block;font-size:18px;margin-bottom:4px}.cl630-opt small{display:block;font-size:15px;line-height:1.4;color:#c5d6c9}' +
-    '.cl630-opt.on{border-color:#a5ef91;background:#1f3326}.cl630-opt.on b{color:#a5ef91}.cl630.compact .cl630-opt small{font-size:14px}' +
-    '.cl630-sheet h2{margin:0 0 4px;font-size:24px}.cl630-sheet h3{margin:14px 0 6px;font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:#c5d6c9}' +
-    '.cl630-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#101714;border-radius:14px;padding:4px}.cl630-seg button{border:0;border-radius:11px;padding:10px;background:transparent;color:#c5d6c9;font-weight:800;font-size:15px}.cl630-seg button.on{background:#a5ef91;color:#101714}' +
-    '.cl630-sheet .wide{margin-top:10px}.cl630-note{color:#c5d6c9;font-size:14px;margin:12px 0 0}.cl630-setup{margin-top:18px}.cl630-setup h3{font-size:19px;margin:0 0 4px}';
+    '.cl630{display:grid;gap:8px;margin:10px 0}.cl630-opt{display:block;width:100%;text-align:left;background:var(--k-1b2721,#1b2721);border:2px solid var(--k-2d3d33,#2d3d33);border-radius:16px;padding:12px 14px;color:var(--k-eef5ef,#eef5ef)}' +
+    '.cl630-opt b{display:block;font-size:18px;margin-bottom:4px}.cl630-opt small{display:block;font-size:15px;line-height:1.4;color:var(--k-c5d6c9,#c5d6c9)}' +
+    '.cl630-opt.on{border-color:var(--k-a5ef91,#a5ef91);background:var(--k-1f3326,#1f3326)}.cl630-opt.on b{color:var(--k-a5ef91,#a5ef91)}.cl630.compact .cl630-opt small{font-size:14px}' +
+    '.cl630-sheet h2{margin:0 0 4px;font-size:24px}.cl630-sheet h3{margin:14px 0 6px;font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--k-c5d6c9,#c5d6c9)}' +
+    '.cl630-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--k-101714,#101714);border-radius:14px;padding:4px}.cl630-seg button{border:0;border-radius:11px;padding:10px;background:transparent;color:var(--k-c5d6c9,#c5d6c9);font-weight:800;font-size:15px}.cl630-seg button.on{background:var(--k-a5ef91,#a5ef91);color:var(--k-101714,#101714)}' +
+    '.cl630-sheet .wide{margin-top:10px}.cl630-note{color:var(--k-c5d6c9,#c5d6c9);font-size:14px;margin:12px 0 0}.cl630-setup{margin-top:18px}.cl630-setup h3{font-size:19px;margin:0 0 4px}';
   document.head.appendChild(css);
 
   window.coachLevel630 = { level: level, set: set, part: part, sheet: sheet, label: function () { return NAME[level()]; } };

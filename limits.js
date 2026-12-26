@@ -35,7 +35,7 @@
     grip: ['Avoid heavy gripping', /barbell|deadlift|\brow|pull-?up|chin-?up|farmer|carry|hang|kettlebell|\bswing/i]
   };
   const st = document.createElement('style');
-  st.textContent = '.lim65{display:flex;flex-wrap:wrap;align-items:center;gap:6px;grid-column:1/-1}.lim65 label{flex:1 1 150px}.lim65 select{flex:1 1 150px;font-size:16px;min-height:44px;border-radius:12px;background:#26362d;color:#eef6ee;border:1px solid #365044;padding:6px 10px}.lim65-grid{display:grid;grid-template-columns:1fr;gap:4px}.lim65-grid label{min-height:44px;display:flex;align-items:center;gap:8px}.lim65-h{margin:16px 0 6px;font-size:13px;letter-spacing:.08em;color:#a5ef91}';
+  st.textContent = '.lim65{display:flex;flex-wrap:wrap;align-items:center;gap:6px;grid-column:1/-1}.lim65 label{flex:1 1 150px}.lim65 select{flex:1 1 150px;font-size:16px;min-height:44px;border-radius:12px;background:var(--k-26362d,#26362d);color:var(--k-eef6ee,#eef6ee);border:1px solid var(--k-365044,#365044);padding:6px 10px}.lim65-grid{display:grid;grid-template-columns:1fr;gap:4px}.lim65-grid label{min-height:44px;display:flex;align-items:center;gap:8px}.lim65-h{margin:16px 0 6px;font-size:13px;letter-spacing:.08em;color:var(--k-a5ef91,#a5ef91)}';
   document.head.appendChild(st);
   const NEWKEYS = new Set([...Object.keys(A), ...Object.keys(COND)]);
   // names, so saved gyms keep the new choices

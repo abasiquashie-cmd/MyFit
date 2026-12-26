@@ -58,7 +58,7 @@ run('setupvoice', async (t) => {
   await t.reset(); await t.user({ coach: 16 }); await page.evaluate(() => writeProfilePreference('myfit-tour', 'done')); // the doctor warning of the profile above takes the card's place
   const card = () => page.evaluate(() => { tab = 'Home'; render(); const c = document.querySelector('.nd714[data-key="focus:map"]'); return c ? c.textContent : ''; });
   assert(await card() === '', 'no card right after setup');
-  const forget = (day) => page.evaluate((d) => { S.nudge714 = { kitchen: 1 }; save(); }, day);
+  const forget = (day) => page.evaluate((d) => { S.nudge714 = { kitchen: 1, look: 1 }; save(); }, day);
   await forget();
   assert(/work on\?.*See body map.*Not now/.test(await card()), 'people who set up earlier see it once');
   assert(await card() !== '', 'it stays for the day');

@@ -154,12 +154,12 @@ const mealPreferences = (() => {
     return base + (style ? 18 : 0) + (dish ? 14 : 0);
   };
   document.head.insertAdjacentHTML('beforeend',`<style>
-    .meal-pref{margin:16px 0}.meal-pref details{margin:8px 0;padding:10px;border:1px solid #89958b66;border-radius:14px}
+    .meal-pref{margin:16px 0}.meal-pref details{margin:8px 0;padding:10px;border:1px solid var(--k-89958b66,#89958b66);border-radius:14px}
     .meal-pref summary{cursor:pointer;font-weight:700;min-height:40px}
     .meal-pref summary span{display:block;font-size:13px;font-weight:400;margin-top:4px;opacity:.85}
     .meal-pref details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:6px;margin-top:8px}
-    .meal-pref details label{display:flex;align-items:center;gap:6px;padding:7px;min-height:44px;border:1px solid #89958b66;border-radius:10px;font-size:13px;margin:0;cursor:pointer}
-    .meal-pref details label:has(:checked){border-color:#74ba32;background:#82c74124}
+    .meal-pref details label{display:flex;align-items:center;gap:6px;padding:7px;min-height:44px;border:1px solid var(--k-89958b66,#89958b66);border-radius:10px;font-size:13px;margin:0;cursor:pointer}
+    .meal-pref details label:has(:checked){border-color:var(--k-74ba32,#74ba32);background:var(--k-82c74124,#82c74124)}
     .meal-pref details input[type=checkbox]{width:16px;height:16px;flex:none;margin:0}
     .meal-review{font-size:14px;line-height:1.55}
   </style>`);

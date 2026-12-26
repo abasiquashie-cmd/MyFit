@@ -148,5 +148,5 @@
     };
   }
 
-  document.head.insertAdjacentHTML('beforeend', '<style>.fd587{display:block;color:#c9d6cc;margin:4px 0 6px;font-size:14px;line-height:1.35}.fd587 b{color:#e6efe8}.ls587{display:block;font-style:normal;color:#a5ef91;font-size:13px;font-weight:600}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.fd587{display:block;color:var(--k-c9d6cc,#c9d6cc);margin:4px 0 6px;font-size:14px;line-height:1.35}.fd587 b{color:var(--k-e6efe8,#e6efe8)}.ls587{display:block;font-style:normal;color:var(--k-a5ef91,#a5ef91);font-size:13px;font-weight:600}</style>');
 })();

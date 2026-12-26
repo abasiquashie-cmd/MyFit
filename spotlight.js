@@ -126,10 +126,10 @@
       act: what the tap does, then: what to point at afterwards, q: part of the quick look (or a test for it)}] */
   const chapters = [
     ['Today', 'Home', [
-      ['home', 'Your day at a glance', 'Here we are! We’ll go through Rep Your World one tab at a time, starting with Today. When you’ve only got a minute, it shows you how your day’s going. Follow the green light.', { on: 'today', at: () => navTo('Home'), q: 1 }],
-      ['cal', 'Calories left', 'These are the calories you’ve got left for today.', { on: 'today', at: () => all('.rd-ring')[0], q: 1 }],
-      ['sets', 'Sets today', 'This one’s your training: the sets you’ve planned, and how many you’ve done.', { on: 'today', at: () => all('.rd-ring')[1] }],
-      ['water', 'Add water', 'Just finished a glass of water? Tap Add water. We’re only practising, so nothing gets saved.', { on: 'today', at: () => one('.rd-quick [onclick^="waterChange"]'), tap: 'Tap Add water', act: () => waterChange(250), then: () => all('.rd-ring')[2], q: 1 }],
+      ['home', 'Your day at a glance', 'Here we are! We’ll go through Rep Your World one tab at a time, starting with Today. When you’ve only got a minute, it shows you how your day’s going. Follow the light.', { on: 'today', at: () => navTo('Home'), q: 1 }],
+      ['cal', 'Calories left', 'These are the calories you’ve got left for today.', { on: 'today', at: () => one('.rd-ring[data-ring="cal"]'), q: 1 }],
+      ['sets', 'Sets today', 'This one’s your training: the sets you’ve planned, and how many you’ve done.', { on: 'today', at: () => one('.rd-ring[data-ring="sets"]') }],
+      ['water', 'Add water', 'Just finished a glass of water? Tap Add water. We’re only practising, so nothing gets saved.', { on: 'today', at: () => one('.rd-quick [onclick^="waterChange"]'), tap: 'Tap Add water', act: () => waterChange(250), then: () => one('.rd-ring[data-ring="water"]'), q: 1 }],
       ['ate', 'Your next meal', 'Here’s your next meal. Had what your coach suggested? Tap I ate this. No need to enter each ingredient.', { on: 'today', at: () => mealBtn(/^i ate this/i), tap: 'Tap I ate this', act: el => { el.textContent = '✓ Logged'; el.classList.add('mt-done'); }, then: () => one('.mt-done'), q: 1 }],
       ['swap', 'Swap a meal', 'Not feeling that meal? Tap Swap. You’ll get three good matches, and one tap changes it.', { on: 'today', at: () => mealBtn(/^swap/i), tap: 'Tap Swap', act: el => swap630.open(slot(el) || 'Dinner'), then: () => panel() && all('.sw715-row', panel()), q: 1 }],
       ['plan', 'Your whole day', 'Want to see the whole day? Open Full plan.', { on: 'today', at: () => $('rdPlanBtn'), tap: 'Tap Full plan', act: () => plan(true), then: () => $('rdPlan')?.firstElementChild ? $('rdPlan') : $('rdPlanBtn') }],
@@ -415,7 +415,7 @@
       option('Change tour style', '', () => choose());
     } else {
       if (resume && chapters[resume[1]]?.[2][resume[2]] && (resume[1] || resume[2])) option('Carry on · ' + chapters[resume[1]][0], chapters[resume[1]][2][resume[2]][1], () => begin(...resume));
-      option('Show me everything · about ' + minutes() + ' min', 'Every tab, one at a time. Follow the green light.', () => begin('guided'), 'full');
+      option('Show me everything · about ' + minutes() + ' min', 'Every tab, one at a time. Follow the light.', () => begin('guided'), 'full');
       option('Quick look · about ' + minutes(true) + ' min', 'Just the essentials on each tab.', () => begin('quick'));
       option('Let me try it · at your own pace', 'Tap the highlighted buttons yourself. Nothing is saved.', () => begin('practice'));
       if (takes) option(run.voice ? 'Voice on · switch to text' : 'Text only · turn on voice', '', () => { run.voice = !run.voice; choose(); });
