@@ -26,7 +26,7 @@ run('setupvoice', async (t) => {
     });
     assert(words.test(r.words) && words.test(r.shown), 'step ' + step + ' has the script’s words');
     assert(r.hear === recorded, 'step ' + step + (recorded ? ' keeps' : ' has no') + ' Hear Maya button');
-    assert(r.open === !recorded, 'step ' + step + (recorded ? ' folds' : ' opens') + ' the rest of her words');
+    assert(r.open === false, 'step ' + step + ' folds the rest of her words until tapped (7.41.0), recorded or not');
     assert(recorded ? r.played > 0 : r.played === 0 && r.spoke === 0, 'step ' + step + (recorded ? ' plays her recording' : ' stays silent'));
   }
 

@@ -9,23 +9,27 @@ run('looks', async (t) => {
   const list = colours.run(true);
   assert.deepStrictEqual(list.plain, [], 'plain colours; run node tools/skin-colours.cjs'); assert.deepStrictEqual(list.missing, [], 'colours missing from skins.js');
 
-  // A new person: Maya's welcome, then the look, then everything else
+  // A new person: Maya's welcome, everything else, and the look last (7.41.0; it used to come first)
   await t.at('2026-12-21T09:00:00'); await t.open();
   assert(/01 \/ 08/.test(await t.text()), 'eight steps'); assert.strictEqual(await ev(() => orientationOrder.length), 8);
+  assert.strictEqual(await ev(() => orientationOrder.at(-1)), 8, 'the look is the last step');
   await page.locator('.arrival .begin').click(); await page.waitForTimeout(400);
+  assert(/Step 2 of 8/.test(await t.text()) && /Create your profile/.test(await t.text()), 'the profile comes first now');
+  await ev(() => { setupGo596(8); });  await page.waitForTimeout(400);
   const step = await t.text();
-  assert(/Step 2 of 8/.test(step) && /Let’s start creating your world\./.test(step) && /Which look suits you best\?/.test(step), step.slice(0, 400));
+  assert(/Step 8 of 8/.test(step) && /Let’s start creating your world\./.test(step) && /More from Maya/.test(step), step.slice(0, 400));
+  assert(/Which look suits you best\?/.test(await ev(() => document.querySelector('#app .host-message').textContent)), 'her second line is behind More');
+  assert(/Save and start app tour/.test(step) , 'the last step saves');
   const many = await ev(() => skins738.list.length); assert.strictEqual(await page.locator('#app .lk-card').count(), many);
   assert.deepStrictEqual(await ev(() => [...document.querySelectorAll('#app .lk-group')].map((d) => d.dataset.lkg + (d.open ? ' open' : ''))), ['Sports open', 'Music', 'Lifestyle', 'Places and styles'], 'the Original, then a pull-down for each kind');
-  assert.strictEqual(await page.locator('#app .lk-card.on').innerText().then((x) => x.split('\n').slice(-2).join(' ')), '✓ Original Selected');
-  const paint = () => ev(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle([...document.querySelectorAll('#app button')].find((b) => b.textContent.trim() === 'Continue')).backgroundColor]);
+  assert.strictEqual(await page.locator('#app .lk-card.on').innerText().then((x) => x.split('\n').slice(-2).join(' ')), '✓ Original Selected', 'the Original is already chosen');
+  const paint = () => ev(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle([...document.querySelectorAll('#app button')].find((b) => b.textContent.trim() === 'Save and start app tour')).backgroundColor]);
   const before = await paint();
   await page.locator('.lk-group', { hasText: 'Music' }).locator('summary').click(); await page.locator('.lk-card', { hasText: 'Neo-Soul' }).click(); await page.waitForTimeout(150);
   const after = await paint(); assert(before[0] !== after[0] && before[1] !== after[1], 'a tap changes the app: ' + before + ' > ' + after);
   assert.deepStrictEqual(await ev(() => [S.look738, skins738.now(), document.querySelector('meta[name="theme-color"]').content, document.querySelectorAll('.lk-card.on').length]), ['neosoul', 'neosoul', '#f2e6d3', 1]);
   assert.strictEqual(await ev(() => document.querySelector('[data-lkg="Music"]').open), true, 'a tap leaves the pull-downs as they were');
-  await page.locator('#app button', { hasText: /^Continue$/ }).click(); await page.waitForTimeout(200);
-  assert(/Step 3 of 8/.test(await t.text())); await ev(() => orientationMove(-1)); assert(/Step 2 of 8/.test(await t.text()), 'Back returns to it');
+  await ev(() => orientationMove(-1)); assert(/Step 7 of 8/.test(await t.text()), 'Back leaves it'); await ev(() => orientationMove(1)); assert(/Step 8 of 8/.test(await t.text()));
 
   // It lasts: the right colours are there before the app itself has loaded
   await t.user({ name: 'Look Test' }); await ev(() => looks738.pick('neosoul')); await t.open();

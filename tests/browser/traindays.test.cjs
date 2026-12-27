@@ -8,7 +8,7 @@ run('traindays', async (t) => {
   await t.open();
 
   // 1. Setup: tap the days
-  await ev(() => { Object.assign(setup596().draft, { goal: 'bulk', name: 'Sam', age: '34', height: '178', weight: '190' }); setupGo596(5); });
+  await ev(() => { Object.assign(setup596().draft, { goal: 'bulk', name: 'Sam', age: '34', height: '178', weight: '190', days: 5, sex: 'male', equipment: 'gym' }); setupGo596(5); });
   await page.waitForTimeout(300);
   const chip = (d) => page.locator('.td735-q .td735 button', { hasText: d }), say = () => page.locator('.td735-say').innerText();
   const on = () => ev(() => [...document.querySelectorAll('.td735-q .td735 button.on')].map((b) => b.textContent).join(' '));
@@ -90,7 +90,7 @@ run('traindays', async (t) => {
 
   // A new person who leaves the suggested days alone gets exactly those days, and isn't asked again the next day
   await t.reset(); await t.at('2026-12-21T09:00:00'); await t.open();
-  await ev(() => { Object.assign(setup596().draft, { goal: 'bulk', name: 'Kim', age: '34', height: '178', weight: '190', days: 5 }); setupGo596(5); }); await page.waitForTimeout(200);
+  await ev(() => { Object.assign(setup596().draft, { goal: 'bulk', name: 'Kim', age: '34', height: '178', weight: '190', days: 5, sex: 'male', equipment: 'gym' }); setupGo596(5); }); await page.waitForTimeout(200);
   assert.strictEqual(await on(), 'Mon Tue Thu Fri Sat'); await ev(() => setupFinish596());
   assert.deepStrictEqual(await ev(() => [S.profile.trainDays, c537._t.weekPlan().plan.filter((p) => p.main === 'S' || p.main === 'C').map((p) => p.i).join('')]), [[0, 1, 3, 4, 5], '01345']);
   await t.at('2026-12-22T09:00:00'); await t.open();
@@ -126,7 +126,7 @@ run('traindays', async (t) => {
   assert(!t.alerts.some((a) => /could not be read/.test(a)), t.alerts.join());
   const lifts = await ev(() => schedule().filter((k) => /^(push|pull|lower|upper|full|posterior)$/.test(k)).length); assert.strictEqual(lifts, 2);
   // in setup, two days can be picked and Continue moves on
-  await t.reset(); await t.open(); await ev(() => { Object.assign(setup596().draft, { goal: 'bulk', name: 'Lee', age: '34', height: '178', weight: '190', days: 3 }); setup596().paused = false; tab = 'Home'; setupGo596(5); }); await page.waitForTimeout(300);
+  await t.reset(); await t.open(); await ev(() => { Object.assign(setup596().draft, { goal: 'bulk', name: 'Lee', age: '34', height: '178', weight: '190', days: 3, sex: 'male', equipment: 'gym', level680: 'some' }); setup596().paused = false; tab = 'Home'; setupGo596(5); }); await page.waitForTimeout(300);
   await page.locator('#app .td735 button', { hasText: 'Fri' }).click(); await ev(() => orientationMove(1)); await page.waitForTimeout(200);
   assert.deepStrictEqual(await ev(() => [setup596().step, setup596().draft.days]), [4, 2], 'Continue works with two days');
   await ev(() => setupFinish596()); await t.open(); assert.deepStrictEqual((await me()).slice(0, 3), ['Lee', [0, 2], 2]);

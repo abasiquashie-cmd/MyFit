@@ -395,7 +395,7 @@
     box.insertAdjacentHTML('beforeend', '<p class="mt-advice">The tour is the best way to find out what’s here for you: quick meal swaps, your grocery list, building your own schedule and a lot more.</p>');
     const add = (name, caption, fn) => { const b = document.createElement('button'); b.innerHTML = '<b>' + esc(name) + '</b><small>' + esc(caption) + '</small>'; b.onclick = fn; box.append(b); return b; };
     add('Back to the tour', 'About ' + minutes() + ' minutes, or ' + minutes(true) + ' for a quick look.', () => choose()).focus({ preventScroll: true });
-    add('Skip for now', 'You’ll find it at the Front Desk, under Help & tours.', () => stopSecretaryTour(true));
+    add('Skip for now', 'You’ll find it at the Front Desk, under Help & tours.', () => { safe(() => writeProfilePreference('myfit-tour', 'done')); stopSecretaryTour(true); }); // 7.41.0 once skipped, no more tour cards or "Before you go"
   }
   function choose(chapterList = false) {
     halt();

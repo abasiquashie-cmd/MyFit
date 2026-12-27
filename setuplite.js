@@ -52,7 +52,7 @@
     p.textContent = m[0].trim();
     var d = document.createElement('details'); d.className = 'sl684 sl684-maya';
     var id = 'maya' + safe(function () { return setup596().step; }, '');
-    d.open = id in open ? !!open[id] : !!(window.mayaSilentLine732 && mayaSilentLine732(t)); // 7.32.0 open while a line has no recording, so its words are not missed
+    d.open = id in open ? !!open[id] : false; // 7.41.0 closed until tapped, even when the line has no recording (Abasi: one line, then More)
     d.addEventListener('toggle', function () { open[id] = d.open; });
     d.innerHTML = '<summary>More from Maya</summary>';
     var q = document.createElement('p'); q.textContent = rest; d.appendChild(q);

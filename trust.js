@@ -10,7 +10,7 @@
     var d = document.getElementById('trust740');
     if (!d) {
       d = document.createElement('div'); d.id = 'trust740'; d.setAttribute('role', 'alert');
-      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:92px;z-index:2147483000;background:#1b2721;color:#eef5ef;border:2px solid #a5ef91;border-radius:16px;padding:16px 18px;font-size:19px;line-height:1.4;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:92px;z-index:2147483000;background:var(--k-1b2721,#1b2721);color:var(--k-eef5ef,#eef5ef);border:2px solid var(--k-a5ef91,#a5ef91);border-radius:16px;padding:16px 18px;font-size:19px;line-height:1.4;font-weight:600;box-shadow:0 8px 30px var(--s-00000099,rgba(0,0,0,.6))';
       document.body.appendChild(d);
     }
     return d;
@@ -21,7 +21,7 @@
     var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;margin-top:12px';
     (actions || [{ t: 'OK' }]).forEach(function (a) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = a.t;
-      b.style.cssText = 'flex:1;min-height:48px;font-size:18px;font-weight:800;border-radius:12px;border:0;background:#a5ef91;color:#101714';
+      b.style.cssText = 'flex:1;min-height:48px;font-size:18px;font-weight:800;border-radius:12px;border:0;background:var(--k-a5ef91,#a5ef91);color:var(--k-101714,#101714)';
       b.onclick = function () { d.remove(); if (a.f) try { a.f(); } catch (e) { } };
       row.appendChild(b);
     });
@@ -58,7 +58,7 @@
       var h = '<h2>I\u2019m hungry</h2><p style="font-size:18px">Ideas for ' + esc2(smartType || 'now') + ' that fit your day. Tap I ate this to review and log it, or Recipe to see how it\u2019s made.</p>';
       rows.forEach(function (x, k) {
         var u = ''; try { u = window.visualMealPhoto ? window.visualMealPhoto(x.r[1], x.r[0] || '') : ''; } catch (e) { }
-        h += '<div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px;border:2px solid #a5ef91;border-radius:16px">' +
+        h += '<div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px;border:2px solid var(--k-a5ef91,#a5ef91);border-radius:16px">' +
           (u ? '<img src="' + esc2(u) + '" alt="" width="84" height="84" loading="lazy" style="width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none">' : '') +
           '<div style="flex:1;min-width:0"><b style="font-size:19px">' + esc2(x.r[1]) + '</b><br><small style="font-size:16px">' + Math.round(x.v[0]) + ' kcal \u00b7 ' + Math.round(x.v[1]) + ' g protein</small>' +
           '<div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1;min-height:48px;font-size:17px" onclick="hungry740.pick(' + (from + k) + ')">I ate this</button>' +
