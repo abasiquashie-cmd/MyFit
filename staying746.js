@@ -5,7 +5,7 @@
       Only shown when the week had some activity. S.sun746 = the week-end date that was dismissed.
    3. The end of setup asks, once, whether to turn on coach reminders (S.rem746 = date asked). Skipped when reminders are
       already on, the phone cannot do them, the reminder server is not set up, or this is a Practice profile.
-   4. Welcome back: after 5 or more days with no workout, food log, check-in or weigh-in, Today opens with a welcome-back
+   4. Welcome back: after 5 or more days with no workout, cardio or other activity, food log, check-in or weigh-in, Today opens with a welcome-back
       card (S.wb746 = date it was dismissed). restday.js keeps its own lighter-weights note for 8+ days off. */
 (function () {
   'use strict';
@@ -33,12 +33,14 @@
     safe(function () { Object.keys(S.work || {}).forEach(function (k) { if ((+S.work[k].sets || 0) > 0) o[k.split('|')[0]] = 1; }); });
     return o;
   }
+  /* 7.46.1 cardio, sport and other logged activity: someone who runs every day has not been away */
+  function activityDates() { var o = {}; safe(function () { ((S.activity5324 && S.activity5324.log) || []).forEach(function (x) { if (x && x.date) o[x.date] = 1; }); }); return o; }
   function mealDates() { var o = {}; safe(function () { Object.keys(S.meals || {}).forEach(function (d) { if ((S.meals[d] || []).length) o[d] = 1; }); }); return o; }
   function checkDates() { var o = {}; safe(function () { Object.keys(S.checkin518 || {}).forEach(function (d) { o[d] = 1; }); }); return o; }
   function weighs() { return safe(function () { return weighIns518(); }, []); }
   function lastActive(before) {
     var best = '';
-    [workoutDates(), mealDates(), checkDates()].forEach(function (o) { Object.keys(o).forEach(function (d) { if (d < before && d > best) best = d; }); });
+    [workoutDates(), activityDates(), mealDates(), checkDates()].forEach(function (o) { Object.keys(o).forEach(function (d) { if (d < before && d > best) best = d; }); });
     weighs().forEach(function (w) { if (w.date < before && w.date > best) best = w.date; });
     return best;
   }
@@ -120,12 +122,15 @@
   function sunday() {
     var end = sundayEnd(); if (!end || S.sun746 === end) return null;
     var from = add(end, -6), days = []; for (var i = 0; i < 7; i++) days.push(add(from, i));
-    var wo = workoutDates(), me = mealDates(), ck = checkDates();
-    var did = days.filter(function (d) { return wo[d]; }).length, food = days.filter(function (d) { return me[d]; }).length, chk = days.filter(function (d) { return ck[d]; }).length;
+    var wo = workoutDates(), ac = activityDates(), me = mealDates(), ck = checkDates();
+    var did = days.filter(function (d) { return wo[d]; }).length, food = days.filter(function (d) { return me[d]; }).length, chk = days.filter(function (d) { return ck[d]; }).length, act = days.filter(function (d) { return ac[d]; }).length;
     var plan = safe(function () { return schedule().filter(function (x) { return x && !/^(rest|mobility)/i.test(x); }).length; }, 0) || 0;
     var w = weighs(), inW = w.filter(function (x) { return x.date >= from && x.date <= end; }), wBefore = w.filter(function (x) { return x.date < from; });
-    if (!did && !food && !chk) return null;
-    var line = [plan ? did + ' of ' + plan + ' workouts' : did + (did === 1 ? ' workout' : ' workouts'), 'food logged ' + food + ' of 7 days'];
+    if (!did && !act && !food && !chk) return null;
+    var extra = plan && did > plan ? did - plan : 0;
+    var line = [plan && !extra ? did + ' of ' + plan + ' workouts' : did + (did === 1 ? ' workout' : ' workouts') + (extra ? ', ' + extra + ' more than planned' : '')];
+    if (act) line.push('cardio or other activity on ' + act + (act === 1 ? ' day' : ' days'));
+    line.push('food logged ' + food + ' of 7 days');
     if (inW.length) {
       var a = inW[inW.length - 1].w, b = wBefore.length ? wBefore[wBefore.length - 1].w : 0, dif = b ? Math.round((a - b) * 10) / 10 : 0;
       line.push('weight ' + lb(a) + (dif ? ' (' + (dif < 0 ? 'down ' : 'up ') + lb(Math.abs(dif)) + ')' : ''));
@@ -133,8 +138,10 @@
     var win, top = bestWin(from, end);
     if (top) win = 'You lifted more on ' + top.n.toLowerCase() + ': ' + lb(top.to) + ', up from ' + lb(top.from) + '.';
     else if (plan && did >= plan) win = 'You finished every workout you planned this week.';
+    else if (act >= 3) win = 'You got moving on ' + act + ' days with cardio or other activity.';
     else if (food >= 5) win = 'You logged your food on ' + food + ' days. That is what makes the plan work.';
     else if (did >= 1) win = 'You trained ' + did + (did === 1 ? ' time' : ' times') + ' when it would have been easy to skip.';
+    else if (act) win = 'You got some cardio or other activity in. It all counts.';
     else if (chk) win = 'You checked in with me. That is how I keep your plan right.';
     else win = 'You came back and kept going. That counts.';
     var focus;

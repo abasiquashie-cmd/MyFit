@@ -1,6 +1,7 @@
 /* MyFit 7.14.0 - One nudge at a time.
    Today has a single place for prompts, above the workout card. What shows there, in order:
-     1. time-sensitive: move meat to the fridge tonight, then a meal or workout check-in;
+     1. time-sensitive: move meat to the fridge tonight, then a meal or workout check-in, then the coach's reminder for
+        that time of day (7.46.1; it used to be put above the logo, where it stayed and pushed the page down);
      2. one suggestion a day: a training day that keeps getting missed, a level-up, a meal-time change.
    Once the day's suggestion is answered or put off, the next one waits until tomorrow. "Not now" rests a
    suggestion for a week; it stays on the Coach tab, which opens one and keeps any others a tap away.
@@ -139,6 +140,27 @@
     return s;
   }
   function ownPick() { return [tourCard(), kitchenCard()].filter(function (x) { return x && !resting(x.key); })[0] || null; }
+  /* The coach's daily reminder (morning, meal, training, evening): S.nudge714.remind = { d: day, at: ms, k: kind, m: words,
+     n: meals logged by then }. It goes when "Got it" is tapped, once it is answered, after two hours, or the next day. */
+  var REMIND = { morning: 'Your morning briefing', meal: 'Meal reminder', workout: 'Training reminder', evening: 'Evening check-in' };
+  function mealCount() { return safe(function () { return (S.meals[today()] || []).filter(function (x) { return !x.drink5326; }).length; }, 0); }
+  function remind(kind, text) {
+    if (!text) return;
+    store().remind = { d: today(), at: Date.now(), k: kind, m: String(text), n: mealCount() }; safe(function () { save(); });
+    if (safe(function () { return tab === 'Home' && !secretaryTour; }, false)) place();
+  }
+  function reminder() {
+    var r = store().remind; if (!r) return null;
+    var gone = r.d !== today() || Date.now() - r.at > 72e5 || (r.k === 'meal' && mealCount() > r.n) || (r.k === 'workout' && safe(function () { return workDone522(today()); }, false));
+    if (gone) { delete store().remind; return null; }
+    return r;
+  }
+  function gotIt() { delete store().remind; save(); render(); }
+  function remindCard(r) {
+    var s = document.createElement('section'); s.className = 'rd-card nd714'; s.setAttribute('data-key', 'remind'); s.setAttribute('role', 'status');
+    s.innerHTML = '<small class="rd-eyebrow">From your coach</small><h3>' + (REMIND[r.k] || 'Reminder') + '</h3><p>' + E(r.m) + '</p><div class="rd-actions"><button class="rd-primary" onclick="nudge714.gotIt()">Got it</button></div>';
+    return s;
+  }
   function homeCard(app) {
     var th = app.querySelector(':scope > .th582'), thaw = 'thaw:' + today();
     if (th && !resting(thaw)) return adopt(th, 'Tonight', thaw);
@@ -146,8 +168,10 @@
     if (open && ci) {
       // The old Reschedule button opened a panel that is folded away in this layout.
       var rs = ci.querySelector('[onclick*="reschedule"]'); if (rs) rs.setAttribute('onclick', 'closeCheckin514();openWorkoutSchedule()');
+      if (/^(meal|workout)$/.test((store().remind || {}).k)) delete store().remind; // the check-in already asks
       return adopt(ci, 'Check-in');
     }
+    var rm = reminder(); if (rm) return remindCard(rm);
     if (app.querySelector('.hc680-warn')) return null;
     // without a coach there are no suggestions, but Maya's tour and My kitchen are not the coach's
     var x = safe(function () { return coachLevel630.level(); }, '') === 'own' ? ownPick() : pick(); if (!x) return null;
@@ -201,6 +225,6 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid var(--k-3f8f4e,#3f8f4e);color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
     '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:var(--k-a5ef91,#a5ef91);font-weight:700;cursor:pointer}</style>');
-  window.nudge714 = { focus: focus, tour: tour, kitchen: kitchen, days: days, pick: pick, suggestions: suggestions, later: later, options: options, place: place };
+  window.nudge714 = { focus: focus, tour: tour, kitchen: kitchen, days: days, pick: pick, suggestions: suggestions, later: later, options: options, place: place, remind: remind, gotIt: gotIt };
   safe(place);
 })();

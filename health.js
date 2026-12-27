@@ -174,10 +174,12 @@
   }
 
   /* ---------- lower-salt meals ---------- */
-  var SALTY = /^(pizza, pepperoni|poutine|bacon|ackee and saltfish|salt cod|ketchup chips|montreal smoked meat|donair|sliced ham|sausage|hot dog|peameal bacon|turkey bacon|salt beef|smoked salmon|fish and chips)$/i;
+  var SALTY = /^(pizza, pepperoni|poutine|bacon|ackee and saltfish|salt cod|ketchup chips|montreal smoked meat|donair|sliced ham|sausage|hot dog|peameal bacon|turkey bacon|salt beef|smoked salmon|fish and chips|breaded fried fish|tourtiere|pea soup|club sandwich|cheeseburger)$/i;
+  var SALTY_DISH = /\bcretons\b|\bpoutine\b/i; // 7.46.1 salty whatever they are made from here
   var SAUCE = /^(soy sauce|fish sauce|miso)$/i;
   function salty(r) {
     if (!r || !Array.isArray(r[2])) return false;
+    if (SALTY_DISH.test(String(r[1] || ''))) return true;
     var sauce = 0;
     for (var i = 0; i < r[2].length; i++) {
       var n = String(r[2][i][0] || '');

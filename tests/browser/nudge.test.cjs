@@ -97,3 +97,40 @@ run('nudge', async (t) => {
   await fl.locator('summary').click();
   assert(/A fact/.test(await fl.innerText()), 'the rest opens');
 });
+
+// 7.46.1 The coach's daily reminder is a card in the same single place. It used to be put above the logo and stay there.
+run('nudge-reminder', async (t) => {
+  const { page, assert } = t, cards = page.locator('#app .nd714'), ev = (f, a) => page.evaluate(f, a);
+  await t.at('2026-12-28T12:05:00'); // a Monday, five minutes after the meal reminder is due
+  await t.user(U);
+  await ev(() => { dueCheckin514 = () => null; writeProfilePreference('myfit-tour', 'done'); S.nudge714 = { focus: 1, kitchen: 1, look: 1, days: 1 }; S.coachDelivered = {}; openCheckin514 = null; save(); });
+  await t.tab('Home');
+  const top = () => ev(() => { const m = document.querySelector('main'); return [m.firstElementChild.tagName, Math.round(m.querySelector('header').getBoundingClientRect().top)]; });
+  const before = await top(); assert.strictEqual(before[0], 'HEADER');
+  await ev(() => coachTick());
+  assert.deepStrictEqual(await top(), before, 'the logo stays where it was');
+  assert.strictEqual(await cards.count(), 1, 'one card');
+  const words = await cards.first().innerText();
+  assert(/meal reminder/i.test(words) && /Did you eat|logged/i.test(words), words);
+  await ev(() => coachTick()); assert.strictEqual(await cards.count(), 1, 'once');
+  await t.open(); await ev(() => { dueCheckin514 = () => null; openCheckin514 = null; save(); }); // a reload brings the check-ins back, and an open one goes first
+  await t.tab('Home'); assert(/meal reminder/i.test(await cards.first().innerText()), 'still there after reopening');
+  await cards.locator('button', { hasText: 'Got it' }).click(); await page.waitForTimeout(250);
+  assert.strictEqual(await page.locator('[data-key=remind]').count(), 0, 'Got it puts it away');
+  // Logging a meal answers the meal reminder; it also goes after two hours.
+  const again = () => ev(() => { nudge714.remind('meal', 'No meals recorded yet. Did you eat?'); render(); });
+  await again(); assert.strictEqual(await page.locator('[data-key=remind]').count(), 1);
+  await ev(() => { S.meals[today()] = [{ type: 'Lunch', name: 'Rice', time: '12:06', items: [{ name: 'Rice', g: 100, k: 130, p: 3, c: 28, f: 0 }] }]; save(); render(); });
+  assert.strictEqual(await page.locator('[data-key=remind]').count(), 0, 'answered by logging a meal');
+  await again(); await t.at('2026-12-28T14:10:00'); await t.tab('Home'); assert.strictEqual(await page.locator('[data-key=remind]').count(), 0, 'gone after two hours');
+  // Delivered on another tab: it waits on Today and nothing moves on this one.
+  await t.at('2026-12-28T21:02:00'); // the evening check-in
+  await ev(() => { dueCheckin514 = () => null; openCheckin514 = null; S.coachDelivered = {}; save(); }); await t.tab('Food'); const f = await top();
+  await ev(() => coachTick()); assert.deepStrictEqual(await top(), f, 'Food does not move');
+  await t.tab('Home'); assert.strictEqual(await page.locator('[data-key=remind]').count(), 1, 'waiting on Today');
+  // One at a time: an open check-in goes first, and the reminder follows once it is dismissed.
+  await ev(() => { openCheckin514 = { key: 'workout', kind: 'workout-check-in' }; render(); });
+  assert.deepStrictEqual([await cards.count(), await page.locator('[data-key=remind]').count()], [1, 0], 'the check-in goes first');
+  await page.locator('#app .nd714 button', { hasText: 'Dismiss' }).click(); await page.waitForTimeout(250);
+  assert.deepStrictEqual([await cards.count(), await page.locator('[data-key=remind]').count()], [1, 1], 'then the reminder');
+});
