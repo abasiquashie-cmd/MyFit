@@ -4,7 +4,7 @@ const { run } = require('./helpers.cjs');
 run('redesign-planner', async (t) => {
   const { page, assert } = t;
   await t.at('2026-12-17T08:00:00'); // Thursday
-  await t.user();
+  await t.user({ budget: '150' });
   await t.tab('Planner');
   await page.waitForTimeout(600);
   const box = page.locator('#app > .rd-planner');
@@ -12,7 +12,7 @@ run('redesign-planner', async (t) => {
   assert(/Dec 14\u201320/.test(await box.locator('.rd-week-top').innerText()), 'week range shows');
   assert.strictEqual(await box.locator('.rd-day').count(), 7, 'seven days');
   assert(/17/.test(await box.locator('.rd-day.on').innerText()), 'today selected');
-  assert(/Food this week[\s\S]*About \$\d+ of food/.test(await box.locator('.rd-budget').innerText()), 'grocery estimate shows');
+  assert(/groceries[\s\S]*About \$\d+ of your \$150/.test(await box.locator('.rd-budget').innerText()), 'grocery estimate shows');
   assert.strictEqual(await page.locator('#rdMeals details.meal517').count(), 4, 'four meals for the day');
   assert(await page.locator('#rdMeals .rd-swap').first().isVisible(), 'Swap buttons show');
   // 7.17.0 Meals come first, then the budget and a folded eating style

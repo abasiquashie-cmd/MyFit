@@ -4,7 +4,7 @@ const { run } = require('./helpers.cjs');
 run('groclist', async (t) => {
   const { page, assert } = t;
   await t.at('2026-12-23T12:15:00'); // Wednesday
-  await t.user({ coach: 16 });
+  await t.user({ coach: 16, budget: '150' });
   const go = async () => { await page.evaluate(() => { openMainTab('Planner'); openPlannerSection517('Groceries'); }); await page.waitForTimeout(500); };
   const sum = (k) => page.locator(`#app [data-gl=${k}] > summary`);
   const top = (q) => page.locator(q).first().evaluate((e) => e.getBoundingClientRect().top + scrollY);
@@ -37,7 +37,7 @@ run('groclist', async (t) => {
   assert(/Dec 25 . Jan 7[\s\S]*2 weeks[\s\S]*0 of \d+ picked up/.test(await sum('when').innerText()), 'opens on the shopping period: ' + await sum('when').innerText());
   await page.evaluate(() => openMainTab('Food')); assert.strictEqual(await page.evaluate(() => day()), '2026-12-23', 'food is still logged for today');
   await go();
-  assert(/\$\d+ at the till[\s\S]*Food \$\d+ of your \$\d+ budget/.test(await sum('cost').innerText()), 'cost line');
+  assert(/[Gg]roceries[^:]*: about \$\d+ of your \$\d+/.test(await sum('cost').innerText()), 'cost line');
 
   // Everything the page had is still there
   await page.evaluate(() => document.querySelectorAll('#app details').forEach((d) => { d.open = true; }));

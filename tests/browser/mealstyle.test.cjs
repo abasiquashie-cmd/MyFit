@@ -4,7 +4,7 @@ const { run } = require('./helpers.cjs');
 run('mealstyle', async (t) => {
   const { page, assert } = t;
   await t.at('2026-12-21T08:00:00'); // Monday
-  await t.user();
+  await t.user({ budget: '100' });
   await t.tab('Planner');
   const card = page.locator('#app .ms620');
   assert(await card.isVisible(), 'eating style card shows on Planner');
