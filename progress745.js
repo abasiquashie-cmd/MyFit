@@ -193,7 +193,7 @@
     var old = app.querySelector('.p745'); if (old) old.remove();
     if (!(safe(function () { return tab; }, '') === 'Home' || safe(function () { return tab; }, '') === 'Workout')) return;
     var h = cardHtml(); if (!h) return;
-    var d = document.createElement('section'); d.className = 'p745'; d.innerHTML = h;
+    var d = document.createElement('section'); d.className = 'rd p745'; d.innerHTML = h;
     var first = app.querySelector('.rd') || app.firstElementChild;
     if (first) first.before(d); else app.appendChild(d);
   }
