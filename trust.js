@@ -55,15 +55,20 @@
     var ideas = function () {
       var o = smartOptions || [], rows = o.slice(from, from + 3);
       if (!rows.length) { from = 0; rows = o.slice(0, 3); }
-      var h = '<h2>I\u2019m hungry</h2><p style="font-size:18px">Ideas for ' + esc2(smartType || 'now') + ' that fit your day. Tap one to review and log it.</p>';
+      var h = '<h2>I\u2019m hungry</h2><p style="font-size:18px">Ideas for ' + esc2(smartType || 'now') + ' that fit your day. Tap I ate this to review and log it, or Recipe to see how it\u2019s made.</p>';
       rows.forEach(function (x, k) {
-        h += '<button class="wide" style="text-align:left;font-size:18px;min-height:56px;margin:8px 0" onclick="hungry740.pick(' + (from + k) + ')">' + esc2(x.r[1]) +
-          '<br><small style="font-size:16px">' + Math.round(x.v[0]) + ' kcal \u00b7 ' + Math.round(x.v[1]) + ' g protein</small></button>';
+        var u = ''; try { u = window.visualMealPhoto ? window.visualMealPhoto(x.r[1], x.r[0] || '') : ''; } catch (e) { }
+        h += '<div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px;border:2px solid #a5ef91;border-radius:16px">' +
+          (u ? '<img src="' + esc2(u) + '" alt="" width="84" height="84" loading="lazy" style="width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none">' : '') +
+          '<div style="flex:1;min-width:0"><b style="font-size:19px">' + esc2(x.r[1]) + '</b><br><small style="font-size:16px">' + Math.round(x.v[0]) + ' kcal \u00b7 ' + Math.round(x.v[1]) + ' g protein</small>' +
+          '<div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1;min-height:48px;font-size:17px" onclick="hungry740.pick(' + (from + k) + ')">I ate this</button>' +
+          '<button class="alt" style="flex:1;min-height:48px;font-size:17px" onclick="hungry740.recipe(' + x.i + ')">Recipe</button></div></div></div>';
       });
       return h + '<button class="alt wide" style="font-size:18px;min-height:52px" onclick="hungry740.more()">Show other ideas</button>';
     };
     window.hungry740 = {
       pick: function (i) { smartIndex = i; try { closeSheet517(); } catch (e) { } smartLog(); },
+      recipe: function (i) { try { closeSheet517(); } catch (e) { } try { redesign596.recipe(i); } catch (e) { } },
       more: function () { from += 3; if (from >= smartOptions.length) from = 0; sheet517(ideas()); }
     };
     window.nutritionAsk = nutritionAsk = function () {
