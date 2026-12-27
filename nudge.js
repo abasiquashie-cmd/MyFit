@@ -2,7 +2,10 @@
    Today has a single place for prompts, above the workout card. What shows there, in order:
      1. time-sensitive: move meat to the fridge tonight, then a meal or workout check-in, then the coach's reminder for
         that time of day (7.46.1; it used to be put above the logo, where it stayed and pushed the page down);
-     2. one suggestion a day: a training day that keeps getting missed, a level-up, a meal-time change.
+     2. an easier session, when today's check-in was low (7.47.0, progress745.js);
+     3. one more a day: welcome back, the Sunday note or the weekly weigh-in (staying746.js), else a suggestion: a goal
+        date that can't work, a training day that keeps getting missed, a level-up, a meal-time change.
+        (Up to three cards used to sit above the page's title, with the workout below the first screen.)
    Once the day's suggestion is answered or put off, the next one waits until tomorrow. "Not now" rests a
    suggestion for a week; it stays on the Coach tab, which opens one and keeps any others a tap away.
    While a card is up, the coach button in the header doesn't pulse as well.
@@ -21,7 +24,7 @@
 
   /* ---------- suggestions, most useful first ---------- */
   function suggestions() {
-    var o = [], m = safe(function () { return adapt780.skipped(); }, null), l = safe(function () { return growth770.offer(); }, null), t = safe(function () { return myday5924.suggestion(); }, null);
+    var o = goalCard() ? [goalCard()] : [], m = safe(function () { return adapt780.skipped(); }, null), l = safe(function () { return growth770.offer(); }, null), t = safe(function () { return myday5924.suggestion(); }, null);
     if (m) o.push({ key: 'missed:' + m.from, coach: 'ad780skip', title: DAY[m.from] + 's keep getting missed', text: 'That workout was missed in ' + m.miss + ' of the last ' + m.weeks + ' weeks. Let\u2019s make the plan fit your week.' });
     if (l) o.push({ key: 'level:' + l.to, coach: 'gr770', title: 'You\u2019ve earned a new level', text: 'Your training shows you\u2019re ready for a step up.' });
     if (window.myday5924 && myday5924.fitNow && myday5924.fitNow()) o.push({ key: 'time:fit', node: 'learn5924' });
@@ -39,6 +42,11 @@
     var n = store(), b = S.bodyFocus700 || {}, last = (n.last || {})[FOCUS];
     if (!window.bodyFocus700 || n.focus || (last && last !== today())) return false;
     return !Object.keys(b.parts || {}).length && !(b.build || []).length && !(b.lose || []).length;
+  }
+  /* 7.47.0 a goal date saved before the app had a limit (realistic747.js) */
+  function goalCard() {
+    var x = window.realistic747 && safe(function () { return realistic747.goal(); }, null); if (!x) return null;
+    return { key: 'goal', open: 'realistic747.moveGoal()', act: x.o.need <= 104 ? 'Use the new date' : 'Change my goal', title: 'Your goal needs more time', text: x.text };
   }
   function focusDone() { store().focus = 1; }
   function focus() { focusDone(); save(); bodyFocus700.open(); }
@@ -139,7 +147,7 @@
       '<button class="rd-secondary" onclick="nudge714.later(\'' + E(x.key) + '\')">Not now</button></div>';
     return s;
   }
-  function ownPick() { return [tourCard(), kitchenCard()].filter(function (x) { return x && !resting(x.key); })[0] || null; }
+  function ownPick() { return [goalCard(), tourCard(), kitchenCard()].filter(function (x) { return x && !resting(x.key); })[0] || null; }
   /* The coach's daily reminder (morning, meal, training, evening): S.nudge714.remind = { d: day, at: ms, k: kind, m: words,
      n: meals logged by then }. It goes when "Got it" is tapped, once it is answered, after two hours, or the next day. */
   var REMIND = { morning: 'Your morning briefing', meal: 'Meal reminder', workout: 'Training reminder', evening: 'Evening check-in' };
@@ -161,6 +169,16 @@
     s.innerHTML = '<small class="rd-eyebrow">From your coach</small><h3>' + (REMIND[r.k] || 'Reminder') + '</h3><p>' + E(r.m) + '</p><div class="rd-actions"><button class="rd-primary" onclick="nudge714.gotIt()">Got it</button></div>';
     return s;
   }
+  function card(cls, h) { var s = document.createElement('section'); s.className = 'rd-card nd714 ' + cls; s.innerHTML = '<small class="rd-eyebrow">From your coach</small>' + h; return s; }
+  /* welcome back, Sunday note, weigh-in: the first that is due, and nothing else that day once it's answered. A weigh-in left
+     unanswered yesterday lets a suggestion have today. */
+  function staying() {
+    var list = window.staying746 && staying746.cards ? safe(function () { return staying746.cards(); }, []) : [], sh = store().shown, t = today();
+    if (sh && sh.date === t) list = list.filter(function (x) { return 'stay:' + x[0] === sh.key; });
+    else if (list.length && list[0][0] === 'wi' && (store().last || {})['stay:wi'] === plus(t, -1) && suggestions().some(function (x) { return !resting(x.key); })) list = [];
+    if (!list.length) return null;
+    mark('stay:' + list[0][0]); return card('s746-' + list[0][0], list[0][1]);
+  }
   function homeCard(app) {
     var th = app.querySelector(':scope > .th582'), thaw = 'thaw:' + today();
     if (th && !resting(thaw)) return adopt(th, 'Tonight', thaw);
@@ -173,8 +191,12 @@
     }
     var rm = reminder(); if (rm) return remindCard(rm);
     if (app.querySelector('.hc680-warn')) return null;
+    if (document.readyState === 'loading') return null; // the files with the more important messages aren't in yet
+    var ez = window.progress745 && progress745.offer ? safe(function () { return progress745.offer(); }, '') : ''; if (ez) return card('p745', ez);
+    var st = staying(); if (st) return st;
     // without a coach there are no suggestions, but Maya's tour and My kitchen are not the coach's
-    var x = safe(function () { return coachLevel630.level(); }, '') === 'own' ? ownPick() : pick(); if (!x) return null;
+    var own1 = safe(function () { return coachLevel630.level(); }, '') === 'own', x = own1 ? ownPick() : pick(), sh = store().shown; if (!x) return null;
+    if (own1 && sh && sh.date === today() && sh.key !== x.key) return null; // one a day here too
     var n = x.node ? document.getElementById(x.node) : null;
     if (x.node && !n) return null;
     mark(x.key);
@@ -182,7 +204,10 @@
   }
   function home(app) {
     var box = app.querySelector(':scope > .rd-home'), wo = box && box.querySelector('.rd-today-wo');
-    if (!wo || box.querySelector('.nd714')) return;
+    if (!wo) return;
+    var ln = window.progress745 && progress745.line ? safe(function () { return progress745.line(); }, '') : '', at = wo.querySelector('.rd-actions');
+    if (ln && at && !wo.querySelector('.p745l')) at.insertAdjacentHTML('beforebegin', '<p class="rd-sub p745l">' + ln + '</p>'); // a lighter day or week 1 is said on the workout itself
+    if (box.querySelector('.nd714')) return;
     var c = homeCard(app); if (c) box.insertBefore(c, wo);
   }
   /* Coach: one suggestion open, any others one tap away, so nothing is out of reach. */
@@ -223,8 +248,9 @@
   var r0 = render;
   window.render = render = function () { var x = r0.apply(this, arguments); safe(place); return x; };
 
-  document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714{border:1px solid var(--k-3f8f4e,#3f8f4e);color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
+  document.head.insertAdjacentHTML('beforeend', '<style>#app .nd714 .p745-b,#app .nd714 .s746-b{display:grid;gap:8px}#app .nd714 .p745-b button,#app .nd714 .s746-b button{margin:0;width:100%;min-height:48px;font-size:17px}#app .p745l{margin:0 0 10px}#app .p745l .p745-u{display:inline;width:auto;min-height:0;margin:0 0 0 4px;padding:8px 6px;background:none;border:0;color:inherit;text-decoration:underline;font-size:inherit;font-weight:700}#app .nd714{border:1px solid var(--k-3f8f4e,#3f8f4e);color:var(--rd-text)}#app .nd714 h3{margin:4px 0 6px;font-size:20px;color:var(--rd-text)}#app .nd714 p{margin:4px 0 12px;font-size:16px;line-height:1.45}' +
     '#app .nd714>small:not(.rd-eyebrow){color:var(--rd-accent);font-weight:800;font-size:13px}#app .nd714>button{width:100%;margin:8px 0 0}#app .nd714 .grid>button:last-child:nth-child(odd){grid-column:1/-1}#app .nd715-more>section{margin:12px 0 0}#app .fl711-more summary,#app .nd715-more summary{min-height:44px;display:flex;align-items:center;color:var(--k-a5ef91,#a5ef91);font-weight:700;cursor:pointer}</style>');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { safe(place); });
   window.nudge714 = { focus: focus, tour: tour, kitchen: kitchen, days: days, pick: pick, suggestions: suggestions, later: later, options: options, place: place, remind: remind, gotIt: gotIt };
   safe(place);
 })();

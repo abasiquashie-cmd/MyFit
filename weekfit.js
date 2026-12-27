@@ -21,8 +21,11 @@
     return !!(S.self543 && S.self543.food) || p.style === 'Strict' || p.style === 'Meal prep';
   }
   function own(d, slot) {
+    return d < today() || taken(d, slot);
+  }
+  /* 7.47.0 a day that has passed keeps the dish it was fitted with, so yesterday (and the week's cost) doesn't change overnight */
+  function taken(d, slot) {
     var k = d + '|' + slot;
-    if (d < today()) return true;
     if (S.mealSlots && S.mealSlots[k]) return true;
     if (S.manualPlan && S.manualPlan[k] != null) return true;
     if (S.self543 && S.self543.mp && S.self543.mp[k]) return true;
@@ -56,7 +59,7 @@
   window.planned = planned = function (d, slot) {
     if (!raw && !off()) {
       var p = S.pin682 && S.pin682[d + '|' + slot];
-      if (p != null && recipes[p] && current(d) && !own(d, slot) && recipeAllowed(recipes[p])) return { r: recipes[p], i: p };
+      if (p != null && recipes[p] && current(d) && !taken(d, slot) && recipeAllowed(recipes[p])) return { r: recipes[p], i: p };
     }
     return inner.apply(this, arguments);
   };
@@ -65,7 +68,7 @@
   function current(d) {
     var ws = safe(function () { return plannerPeriod(d, 'Week')[0]; }, null); if (!ws) return false;
     if (fitting === ws) return true;
-    var f = S.fit682 && S.fit682[ws]; if (!f) return false;
+    var f = S.fit682 && S.fit682[ws]; if (!f || !f.v) return false; // v: fitted by 7.47.0 or later, see ensure
     var stamp = JSON.stringify([S.prep, S.weekPlans && S.weekPlans[ws], S.profile && S.profile.goal]);
     if (cur.at !== stamp) cur = { at: stamp, ok: {} };
     var key = ws + '|' + f.sig;
@@ -235,8 +238,8 @@
     // pin every free slot to what the fitter settled on
     function pin() {
       fitting = ws;
-      var pins = P();
-      Object.keys(pins).forEach(function (k) { if (k.slice(0, 10) >= ws && k.slice(0, 10) <= addD(ws, 6)) delete pins[k]; });
+      var pins = P(), old = addD(today(), -35);
+      Object.keys(pins).forEach(function (k) { if (k.slice(0, 10) < old) delete pins[k]; else if (k.slice(0, 10) >= ws && k.slice(0, 10) >= today() && k.slice(0, 10) <= addD(ws, 6)) delete pins[k]; });
       free.forEach(function (f) { var i = plan[f[0]][f[1]]; if (i != null) pins[f[0] + '|' + f[1]] = i; });
     }
     // The Planner card prices the whole basket (sides, store prices): aim at that number.
@@ -266,17 +269,26 @@
     };
   }
 
+  var again = false; // the fitted week was only just recognised: draw once more
   function ensure(ws) {
-    if (!ws || off() || !safe(function () { return setup596().completed; }, false)) return null;
+    if (!ws || document.readyState === 'loading' || off() || !safe(function () { return setup596().completed; }, false)) return null;
     if (ws < safe(function () { return plannerPeriod(today(), 'Week')[0]; }, ws)) return null;
     S.fit682 = S.fit682 || {};
     var s = sig(ws);
-    if (S.fit682[ws] && S.fit682[ws].sig === s) return S.fit682[ws];
+    /* 7.47.0 Not while the app is still loading (above): the last recipe files aren't in yet, so nothing matched. The week was fitted
+       again from the start twice each time the app opened, and a "no" from that first look was remembered, so the fitted week was
+       then dropped (18 of 28 meals changed on reopening, and a $75 week showed $83). A "no" is forgotten once the check matches.
+       A current week fitted before this keeps the meals it has been showing: people have shopped for them. */
+    var had = S.fit682[ws];
+    if (had && had.sig === s && (had.v || ws <= plannerPeriod(today(), 'Week')[0])) {
+      if (had.v && cur.ok[ws + '|' + s] === false) { cur = { at: '', ok: {} }; safe(function () { foodHabits7100.clear(); }); again = true; }
+      return had;
+    }
     var r;
     fitting = null; // the starting point is the week without pins
     try { r = safe(function () { return fit(ws); }, null); } finally { fitting = null; }
     if (!r) return null;
-    r.sig = s; r.at = today();
+    r.sig = s; r.at = today(); r.v = 1; cur = { at: '', ok: {} };
     S.fit682[ws] = r;
     safe(function () { save(); });
     return r;
@@ -294,6 +306,7 @@
       var w1 = safe(function () { return plannerPeriod(day(), 'Week')[0]; }, null);
       if (w1 && w1 !== w0) { var b = S.fit682 && S.fit682[w1] && S.fit682[w1].sig, r1 = ensure(w1); if (r1 && r1.sig !== b) fresh = true; }
     }
+    if (again) { again = false; fresh = true; }
     return fresh;
   }
   render = function () {
@@ -318,6 +331,7 @@
 
   /* The app's first draw happens before this file loads: check once it has started. */
   function boot() { try { if (safe(function () { return setup596().completed; }, false) && ensureAll()) render(); } catch (e) { } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); // 7.47.0 as soon as the last file is in, not after every picture
   if (document.readyState === 'complete') setTimeout(boot, 0); else window.addEventListener('load', function () { setTimeout(boot, 0); });
 
   /* When the closest week is still over budget, say why, and offer everyday dishes (they're the cheapest). */

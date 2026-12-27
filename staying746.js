@@ -162,19 +162,11 @@
     if (wb) out.push(['wb', welcomeHtml(n)]);
     var s = sunday(); if (s) out.push(['sun', sundayHtml(s)]);
     var d = weighDue(); if (d) out.push(['wi', weighHtml(d)]);
-    return out.slice(0, 2);
+    return out; // most important first; nudge.js shows one
   }
-  function draw() {
-    var app = document.getElementById('app'); if (!app) return;
-    var old = app.querySelectorAll('.s746c'); old.forEach(function (x) { x.remove(); });
-    if (safe(function () { return tab; }, '') !== 'Home' || !done()) return;
-    if (safe(function () { return secretaryTour; }, false)) return;
-    var list = cards(); if (!list.length) return;
-    var anchor = app.querySelector('.p745') ? app.querySelector('.p745').nextSibling : (app.querySelector('.rd') || app.firstElementChild);
-    list.forEach(function (c) {
-      var s = document.createElement('section'); s.className = 'rd s746c s746-' + c[0]; s.innerHTML = c[1];
-      if (anchor) app.insertBefore(s, anchor); else app.appendChild(s);
-    });
+  function shown() {
+    if (!done() || safe(function () { return secretaryTour; }, false)) return [];
+    return cards();
   }
   function wb() { S.wb746 = tdy(); save0(); safe(function () { render(); }); }
   function sun(end) { S.sun746 = end; save0(); safe(function () { render(); }); }
@@ -209,15 +201,12 @@
   }
 
   /* ---------- wiring ---------- */
-  var r0 = render;
-  window.render = render = function () { var x = r0.apply(this, arguments); safe(draw); setTimeout(function () { safe(draw); }, 40); setTimeout(function () { safe(draw); }, 500); return x; };
+  // 7.47.0 drawn by nudge.js, in Today's one message place
   document.head.insertAdjacentHTML('beforeend', '<style>' +
-    '.s746c{background:var(--k-1b2721,#1b2721);border:1px solid var(--k-3d5a49,#3d5a49);border-radius:16px;padding:16px;margin:12px 0;color:var(--k-eef5ef,#eef5ef)}' +
-    '.s746c h3{margin:0 0 8px;font-size:22px;color:var(--k-a5ef91,#a5ef91)}.s746c p{margin:0 0 10px;font-size:18px;line-height:1.4;color:var(--k-eef5ef,#eef5ef)}' +
     '.s746-w{display:flex;align-items:center;gap:8px;margin:6px 0 12px}.s746-w input{flex:1;min-width:0;font-size:28px;font-weight:800;text-align:center;padding:10px 6px;border-radius:12px;background:var(--k-101714,#101714);color:var(--k-eef5ef,#eef5ef);border:2px solid var(--k-a5ef91,#a5ef91)}' +
     '.s746-u{font-size:20px;font-weight:700;color:var(--k-c9dccb,#c9dccb)}.s746-s{width:56px;height:56px;font-size:30px;font-weight:800;border-radius:12px;background:var(--k-2a3a31,#2a3a31)!important;color:var(--k-eef5ef,#eef5ef)!important;border:0;margin:0!important;padding:0!important}' +
     '.s746-b{display:flex;gap:10px;flex-wrap:wrap}.s746-b button{font-size:18px;min-height:48px}.s746-b .wide{flex:1 1 200px}' +
     '</style>');
-  window.staying746 = { wb: wb, sun: sun, nudge: nudge, typed: typed, save: save, later: later, on: on, ask: ask, away: away, sunday: sunday, weighDue: weighDue, draw: draw };
-  safe(draw);
+  window.staying746 = { wb: wb, sun: sun, nudge: nudge, typed: typed, save: save, later: later, on: on, ask: ask, away: away, sunday: sunday, weighDue: weighDue, cards: shown };
+  safe(function () { nudge714.place(); });
 })();

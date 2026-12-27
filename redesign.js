@@ -435,7 +435,7 @@
     // Program and Progress folds
     secs.forEach(function (n) {
       if (box.contains(n) || n.tagName !== 'DETAILS' || !n.classList.contains('d538')) return;
-      var b = clean(n.querySelector('summary b'));
+      var b = n.dataset.k538 === 'seven' ? 'Accountability notes' : clean(n.querySelector('summary b')); // 7.47.0 by its key: it can still have its first title here, and then went under Progress
       if (b === 'Program' || /^Coaching style/.test(b)) { n.open = true; into('program', n); }
       else if (b === 'Progress' || /^Last seven days/.test(b)) { n.open = true; into('progress', n); }
       else if (/^Accountability/.test(b)) foldTo('rdCoachMore', 'acc', 'Accountability notes', 'What your coach is tracking and why it nudged you', n);

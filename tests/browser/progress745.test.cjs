@@ -31,9 +31,12 @@ run('progress745', async (t) => {
   await ev(() => { S.train537 = { level: 'some', lvAsked: 1, start: '2026-12-20' }; S.setup596.approved = '2026-12-20'; S.setDetails = {}; S.checkin518 = { [today()]: { energy: 1, sleep: 5, mood: 'Low', ache: 'Sore' } }; S.recovery = { [today()]: { sleep: 5, energy: 1, soreness: 4, pain: false } }; save(); });
   await t.tab('Home');
   assert(/You checked in drained/.test(await page.locator('.p745').innerText()), 'the offer shows');
+  assert.strictEqual(await page.locator('#app .nd714').count(), 1, 'as the one message on Today');
   const full = await ev(() => exerciseList('upper').map((r) => +r.split('|')[1]));
   await ev(() => progress745.set('light')); await page.waitForTimeout(300);
-  assert(/A lighter session/.test(await page.locator('.p745').innerText()));
+  assert(/Lighter (today|session set)/.test(await page.locator('.rd-today-wo .p745l').innerText()), 'a line on the workout, not another card'); // 7.47.0
+  assert.strictEqual(await page.locator('#app .p745').count(), 0);
+  await t.tab('Workout'); assert(/A lighter session/.test(await page.locator('.p745').innerText()), 'the card is on Workout'); await t.tab('Home');
   const light = await ev(() => exerciseList('upper').map((r) => +r.split('|')[1]));
   assert(light.every((n, i) => n === Math.max(2, full[i] - 1)), 'one set fewer: ' + light + ' vs ' + full);
   assert.strictEqual(await ev(() => lasttime555._t.target('Leg press', { date: '2026-12-20', a: [1, 2, 3].map(() => ({ load: 100, reps: 12, effort: 7 })) }, { lo: 8, hi: 12 }, recoveryAdvice(S.recovery[today()])).kind), 'hold', 'the weight holds when drained');

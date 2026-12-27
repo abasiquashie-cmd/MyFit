@@ -14,7 +14,7 @@
    7. Moves that break a stated limit (knee, hip, back, ankle, conditions) are swapped or dropped on the way out, and single-leg
       balance moves are left out when a leg or hip limit is ticked. Brand-new lifters never get box jumps.
    8. The water goal follows body size and a training day (until the person types their own).
-   A spotter is a safety tip, not a lock: see livequick.js. */
+   (7.45.0 also made the spotter box a tip. Since 7.47.0 it is required again at effort 9: see livequick.js.) */
 (function () {
   'use strict';
   if (window.progress745 || typeof exerciseList !== 'function') return;
@@ -184,14 +184,22 @@
       return '<h3>' + (e.mode === 'short' ? 'A shorter session' : 'A lighter session') + ' ' + nm + '</h3><p>' + (e.mode === 'short' ? 'About 20 minutes: your first moves, 2 sets each.' : 'One set fewer on each move, and the same weights as last time.') + ' Your coach will not push the weight up.</p><button class="alt wide" onclick="progress745.undo()">Undo</button>';
     }
     var why = lowWhy(), n = nextDay();
-    if (why && n && S.easeNo745 !== t) return '<h3>You checked in ' + why + '</h3><p>Want an easier session ' + n.name + '? Same moves, no jump in weight.</p><button class="wide" onclick="progress745.set(\'light\')">Lighter session</button> <button class="alt wide" onclick="progress745.set(\'short\')">Shorter, about 20 min</button> <button class="alt" onclick="progress745.no()">Not now</button>';
+    if (why && n && S.easeNo745 !== t) return '<h3>You checked in ' + why + '</h3><p>Want an easier session ' + n.name + '? Same moves, no jump in weight.</p><div class="p745-b"><button onclick="progress745.set(\'light\')">Lighter session</button><button class="alt" onclick="progress745.set(\'short\')">Shorter, about 20 min</button><button class="alt" onclick="progress745.no()">Not now</button></div>';
     if (week1() && !(safe(function () { return S.wk1Hide745 === t; }, false))) return '<h3>Week 1 is lighter on purpose</h3><p>Two sets a move and about 25 minutes. Learn the moves first. From week 2 your coach adds sets and weight.</p>';
     return '';
   }
+  /* 7.47.0 on Today the offer goes in the one message place (nudge.js), and what was chosen is a line on the workout card */
+  function offer() { var e = safe(function () { return S.ease745; }, null); return e && e.date >= tdy() ? '' : lowWhy() ? cardHtml().replace(/^<h3>Week 1.*$/, '') : ''; }
+  function line() {
+    var e = safe(function () { return S.ease745; }, null), t = tdy();
+    if (e && e.date === t) return (e.mode === 'short' ? 'Shorter today: first moves, 2 sets each.' : 'Lighter today: one set fewer on each move.') + ' <button class="p745-u" onclick="progress745.undo()">Undo</button>';
+    if (e && e.date > t) return (e.mode === 'short' ? 'Shorter' : 'Lighter') + ' session set for ' + (e.date === add(t, 1) ? 'tomorrow' : new Date(e.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long' })) + '. <button class="p745-u" onclick="progress745.undo()">Undo</button>';
+    return week1() ? 'Week 1 is lighter on purpose: two sets a move.' : '';
+  }
   function card() {
     var app = document.getElementById('app'); if (!app) return;
-    var old = app.querySelector('.p745'); if (old) old.remove();
-    if (!(safe(function () { return tab; }, '') === 'Home' || safe(function () { return tab; }, '') === 'Workout')) return;
+    var old = app.querySelector('.rd.p745'); if (old) old.remove();
+    if (safe(function () { return tab; }, '') !== 'Workout') return;
     var h = cardHtml(); if (!h) return;
     var d = document.createElement('section'); d.className = 'rd p745'; d.innerHTML = h;
     var first = app.querySelector('.rd') || app.firstElementChild;
@@ -289,5 +297,5 @@
   var app = document.getElementById('app');
   if (app && window.MutationObserver) new MutationObserver(tick).observe(app, { childList: true, subtree: true });
 
-  window.progress745 = { set: setEase, undo: undoEase, no: dismiss, fill: fill, startWeight: startWeight, nextDay: nextDay, week1: week1, rotate: rotate, clean: clean, easy: easy, lowWhy: lowWhy, goals: goals, CYCLE: CYCLE };
+  window.progress745 = { set: setEase, undo: undoEase, no: dismiss, fill: fill, startWeight: startWeight, nextDay: nextDay, week1: week1, rotate: rotate, clean: clean, easy: easy, lowWhy: lowWhy, offer: offer, line: line, goals: goals, CYCLE: CYCLE };
 })();

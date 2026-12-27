@@ -20,6 +20,8 @@
   function money(n) { return '$' + Math.round(n || 0).toLocaleString(); }
   function suggest(week) {
     var cost = safe(function () { return bagCost516(week); }, 0);
+    // 7.47.0 meals already logged are not in this week's cost: late in the week it looked as if $35 were a fair start
+    if (window.realistic747 && week.some(function (d) { return (S.meals && S.meals[d] || []).length; })) cost = Math.max(cost, safe(function () { return bagCost516(realistic747.nextWeek()); }, 0));
     var base = cost > 0 ? cost : 60 * household();
     return Math.max(20, Math.round(base / 5) * 5);
   }
@@ -39,8 +41,9 @@
         h += '<small class="g744 g744s">For ' + who() + ', about ' + money(s) + ' a week is a fair start. You can change it any time.</small>' +
           '<button class="g744b" onclick="groceries744.use(' + s + ')">Use ' + money(s) + ' a week</button>';
       } else {
-        var f = S.budgetFit516 && S.budgetFit516[week[0]];
-        if (f && f.before - f.after >= 3) h += '<small class="g744 g744s">I swapped in cheaper meals: about ' + money(f.before) + ' down to ' + money(f.after) + '.</small>';
+        var f = S.budgetFit516 && S.budgetFit516[week[0]], n = cost > bud + 0.5 && window.realistic747 ? realistic747.note() : '';
+        if (n) h += '<small class="g744 g744s">' + n + '</small>' + realistic747.button(); // 7.47.0
+        else if (f && f.before - f.after >= 3) h += '<small class="g744 g744s">I swapped in cheaper meals: about ' + money(f.before) + ' down to ' + money(f.after) + '.</small>';
       }
       var sl = shopLabel(); h += '<button class="g744l" onclick="cycle582 && cycle582.open()">' + (sl === 'not set' ? 'How often do you shop?' : 'You shop ' + sl) + ' \u203a</button>';
       return h;

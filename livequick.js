@@ -78,7 +78,6 @@
     return false;
   }
   function spotOk(all) {
-    return true; /* 7.45.0 the spotter is a tip, not a lock */
     if (spotted || !needSpot(entryExercise, all)) return true;
     wantAll = !!all; paint();
     var m = app.querySelector('.lq-msg'); if (m) m.textContent = 'Check the spotter box to log ' + (all ? 'these sets.' : 'this set.');
@@ -203,7 +202,7 @@
       if (!mine) box.value = reps == null ? a.n : guess(a.n, reps, asked(name), range(name).lo, isSled(name));
       meta = mine ? { aim: a.n } : { aim: a.n, auto: 1 };
     }
-    if (spotted && needSpot(name, false)) { meta = meta || {}; meta.spotter = 1; }
+    if (needSpot(name, false)) { meta = meta || {}; meta.spotter = 1; }
     var out;
     try { out = save0.apply(this, arguments); } finally { meta = null; }
     if (sets(name).length > before) done(name, before);
@@ -343,11 +342,12 @@
     html(p.querySelector('.lq-ask'), full ? 'All ' + n + ' sets done. Did an extra one? Tap ' + (sledge ? 'how far.' : 'your reps.') : (sledge ? 'How far did you go?' : 'How many reps did you do?') + ' <small>' + (g.side ? 'each side, ' : '') + 'target ' + (sledge ? g.hi + ' m' : q) + '</small>');
     html(p.querySelector('.lq-coach'), a && !full ? '<b>' + E(coach()) + ':</b> effort ' + a.n + '. ' + keep(name, a) + (a.why ? ' ' + E(a.why) : '') : '');
     p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
-    /* 7.45.0 a spotter is a safety tip now, never a lock: the set logs whether or not the box is ticked */
-    var must = false, sp = p.querySelector('.lq-spot'), tip = (!full || mine) && needSpot(name, false);
-    html(sp, tip || (!full && heavy(name, going(name, c))) ? '<p><b>Safety tip:</b> this is a heavy set. Have a spotter with you, or set the safety bars, if you can.</p>' + (tip && alone !== name ? '<button type="button" class="alt lq-alone">Training alone? Keep it at effort ' + (SPOT - 1) + '</button>' : '') : '');
-    sp.classList.toggle('must', false); sp.classList.toggle('ok', false);
-    p.classList.toggle('lq-locked', false);
+    /* 7.47.0 the box is required again at effort 9 and up (7.45.0 had made it a tip); below that a heavy set gets the tip */
+    var must = !full || mine ? needSpot(name, false) || (wantAll && needSpot(name, true)) : false, sp = p.querySelector('.lq-spot');
+    html(sp, must ? '<label><input type="checkbox"> <span>I have a spotter for ' + (wantAll ? 'these sets' : 'this set') + ' <small>required at effort ' + SPOT + ' and up</small></span></label><button type="button" class="alt lq-alone">No spotter? Stay at effort ' + (SPOT - 1) + '</button>'
+      : !full && heavy(name, going(name, c)) ? '<p><b>Heavy set.</b> Have a spotter with you, or set the safety bars, if you can.</p>' : '');
+    sp.classList.toggle('must', must); sp.classList.toggle('ok', must && spotted); var ck = sp.querySelector('input'); if (ck) ck.checked = spotted;
+    p.classList.toggle('lq-locked', needSpot(name, false) && !spotted && !(full && !mine));
     var eb = $('entryEffort'); if (a && !mine && document.activeElement !== eb && +eb.value !== a.n) eb.value = a.n;
     var w = num('entryLoad'), msg = p.querySelector('.lq-msg'); if (w != null && /weight|height/.test(msg.textContent)) msg.textContent = '';
     p.querySelectorAll('.lq-boxes button').forEach(function (b) { var on = +b.dataset.h === w; b.className = on ? 'on' : 'alt'; b.setAttribute('aria-pressed', on); });
