@@ -81,8 +81,8 @@
   }
 
   // ---------- 2. One shared goal ----------
-  const TO_TRAIN = { cut: 'fat', bulk: 'muscle', recomp: 'recomp', strong: 'strong', run: 'endure', skill: 'strong', mobility: 'flex', habit: 'heart', feel: 'heart' };
-  const TO_DIR = { fat: 'cut', muscle: 'bulk', recomp: 'recomp', strong: 'strong', endure: 'run', heart: 'habit', flex: 'mobility', pain: 'mobility', sport: 'strong', age: 'habit' };
+  const TO_TRAIN = { cut: 'fat', bulk: 'muscle', recomp: 'recomp', strong: 'strong', run: 'endure', skill: 'strong', mobility: 'flex', habit: 'heart', feel: 'heart', sport: 'sport', stress: 'stress', bones: 'bones', steady: 'steady' };
+  const TO_DIR = { fat: 'cut', muscle: 'bulk', recomp: 'recomp', strong: 'strong', endure: 'run', heart: 'habit', flex: 'mobility', pain: 'mobility', sport: 'sport', age: 'habit', stress: 'stress', bones: 'bones', steady: 'steady' };
   let syncing = false;
   function note(msg) { try { if (typeof voiceNotice59 === 'function') voiceNotice59(msg); } catch (x) { /* quiet */ } }
   function goalName(dir) { try { return dirInfo518(dir)[2]; } catch (x) { return dir; } }

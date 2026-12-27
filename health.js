@@ -20,7 +20,9 @@
     ['meds', 'I take medicine for a chronic condition, such as diabetes or blood pressure'],
     ['joint', 'I have a bone or joint problem that activity could make worse'],
     ['supervised', 'A doctor has said I should only exercise with medical supervision'],
-    ['preg', 'I\u2019m pregnant or gave birth in the last 6 months']
+    ['preg', 'I\u2019m pregnant or gave birth in the last 6 months'],
+    ['sugar', 'I have pre-diabetes, diabetes or blood sugar that runs high'],
+    ['salt', 'My doctor wants me to eat less salt']
   ];
   function H() { return safe(function () { return S.health680; }, null); }
   function has(k) { var h = H(); return !!(h && h.yes && h.yes.indexOf(k) >= 0); }
@@ -30,7 +32,7 @@
 
   /* 6.9.3 In setup, one question first: the list only opens when something applies. */
   var gateYes = false;
-  var SHORT = 'A heart condition or high blood pressure \u00b7 chest pain when active \u00b7 dizziness or fainting \u00b7 medicine for a chronic condition, such as diabetes \u00b7 a bone or joint problem \u00b7 told to exercise only with medical supervision \u00b7 pregnant or gave birth in the last 6 months';
+  var SHORT = 'A heart condition or high blood pressure \u00b7 blood sugar or pre-diabetes \u00b7 low salt \u00b7 chest pain when active \u00b7 dizziness or fainting \u00b7 medicine for a chronic condition, such as diabetes \u00b7 a bone or joint problem \u00b7 told to exercise only with medical supervision \u00b7 pregnant or gave birth in the last 6 months';
   function gateHTML(sel) {
     var none = sel.indexOf('none') >= 0;
     return '<fieldset class="hc680 hc693"><legend>Health check</legend>' +
@@ -62,8 +64,11 @@
       return 'Please talk to your doctor before you start training. You can still set up Rep Your World and plan meals now.';
     var t = 'We suggest checking with your doctor before you start. ';
     if (yes.indexOf('heart') >= 0) t += 'Your plan starts gentler, your coach reminds you to breathe through each lift, and meals go easy on salt. ';
+    else if (yes.indexOf('salt') >= 0) t += 'Meals go easy on salt. ';
+    if (yes.indexOf('sugar') >= 0) t += 'Meals go lighter on added sugar and sweet breakfasts and desserts show up less often. Check with your doctor about your food and any medicine; this plan does not replace their advice. ';
+    if (yes.indexOf('joint') >= 0 && yes.indexOf('heart') < 0) t += 'Your first weeks start gentler. ';
     if (yes.indexOf('joint') >= 0) t += 'Mark the joint under Movement limits below so your coach can work around it. ';
-    if (yes.indexOf('preg') >= 0) t += 'Your plan uses pregnancy-safe exercises.';
+    if (yes.indexOf('preg') >= 0) t += 'Your plan uses pregnancy-safe exercises and starts gentle, with a slower build-up. ';
     return t.trim();
   }
   function readTicks(box) {
@@ -97,8 +102,10 @@
     S.health680 = Object.assign({}, S.health680 || {}, { yes: yes, answered: today() });
     applyConditions(yes);
     S.prep = S.prep || {};
-    if (yes.indexOf('heart') >= 0) S.prep.lowSalt680 = true;
+    if (yes.indexOf('heart') >= 0 || yes.indexOf('salt') >= 0) S.prep.lowSalt680 = true;
     else if (S.prep.lowSalt680 && !S.prep.lowSaltOwn680) delete S.prep.lowSalt680;
+    if (yes.indexOf('sugar') >= 0) S.prep.lowSugar742 = true;
+    else delete S.prep.lowSugar742;
   }
 
   /* ---------- setup: add both questions to the gym step ---------- */
@@ -160,8 +167,8 @@
     var salt = document.getElementById('hc680salt');
     saveHealth(sel);
     if (salt) {
-      if (salt.checked) { S.prep.lowSalt680 = true; if (!heart()) S.prep.lowSaltOwn680 = true; }
-      else { delete S.prep.lowSalt680; delete S.prep.lowSaltOwn680; }
+      if (salt.checked) { S.prep.lowSalt680 = true; if (!heart() && !has('salt')) S.prep.lowSaltOwn680 = true; }
+      else if (!heart() && !has('salt')) { delete S.prep.lowSalt680; delete S.prep.lowSaltOwn680; }
     }
     save(); closeSheet517(); render();
   }
@@ -179,11 +186,22 @@
     }
     return sauce > 20;
   }
+  /* 7.42.0 blood sugar: fewer sugary meals. A dish is sugary when it holds 12 g or more of added sugar
+     (sugar, maple syrup, honey, jam) or is a sweet-by-name dish. Savoury dishes and plain fruit stay. */
+  var SWEET = /pancake|waffle|french toast|cereal|granola|pudding|ch\u00f4meur|cr\u00eape|muffin|cake|cookie|brownie|timbit|beavertail|butter tart|ice cream|donut|doughnut|sugar pie/i;
+  var ADDED = { 'sugar': 1, 'maple syrup': 1, 'honey': 1, 'jam': 1 };
+  function sugary(r) {
+    if (!r || !Array.isArray(r[2])) return false;
+    var g = 0;
+    for (var i = 0; i < r[2].length; i++) { var n = String(r[2][i][0] || ''); if (ADDED[n]) g += +r[2][i][1] || 0; if (/^(cereal|granola|pancake)$/.test(n)) return true; }
+    return g >= 12 || SWEET.test(String(r[1] || ''));
+  }
   if (typeof recipeAllowed === 'function') {
     var allowed0 = recipeAllowed;
     recipeAllowed = function (r) {
       if (!allowed0.apply(this, arguments)) return false;
       try { if (S.prep && S.prep.lowSalt680 && salty(r)) return false; } catch (e) { }
+      try { if (S.prep && S.prep.lowSugar742 && sugary(r)) return false; } catch (e) { }
       return true;
     };
   }
@@ -301,5 +319,5 @@
     '.hc680-warn button{margin-top:8px}.hc680-salt{display:flex;gap:10px;align-items:center;margin:6px 0 12px}.hc680-salt input{width:auto}';
   document.head.appendChild(st);
 
-  window.health680 = { open: open, save: saveSheet, tick: tick, gate: gate, _t: { salty: salty, advice: advice, has: has } };
+  window.health680 = { open: open, save: saveSheet, tick: tick, gate: gate, _t: { sugary: sugary, salty: salty, advice: advice, has: has } };
 })();

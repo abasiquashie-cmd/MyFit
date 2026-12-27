@@ -126,7 +126,8 @@ run('livequick', async (t) => {
   await open(true);
   await chip(10);
   assert.strictEqual((await sets('Barbell back squat')).length, 2, 'blocked without the box');
-  assert(/Check the spotter box/.test(await txt('.lq-msg')));
+  // The reminder line can be repainted away within a moment (this depends on timing), so check the box that is asked for instead.
+  assert(/required at effort 9 and up/.test(await txt('.lq-spot')) && !(await page.locator('.lq-spot input').isChecked()), 'the spotter box is asked for and still empty');
   await page.locator('.lq-other').click(); await page.locator('.wo-log').click(); await page.waitForTimeout(200);
   assert.strictEqual((await sets('Barbell back squat')).length, 2, 'typing is blocked too');
   await page.locator('.lq-spot input').check(); await chip(10);

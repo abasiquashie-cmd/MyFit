@@ -30,6 +30,8 @@
     'hot dog bun|kaiser roll|kraft dinner|macaroni and cheese|meatloaf|miso|montreal bagel|oats dry|pancake|pasta|perogies|pho|pie crust|pita|protein powder|' +
     'roti|sausage|semolina dry|soba cooked|soda crackers|soy sauce|tomato soup|tortilla|whole wheat flour|whole wheat toast|butter chicken with rice|' +
     'french fries|baked beans|montreal smoked meat');
+  /* Fish and seafood: the part of the meat table a pescatarian still eats. */
+  var FISH = set('breaded fried fish|cod|fish sauce|salmon|salt cod|sardines|shrimp|smoked salmon|tuna');
   /* Often has pork in it. */
   var PORK = set('club sandwich|pea soup|baked beans');
 
@@ -42,6 +44,17 @@
   }
   function allSafe(r, p) { return r[2].every(function (x) { return safe(x[0], p); }); }
 
+  /* The Food tab's eating style list gets Pescatarian too (same shape as the others: name, line, filter). */
+  try {
+    if (typeof DIETS526 !== 'undefined' && !DIETS526.pescatarian) {
+      var LAND = /chicken|beef|pork|turkey|bacon|\bham\b|sausage|steak|ground|lamb|hot dog|meat|oxtail|ribs|donair|patty|burger|pulled|goat|duck|wings|brisket|gravy|meatloaf|pho\b/i;
+      var out = {};
+      Object.keys(DIETS526).forEach(function (k) { out[k] = DIETS526[k]; if (k === 'vegetarian') out.pescatarian = ['Pescatarian', 'Fish and seafood, no meat. Eggs and dairy are fine.', function (r) { return !r[2].some(function (x) { return LAND.test(x[0]) || (MEAT[x[0]] && !FISH[x[0]]); }); }]; });
+      Object.keys(DIETS526).forEach(function (k) { delete DIETS526[k]; });
+      Object.keys(out).forEach(function (k) { DIETS526[k] = out[k]; });
+    }
+  } catch (e) { }
+
   var inner = recipeAllowed;
   recipeAllowed = function (r) {
     var p = prefs();
@@ -51,6 +64,8 @@
     var style = p.diet526;
     if (style === 'vegan' && r[2].some(function (x) { return MEAT[x[0]] || ANIMAL[x[0]] || DAIRY[x[0]]; })) return false;
     if (style === 'vegetarian' && r[2].some(function (x) { return MEAT[x[0]]; })) return false;
+    // Pescatarian: fish and seafood stay, every other meat goes (also the prepared foods that hide it).
+    if (style === 'pescatarian' && r[2].some(function (x) { return MEAT[x[0]] && !FISH[x[0]]; })) return false;
     if (inner.apply(this, arguments)) return true;
     // Not on a reviewed list: allowed when every ingredient is safe for the diet filters,
     // and the dish passes every other check (allergies, foods to avoid, pork, eating style).
@@ -63,5 +78,5 @@
     return !recipeIngredientConflicts(r, p);
   };
 
-  window.__diets5931 = { MEAT: MEAT, ANIMAL: ANIMAL, DAIRY: DAIRY, GLUTEN: GLUTEN, PORK: PORK, safe: safe };
+  window.__diets5931 = { FISH: FISH, MEAT: MEAT, ANIMAL: ANIMAL, DAIRY: DAIRY, GLUTEN: GLUTEN, PORK: PORK, safe: safe };
 })();

@@ -10,13 +10,14 @@
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var NAMES = ['The Beast', 'The Drill Sergeant', 'The Athlete', 'The Scientist', 'The Personal Trainer', 'The Cheerleader', 'The Zen Coach'];
-  var GMAP = { cut: 'fat', bulk: 'muscle', recomp: 'recomp', strong: 'strong', skill: 'strong', run: 'endure', mobility: 'flex', habit: 'heart', feel: 'heart', maintain: 'heart' };
-  var GWORD = { fat: 'lose fat', muscle: 'build muscle', recomp: 'lose fat and keep your muscle', strong: 'get stronger', endure: 'improve your endurance', heart: 'get fit and stay consistent', flex: 'move better', pain: 'move without pain', sport: 'perform better at your sport', age: 'stay active as you age' };
+  var GMAP = { cut: 'fat', bulk: 'muscle', recomp: 'recomp', strong: 'strong', skill: 'strong', run: 'endure', mobility: 'flex', habit: 'heart', feel: 'heart', maintain: 'heart', sport: 'sport', stress: 'stress', bones: 'bones', steady: 'steady' };
+  var GWORD = { fat: 'lose fat', muscle: 'build muscle', recomp: 'lose fat and keep your muscle', strong: 'get stronger', endure: 'improve your endurance', heart: 'get fit and stay consistent', flex: 'move better', pain: 'move without pain', sport: 'perform better at your sport', age: 'stay active as you age', stress: 'calm your stress', bones: 'build stronger bones and joints', steady: 'stop the diet roller coaster' };
   /* how well each style suits each goal (Beast, Drill, Athlete, Scientist, PT, Cheerleader, Zen) */
   var FIT = {
     muscle: [3, 1, 1, 2, 2, 0, 0], strong: [1, 2, 3, 2, 1, 0, 0], fat: [0, 2, 1, 2, 3, 2, 1], recomp: [1, 1, 1, 3, 2, 1, 0],
     endure: [0, 1, 3, 2, 1, 1, 1], heart: [0, 1, 1, 1, 3, 2, 1], flex: [0, 0, 0, 0, 2, 1, 3], pain: [0, 0, 0, 1, 2, 0, 3],
-    sport: [1, 1, 3, 1, 1, 0, 0], age: [0, 0, 0, 1, 2, 2, 3]
+    sport: [1, 1, 3, 1, 1, 0, 0], age: [0, 0, 0, 1, 2, 2, 3],
+    stress: [0, 0, 0, 1, 2, 2, 3], bones: [0, 0, 1, 2, 3, 1, 2], steady: [0, 1, 0, 2, 3, 3, 1]
   };
   var GOALWHY = {
     muscle: ['Muscle grows from hard, repeated sets close to failure, which is exactly how The Beast trains.', '', '', 'The Scientist sets your volume from the research on muscle growth and adjusts it from your logs.', 'A steady, balanced plan with enough sets for each muscle.'],

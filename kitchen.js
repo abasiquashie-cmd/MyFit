@@ -70,7 +70,8 @@
       p.allergies516 = (p.allergies516 || []).concat(allergens516.map(function (a) { return a[0]; }).filter(function (k) { return d['allergy516_' + k]; }));
       p.avoid516 = (p.avoid516 || []).concat(safe(function () { return notesAvoid516(d.diet); }, []));
     }
-    if (!/^(vegetarian|vegan|mediterranean)$/.test(p.diet526 || '')) p.diet526 = 'balanced'; // low carb is about whole meals, not one food
+    if (d && d.diet742) p.diet526 = d.diet742;
+    if (!/^(vegetarian|pescatarian|vegan|mediterranean)$/.test(p.diet526 || '')) p.diet526 = 'balanced'; // low carb is about whole meals, not one food
     return p;
   }
   function edible() {

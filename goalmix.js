@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   if (typeof targets !== 'function' || typeof S === 'undefined') return;
-  var NAME = { cut: 'Lose fat', bulk: 'Build muscle', recomp: 'Recomp', strong: 'Get stronger', run: 'Run a distance', skill: 'Master a move', mobility: 'Move better', habit: 'Stay consistent', feel: 'Feel better' };
+  var NAME = { cut: 'Lose fat', bulk: 'Build muscle', recomp: 'Recomp', strong: 'Get stronger', run: 'Run a distance', skill: 'Master a move', mobility: 'Move better', habit: 'Stay consistent', feel: 'Feel better', sport: 'Play my sport', stress: 'Calm my stress', bones: 'Stronger bones and joints', steady: 'Stop the diet roller coaster' };
   var safe = function (f, d) { try { return f(); } catch (e) { return d; } };
   function P() { return S.profile || {}; }
   function mainDir() { return safe(function () { return goal518().dir; }, '') || ''; }
@@ -20,7 +20,7 @@
     var m = mainDir();
     return safe(function () { return (S.otherTargets || []).map(function (g) { return g && g.dir; }); }, []).filter(function (d, i, a) { return d && d !== m && a.indexOf(d) === i; });
   }
-  var MAINT = { strong: 1, run: 1, skill: 1, mobility: 1, habit: 1, feel: 1 };
+  var MAINT = { strong: 1, run: 1, skill: 1, mobility: 1, habit: 1, feel: 1, sport: 1, stress: 1, bones: 1, steady: 1 };
 
   /* The adjustment for this person: {kcal, protein g/kg or 0, dir (the goal that made it), text}. */
   function rule() {

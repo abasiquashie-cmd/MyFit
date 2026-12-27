@@ -1,7 +1,7 @@
 // The onboarding draft owns the ordered targets until setup succeeds.
 const orientationTargets = (() => {
   const planKey = {cut:'fat',bulk:'muscle',recomp:'recomp',strong:'strong',
-    run:'endure',skill:'strong',mobility:'flex',habit:'heart',feel:'heart'};
+    run:'endure',skill:'strong',mobility:'flex',habit:'heart',feel:'heart',sport:'sport',stress:'stress',bones:'bones',steady:'steady'};
   const title = g => dirInfo518(g.dir)[2];
   const list = d => d.goal518?.dir ? [d.goal518, ...(d.otherTargets || [])] : [];
   const inSetup = () => tab !== 'Goals' && !setup596().completed && setup596().step === 2;
