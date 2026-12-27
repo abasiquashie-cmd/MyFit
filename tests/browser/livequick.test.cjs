@@ -108,7 +108,7 @@ run('livequick', async (t) => {
   assert.strictEqual(await next({ load: 50, reps: 12, effort: 10, aim: 9 }), 'hold');
   assert.strictEqual(await next({ load: 50, reps: 12, effort: 9 }), 'hold', 'older logs as before');
 
-  // Spotter, free weights only: recommended on heavy sets, required at effort 9 and up, once per set.
+  // Spotter, free weights only: a safety tip on heavy sets, never a lock (7.45.0).
   await page.evaluate(() => { window.plan0 = livePlan; window.livePlan = livePlan = () => [['Barbell back squat', '3', '8–12'], ['Leg extension', '3', '8–12']]; });
   const open = async (now, own) => { await page.evaluate(([now, own]) => {
     coachMethod730.gentle = () => false; coachMethod730.careful = () => false; coachMethod730.lighter = () => false; coachMethod730.style = () => 4;
@@ -117,31 +117,19 @@ run('livequick', async (t) => {
     save(); try { closeSheet517(); } catch (e) { } entryMode = 'live'; tab = 'Home'; entryWorkout = 'lower'; entryExercise = 'Leg extension'; render();
   }, [now, own]); await page.waitForTimeout(300); await page.evaluate(() => { entryExercise = 'Barbell back squat'; render(); }); await page.waitForTimeout(400); };
   await open(false);
-  assert(/Heavy set\. Have a spotter/.test(await txt('.lq-spot')), 'recommended at 8: ' + await txt('.lq-spot'));
+  assert(/Safety tip/.test(await txt('.lq-spot')), 'tip at 8: ' + await txt('.lq-spot'));
   await page.evaluate(() => { coachMethod730.style = () => 0; liveQuick725.paint(); }); // The Beast: 9 on the last set
-  await page.locator('.lq-all').click(); await page.waitForTimeout(300);
-  assert.strictEqual((await sets('Barbell back squat')).length, 0, 'the whole exercise waits for the box too');
-  await page.locator('.lq-spot input').check(); await page.locator('.lq-all').click(); await page.waitForTimeout(500);
-  assert.deepStrictEqual((await sets('Barbell back squat')).map((s) => [s.effort, s.spotter || 0]), [[8, 0], [8, 0], [9, 1]]);
+  await page.locator('.lq-all').click(); await page.waitForTimeout(2200); // it moves on to the next exercise by itself
+  assert.deepStrictEqual((await sets('Barbell back squat')).map((s) => [s.effort, s.spotter || 0]), [[8, 0], [8, 0], [9, 0]], 'no box to tick: the whole exercise logs');
   await open(true);
   await chip(10);
-  assert.strictEqual((await sets('Barbell back squat')).length, 2, 'blocked without the box');
-  // The reminder line can be repainted away within a moment (this depends on timing), so check the box that is asked for instead.
-  assert(/required at effort 9 and up/.test(await txt('.lq-spot')) && !(await page.locator('.lq-spot input').isChecked()), 'the spotter box is asked for and still empty');
-  await page.locator('.lq-other').click(); await page.locator('.wo-log').click(); await page.waitForTimeout(200);
-  assert.strictEqual((await sets('Barbell back squat')).length, 2, 'typing is blocked too');
-  await page.locator('.lq-spot input').check(); await chip(10);
-  assert.strictEqual((await sets('Barbell back squat'))[2].spotter, 1);
+  assert.strictEqual((await sets('Barbell back squat')).length, 3, 'a hard set logs without a spotter');
+  assert.strictEqual(await page.locator('.lq-spot input').count(), 0, 'there is no spotter box to tick');
   await open(true);
   await page.locator('.lq-alone').click(); await page.waitForTimeout(100);
   assert(/effort 8\. Stop with 2 reps left\. No spotter/.test(await txt('.lq-coach')), await txt('.lq-coach'));
-  await chip(10); assert.strictEqual((await sets('Barbell back squat'))[2].aim, 8, 'no spotter: logged at 8');
-  // Typing a high effort yourself needs the box as well, and it is asked again for each set.
-  await open(false);
-  for (const n of [1, 2]) {
-    await page.fill('#entryEffort', '10'); await chip(10); assert.strictEqual((await sets('Barbell back squat')).length, n - 1);
-    await page.locator('.lq-spot input').check(); await chip(10); assert.strictEqual((await sets('Barbell back squat')).length, n);
-  }
+  await chip(10); assert.strictEqual((await sets('Barbell back squat'))[2].aim, 8, 'training alone: logged at 8');
+  await page.waitForTimeout(2000);
 
   // Machines, cables and bodyweight never ask, even at effort 9 or 10.
   await page.evaluate(() => { entryExercise = 'Leg extension'; render(); }); await page.waitForTimeout(400);

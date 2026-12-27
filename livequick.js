@@ -78,6 +78,7 @@
     return false;
   }
   function spotOk(all) {
+    return true; /* 7.45.0 the spotter is a tip, not a lock */
     if (spotted || !needSpot(entryExercise, all)) return true;
     wantAll = !!all; paint();
     var m = app.querySelector('.lq-msg'); if (m) m.textContent = 'Check the spotter box to log ' + (all ? 'these sets.' : 'this set.');
@@ -202,7 +203,7 @@
       if (!mine) box.value = reps == null ? a.n : guess(a.n, reps, asked(name), range(name).lo, isSled(name));
       meta = mine ? { aim: a.n } : { aim: a.n, auto: 1 };
     }
-    if (needSpot(name, false)) { meta = meta || {}; meta.spotter = 1; }
+    if (spotted && needSpot(name, false)) { meta = meta || {}; meta.spotter = 1; }
     var out;
     try { out = save0.apply(this, arguments); } finally { meta = null; }
     if (sets(name).length > before) done(name, before);
@@ -342,11 +343,11 @@
     html(p.querySelector('.lq-ask'), full ? 'All ' + n + ' sets done. Did an extra one? Tap ' + (sledge ? 'how far.' : 'your reps.') : (sledge ? 'How far did you go?' : 'How many reps did you do?') + ' <small>' + (g.side ? 'each side, ' : '') + 'target ' + (sledge ? g.hi + ' m' : q) + '</small>');
     html(p.querySelector('.lq-coach'), a && !full ? '<b>' + E(coach()) + ':</b> effort ' + a.n + '. ' + keep(name, a) + (a.why ? ' ' + E(a.why) : '') : '');
     p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
-    var must = !full || mine ? needSpot(name, false) || (wantAll && needSpot(name, true)) : false, sp = p.querySelector('.lq-spot');
-    html(sp, must ? '<label><input type="checkbox"> <span>I have a spotter for ' + (wantAll ? 'these sets' : 'this set') + ' <small>required at effort ' + SPOT + ' and up</small></span></label><button type="button" class="alt lq-alone">No spotter? Stay at effort ' + (SPOT - 1) + '</button>'
-      : !full && heavy(name, going(name, c)) ? '<p>Heavy set. Have a spotter with you if you can.</p>' : '');
-    sp.classList.toggle('must', must); sp.classList.toggle('ok', must && spotted); var ck = sp.querySelector('input'); if (ck) ck.checked = spotted;
-    p.classList.toggle('lq-locked', needSpot(name, false) && !spotted && !(full && !mine));
+    /* 7.45.0 a spotter is a safety tip now, never a lock: the set logs whether or not the box is ticked */
+    var must = false, sp = p.querySelector('.lq-spot'), tip = (!full || mine) && needSpot(name, false);
+    html(sp, tip || (!full && heavy(name, going(name, c))) ? '<p><b>Safety tip:</b> this is a heavy set. Have a spotter with you, or set the safety bars, if you can.</p>' + (tip && alone !== name ? '<button type="button" class="alt lq-alone">Training alone? Keep it at effort ' + (SPOT - 1) + '</button>' : '') : '');
+    sp.classList.toggle('must', false); sp.classList.toggle('ok', false);
+    p.classList.toggle('lq-locked', false);
     var eb = $('entryEffort'); if (a && !mine && document.activeElement !== eb && +eb.value !== a.n) eb.value = a.n;
     var w = num('entryLoad'), msg = p.querySelector('.lq-msg'); if (w != null && /weight|height/.test(msg.textContent)) msg.textContent = '';
     p.querySelectorAll('.lq-boxes button').forEach(function (b) { var on = +b.dataset.h === w; b.className = on ? 'on' : 'alt'; b.setAttribute('aria-pressed', on); });
@@ -419,7 +420,7 @@
     '#app #entryPanel.lq .visual-movement-photo{height:132px!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover}' +
     '@media(max-height:759px){#app #entryPanel.lq .visual-movement-photo{height:88px!important}}' +
     '#app .lq .wo-live{gap:9px}#app .lq p.lq-coach{margin:0;font-size:16px;line-height:1.4;color:var(--k-dfeae2,#dfeae2)}.lq-coach b{color:var(--k-a5ef91,#a5ef91)}#app .lq p.lq-coach.push{background:var(--k-22382a,#22382a);border-left:4px solid var(--k-a5ef91,#a5ef91);border-radius:12px;padding:8px 12px}.lq-coach:empty,.lq-msg:empty,.lq-feel:empty,.lq-lines:empty,.lq-last:empty,.lq-spot:empty{display:none}' +
-    '#app .lq .lq-spot p{margin:0;font-size:15px;color:var(--k-ffd27a,#ffd27a)}#app .lq .lq-spot.must{border:2px solid var(--k-f5a83a,#f5a83a);border-radius:14px;padding:4px 12px}#app .lq .lq-spot.ok{border-color:var(--k-a5ef91,#a5ef91)}#app .lq .lq-spot.ok .lq-alone,#app .lq .lq-spot.ok small{display:none}#app .lq .lq-spot small{display:block;font-size:14px;font-weight:400;color:var(--k-ffd27a,#ffd27a)}#app .lq .lq-spot label{display:flex;align-items:center;gap:12px;margin:0;min-height:44px;font-size:17px;font-weight:700;color:var(--k-ffffff,#fff)}#app .lq .lq-spot input{width:28px;height:28px;min-height:0;margin:0;flex:none;accent-color:var(--k-a5ef91,#a5ef91)}#app .lq .lq-alone{margin:2px 0 4px;width:100%;min-height:40px;padding:4px 0;font-size:15px;text-align:center}#app .lq.lq-locked .lq-chips button[data-r],#app .lq.lq-locked .wo-log{opacity:.45}' +
+    '#app .lq .lq-spot p{margin:0;font-size:17px;color:var(--k-ffd27a,#ffd27a)}#app .lq .lq-spot.must{border:2px solid var(--k-f5a83a,#f5a83a);border-radius:14px;padding:4px 12px}#app .lq .lq-spot.ok{border-color:var(--k-a5ef91,#a5ef91)}#app .lq .lq-spot.ok .lq-alone,#app .lq .lq-spot.ok small{display:none}#app .lq .lq-spot small{display:block;font-size:14px;font-weight:400;color:var(--k-ffd27a,#ffd27a)}#app .lq .lq-spot label{display:flex;align-items:center;gap:12px;margin:0;min-height:44px;font-size:17px;font-weight:700;color:var(--k-ffffff,#fff)}#app .lq .lq-spot input{width:28px;height:28px;min-height:0;margin:0;flex:none;accent-color:var(--k-a5ef91,#a5ef91)}#app .lq .lq-alone{margin:2px 0 4px;width:100%;min-height:40px;padding:4px 0;font-size:15px;text-align:center}#app .lq.lq-locked .lq-chips button[data-r],#app .lq.lq-locked .wo-log{opacity:.45}' +
     '#app .lq .lq-weight{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:stretch}#app .lq .lq-weight label{padding:5px 12px 0;text-align:center;margin:0}#app .lq .lq-weight input{text-align:center;margin:0;min-height:38px;padding:0}#app .lq .lq-step{margin:0;width:auto;font-size:28px;line-height:1;padding:0;min-height:60px}' +
     '#app .lq .lq-rack>span{display:block;font-size:15px;color:var(--k-a6b9ad,#a6b9ad);margin:0 0 5px}#app .lq .lq-plates{display:grid;grid-template-columns:1fr 1.45fr repeat(4,1fr);gap:6px}#app .lq .lq-plates button{margin:0;padding:0;min-height:46px;width:auto;font-size:16px;white-space:nowrap}#app .lq .pl691{margin:0}#app .lq .pl691+.lq-rack>span{display:none}' +
     '#app .lq .lq-boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#app .lq .lq-boxes button{margin:0;padding:0;min-height:46px;width:auto;font-size:16px;white-space:nowrap}' +

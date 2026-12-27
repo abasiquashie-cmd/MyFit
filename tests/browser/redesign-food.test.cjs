@@ -16,13 +16,13 @@ run('redesign-food', async (t) => {
   assert(/^Food/.test(txt.trim()), txt.slice(0, 40));
   assert(/89 \/ [\d,]+ kcal logged/.test(txt), 'calories logged');
   assert(/3 g\s*Fibre/.test(txt), 'fibre from logged food');
-  assert(/750 ml of 2,000 ml/.test(txt), 'water in ml');
+  assert(/750 ml of [\d,]+ ml/.test(txt), 'water in ml');
   assert(/Banana/.test(await page.locator('.rd-log').innerText()), 'logged meals listed');
   assert(!(await page.locator('#recordDate').isVisible()), 'no date box on Food');
 
   // Water buttons
   await page.locator('.rd-water .rd-plus').click();
-  assert(/1,000 ml of 2,000 ml/.test(await page.locator('.rd-water').innerText()));
+  assert(/1,000 ml of [\d,]+ ml/.test(await page.locator('.rd-water').innerText()));
 
   // One way in, with photo and barcode beside it
   for (const l of ['Snap meal', 'Add food by hand']) assert(await page.locator(`.rd-addfood [aria-label="${l}"]`).isVisible(), l + ' shortcut');

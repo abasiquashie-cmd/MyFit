@@ -24,13 +24,13 @@ run('health', async (t) => {
 
   // A 60-year-old with knee limits and high blood pressure.
   await t.user({ age: '60', sex: 'male', days: 3, equipment: 'home', trainingGear: ['bands', 'bench'], movementRestrictions: ['floor', 'deepsquat'], limitations: 'knee arthritis', duration: 30, goal: 'maintain', level680: 'beginner', health680: ['heart'] });
-  const r = await page.evaluate(() => ({
+  const r = await page.evaluate(() => { const d8 = new Date(today() + 'T12:00:00'); d8.setDate(d8.getDate() - 8); const k8 = d8.toISOString().slice(0, 10); S.setup596.approved = k8; S.train537.start = k8; /* past week 1 */ return {
     full: exerciseList('full'), posterior: exerciseList('posterior'),
     level: S.train537.level, asked: S.train537.lvAsked,
     rs: S.profile.trainingEquipment.restrictions, salt: !!S.prep.lowSalt680,
     salty: recipes.filter((x) => recipeAllowed(x)).some((x) => health680._t.salty(x)),
     smoked: health680._t.salty(recipes.find((x) => x[2].some((i) => i[0] === 'montreal smoked meat')))
-  }));
+  }; });
   assert.strictEqual(r.level, 'beginner'); assert.strictEqual(r.asked, 1);
   assert(r.rs.includes('cond_heart'), 'heart condition plans gently');
   assert(r.salt && r.smoked && !r.salty, 'salty dishes left out of the plan');
