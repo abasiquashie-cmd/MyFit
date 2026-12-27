@@ -80,7 +80,8 @@
       }
     }
 
-    const coach = app.querySelector(':scope > .head538 .hrow538');
+    // 7.47.0 the redesign may already have moved it into its own box: then About was left out of More
+    const coach = app.querySelector(':scope > .head538 .hrow538, :scope > .rd-coach .head538 .hrow538');
     const descriptions = coach ? [...coach.querySelectorAll('.tag538')] : [];
     if (descriptions.length) foldContent('coach-bio', 'About this coach', ...descriptions);
   }

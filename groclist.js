@@ -26,6 +26,7 @@
     d.appendChild(s); d.appendChild(b); d.body = b;
     return d;
   }
+  function box7(h) { var d = document.createElement('div'); d.className = 'gl-r7'; d.innerHTML = '<p>' + h + '</p>' + realistic747.button(); return d; }
   function into(d, nodes) { nodes.forEach(function (n) { if (n) d.body.appendChild(n); }); return d; }
 
   /* ---------- the list ---------- */
@@ -109,7 +110,8 @@
     out.push(into(drop('when', range, on ? on.textContent.trim() : '', c.all ? c.done + ' of ' + c.all + ' picked up' : ''), [mini, line].concat(back, next)));
     if (total) {
       var t = costText(total), cost = drop('cost', t.title, t.sub); cost.classList.toggle('gl-over', t.over);
-      out.push(into(cost, [total, topup, budget]));
+      var r7 = t.over && window.realistic747 ? realistic747.note() : ''; // 7.47.0 a budget no full week can meet
+      out.push(into(cost, [r7 ? box7(r7) : null, total, topup, budget]));
     } else if (budget) used.pop();
     /* 7.34.0 the first list looks long: one line says why. The shopping-day question waits below the list until that's answered, so the list still starts on the first screen. */
     var maya = aisles.length ? safe(function () { return kitchen734.note(); }, null) : null;

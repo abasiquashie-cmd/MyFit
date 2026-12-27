@@ -9,6 +9,9 @@ run('staying746', async (t) => {
   const ev = (f, a) => page.evaluate(f, a);
   const ymd = (n) => ev((n) => { const d = new Date('2026-12-27T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, n);
 
+  // 7.47.0 Today shows one of these a day, in the coach's one message place. fresh() is a day with nothing shown yet.
+  const fresh = () => ev(() => { S.nudge714 = { ...S.nudge714, shown: null, last: {}, focus: 1, look: 1, days: 1, kitchen: 1 }; save(); });
+
   // Fresh setup: the baseline weight is today, so no weigh-in card, no Sunday note (nothing happened), no welcome back.
   await t.tab('Home');
   assert.strictEqual(await page.locator('.s746c').count(), 0, 'quiet on day one: ' + (await page.locator('.s746c').allInnerTexts()).join('//'));
@@ -16,7 +19,13 @@ run('staying746', async (t) => {
   // A weigh-in 8 days old is due.
   const old = await ymd(-8);
   await ev((old) => { S.measure = [{ date: old, v: ['185', '', '', '', ''] }]; S.joined734 = old; save(); }, old);
-  await t.tab('Home');
+  await fresh(); await t.tab('Home');
+  assert.deepStrictEqual(await ev(() => staying746.cards().map((x) => x[0])), ['wb', 'wi'], 'two are due');
+  assert.strictEqual(await page.locator('#app .nd714').count(), 1, 'one shows'); assert.strictEqual(await page.locator('.s746-wb').count(), 1, 'the most important');
+  assert(await ev(() => document.querySelector('.rd-today-wo').getBoundingClientRect().top + scrollY < 600), 'the workout is still on the first screen');
+  await page.click('.s746-wb >> text=let'); await page.waitForTimeout(300);
+  assert.strictEqual(await page.locator('#app .nd714').count(), 0, 'and that is all for today');
+  await fresh(); await t.tab('Home');
   assert(/Weekly weigh-in/.test(await page.locator('.s746-wi').innerText()), 'weigh-in is due');
   assert.strictEqual(await page.inputValue('#s746w'), '185');
   await page.click('.s746-s >> nth=0'); // minus 0.5
@@ -29,7 +38,7 @@ run('staying746', async (t) => {
 
   // "Not today" hides it for two days.
   await ev((old) => { S.measure = [{ date: old, v: ['185', '', '', '', ''] }]; S.wi746 = {}; save(); }, old);
-  await t.tab('Home');
+  await fresh(); await t.tab('Home');
   await page.click('text=Not today'); await page.waitForTimeout(300);
   assert.strictEqual(await page.locator('.s746-wi').count(), 0, 'hidden after Not today');
   assert.strictEqual(await ev(() => S.wi746.hide), await ymd(2));
@@ -44,7 +53,7 @@ run('staying746', async (t) => {
     [d1, d2, '2026-12-27'].forEach((d) => { S.meals[d] = [{ items: [{ name: 'Eggs', g: 100, k: 300, p: 20, c: 2, f: 20 }] }]; });
     S.wi746 = { hide: '' }; save();
   }, { d1, d2 });
-  await t.tab('Home');
+  await fresh(); await t.tab('Home');
   const sun = await page.locator('.s746-sun').innerText();
   assert(/What you did/.test(sun) && /One win/.test(sun) && /One focus/.test(sun), 'three parts: ' + sun);
   assert(/barbell back squat/i.test(sun) && /145/.test(sun), 'the win is the heavier squat: ' + sun);
@@ -54,12 +63,12 @@ run('staying746', async (t) => {
   assert.strictEqual(await ev(() => S.sun746), '2026-12-27');
 
   // Not on a Wednesday.
-  await t.at('2026-12-30T10:00:00'); await ev(() => { S.sun746 = ''; save(); }); await t.open(); await t.tab('Home');
+  await t.at('2026-12-30T10:00:00'); await ev(() => { S.sun746 = ''; save(); }); await t.open(); await fresh(); await t.tab('Home');
   assert.strictEqual(await page.locator('.s746-sun').count(), 0, 'Sunday only (and Monday)');
 
   // Welcome back after 5 days away, even without a lift day: last activity 2026-12-27, now 2026-12-30 is only 3 days.
   assert.strictEqual(await page.locator('.s746-wb').count(), 0, '3 days is not away');
-  await t.at('2027-01-02T10:00:00'); await t.open(); await t.tab('Home');
+  await t.at('2027-01-02T10:00:00'); await t.open(); await fresh(); await t.tab('Home');
   const wb = await page.locator('.s746-wb').innerText();
   assert(/Welcome back/.test(wb) && /6 days/.test(wb), 'welcome back after 6 days: ' + wb);
   await page.click('.s746-wb >> text=let');
@@ -82,7 +91,7 @@ run('staying746', async (t) => {
     const day = (n) => addDays518('2027-01-10', n), log = []; for (let i = -9; i <= -1; i++) log.push({ name: 'Outdoor run', minutes: 40, effort: 'moderate', date: day(i) });
     S.work = {}; S.setDetails = {}; S.meals = {}; S.checkin518 = {}; S.measure = [{ date: day(-1), v: ['185', '', '', '', ''] }]; S.wb746 = ''; S.sun746 = ''; S.activity5324 = { ...activityData5324(), log }; save();
   });
-  await t.open(); await t.tab('Home');
+  await t.open(); await fresh(); await t.tab('Home');
   assert.strictEqual(await page.locator('.s746-wb').count(), 0, 'no welcome back for a daily runner');
   const run7 = await page.locator('.s746-sun').innerText();
   assert(/0 of 4 workouts · cardio or other activity on 6 days/.test(run7) && /You got moving on 6 days/.test(run7), run7);
@@ -92,5 +101,5 @@ run('staying746', async (t) => {
   assert(/5 workouts, 1 more than planned/.test(more) && !/5 of 4/.test(more), more);
   // Away means away from everything.
   await ev(() => { S.work = {}; S.measure = [{ date: '2026-12-31', v: ['185', '', '', '', ''] }]; S.activity5324 = { ...activityData5324(), log: [{ name: 'Outdoor run', minutes: 40, effort: 'moderate', date: '2027-01-03' }] }; save(); });
-  await t.tab('Home'); assert(/It has been 7 days/.test(await page.locator('.s746-wb').innerText()), 'counted from the last run');
+  await fresh(); await t.tab('Home'); assert(/It has been 7 days/.test(await page.locator('.s746-wb').innerText()), 'counted from the last run');
 });
