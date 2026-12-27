@@ -11,7 +11,8 @@ run('redesign-profile', async (t) => {
   assert(await page.locator('#app > .rd-profile .rd-head h1').isVisible(), 'Profile title');
   assert.strictEqual(await page.locator('#app > h2.lu-banner').isVisible(), false, 'old banner hidden');
   const stats = await page.locator('.rd-pstats').innerText();
-  assert(/185 lb[\s\S]*Latest weight/.test(stats) && /0 \/ 5[\s\S]*Workouts/.test(stats) && /0 \/ 7[\s\S]*Food logs/.test(stats), 'stats: ' + stats);
+  // 7.47.1 only the days since they joined count: this person joined today, a Thursday, with three workouts left in the week
+  assert(/185 lb[\s\S]*Latest weight/.test(stats) && /0 \/ 3[\s\S]*Workouts/.test(stats) && /0 \/ 7[\s\S]*Food logs/.test(stats), 'stats: ' + stats);
   // Logging food updates the food-log count
   await page.evaluate(() => { tab = 'Home'; plannedEat('Breakfast'); tab = 'Profile'; render(); });
   await page.waitForTimeout(300);
