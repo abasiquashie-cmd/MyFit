@@ -75,4 +75,22 @@ run('staying746', async (t) => {
   await ev(() => closeSheet517());
   await ev(() => staying746.ask(0)); await page.waitForTimeout(200);
   assert(await ev(() => document.getElementById('sheet517').hidden), 'not asked twice');
+
+  // 7.46.1 Cardio counts: someone who ran every day has not been away, and the note says what they did.
+  await t.at('2027-01-10T10:00:00'); // a Sunday
+  await ev(() => {
+    const day = (n) => addDays518('2027-01-10', n), log = []; for (let i = -9; i <= -1; i++) log.push({ name: 'Outdoor run', minutes: 40, effort: 'moderate', date: day(i) });
+    S.work = {}; S.setDetails = {}; S.meals = {}; S.checkin518 = {}; S.measure = [{ date: day(-1), v: ['185', '', '', '', ''] }]; S.wb746 = ''; S.sun746 = ''; S.activity5324 = { ...activityData5324(), log }; save();
+  });
+  await t.open(); await t.tab('Home');
+  assert.strictEqual(await page.locator('.s746-wb').count(), 0, 'no welcome back for a daily runner');
+  const run7 = await page.locator('.s746-sun').innerText();
+  assert(/0 of 4 workouts · cardio or other activity on 6 days/.test(run7) && /You got moving on 6 days/.test(run7), run7);
+  // More workouts than planned reads as extra, not "5 of 4".
+  await ev(() => { [-6, -5, -4, -2, -1].forEach((n) => { S.work[addDays518('2027-01-10', n) + '|Leg press'] = { sets: 3 }; }); save(); });
+  await t.tab('Home'); const more = await page.locator('.s746-sun').innerText();
+  assert(/5 workouts, 1 more than planned/.test(more) && !/5 of 4/.test(more), more);
+  // Away means away from everything.
+  await ev(() => { S.work = {}; S.measure = [{ date: '2026-12-31', v: ['185', '', '', '', ''] }]; S.activity5324 = { ...activityData5324(), log: [{ name: 'Outdoor run', minutes: 40, effort: 'moderate', date: '2027-01-03' }] }; save(); });
+  await t.tab('Home'); assert(/It has been 7 days/.test(await page.locator('.s746-wb').innerText()), 'counted from the last run');
 });

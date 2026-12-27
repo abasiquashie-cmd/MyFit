@@ -1,7 +1,7 @@
 /* 5.93.1 Diet filters by ingredient.
    Vegan, gluten-free and dairy-free used to allow only hand-reviewed dishes, so a vegan had
    12 breakfasts and a gluten-free user 15. Many more dishes are made only of safe ingredients.
-   Every ingredient in the recipe list is classed here. A dish now also passes a diet filter when
+   Every ingredient in the recipe list is classed here (tests/browser/foodlimits.test.cjs fails when a new one is not). A dish now also passes a diet filter when
    every one of its ingredients is safe for it. When an ingredient often hides meat, dairy or
    gluten (prepared foods, breads, sauces), it counts as unsafe.
    The same table stops the Vegetarian and Vegan eating styles letting through prepared foods
@@ -14,7 +14,7 @@
   var MEAT = set('bacon|beef steak|breaded fried fish|butter chicken with rice|cheeseburger|chicken breast|chicken drumsticks|chicken fingers|chicken soup|' +
     'chicken thighs skin on|chicken thighs skinless|chicken wings|club sandwich|cod|donair|fish sauce|ginger beef|gravy|grilled chicken breast|ground pork|' +
     'ground turkey|hot dog|lamb|lean ground beef|meatloaf|montreal smoked meat|pea soup|peameal bacon|pho|pork chop|pork rinds|pork tenderloin|pulled pork|' +
-    'roast beef|salmon|salt beef|salt cod|sardines|sausage|shrimp|sliced ham|smoked salmon|tuna|turkey|turkey bacon|kimchi|baked beans|pie crust|bannock');
+    'roast beef|salmon|salt beef|salt cod|sardines|sausage|shrimp|sliced ham|smoked salmon|tuna|turkey|turkey bacon|kimchi|baked beans|pie crust|bannock|tourtiere');
   /* Other animal foods, or often made with them (milk, egg, honey). */
   var ANIMAL = set('butter|cheddar cheese|cheese curds|cheese slice|coleslaw|cottage cheese|cream cheese|egg|egg noodles cooked|english muffin|feta|fried eggs|' +
     'granola|greek yogurt|heavy cream|honey|kraft dinner|macaroni and cheese|mashed potatoes|mayonnaise|milk|montreal bagel|mozzarella|pancake|paneer|parmesan|' +
@@ -23,17 +23,17 @@
   var DAIRY = set('butter|butter chicken with rice|cheddar cheese|cheese curds|cheese slice|cheeseburger|club sandwich|cottage cheese|cream cheese|donair|' +
     'english muffin|feta|granola|greek yogurt|heavy cream|kraft dinner|macaroni and cheese|mashed potatoes|milk|mozzarella|pancake|paneer|parmesan|perogies|' +
     'pie crust|protein powder|ricotta|skyr|sour cream|swiss cheese|tomato soup|chicken fingers|breaded fried fish|meatloaf|bannock|burger bun|hot dog bun|' +
-    'kaiser roll|scrambled eggs|gravy|coleslaw|cereal|home fries|hot dog|sausage|roti');
+    'kaiser roll|scrambled eggs|gravy|coleslaw|cereal|home fries|hot dog|sausage|roti|tourtiere');
   /* Gluten, or often made with it or cross-contaminated (oats). */
   var GLUTEN = set('bagel|baguette|bannock|bread|breadcrumbs|breaded fried fish|bulgur cooked|burger bun|cereal|cheeseburger|chicken fingers|chicken soup|' +
     'chili bean paste|club sandwich|cooked spaghetti|crusty bread|donair|egg noodles cooked|english muffin|flour dry|ginger beef|gochujang|granola|gravy|hot dog|' +
     'hot dog bun|kaiser roll|kraft dinner|macaroni and cheese|meatloaf|miso|montreal bagel|oats dry|pancake|pasta|perogies|pho|pie crust|pita|protein powder|' +
     'roti|sausage|semolina dry|soba cooked|soda crackers|soy sauce|tomato soup|tortilla|whole wheat flour|whole wheat toast|butter chicken with rice|' +
-    'french fries|baked beans|montreal smoked meat');
+    'french fries|baked beans|montreal smoked meat|tourtiere');
   /* Fish and seafood: the part of the meat table a pescatarian still eats. */
   var FISH = set('breaded fried fish|cod|fish sauce|salmon|salt cod|sardines|shrimp|smoked salmon|tuna');
   /* Often has pork in it. */
-  var PORK = set('club sandwich|pea soup|baked beans');
+  var PORK = set('club sandwich|pea soup|baked beans|tourtiere');
 
   var known = {};
   function safe(food, p) {

@@ -8,13 +8,13 @@
   if (typeof recipeBlockedBy516 !== 'function' || typeof planned !== 'function') return;
   var MORE = {
     treeNuts: /\b(granola|butter chicken with rice)\b/i,
-    eggs: /\b(coleslaw|club sandwich|meatloaf|chicken fingers|breaded fried fish|montreal bagel|perogies|chicken soup|omelet\w*|frittata|shakshuka|mayo)\b/i,
+    eggs: /\b(tourtiere|coleslaw|club sandwich|meatloaf|chicken fingers|breaded fried fish|montreal bagel|perogies|chicken soup|omelet\w*|frittata|shakshuka|mayo)\b/i,
     fish: /\b(kimchi|pho|worcestershire|caesar)\b/i,
     shellfish: /\b(kimchi|oyster sauce)\b/i,
     soy: /\b(ginger beef|protein powder|kimchi|teriyaki|hoisin)\b/i,
     sesame: /\b(hummus|montreal bagel|cheeseburger|falafel|hamburger|burger bun)\b/i,
-    milk: /\b(skyr|kraft dinner|cheeseburger|mashed potatoes|protein powder|perogies|donair|scrambled eggs|meatloaf|tomato soup|gravy|pie crust|chicken fingers|ghee|tzatziki|ranch)\b/i,
-    wheat: /\b(kraft dinner|cheeseburger|club sandwich|breaded fried fish|chicken fingers|chicken soup|tomato soup|cereal|ginger beef|gravy|meatloaf|semolina|couscous|soy sauce|gochujang|miso|chili bean paste|sausages?|hot dogs?|bun|naan|toast|udon|ramen|seitan)\b/i
+    milk: /\b(tourtiere|skyr|kraft dinner|cheeseburger|mashed potatoes|protein powder|perogies|donair|scrambled eggs|meatloaf|tomato soup|gravy|pie crust|chicken fingers|ghee|tzatziki|ranch)\b/i,
+    wheat: /\b(tourtiere|kraft dinner|cheeseburger|club sandwich|breaded fried fish|chicken fingers|chicken soup|tomato soup|cereal|ginger beef|gravy|meatloaf|semolina|couscous|soy sauce|gochujang|miso|chili bean paste|sausages?|hot dogs?|bun|naan|toast|udon|ramen|seitan)\b/i
   };
   var blocked0 = recipeBlockedBy516;
   window.recipeBlockedBy516 = recipeBlockedBy516 = function (r) {
