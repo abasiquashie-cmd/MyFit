@@ -3728,7 +3728,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
       if (logged || day() !== today()) return prev.apply(this, arguments);
       var cur = current58();
       var started = cur >= (IDX[meal] != null ? IDX[meal] : 1);
-      if (!started) { note(meal + ' is still ahead. You can tap "I ate this" once its time starts.'); return; }
+      if (!started) { /* 7.40.1 eaten early: log it anyway */ }
       if (meal === autoMeal()) return prev.apply(this, arguments);
       var real = autoMeal;
       autoMeal = function () { return meal; };
