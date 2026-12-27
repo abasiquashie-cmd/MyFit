@@ -63,9 +63,13 @@
   }
 
   function costText(total) {
-    var line = total.querySelector('.line'), food = money(line && line.querySelector('b') && line.querySelector('b').textContent);
+    var line = total.querySelector('.line'), btxt = (line && line.querySelector('b') && line.querySelector('b').textContent) || '', food = money(btxt);
     var bud = money(line && line.querySelector('.muted') && line.querySelector('.muted').textContent), till = money((total.querySelector('.fd587 b') || {}).textContent);
-    return { title: whole(till || food) + ' at the till', sub: bud ? 'Food ' + whole(food) + ' of your ' + whole(bud) + ' budget' : 'Prices and budget', over: !!total.querySelector('.bar517 .over') };
+    var num = function (t) { return +String(t || '').replace(/[$,]/g, '') || 0; }, more = num(till) - num(food) >= 1;
+    var unit = /this month/.test(btxt) ? 'this month' : /this week/.test(btxt) ? 'this week' : 'until your next shop';
+    var head = unit === 'this week' ? 'This week\u2019s groceries' : unit === 'this month' ? 'This month\u2019s groceries' : 'Groceries until your next shop';
+    // 7.44.0 one number: what the meals use, against the budget. The till amount is explained, not a second headline.
+    return { title: head + ': about ' + whole(food) + (bud ? ' of your ' + whole(bud) : ''), sub: (more ? 'At the till this shop: ' + whole(till) + ' (oil, spices and staples last longer)' : '') + (bud ? '' : (more ? '. ' : '') + 'No budget set yet'), over: !!total.querySelector('.bar517 .over') };
   }
 
   function arrange() {

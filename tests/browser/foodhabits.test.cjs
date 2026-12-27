@@ -1,6 +1,6 @@
 // 7.10.0 Coach-specific food, step 2: each coach's food habits change targets and meals.
 const { run } = require('./helpers.cjs');
-const U = { name: 'Dana', sex: 'female', age: '38', height: '170', weight: '200', days: 4, time: '18:00', equipment: 'gym', level680: 'beginner', goal: 'cut', goal518: { dir: 'cut', weeks: 16 }, otherTargets: [], coach: 16 };
+const U = { name: 'Dana', sex: 'female', age: '38', height: '170', weight: '200', days: 4, time: '18:00', equipment: 'gym', level680: 'beginner', goal: 'cut', goal518: { dir: 'cut', weeks: 16 }, otherTargets: [], coach: 16, budget: '100' };
 const coach = (st) => { const p = coachPrefs(); p.auto = false; p.style = st; save(); render(); };
 const DAYS = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
 const SL = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
