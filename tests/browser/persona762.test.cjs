@@ -8,6 +8,7 @@ run('persona762', async (t) => {
   await t.at('2026-12-21T09:00:00');
   await t.user(U);
   const r = await page.evaluate(() => {
+    S.train537.lvAsked = 0; // the week-1 plan (7.45.0) is shorter on purpose; this test is about the usual plan
     S.bodyFocus700 = { parts: { biceps: 'tone', triceps: 'tone', traps: 'tone', lats: 'tone', belly: 'tone', waist: 'slim' } };
     const o = {};
     for (const st of [0, 1]) {
@@ -43,7 +44,7 @@ run('persona762', async (t) => {
   // the plan page says what the week plans, and the recommendation uses the 4 days she chose
   await page.evaluate(() => { tab = 'Coach'; $('date').value = today(); coachPlan740.open(); }); await page.waitForTimeout(300);
   const txt = await t.text();
-  assert(/Your week plans about 60 minutes \(1 cardio day and 2 short finishers after lifting\)/.test(txt), 'planned cardio on the plan page');
+  assert(/Your week plans about 60 minutes \(1 cardio day and 2 short finishers after lifting\)/.test(txt), 'planned cardio on the plan page: ' + (txt.match(/Your week plans[^.]*\./) || [''])[0]);
   assert(/about 30 minutes on each of your other 3 days/.test(txt), 'walk that closes the gap');
   const rec = await page.evaluate(() => JSON.stringify(coachPick750.rank()));
   assert(!/With 3 training days/.test(rec), 'recommendation uses the 4 chosen days');

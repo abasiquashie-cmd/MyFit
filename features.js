@@ -3529,13 +3529,15 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   /* 5.94.0 the jump fits the lift: 10 lb on heavy barbell and leg press work, 2.5 lb on small
      dumbbell and cable moves (a 15 lb lateral raise to 20 lb is a 33% jump), 5 lb otherwise */
   var SMALL594 = /raise|curl|fly|flye|kickback|face pull|pushdown|triceps|extension|shrug|pull-?apart|reverse fly|rear delt|calf/i;
+  /* 7.45.0 smaller steps: 5 lb on a barbell, 2.5 lb on light dumbbells and 5 lb on heavier ones, 10 lb only on a heavy leg press */
   function inc594(name, W) {
-    if (BIG.test(name) && /barbell|deadlift|leg press|squat/i.test(name) && W >= 95) return 10;
+    if (/leg press/i.test(name) && W >= 200) return 10;
+    if (/dumbbell|kettlebell/i.test(name)) return W < 25 ? 2.5 : 5;
     if (SMALL594.test(name) && !/leg extension|leg press/i.test(name)) return W >= 60 ? 5 : 2.5;
     return W <= 20 ? 2.5 : 5;
   }
   window.inc594 = inc594;
-  function rec() { try { return recoveryAdvice(S.recovery && S.recovery[day0()]); } catch (e) { return 'baseline'; } }
+  function rec() { try { if (window.progress745 && (progress745.easy() || progress745.lowWhy())) return 'recover'; return recoveryAdvice(S.recovery && S.recovery[day0()]); } catch (e) { return 'baseline'; } }
   /* 7.37.0 box jumps: same reps, and a higher box after two sessions with every rep made and nothing hard (or one that felt easy) */
   function jump(name, last, rng, recovery) {
     var a = last.a, H = topLoad(a), top = rng ? rng.hi : Math.max.apply(null, a.map(function (s) { return +s.reps; })), B = boxJump737;

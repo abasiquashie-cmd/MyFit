@@ -52,7 +52,7 @@ run('training', async (t) => {
 
   // 5. Weight jumps fit the lift.
   const inc = await page.evaluate(() => [inc594('Lateral raise', 15), inc594('Biceps curl', 25), inc594('Barbell back squat', 225), inc594('Dumbbell bench press', 50), inc594('Leg press', 90)]);
-  assert.deepStrictEqual(inc, [2.5, 2.5, 10, 5, 5]);
+  assert.deepStrictEqual(inc, [2.5, 2.5, 5, 5, 5]);
 
   // 7. A body-area limit doesn't add a second hamstring curl.
   p = await plan({ days: 4, movementRestrictions: ['knee', 'back', 'shoulder'] });
