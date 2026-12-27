@@ -32,9 +32,8 @@
   var vn = window.voiceNotice59;
   window.voiceNotice59 = function (m) { show(m); };
 
-  if (typeof plannedEat !== 'function') return;
-  var prev = plannedEat;
-  window.plannedEat = plannedEat = function (slot) {
+  var prev = typeof plannedEat === 'function' ? plannedEat : null;
+  if (prev) window.plannedEat = plannedEat = function (slot) {
     var d = day(), k = d + '|' + slot, had = (S.meals[d] || []).some(function (m) { return m && m.planSlot === k; });
     if (had) return prev.apply(this, arguments);
     var before = (S.meals[d] || []).length, real = window.confirm, out;
@@ -47,4 +46,30 @@
     }
     return out;
   };
+
+  /* 7.40.1 "I'm hungry": the redesigned Food page hides the old suggestion card, so nothing showed. Now a sheet lists
+     three ideas for the current meal window (any hour); each goes to the usual review page to log. */
+  if (typeof nutritionAsk === 'function' && typeof sheet517 === 'function') {
+    var ask = nutritionAsk, from = 0;
+    var esc2 = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var ideas = function () {
+      var o = smartOptions || [], rows = o.slice(from, from + 3);
+      if (!rows.length) { from = 0; rows = o.slice(0, 3); }
+      var h = '<h2>I\u2019m hungry</h2><p style="font-size:18px">Ideas for ' + esc2(smartType || 'now') + ' that fit your day. Tap one to review and log it.</p>';
+      rows.forEach(function (x, k) {
+        h += '<button class="wide" style="text-align:left;font-size:18px;min-height:56px;margin:8px 0" onclick="hungry740.pick(' + (from + k) + ')">' + esc2(x.r[1]) +
+          '<br><small style="font-size:16px">' + Math.round(x.v[0]) + ' kcal \u00b7 ' + Math.round(x.v[1]) + ' g protein</small></button>';
+      });
+      return h + '<button class="alt wide" style="font-size:18px;min-height:52px" onclick="hungry740.more()">Show other ideas</button>';
+    };
+    window.hungry740 = {
+      pick: function (i) { smartIndex = i; try { closeSheet517(); } catch (e) { } smartLog(); },
+      more: function () { from += 3; if (from >= smartOptions.length) from = 0; sheet517(ideas()); }
+    };
+    window.nutritionAsk = nutritionAsk = function () {
+      from = 0; var r = ask.apply(this, arguments);
+      try { if (smartOptions && smartOptions.length && smartDate === day()) sheet517(ideas()); } catch (e) { }
+      return r;
+    };
+  }
 })();
