@@ -1,4 +1,4 @@
-// 7.46.1 Food limits, judged by this file's own word lists and not the app's tables: Tourtière (a pork pie) was added without
+// 7.46.1 Food limits (dishes, cooking steps and seasonings), judged by this file's own word lists and not the app's tables: Tourtière (a pork pie) was added without
 // being classed in diets.js and allergy.js, so vegetarians and people with a wheat or milk allergy could get it.
 const { run } = require('./helpers.cjs');
 const HAS = {
@@ -64,4 +64,50 @@ run('foodlimits', async (t) => {
   const salty = await ev(() => { const b = S.prep; S.prep = { ...b, includePork: true, lowSalt680: true }; const out = recipes.filter((r) => /tourtière with|soupe aux pois with|pea soup with|cretons|poutine|club sandwich|burger and fries|fish and chips/i.test(r[1])).map((r) => [r[1], recipeAllowed(r)]); const left = Object.fromEntries(mealTypes.map((m) => [m, picks(m).length])); S.prep = b; return { out, left }; });
   assert(salty.out.length >= 8, 'found them: ' + salty.out.length); assert.deepStrictEqual(salty.out.filter((x) => x[1]), [], 'none is offered');
   assert(salty.left.Breakfast >= 60 && salty.left.Lunch >= 120 && salty.left.Dinner >= 120, 'plenty left: ' + JSON.stringify(salty.left));
+
+  // The method and seasonings follow the limits too. Many dishes name an extra in the steps ("Flavour finish: sesame seeds and a
+  // splash of soy sauce"), so a person with a sesame allergy was told to add sesame to a dish that passed the ingredient check.
+  await t.tab('Planner'); await ev(() => openRecipeDetail(3, false)); await page.waitForFunction(() => window.recipeSteps548 && cookSteps(recipes.find((r) => r[1] === 'Egg rice bowl')).join(' ').includes('Flavour finish'));
+  const said = await ev(() => {
+    const NOT = /\b(peanut|almond|cashew|nut) butter\b|\b(coconut|soy|oat) (milk|cream)\b|coconut cream|chickpea flour|so the flour hydrates|(rice|zucchini) noodles|beef slices on the noodles|egg-like|without the ham|ham-like/gi;
+    const W = {
+      sesame: /sesame|tahini|furikake/i, soy: /\bsoy|tofu|edamame|teriyaki|hoisin|katsu|miso|worcester/i, wheat: /\bsoy sauce|worcester|\bbread\b|(with|on) toast|\bflour\b|crumbs|panko|crouton|noodle|pasta|couscous|cracker|baguette|pita|naan|roti|katsu|hoisin|oyster|tortilla/i,
+      milk: /yogurt|parmesan|feta|cheddar|cheese|\bmilk\b|\bbutter\b|\bcream\b|ghee|paneer|mozzarella/i, eggs: /\beggs?\b|mayo/i, fish: /\bfish|worcester|anchov|bonito|katsu/i, shellfish: /oyster|shrimp|prawn|crab/i,
+      peanuts: /peanut/i, treeNuts: /almond|walnut|cashew|pecan|pistachio|hazelnut/i, meat: /worcester|anchov|fish sauce|oyster|bacon|\bham\b|chorizo|\blard\b|pancetta|prosciutto|bonito|(chicken|beef) (stock|broth)/i, pork: /bacon|\bham\b|chorizo|\blard\b|pancetta|prosciutto/i, honey: /honey/i
+    };
+    const L = { vegetarian: [{ diet526: 'vegetarian' }, ['meat']], vegan: [{ vegan: true }, ['meat', 'milk', 'eggs', 'honey']], 'vegan style': [{ diet526: 'vegan' }, ['meat', 'milk', 'eggs', 'honey']],
+      'gluten-free': [{ glutenFree: true }, ['wheat']], 'dairy-free': [{ dairyFree: true }, ['milk']], 'no pork': [{ includePork: false }, ['pork']],
+      several: [{ allergies516: ['sesame', 'soy', 'wheat', 'milk', 'eggs', 'fish'] }, ['sesame', 'soy', 'wheat', 'milk', 'eggs', 'fish']] };
+    ['sesame', 'soy', 'wheat', 'milk', 'eggs', 'fish', 'shellfish', 'peanuts', 'treeNuts'].forEach((k) => { L[k + ' allergy'] = [{ allergies516: [k] }, [k]]; });
+    const base = S.prep, free = { ...prefs(), includePork: true, allergies516: [], diet526: '', vegan: false, glutenFree: false, dairyFree: false }, bad = [], odd = [], changed = {}, short = [];
+    const lines = (r) => [...cookSteps(r), ...seasonings531(r).map((z) => z.k + ': ' + (z.t || z.s)), ...heat531(r)];
+    recipes.forEach((r) => {
+      S.prep = free; const all = lines(r), n = cookSteps(r).length;
+      for (const k in L) {
+        S.prep = { ...free, ...L[k][0] }; if (!recipeAllowed(r)) continue;
+        const own = r[2].map((x) => x[0]).join(' | ');
+        lines(r).forEach((x) => {
+          const y = x.replace(NOT, ''); L[k][1].forEach((w) => { if (W[w].test(y)) bad.push(k + ' | ' + r[1] + ' | ' + x); });
+          if (!all.includes(x)) { changed[k] = (changed[k] || 0) + 1; if (/,\s*[.,;]|:\s*(,|\.|and |or )|\b(and|or)\s*[.,;]|\s{2}|\(\s*\)|^\s*$|[\u0001\u0002]|, (and|or) (and|or) /.test(x)) odd.push(x); }
+        });
+        if (cookSteps(r).length < n) short.push(k + ' ' + r[1]);
+      }
+    });
+    S.prep = base; return { bad, odd, changed, short };
+  });
+  assert.deepStrictEqual(said.bad, [], 'no step or seasoning names a food the person has ruled out');
+  assert.deepStrictEqual(said.odd, [], 'the shortened lines still read properly');
+  assert.deepStrictEqual(said.short, [], 'no cooking step disappears');
+  assert(said.changed['sesame allergy'] >= 15 && said.changed['soy allergy'] >= 15 && said.changed['milk allergy'] >= 5, JSON.stringify(said.changed));
+
+  // On the page, read aloud, and on the spice list; and people without a limit still get the full recipe.
+  const page1 = async (al) => {
+    await ev((al) => { S.prep = { ...prefs(), includePork: true, diet526: '', allergies516: al }; save(); openRecipeDetail(recipes.findIndex((r) => r[1] === 'Egg rice bowl'), false); }, al);
+    await page.waitForTimeout(400); return ev(() => document.getElementById('fullRecipe').textContent);
+  };
+  assert(/Sesame seeds/.test(await page1([])), 'everyone else keeps the sesame seeds');
+  assert(!/sesame/i.test(await page1(['sesame'])), 'no sesame on the page with a sesame allergy');
+  assert(!/soy sauce/i.test(await page1(['soy'])), 'no soy sauce with a soy allergy');
+  const aloud = await ev(() => { const i = recipes.findIndex((r) => r[1] === 'Egg rice bowl'), out = []; const was = speechSynthesis.speak; speechSynthesis.speak = (u) => out.push(u.text); cookSteps(recipes[i]).forEach((x, k) => speakCook(i, k)); speechSynthesis.speak = was; return [out.length, out.join(' ')]; });
+  assert(aloud[0] >= 4 && !/soy sauce/i.test(aloud[1]), 'nor when it is read aloud: ' + aloud);
 });

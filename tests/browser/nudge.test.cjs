@@ -113,7 +113,8 @@ run('nudge-reminder', async (t) => {
   const words = await cards.first().innerText();
   assert(/meal reminder/i.test(words) && /Did you eat|logged/i.test(words), words);
   await ev(() => coachTick()); assert.strictEqual(await cards.count(), 1, 'once');
-  await t.open(); await t.tab('Home'); assert(/meal reminder/i.test(await cards.first().innerText()), 'still there after reopening');
+  await t.open(); await ev(() => { dueCheckin514 = () => null; openCheckin514 = null; save(); }); // a reload brings the check-ins back, and an open one goes first
+  await t.tab('Home'); assert(/meal reminder/i.test(await cards.first().innerText()), 'still there after reopening');
   await cards.locator('button', { hasText: 'Got it' }).click(); await page.waitForTimeout(250);
   assert.strictEqual(await page.locator('[data-key=remind]').count(), 0, 'Got it puts it away');
   // Logging a meal answers the meal reminder; it also goes after two hours.
