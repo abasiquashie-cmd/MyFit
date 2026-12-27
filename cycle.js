@@ -278,7 +278,7 @@
         html = html.replace(/(<div class="mini517">[\s\S]*?<\/button>)/, '$1<button class="' + (groceryRange === 'Cycle' ? 'on' : '') + '" aria-pressed="' + (groceryRange === 'Cycle') + '" onclick="cycle582.show()">' + lbl + '</button>');
         if (groceryRange === 'Cycle') html = html.replace(/(Estimated checkout [^<]*?) this week/, '$1 for this shop');
           var showing = plannerPeriod(day(), 'Cycle')[0];
-          html = html.replace(/<button class="alt" onclick="selectPlanDate\(today\(\)\)">Back to current \$\{unit\}<\/button>/,
+          html = html.replace(/<button class="alt" onclick="selectPlanDate\(today\(\)\)">Back to current [a-z]+<\/button>/,
             showing === cycle582.target() ? '' : '<button class="alt" onclick="cycle582.show()">Back to my next shop</button>');
       }
       // Fresh top-up aisle, after the main aisles.
