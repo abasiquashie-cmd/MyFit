@@ -27,8 +27,8 @@
 
   /* Sides: [food, grams per unit, most units, label one, label many]. */
   var SIDE = {
-    bread: ['bread', 30, 3, 'slice toast', 'slices toast'],
-    rice: ['white rice', 90, 3, 'half cup rice', 'half cups rice'],
+    bread: ['bread', 30, 4, 'slice toast', 'slices toast'],
+    rice: ['white rice', 90, 4, 'half cup rice', 'half cups rice'],
     milk: ['milk', 250, 2, 'cup milk', 'cups milk'],
     soy: ['soy milk', 250, 2, 'cup soy milk', 'cups soy milk'],
     banana: ['banana', 118, 1, 'banana', 'bananas']
@@ -154,6 +154,14 @@
           side: true, label: n + ' ' + (n === 1 ? s[3] : s[4]) });
         have[s[0]] = 1; if (/milk$/.test(s[0])) { have['milk'] = have['soy milk'] = 1; } gap -= n * per; added++;
       }
+    }
+    /* 3b. 7.43.0 Big plans (3,300 kcal and up) still came out 5 to 15% short when two sides were not enough: what is
+       still missing, over a tenth of the meal's share, comes from the dish itself, up to half as much again. Fixed portions
+       and treats keep their size. */
+    now = kcal(out); gap = target - now;
+    if (targets()[0] >= 3300 && gap > target * (slot === 'Snack' ? .08 : .1) && !treat(r) && !fixed(r)) {
+      var gro = out.filter(function (x) { return !x.side && !CAP[x.name] && !SEASON.test(x.name) && base[x.name]; }), gq = kcal(gro);
+      if (gq > 0) { var up2 = 1 + Math.min(slot === 'Snack' ? .8 : .5, gap / gq); gro.forEach(function (x) { x.g = Math.round(Math.max(x.g, Math.min(x.g * up2, base[x.name] * 2.6))); }); }
     }
     /* 6. 6.8.6 Vegetarian and vegan meals well short of their share of protein get Greek yogurt (vegetarian)
        or soy milk (vegan) beside them. The dish shrinks to make room, so the meal's calories stay the same. */
