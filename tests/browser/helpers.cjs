@@ -49,7 +49,11 @@ async function run(name, body) {
   const t = {
     page, url, errors, alerts, assert,
     /* Pin the clock. Local time, e.g. '2026-12-17T10:00:00'. */
-    async at(iso) { await page.clock.setFixedTime(new Date(iso)); },
+    async at(iso) {
+      // Let the page draw first. Pinning the clock drops a frame that is still waiting (about 1 in 12), and the app then never finishes the page.
+      await page.evaluate(() => new Promise((ok) => { setTimeout(ok, 500); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok))); })).catch(() => {});
+      await page.clock.setFixedTime(new Date(iso));
+    },
     async open() { await page.goto(url); await page.waitForFunction(() => typeof render === 'function' && typeof setup596 === 'function'); await page.waitForTimeout(400); },
     /* A finished setup for a 32-year-old, 5′10″, 185 lb, 5 days a week at 5 PM, up 7:00, bed 10:00 PM. */
     /* Wipe saved data for a fresh profile. The old page is stopped from saving first: otherwise it can
