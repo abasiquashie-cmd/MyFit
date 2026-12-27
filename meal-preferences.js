@@ -1,6 +1,6 @@
 // Preferences rank eligible dishes. Recipe eligibility stays with MyFit's diet filters.
 const mealPreferences = (() => {
-  const cuisines = ['Canadian-inspired','Caribbean','Mediterranean','Mexican','Italian',
+  const cuisines = ['Canadian-inspired','Québécois','Caribbean','Mediterranean','Mexican','Italian',
     'African','Indian-inspired','Asian-inspired','Japanese','Chinese','Thai','Korean','Vietnamese','Everyday'];
   const mains = {
     'Chicken & turkey': /chicken|turkey/,

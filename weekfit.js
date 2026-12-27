@@ -79,7 +79,7 @@
     /* Other layers reorder or budget-trim the saved week while drawing: that keeps the pins. A week that's
        created, cleared or rebuilt by the person (New week, Update this week) starts a fresh check. */
     var w = S.weekPlans && S.weekPlans[ws], slots = (w && w.slots ? 'saved' : 'none') + ':' + ((S.gen682 && S.gen682[ws]) || 0);
-    return JSON.stringify([ws, p.likes || null, p.budget || 0, p.style || '', p.vegan, p.glutenFree, p.dairyFree, p.includePork, p.diet526 || '', p.lowSalt680 || 0, S.profile && S.profile.goal, safe(function () { return targets().slice(0, 2).join('/'); }, ''), recipes.length, slots]); // portions follow the targets
+    return JSON.stringify([ws, p.likes || null, p.budget || 0, p.style || '', p.vegan, p.glutenFree, p.dairyFree, p.includePork, p.diet526 || '', p.lowSalt680 || 0, p.lowSugar742 || 0, S.profile && S.profile.goal, safe(function () { return targets().slice(0, 2).join('/'); }, ''), recipes.length, slots]); // portions follow the targets
   }
 
   /* ---------- the fitter ---------- */
@@ -322,7 +322,7 @@
 
   /* When the closest week is still over budget, say why, and offer everyday dishes (they're the cheapest). */
   function note(ws) {
-    var f = S.fit682 && S.fit682[ws]; if (off() || !f || !(f.budget > 0) || !current(ws)) return '';
+    var f = S.fit682 && S.fit682[ws]; if (off() || !f || !(f.budget > 0) || f.sig !== sig(ws)) return ''; // compared fresh: the cached check could keep an old "no" after the fit finished
     var cu = chosenCuisines(), every = cu.indexOf('Everyday') >= 0;
     var t = 'This is the lowest-cost week that keeps your protein' + (cu.length ? ' and your cuisines' : '') + ' without repeating dishes.';
     var st = safe(function () { return prefs().style; }, '');

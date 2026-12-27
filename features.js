@@ -502,8 +502,11 @@ var GOALS=[
 ["flex","🧘","Flexibility and mobility","Move easier every day",2,90,6,12,"easy","yoga_beg"],
 ["pain","🌿","Move pain-free","Back, joints and posture",2,100,6,10,"easy","back"],
 ["sport","⚡","Sports performance","Speed and agility",3,120,4,10,"run","hips"],
-["age","🌅","Stay active as you age","Balance and independence",2,150,5,10,"easy","balance"]];
-var GMAP={cut:"fat",bulk:"muscle",recomp:"recomp",strong:"strong",skill:"strong",run:"endure",mobility:"flex",habit:"heart",feel:"heart"};
+["age","🌅","Stay active as you age","Balance and independence",2,150,5,10,"easy","balance"],
+["stress","🌬️","Calm my stress","Easy movement, stretching, sleep",3,120,5,10,"easy","stress"],
+["bones","🦴","Stronger bones and joints","Weight-bearing lifts, balance, walking",3,120,4,10,"lean","balance"],
+["steady","⚖️","Stop the diet roller coaster","Steady training, steady habits",3,120,3,8,"lean","full"]];
+var GMAP={cut:"fat",bulk:"muscle",recomp:"recomp",strong:"strong",skill:"strong",run:"endure",mobility:"flex",habit:"heart",feel:"heart",sport:"sport",stress:"stress",bones:"bones",steady:"steady"};
 function G(id){for(var i=0;i<GOALS.length;i++)if(GOALS[i][0]===id)return GOALS[i];return GOALS[5]}
 function goalList(){var t=T(),l=Array.isArray(t.goals)?t.goals.filter(function(x,i,a){return G(x)[0]===x&&a.indexOf(x)===i}).slice(0,3):[];if(!l.length){var m=mainGoal0();l=[m];if(t.second&&t.second!==m&&G(t.second)[0]===t.second)l.push(t.second)}return l}
 function goalNames(){return goalList().map(function(x){return G(x)[2]}).join(" + ")}
@@ -716,7 +719,10 @@ function targets(){
  /* 5.94.0 muscle and strength goals lift on every day the person chose (unless they asked for more cardio) */
  if(/^(muscle|strong)$/.test(g1[0])&&mix!=="cardio"&&mix!=="mobility"){var dc=+(S.profile&&S.profile.days)||0;if(dc>s)s=Math.min(5,dc);if(dc===6&&level()!=="beginner")s=6}
  m=Math.round(Math.max(2,Math.min(7,m)));
- var lv=level(),start=lv==="exp"?1:lv==="some"?.8:.6,wk=weeksIn(),r=Math.min(1,start+.1*wk);
+ var lv=level(),start=lv==="exp"?1:lv==="some"?.8:.6,wk=weeksIn(),stepUp=.1;
+ /* 7.42.0 a health answer (heart, joints, new baby, blood sugar...) starts the cardio build gentler and slower */
+ try{var hh=S.health680;if(hh&&hh.yes&&hh.yes.length){start=Math.min(start,.6);stepUp=.08}}catch(e){}
+ var r=Math.min(1,start+stepUp*wk);
  var deload=wk>=3&&(wk+1)%4===0,ease=t.ease===wkStart(TD());
  var f=r*(deload?.75:1)*(ease?.8:1);
  var cm=Math.max(40,Math.min(300,Math.round(c*f/5)*5+(t.bump||0)));
@@ -725,6 +731,18 @@ function targets(){
 function activeLikes(){var t=T(),l=(t.likes||[]).filter(function(i){return CMAP[i]&&okCardio(CMAP[i])});if(!l.length)l=(CDEF[cfirst()]||["walk","bike"]).filter(function(i){return okCardio(CMAP[i])});if(!l.length)l=["walk"];return l}
 function coolFor(base){return base==="lower"||base==="posterior"?"cool_lower":base==="upper"||base==="push"||base==="pull"?"cool_upper":"cool_full"}
 function restFlow(){var k=cfirst(),g=mainGoal(),t=G(g)[9];if(k==="Kenji"||k==="Leah")return"yoga_beg";if(!routineOk(SRM[t]))t="gentle";return t}
+/* 7.42.0 "Run a distance": real run days that build toward the race. The longest run grows from what you can run now to the
+   race distance (at most 15% a week, an easier week every 4th, a short race week), with one or two easy runs beside it. */
+function runGoal(){try{var g=goal518();if(g&&g.dir==="run"&&+g.target>0)return g;var o=(S.otherTargets||[]).filter(function(x){return x&&x.dir==="run"&&+x.target>0})[0];return o||null}catch(e){return null}}
+function runLong(g,wk){var weeks=Math.max(4,+g.weeks||12),T0=+g.target,now=+g.now>0?+g.now:(level()==="exp"?3:level()==="some"?2:1.5),prev=Math.min(now,T0),w,L=prev;
+ for(w=0;w<=wk;w++){var ideal=now+(T0-now)*Math.min(1,(w+1)/Math.max(1,weeks-2));L=Math.min(ideal,prev*1.15+.4,T0);var back=w%4===3&&w<weeks-1;prev=Math.max(prev,L);if(back)L=prev*.8}
+ if(wk>=weeks-1)L=Math.max(now,T0*.5);return Math.max(1,Math.round(Math.min(L,T0)*2)/2)}
+function runWeek(cardioDays,tg){try{var g=runGoal();if(!g||!cardioDays.length||!CMAP.jog||!okCardio(CMAP.jog))return null;
+ var s=g.startDate||(T().start)||TD(),wk=Math.max(0,Math.floor(dayDiff518(TD(),s)/7)),weeks=Math.max(4,+g.weeks||12),L=runLong(g,wk),lv=level(),pace=lv==="exp"?6:lv==="some"?6.75:7.5,n=Math.min(3,cardioDays.length),out={},days=cardioDays.slice().sort(function(a,b){return a-b}),walky=lv==="beginner"||(+g.now>0&&+g.now<2),
+ race=wk>=weeks-1&&wk<weeks;
+ days.slice(-n).forEach(function(i,k,a){var last=k===a.length-1,km=last?L:Math.max(1,Math.round(L*(k===0&&n===3?.5:.65)*2)/2);if(race&&!last)km=Math.max(1,Math.round(L*.5*2)/2);
+  out[i]={km:km,min:Math.max(10,Math.round(km*pace/5)*5),kind:last?(race?"Race week run":walky?"Long run/walk":"Long run"):(walky?"Easy run/walk":"Easy run")}});
+ return out}catch(e){return null}}
 function weekPlan(){
  var tg=targets(),base=window.__schedule537(),i,out=[];
  if(tg.off){for(i=0;i<7;i++){var b0=base[i];out.push({i:i,main:b0==="rest"?"R":b0==="mobility"?"M":"S",title:b0==="rest"?"Rest":b0==="mobility"?"Mobility day":(typeof names!=="undefined"&&names[b0]||b0),min:0,cool:null,base:b0})}return{plan:out,tg:tg}}
@@ -747,13 +765,14 @@ function weekPlan(){
  var extra=Math.min(lifts.length,nW-cardioDays.length);
  for(i=lifts.length-1;i>=0&&fin.length<extra;i-=2)fin.push(lifts[i]);
  for(i=lifts.length-1;i>=0&&fin.length<extra;i--)if(fin.indexOf(lifts[i])<0)fin.push(lifts[i]);
- var finMin=15,sessions=0,intervalDone=false;
+ var runMap=runWeek(cardioDays,tg),finMin=15,sessions=0,intervalDone=false;
  var hasInt=tg.lv!=="beginner"&&/fat|run/.test(tg.goal[8])&&nC>=3;
  for(i=0;i<7;i++){var m=cur[i],d={i:i,base:m,main:"R",title:"Rest",min:0,cool:null,fin:0};
   if(lifts.indexOf(i)>=0){d.main="S";d.title=(typeof names!=="undefined"&&names[m])||"Strength";d.min=(typeof sessionMinutes516==="function"?sessionMinutes516():45)||45}
   else if(cardioDays.indexOf(i)>=0){var id=likes[sessions%likes.length],eff="Steady";
     if(hasInt&&cardioDays.indexOf(i)===cardioDays[cardioDays.length-1]&&okCardio(CMAP[id])&&CMAP[id][4]<2)eff="Intervals";
-    d.main="C";d.act=id;d.eff=eff;d.min=len;d.title=CMAP[id][1]+" · "+eff;sessions++}
+    d.main="C";d.act=id;d.eff=eff;d.min=len;d.title=CMAP[id][1]+" · "+eff;sessions++;
+    var rr=runMap&&runMap[i];if(rr){d.act="jog";d.eff=rr.kind;d.min=rr.min;d.runKm=rr.km;d.title=rr.kind+" · "+rr.km+" km"}}
   else if(i===restIdx){d.main="R";d.title="Rest day";d.restFlow=true}
   else{d.main="M";d.title="Stretch and mobility";d.min=Math.max(10,tg.stretchMin+4);d.flow=restFlow()}
   if(fin.indexOf(i)>=0&&d.main==="S"){d.fin=finMin;d.finAct=likes[(sessions++)%likes.length]}
@@ -769,7 +788,12 @@ function weekPlan(){
 /* 5.94.0 every muscle at least twice a week: the lift days that remain get a split made for that many days,
    spread across the week, instead of dropping the last day of a longer split */
 var SPLIT594={1:["full"],2:["full","full"],3:["full","full","full"],4:["lower","upper","posterior","upper"],5:["lower","push","pull","posterior","upper"],6:["push","pull","lower","push","pull","posterior"]};
-function adjustBase(base,nS){var a=base.slice(),lifts=[],i;for(i=0;i<7;i++)if(a[i]!=="rest"&&a[i]!=="mobility")lifts.push(i);
+/* 7.42.0 Sport goal, in season: heavy leg days never fall on a game day or the day before it */
+function sportFix(a){try{var sp=S.sport742;if(!sp||sp.season!=="in"||!Array.isArray(sp.days)||!sp.days.length)return a;var gd=sp.days,LEG=/^(lower|posterior|full)$/,UP=/^(upper|push|pull)$/,bad=function(i){return gd.indexOf(i)>=0||gd.indexOf((i+1)%7)>=0},i,j;
+ for(i=0;i<7;i++){if(!LEG.test(a[i])||!bad(i))continue;var sw=-1;for(j=0;j<7;j++)if(UP.test(a[j])&&!bad(j)&&LEG.test(a[i])){sw=j;break}
+  if(sw>=0){var t=a[i];a[i]=a[sw];a[sw]=t}else{var k;for(k=0;k<7;k++)if((a[k]==="rest"||a[k]==="mobility")&&!bad(k)&&gd.indexOf(k)<0){a[k]=a[i];a[i]="mobility";break}if(LEG.test(a[i]))a[i]="upper"}}}catch(e){}return a}
+function adjustBase(base,nS){return sportFix(adjustBase0(base,nS))}
+function adjustBase0(base,nS){var a=base.slice(),lifts=[],i;for(i=0;i<7;i++)if(a[i]!=="rest"&&a[i]!=="mobility")lifts.push(i);
  if(!lifts.length)return a;
  var keep=Math.max(1,Math.min(lifts.length,nS)),n=lifts.length,pick=[];
  var td735=window.traindays735?traindays735.arrange(lifts,keep):null;if(td735){lifts.forEach(function(x){a[x]=td735[x]||"mobility"});return a}
@@ -2609,7 +2633,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     ['Mediterranean', 'Olive oil, grains and greens', function (x) { return x.cu === 'Mediterranean'; }, null],
     ['East Asian', 'Japanese, Chinese, Korean, Thai, Vietnamese', function (x) { return ASIA.test(x.cu); }, null],
     ['African', 'Stews, jollof and more', function (x) { return x.cu === 'African'; }, null],
-    ['Canadian comfort', 'Hearty Canadian favourites', function (x) { return x.cu === 'Canadian-inspired'; }, null]
+    ['Canadian comfort', 'Hearty Canadian favourites', function (x) { return x.cu === 'Canadian-inspired'; }, null],
+    ['Québécois', 'Cretons, pâté chinois, tourtière and more', function (x) { return x.cu === 'Québécois'; }, null]
   ];
   var DTM = {}; DT.forEach(function (t) { DTM[t[0]] = t; });
   /* candidates for a meal under a template, best first (seeded shuffle when the template has no score) */

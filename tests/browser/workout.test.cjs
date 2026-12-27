@@ -48,6 +48,7 @@ run('workout', async (t) => {
   assert.strictEqual(await logged(), 2, 'sets kept after reload');
 
   await page.waitForTimeout(500);
+  await page.waitForSelector('#entryPanel', { timeout: 3000 }).catch(() => {}); // the app reopens the workout a moment after a reload; how long it takes depends on the machine
   if (!(await page.locator('#entryPanel').count())) { // reopen the workout if the app didn't already
     await t.tab('Home');
     await page.locator('.rd-today-wo .rd-primary').click();
