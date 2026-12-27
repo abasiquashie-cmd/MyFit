@@ -36,7 +36,14 @@
 
   /* ---------- My Gym saves by itself ---------- */
   var timer = 0;
-  function say(t) { var p = document.getElementById('gymAuto741'); if (p) p.textContent = t; }
+  var toastT = 0;
+  /* 7.41.1 the message also floats above the tab bar, so it is seen without scrolling to the bottom of the page */
+  function say(t) {
+    var p = document.getElementById('gymAuto741'); if (p) p.textContent = t;
+    var d = document.getElementById('gymToast741');
+    if (!d) { d = document.createElement('div'); d.id = 'gymToast741'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:92px;z-index:2147482000;background:var(--k-1b2721,#1b2721);color:var(--k-eef5ef,#eef5ef);border:2px solid var(--k-a5ef91,#a5ef91);border-radius:16px;padding:14px 18px;font-size:19px;font-weight:700;line-height:1.35;text-align:center'; document.body.appendChild(d); }
+    d.textContent = t; d.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { d.hidden = true; }, /^Saving/.test(t) ? 4000 : 2500);
+  }
   function save741() {
     timer = 0;
     var box = document.getElementById('trainingLocation');

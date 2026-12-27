@@ -758,6 +758,11 @@ function weekPlan(){
   else{d.main="M";d.title="Stretch and mobility";d.min=Math.max(10,tg.stretchMin+4);d.flow=restFlow()}
   if(fin.indexOf(i)>=0&&d.main==="S"){d.fin=finMin;d.finAct=likes[(sessions++)%likes.length]}
   out.push(d)}
+ /* 7.41.1 "Train today instead" > Cardio and mobility: that day becomes a real cardio day with a Start button */
+ try{var rs=typeof S!=="undefined"&&S.restSwap620||{},td=new Date(today()+"T12:00:00"),mon=new Date(td);mon.setDate(td.getDate()-((td.getDay()+6)%7));
+  Object.keys(rs).forEach(function(k){var s0=rs[k];if(!s0||s0.type!=="mobility")return;var dt=new Date(k+"T12:00:00"),n=Math.round((dt-mon)/864e5);if(n<0||n>6)return;
+   var d0=out[n];if(!d0||d0.main==="S"||d0.main==="C")return;var id0=likes[0]||"walk";
+   d0.main="C";d0.act=id0;d0.eff="Steady";d0.min=len;d0.title=CMAP[id0][1]+" \u00b7 Steady";d0.restFlow=false;d0.cool=null})}catch(e0){}
  var sc=0;out.forEach(function(d){if(d.main==="M"||d.restFlow){d.st=d.restFlow?{id:restFlow(),min:tg.stretchMin}:{id:d.flow,min:d.min};sc++}});
  out.forEach(function(d){if(sc<tg.stretchDays&&(d.main==="S"||d.main==="C")){d.cool={id:d.main==="S"?coolFor(d.base):"cool_run",min:5};sc++}});
  return{plan:out,tg:tg,chose:dChose}}
