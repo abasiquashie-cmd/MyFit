@@ -35,7 +35,7 @@ run('profile', async (t) => {
   await page.evaluate(() => profileEdit597());
   await page.fill('.ht5922 [data-ft]', '3');
   await page.evaluate(() => updateGoals());
-  assert(t.alerts.some((a) => /4′0″ and 7′6″/.test(a)), 'out-of-range height is refused with the range');
+  assert(t.alerts.some((a) => /4′0″ and 7′6″/.test(a)) || /4′0″ and 7′6″/.test(await t.text()), 'out-of-range height is refused with the range (7.40.0 shows messages in the app, not pop-ups)');
   assert.strictEqual(await page.evaluate(() => S.profile.height), 182.9, 'and nothing changes');
   t.alerts.length = 0;
 });

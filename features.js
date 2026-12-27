@@ -526,7 +526,7 @@ var CA=[
 ["jog","Run or jog","🏃","o",2,"Start with run/walk blocks and build slowly.","Running"],
 ["trail","Hike","🥾","o",1,"Hills count as a workout. Bring water.","Hiking"],
 ["stairs","Stair climbing","🪜","a",1,"Take it steadily and hold the rail.",""],
-["dogwalk","Walk with kids or dog","🐕","o",0,"Easy and social counts.","Walking"],
+["dogwalk","Stroller, kids or dog walk","🐕","o",0,"Easy and social counts.","Walking"],
 ["nordic","Walk with poles","🥢","o",0,"Poles add arms and take load off the knees.","Walking"],
 ["march","March in place","🚶","h",0,"Lift the knees, swing the arms. Great indoors.",""],
 ["lowhiit","Low-impact HIIT","🔥","h",0,"Fast but no jumping: punches, squats, step taps.",""],
@@ -571,7 +571,7 @@ var CPOP=["walk","jog","bike","cyc","swim","dance","hiit","jacks","skip","shadow
 /* ---------- STRETCH MOVES ---------- */
 // id,name,sec,cue,flags: X two sides, F floor, O overhead, K kneel, B back bend/fold, R wrist load, W wall/chair
 var SM={
-pulse:["Easy cardio to warm up",150,"Walk, bike or row at an easy pace until you feel warm. You should still be able to talk.",""],
+pulse:["Easy cardio to warm up",150,"Walk briskly, march in place or take the stairs at an easy pace until you feel warm. You should still be able to talk.",""],
 band:["Band pull-aparts",30,"Arms out in front, pull the band apart and squeeze the shoulder blades. No band? Reach wide and squeeze.",""],
 scap:["Scapular push-ups",30,"In a plank or on the wall, arms straight, let the shoulder blades sink together then push them apart.","FR"],
 book:["Open-book rotation",40,"Lie on your side, knees bent, open the top arm back and follow it with your eyes. Both sides.","XFR"],
@@ -685,7 +685,8 @@ var SRM={};SR.forEach(function(r){SRM[r[0]]=r});
 var FOC={all:"All",quick:"Quick",cool:"Cool-down",flow:"Flows",hips:"Hips",back:"Back",upper:"Shoulders and neck",legs:"Legs",balance:"Balance",calm:"Calm"};
 /* ---------- LIMITS ---------- */
 function lim(){try{return effectiveGymRestrictions(trainingEquipment())}catch(e){return[]}}
-function okCardio(a){var l=lim(),i=a[4];if(l.indexOf("impact")>=0||l.indexOf("knee")>=0||l.indexOf("ankle")>=0||l.indexOf("hip")>=0||l.indexOf("back")>=0)if(i>=2)return false;if(l.indexOf("hold")>=0&&i>0)return false;if(l.indexOf("steps")>=0&&/stairs|stepups|stairm/.test(a[0]))return false;if(l.indexOf("shoulder")>=0&&/shadow|bag|mart|climb|kayak|swim|sup|xcski/.test(a[0]))return false;return true}
+function gearOk(a){try{var g=trainingEquipment().gear||[];if(a[3]==="g")return["cardio","machines","cable","pulldown","legPress","legExtension","legCurl","chestFly","smith"].some(function(k){return g.indexOf(k)>=0});if(a[3]==="p")return g.indexOf("pool")>=0;if(a[0]==="kbswing")return g.indexOf("kettlebell")>=0}catch(e){}return true}
+function okCardio(a){if(!gearOk(a))return false;var l=lim(),i=a[4];if(l.indexOf("impact")>=0||l.indexOf("knee")>=0||l.indexOf("ankle")>=0||l.indexOf("hip")>=0||l.indexOf("back")>=0)if(i>=2)return false;if(l.indexOf("hold")>=0&&i>0)return false;if(l.indexOf("steps")>=0&&/stairs|stepups|stairm/.test(a[0]))return false;if(l.indexOf("shoulder")>=0&&/shadow|bag|mart|climb|kayak|swim|sup|xcski/.test(a[0]))return false;return true}
 function moveOk(m){var l=lim(),f=m[3]||"";if(l.indexOf("floor")>=0&&f.indexOf("F")>=0)return false;if((l.indexOf("overhead")>=0||l.indexOf("shoulder")>=0)&&f.indexOf("O")>=0)return false;if(l.indexOf("knee")>=0&&f.indexOf("K")>=0)return false;if(l.indexOf("back")>=0&&f.indexOf("B")>=0)return false;if((l.indexOf("wrist")>=0)&&f.indexOf("R")>=0)return false;return true}
 function movesOf(r){var o=[];r[4].forEach(function(id){var m=SM[id];if(m&&moveOk(m))o.push(id)});return /^(wu|cs)_/.test(r[0])&&shortDay()?o.slice(0,3):o}
 /* 7.28.0 a session under 40 minutes gets the first three moves of its warm-up and stretch */
@@ -1988,7 +1989,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     ['Ski erg', 8, 'condition', '1 min']
   ];
   /* ---------- 5.56: more equipment choices in My Gym (the form lists equipmentNames) ---------- */
-  var NEWGEAR = { smith: 'Smith machine', machines: 'Other machines (press, row, hack squat, hip, calf)', ezbar: 'EZ-bar', trapbar: 'Trap bar', landmine: 'Landmine', dip: 'Dip bars', sled: 'Sled and turf', condition: 'Conditioning gear (box, ropes, med ball, ab wheel, air bike, ski erg)' };
+  var NEWGEAR = { smith: 'Smith machine', machines: 'Other machines (press, row, hack squat, hip, calf)', ezbar: 'EZ-bar', trapbar: 'Trap bar', landmine: 'Landmine', dip: 'Dip bars', sled: 'Sled and turf', condition: 'Conditioning gear (box, ropes, med ball, ab wheel, air bike, ski erg)', cardio: 'Cardio machine (bike, treadmill, rower, elliptical)' };
+    if (!Object.hasOwn(equipmentNames, 'pool')) equipmentNames.pool = 'Pool access (swimming)'; // 7.41.0 ticked by hand; no preset adds it
   try {
     var OLD = Object.keys(equipmentNames).slice();
     Object.keys(NEWGEAR).forEach(function (k) { if (!Object.hasOwn(equipmentNames, k)) equipmentNames[k] = NEWGEAR[k]; });

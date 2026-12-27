@@ -6,7 +6,7 @@ run('meetcoach', async (t) => {
   const { page, assert } = t, ev = (f, a) => page.evaluate(f, a), wait = (ms) => page.waitForTimeout(ms);
   page.setDefaultTimeout(8000);
   await t.at('2026-12-23T09:00:00'); await t.open();
-  const step = () => ev(() => { Object.assign(setup596().draft, { goal: 'bulk', goal518: { dir: 'strong', weeks: 12 }, name: 'Sam', age: '34', height: '178', weight: '190', level680: 'exp', time: '17:00', days: 5, duration: 60, equipment: 'gym' }); setupGo596(0); });
+  const step = () => ev(() => { Object.assign(setup596().draft, { goal: 'bulk', goal518: { dir: 'strong', weeks: 12 }, name: 'Sam', age: '34', height: '178', weight: '190', level680: 'exp', time: '17:00', days: 5, duration: 60, equipment: 'gym', sex: 'male' }); setupGo596(0); });
   const win = page.locator('#sheet517 .mc736'), text = () => win.innerText(), btn = page.locator('.mc-play');
   const st = () => ev(() => { const s = meetCoach736.state(); return s && { at: s.at, going: !!s.going, held: !!s.held, playing: !player513.paused }; });
   const skip = () => ev(() => { player513.currentTime = player513.duration - 0.15; });
@@ -65,6 +65,7 @@ run('meetcoach', async (t) => {
   await ev(() => { window.clip0 = clipBlob514; clipBlob514 = async () => { throw Error('offline'); }; });
   await btn.click(); await wait(300); assert(/isn.t available right now\. You can read it below/.test(await btn.innerText())); assert.strictEqual((await st()).going, false);
   await ev(() => { clipBlob514 = window.clip0; closeSheet517(); });
+  await page.locator('.orientation-shell button', { hasText: /^Continue$/ }).click(); await wait(300); // the look is the last step now
   await page.locator('.orientation-shell button', { hasText: 'Save and start app tour' }).click(); await wait(500);
   assert.deepStrictEqual(await ev(() => character58()[0]), 'Kenji Tanaka');
 

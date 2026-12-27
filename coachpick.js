@@ -133,8 +133,9 @@
       var ro = document.querySelector('.orientation-shell .roster5171');
       if (ro && inSetup()) {
         var old = document.getElementById('cr750-setup'); if (old) old.remove();
-        ro.insertAdjacentHTML('beforebegin', card('setup'));
-        badge(ro, 'pickCoach530');
+        // 7.41.0 no recommendation until the training-experience question has an answer
+        if (safe(function () { return setup596().draft.level680; }, '')) { ro.insertAdjacentHTML('beforebegin', card('setup')); badge(ro, 'pickCoach530'); }
+        else ro.querySelectorAll('.cr750-badge').forEach(function (b) { b.remove(); });
       }
       paintPicker();
     } catch (e) { console.warn('coachpick750', e); }

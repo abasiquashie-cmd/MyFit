@@ -13,7 +13,7 @@ run('setuplite', async (t) => {
   let txt = await t.text();
   assert(!/Stop orientation|Skip orientation/.test(txt), 'old exit buttons gone');
   assert.strictEqual((txt.match(/Finish later/g) || []).length, 1, 'one Finish later button');
-  assert(/Let’s get to know you\./.test(txt) && /Body measurements are optional/.test(txt), 'no recording for this step yet: all her words show');
+  assert(/Let’s get to know you\./.test(txt) && !/Body measurements are optional/.test(txt) && /More from Maya/.test(txt), 'one line, and the rest waits behind More from Maya (7.41.0)');
   assert(/Optional: your work week and body measurements/.test(txt));
   assert(!(await visible('#app input[oninput*="baseline0"], #app label input')) || !/Waist \(in/.test(txt), 'measurements folded');
   // Opening the fold survives a redraw.

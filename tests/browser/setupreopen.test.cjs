@@ -15,7 +15,8 @@ run('setupreopen', async (t) => {
   }
   // and from the kitchen step to the end
   await ev(() => setupGo596(7)); await t.open();
-  await page.locator('#app button', { hasText: /^Continue$/ }).click(); await page.waitForTimeout(200);
+  await page.locator('#app button', { hasText: /^Continue$/ }).click(); await page.waitForTimeout(200); // kitchen > coach
+  await page.locator('#app button', { hasText: /^Continue$/ }).click(); await page.waitForTimeout(200); // coach > look (the last step since 7.41.0)
   assert(new RegExp(`Step ${n} of ${n}`).test(await t.text())); await ev(() => setupFinish596());
   assert(await ev(() => setup596().completed), 'finished'); await t.open(); assert.strictEqual(await ev(() => S.profile.name), 'Sam');
 });

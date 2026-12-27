@@ -21,7 +21,9 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.40.2**.
+Current version: **7.41.0**.
+
+7.41.0 (setup that listens): setup starts blank (sex, where you train, training experience must be chosen; Home / Home gym presets; 3 days, 40 min), Look is the last step (looks.js), Maya's notes stay one line behind More, tour skip is remembered, cardio and warm-ups follow the gear (`gearOk` in features.js; new gear boxes Cardio machine and Pool access), My Gym saves by itself (`setupfix.js`). Known and left alone: coach "Priya" can clash with a user named Priya in messages; rare breakfast flip on reload.
 
 ## Tests
 

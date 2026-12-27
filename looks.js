@@ -39,18 +39,23 @@
     sheet517('<h2>App look</h2><p class="m583">Every button stays where it is.</p>' + body() + '<button class="wide" onclick="closeSheet517();render()">Done</button>');
   }
 
-  /* Setup: the first thing people choose, right after Maya's welcome. */
+  /* Setup: the last thing people choose (7.41.0; it used to come right after Maya's welcome). The Original look is already
+     selected, so it can be skipped with one tap. It takes over the final button from the coach step. */
   var STEP = 8;
-  orientationOrder.splice(orientationOrder.indexOf(1) + 1, 0, STEP);
+  orientationOrder.push(STEP);
   var html0 = setupHTML596;
   window.setupHTML596 = setupHTML596 = function () {
-    var s = setup596(); if (s.step !== STEP || s.showSkipSafety) return html0.apply(this, arguments);
+    var s = setup596(); if (s.showSkipSafety) return html0.apply(this, arguments);
+    if (s.step !== STEP) {
+      var h = html0.apply(this, arguments);
+      return h.replace('<button onclick="setupFinish596(true)">Save and start app tour</button>', '<button onclick="orientationMove(1)">Continue</button>');
+    }
     var at = orientationOrder.indexOf(STEP) + 1, of = orientationOrder.length;
     return '<section class="orientation-shell"><div class="orientation-meta"><small>Step ' + at + ' of ' + of + '</small><div class="orientation-meta"><button class="alt" onclick="setupPause596()">Stop orientation</button><button class="alt" onclick="requestSkipOrientation()">Skip orientation</button></div></div>' +
       '<progress class="orientation-progress" aria-label="Orientation progress" value="' + at + '" max="' + of + '"></progress><h2>Create your world</h2>' +
       '<div class="host-message"><span class="host-avatar" aria-hidden="true"></span><div><b>Maya \u00b7 Front desk</b><p>' + esc(orientationInstructions[STEP]) + '</p></div></div>' +
       '<button class="alt" onclick="speakSecretary(orientationInstructions[' + STEP + '])">Hear Maya</button>' + body() +
-      '<div class="secretary-buttons"><button onclick="orientationMove(1)">Continue</button><button class="alt" onclick="orientationMove(-1)">Back</button></div></section>';
+      '<div class="secretary-buttons"><button onclick="setupFinish596(true)">Save and start app tour</button><button class="alt" onclick="orientationMove(-1)">Back</button></div></section>';
   };
 
   /* Front Desk: a row in App and data (features.js sorts the rows by name). */
