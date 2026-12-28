@@ -11,14 +11,14 @@ run('swap', async (t) => {
   await page.locator('#sheet517 button', { hasText: 'Browse all recipes' }).click();
   await page.waitForTimeout(500);
   const finder = await page.locator('#app').innerText();
-  assert(/RECIPE FINDER/i.test(finder), 'Browse all recipes opens the recipe finder: ' + finder.slice(0, 120));
+  assert(/What.s for breakfast\?/i.test(finder) && finder.includes('Instead of ' + before.name), 'Browse all recipes opens Recipes for that meal: ' + finder.slice(0, 120));
   assert(!/Describe your meal/.test(finder), 'not the log food screen');
   // Pick a different breakfast
-  const cards = page.locator('[onclick*="openRecipeDetail"]');
+  const cards = page.locator('.rx-card') /* 7.50.0 */;
   let picked = '';
   const cur = await page.evaluate(() => planned(today(), 'Breakfast').i);
   for (let i = 0; i < await cards.count(); i++) {
-    const oc = await cards.nth(i).getAttribute('onclick'), k = +(oc.match(/openRecipeDetail\((\d+)/) || [])[1];
+    const oc = await cards.nth(i).getAttribute('onclick'), k = +(oc.match(/\((\d+)/) || [])[1];
     const ok = await page.evaluate((k) => recipes[k] && recipes[k][4].includes('Breakfast') && canUseRecipe(k), k);
     if (k !== cur && ok && await cards.nth(i).isVisible()) { await cards.nth(i).click(); picked = await page.evaluate((k) => recipes[k][1], k); break; }
   }
