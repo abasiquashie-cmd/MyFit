@@ -17,6 +17,13 @@ run('frontdesk', async (t) => {
     assert(fits.every((x) => x[1]), 'every tab name fits at ' + width + ': ' + JSON.stringify(fits));
   }
   assert.strictEqual(await page.evaluate(() => document.querySelector('#nav button[data-profile597]').getAttribute('aria-current')), 'page');
+
+  /* 7.49.0 no page is wider than a small phone, not even for the moment it opens (a phone zooms the whole page to fit it) */
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = await page.evaluate(async () => { const o = []; const chk = (n) => { const w = document.documentElement.scrollWidth; if (w > 320) o.push(n + ' ' + w); };
+    for (const x of ['Home', 'Food', 'Workout', 'Coach', 'Planner', 'Profile', 'Settings']) { tab = x; render(); chk(x + ' as it opens'); await new Promise((r) => setTimeout(r, 80)); chk(x); } return o; });
+  assert.deepStrictEqual(wide, [], 'every page fits a 320 pixel phone');
+  await page.setViewportSize({ width: 390, height: 780 }); await t.tab('Profile');
   assert.strictEqual(await page.locator('#app .rd-profile h1').innerText(), 'Front Desk');
   assert(/^profile/i.test(await page.locator('#app .who524').innerText()), 'your Profile is the first card');
 

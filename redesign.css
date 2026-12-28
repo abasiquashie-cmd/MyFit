@@ -11,6 +11,7 @@
 /* Segmented control */
 #app .rd-seg { display: flex; background: var(--k-131c18,#131c18); border: 1px solid var(--rd-line); border-radius: 16px; padding: 4px; margin: 0 0 14px; }
 #app .rd-seg button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--rd-muted); font: 600 16px system-ui; cursor: pointer; }
+@media (max-width: 370px) { #app .rd-seg button { padding-left: 3px; padding-right: 3px; font-size: 15px; } }
 #app .rd-seg button.on { background: var(--rd-tile); color: var(--rd-accent); }
 
 /* Cards and headings */
@@ -308,8 +309,9 @@ body.rd-on-profile #app > h2.lu-banner { display: none !important; }
 #app .rd-hero.rd-desk::before { background: linear-gradient(90deg, var(--k-0a1812f0,rgba(10,24,18,.94)) 0%, var(--k-0a1812b8,rgba(10,24,18,.72)) 40%, var(--k-0a181200,rgba(10,24,18,0)) 60%); }
 #app .rd-hero.rd-desk h1 { max-width: 5ch; line-height: .98; }
 #app .rd-hero.rd-desk .rd-switch { align-self: flex-start; padding: 0; text-align: left; }
+#app .ph524 .who524 > span:not(.face517) { flex: 1 1 0; min-width: 0; }
 #app .ph524 .who524 > .rd-eyebrow { flex: 1 0 100%; margin: 0 0 -4px; }
-#app .ph524 .who524 { background: var(--k-1b2721,#1b2721) !important; border: 1px solid var(--k-2d3d33,#2d3d33) !important; border-radius: 22px !important; padding: 18px !important; }
+#app .ph524 .who524 { flex-wrap: wrap; background: var(--k-1b2721,#1b2721) !important; border: 1px solid var(--k-2d3d33,#2d3d33) !important; border-radius: 22px !important; padding: 18px !important; }
 #app .ph524 .who524 .face517 { width: 60px !important; height: 60px !important; border-radius: 50% !important; overflow: hidden; }
 #app .ph524 .who524 .face517 svg rect { rx: 24; }
 #app .ph524 .who524 > span > b { font-size: 22px !important; color: var(--k-ffffff,#fff); }

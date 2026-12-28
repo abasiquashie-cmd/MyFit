@@ -34,7 +34,7 @@ run('meals', async (t) => {
     return { a, b, lunchA: w.slots[a + '|Lunch'], lunchB: w.slots[b + '|Lunch'] };
   });
   await t.open();
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => S.tidy5929 === 1, null, { timeout: 8000 }); // it runs a moment after the page opens
   const after = await page.evaluate((d) => { const w = S.weekPlans[plannerPeriod(today(), 'Week')[0]]; return { dinA: w.slots[d.a + '|Dinner'], dinB: w.slots[d.b + '|Dinner'], flag: S.tidy5929 }; }, dup);
   assert(after.flag === 1 && after.dinA !== dup.lunchA, 'saved week tidied: ' + JSON.stringify([dup, after]));
   assert.strictEqual(after.dinB, dup.lunchB, 'a logged meal is never changed');

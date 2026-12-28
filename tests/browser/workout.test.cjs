@@ -24,7 +24,7 @@ run('workout', async (t) => {
   const accept = page.locator('button:visible').filter({ hasText: 'I understand and accept' });
   await page.waitForTimeout(800);
   if (await accept.count()) await accept.last().click();
-  { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
+  { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await sk.first().waitFor({ timeout: 2500 }).catch(() => {}); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   await page.locator('#entryPanel').waitFor();
   const exercises = await page.evaluate(() => (document.querySelector('.lq-at')?.innerText.match(/Exercise \d+ of (\d+)()/) || [])[1]);
   assert.strictEqual(+exercises, +m[2], 'live workout has the same number of exercises');
@@ -54,7 +54,7 @@ run('workout', async (t) => {
     await page.locator(':is(.rd-today-wo, .wn-wo) .rd-primary').click();
     await page.waitForTimeout(800);
     if (await accept.count()) await accept.last().click();
-  { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
+  { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await sk.first().waitFor({ timeout: 2500 }).catch(() => {}); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   }
   assert(/Set 1 · 95 lb × 10/.test(await page.locator('#entryPanel').innerText()), 'logged sets shown when the workout reopens');
   await page.locator('.lq-fin').click(); await page.waitForTimeout(300); await page.locator('#sheet517 .wn-two button', { hasText: 'Finish workout' }).click(); // 7.49.0 asks while sets are left
