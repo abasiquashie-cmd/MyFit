@@ -147,7 +147,7 @@
     }
     return out;
   }
-  var asked = null, busy = false, FOOD = 4, COACH = 0;
+  var asked = null, worked = null /* the last budget that did, and with which coach */, busy = false, FOOD = 4, COACH = 0;
   function answers() { var d = Object.assign({}, setup596().draft); delete d.budget; delete d.kit734; delete d.secretaryMode; return JSON.stringify(d); }
   /* { ok } or { low, p, kcal, h } for these answers; null when it can't be told */
   function setupLimit(v) {
@@ -167,13 +167,13 @@
       var st = safe(setup596, null), d = st && st.draft, v = d ? +d.budget : 0;
       if (busy) return;
       if (!(dir > 0) || !st || st.completed || !(v > 0) || !isFinite(v) || orientationOrder.indexOf(st.step) < orientationOrder.indexOf(FOOD)) return go();
-      var a = answers(); if (asked && asked.a === a && (asked.low ? v >= asked.low : v >= asked.ok)) return go();
-      busy = true;
+      var a = answers(); if (asked && asked.a === a && (asked.low ? v >= asked.low : v >= asked.ok)) { worked = { v: v, coach: d.coach }; return go(); }
+      busy = true; var dearer = st.step === COACH && !!worked && v >= worked.v && String(worked.coach) !== String(d.coach);
       sheet('<h3>Checking what ' + money(v) + ' a week can buy\u2026</h3><p>I\u2019m pricing a full week of meals for you. This takes a few seconds.</p>');
       setTimeout(function () {
         var x = null; try { x = setupLimit(v); } finally { busy = false; }
         closeSheet517();
-        if (!x || !x.low) go(); else setupLow(v, x, st.step === COACH);
+        if (!x || !x.low) { if (x) worked = { v: v, coach: d.coach }; go(); } else setupLow(v, x, dearer);
       }, 80);
     };
   }
@@ -184,9 +184,11 @@
       '<p>' + covers(v, x.low) + protein(x.p, x.low) + '</p>' +
       '<div class="r747-b"><button class="wide" onclick="realistic747.setup(' + x.low + ')">Use ' + money(x.low) + ' a week</button>' +
       '<button class="alt wide" onclick="realistic747.setup(0)">Continue without a budget</button>' +
-      '<button class="alt wide" onclick="closeSheet517()">' + (coach ? 'Choose another coach' : 'Change my answers') + '</button></div>' +
-      '<small>' + (coach ? 'Food you have at home comes' : 'Next, you can add the food you have at home. It comes') + ' off your grocery list, so some weeks cost less than your budget.</small>');
+      '<button class="alt wide" onclick="' + (coach ? 'closeSheet517()">Choose another coach' : 'realistic747.back()">Change my answers') + '</button></div>' +
+      '<small>' + (setup596().step === FOOD ? 'Next, you can add the food you have at home. It comes' : 'Food you have at home comes') + ' off your grocery list, so some weeks cost less than your budget.</small>');
   }
+  /* someone who comes back to a half-finished setup can be past the food step, where the budget is */
+  function back() { closeSheet517(); if (setup596().step !== FOOD) setupGo596(FOOD); }
   function setup(n) { closeSheet517(); setupField596('budget', n > 0 ? String(n) : ''); orientationMove(1); }
 
   /* ---------- typing a budget ---------- */
@@ -257,5 +259,5 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>#sheet517 .r747 h3{margin:6px 52px 12px 0;font-size:22px;line-height:1.25}.r747 p{font-size:17px;line-height:1.45;margin:0 0 12px}.r747 small{display:block;font-size:15px;line-height:1.4;margin:10px 0 0}' +
     '.r747-b button{margin:0 0 10px!important;min-height:50px;font-size:17px}.fix747{display:grid;gap:8px;margin:10px 0}.fix747 button{margin:0;width:100%;min-height:48px;font-size:17px}</style>');
-  window.realistic747 = { low: low, short: short, note: note, button: button, use: use, home: home, setup: setup, find: find, fits: fits, price: price, nextWeek: nextWeek, goal: savedGoal, moveGoal: moveGoal };
+  window.realistic747 = { low: low, short: short, note: note, button: button, use: use, home: home, setup: setup, back: back, find: find, fits: fits, price: price, nextWeek: nextWeek, goal: savedGoal, moveGoal: moveGoal };
 })();
