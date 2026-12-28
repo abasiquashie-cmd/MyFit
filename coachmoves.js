@@ -285,7 +285,7 @@
         var d = b.dataset.workoutDate, t = b.querySelector('b'); if (!t || schedule()[dowOf(d)] !== 'mobility') return;
         var want = runTitle(d) || easyTitle(d) || mobBase; if (t.textContent !== want) t.textContent = want;
       });
-      var det = document.querySelector('#plannerWorkoutDetails'), on = document.querySelector('#app [data-workout-date][aria-current]');
+      var det = document.querySelector('#plannerWorkoutDetails'), on = document.querySelector('#app [data-workout-date][aria-pressed="true"]'); // 7.51.0 the day that is open, not today
       if (det && on) { var d = on.dataset.workoutDate, h3 = det.querySelector('h3'); if (h3 && schedule()[dowOf(d)] === 'mobility') { var w = runTitle(d) || easyTitle(d) || mobBase; if (h3.textContent !== w) h3.textContent = w; } }
     });
   }

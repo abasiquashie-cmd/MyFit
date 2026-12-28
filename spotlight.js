@@ -188,10 +188,10 @@
       ['backto', 'If you change your mind', 'And if you ever want a coach again, switch back in Manage coach. Your coach’s plan will be right where you left it.', { on: 'mine', at: () => navTo('Coach') }]
     ]],
     ['Planner', 'Planner', [
-      ['planner', 'Four parts', 'Let’s make the week a little easier. Planner has four parts, and it opens on Meals.', { on: 'meals', at: () => one('.rd-seg'), q: 1 }],
-      ['date', 'Pick a day', 'Pick a day. What’s for dinner tomorrow?', { on: 'meals', at: () => $('rdDays') }],
-      ['recipe', 'Open a meal', 'Open a meal and you’ve got the ingredients and the steps together.', { on: 'meals', at: () => one('#rdMeals details.meal517 > summary') || $('rdMeals'), tap: 'Tap a meal', act: () => { const b = one('#rdMeals [onclick^="openPlanned("]'); if (b) { dirty = true; b.click(); window.scrollTo({ top: 0, behavior: 'instant' }); } }, then: () => one('.r77-tabs') || one('#fullRecipe'), q: 1 }],
-      ['change', 'Swap a meal', 'Too much work for a Tuesday? Swap it for something else.', { on: 'meals', at: () => one('#rdMeals .rd-swap') || $('rdMeals') }],
+      ['planner', 'Four parts', 'Let’s make the week a little easier. Planner has four parts, and it opens on your week.', { on: 'meals', at: () => one('.rd-seg'), q: 1 }],
+      ['date', 'Pick a day', 'Pick a day. What’s for dinner tomorrow?', { on: 'meals', at: () => one('.wk-row') || $('rdDays') }],
+      ['recipe', 'Open a meal', 'Open a meal and you’ve got the ingredients and the steps together.', { on: 'meals', at: () => one('#rdMeals .wk-dish') || $('rdMeals'), tap: 'Tap a meal', act: () => { const b = one('#rdMeals [onclick^="openPlanned("]'); if (b) { dirty = true; b.click(); window.scrollTo({ top: 0, behavior: 'instant' }); } }, then: () => one('.r77-tabs') || one('#fullRecipe'), q: 1 }],
+      ['change', 'Swap a meal', 'Too much work for a Tuesday? Swap it for something else.', { on: 'meals', at: () => one('.wk-do .rd-swap') || $('rdMeals') }],
       ['style', 'How you like to eat', 'Do you like variety, or cooking once for the whole week? Tell us in How you like to eat.', { on: 'meals', at: () => one('details.ms620 > summary'), tap: 'Tap How you like to eat', act: el => { el.parentElement.open = true; }, then: () => one('details.ms620') }],
       ['schedule', 'Workouts', 'Next door, Workouts shows your training and recovery days, so you can plan the rest of your week around them.', { on: 'schedule', at: () => seg('Workouts') }],
       ['groceries', 'Groceries', 'Here’s a little time saver. Switch to Groceries, and your meals become your shopping list.', { on: 'groceries', at: () => seg('Groceries'), q: 1 }],
@@ -305,7 +305,7 @@
   // nothing above this shows: the edge of the pop-up when the light is in one
   const roof = () => { const p = active[0] && active[0].closest('.panel517, .lq-more'); return p ? p.getBoundingClientRect().top + (p.matches('.lq-more') ? 66 : 12) : 0; };
   // bars that stay at the bottom of the screen: the tabs, Today's quick adds and the workout's own bar (7.49.0). Maya's card sits above the one in use.
-  const fixed = () => active[0] && active[0].closest('#nav, .wn-add, .lq-bar');
+  const fixed = () => active[0] && active[0].closest('#nav, .wn-add, .wk-gro, .lq-bar');
   function seat() {
     const f = fixed(), b = f && f.id !== 'nav' ? f : document.body.classList.contains('lq-live') ? one('.lq-bar') : null, v = b ? Math.round(innerHeight - b.getBoundingClientRect().top + 8) + 'px' : '';
     if ($('mt-bar').style.bottom !== v) $('mt-bar').style.bottom = v;

@@ -1,0 +1,76 @@
+/* 7.51.0 Planner's week (week751.js) */
+body.rd-on-planner main { padding-bottom: calc(148px + env(safe-area-inset-bottom)); }
+#app .wk-head { flex-wrap: wrap; gap: 0 8px; margin-bottom: 8px; }
+#app .wk-head h1 { font-size: clamp(35px, 11.2vw, 46px); }
+#app .wk-when { display: flex; align-items: center; margin-left: auto; }
+#app .wk-arrow { width: 38px; height: 44px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--rd-text); }
+#app .wk-arrow svg, #app .wk-go svg { width: 22px; height: 22px; display: block; }
+#app .wk-when .rd-range { margin: 0; padding: 0 2px; color: var(--rd-text); }
+#app .wk-when .rd-range b { font: 600 15px system-ui; white-space: nowrap; color: var(--rd-text); }
+#app .rd-planner .rd-seg { margin-bottom: 12px; }
+#app .wk-month { margin: 0 0 12px; padding: 12px; }
+#app .wk-now { display: block; margin: -4px 0 6px; padding-left: 0; }
+/* the day that is open */
+#app .wk-open { margin: 0 0 4px; padding: 14px; border-radius: 22px; background: var(--rd-tile); }
+#app .wk-past .wk-open { margin-top: 4px; }
+#app .wk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#app .wk-top h2 { margin: 0; font: 700 18px/1.25 system-ui; color: var(--rd-text); }
+#app .wk-at { flex: none; font: 600 15px system-ui; color: var(--rd-text); }
+#app .wk-at.done, #app .wk-row em { font-style: normal; font-weight: 700; color: var(--rd-accent); }
+#app .wk-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+#app .wk-tile { min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--rd-text); font: 600 14px system-ui; text-align: center; }
+#app .wk-tile img { display: block; box-sizing: border-box; width: 100%; height: 74px; object-fit: cover; border-radius: 14px; border: 2px solid transparent; }
+#app .wk-tile span { display: block; padding: 5px 0 3px; white-space: nowrap; }
+#app .wk-tile.on img { border-color: var(--rd-accent); }
+#app .wk-tile.on span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+#app .wk-tile.eaten span { color: var(--rd-accent); }
+#app .wk-tile.skipped img, #app .wk-thumbs img.skipped { opacity: .4; }
+#app .wk-dish { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 8px 0 0; padding: 4px 0; border: 0; background: none; color: var(--rd-text); text-align: left; }
+#app .wk-dish > span { flex: 1; min-width: 0; }
+#app .wk-dish small { display: block; margin: 0; font: 500 14px/1.35 system-ui; color: var(--rd-muted); }
+#app .wk-dish b { display: block; font: 700 17px/1.25 system-ui; color: var(--rd-text); }
+#app .wk-dish i { flex: none; font: 700 15px system-ui; color: var(--rd-accent); }
+#app .wk-links { display: flex; gap: 22px; }
+#app .wk-links .rd-link { min-height: 44px; margin: 0; padding: 0; }
+#app .wk-do { margin-top: 4px; gap: 8px; }
+#app .wk-do .rd-secondary { min-height: 46px; margin: 0; padding: 0 8px; border-color: var(--k-3f8f4e,#3f8f4e); font-size: 16px; }
+#app .wk-undo { margin: 2px 0 0; }
+/* the other days */
+#app .wk-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 70px; margin: 0; padding: 6px 0; border: 0; border-bottom: 1px solid var(--rd-line); border-radius: 0; background: none; color: var(--rd-text); text-align: left; white-space: normal; }
+#app .wk-what { flex: 1; min-width: 0; }
+#app .wk-what small { display: block; margin: 0; font: 600 14px/1.3 system-ui; color: var(--rd-muted); }
+#app .wk-what b { display: block; font: 700 16px/1.25 system-ui; color: var(--rd-text); }
+#app .wk-thumbs { display: flex; gap: 6px; flex: none; }
+#app .wk-thumbs img { width: 40px; height: 40px; border-radius: 11px; object-fit: cover; display: block; }
+#app .wk-go { flex: none; color: var(--rd-muted); }
+#app details.wk-past.rd-more { margin-top: 12px; }
+#app .wk-past > .wk-days { padding: 0 2px; }
+#app .wk-past > .wk-days > .wk-row:last-child { border-bottom: 0; }
+#app .rd-planner .wk-days + * { margin-top: 14px; }
+/* the food budget, folded: its amount is on the line */
+#app details.wk-bud.rd-budget { display: block; }
+#app .wk-bud.wk-bud > summary { padding: 0; display: flex; align-items: center; gap: 10px; min-height: 32px; list-style: none; cursor: pointer; }
+#app .wk-bud > summary::-webkit-details-marker { display: none; }
+#app .wk-bud > summary b { flex: none; font-size: 17px; }
+#app .wk-bud > summary span { margin-left: auto; color: var(--rd-accent); font: 700 15px system-ui; text-align: right; }
+#app .wk-bud[open] > summary { margin-bottom: 8px; }
+#app .wk-bud .rd-bbar { margin: 4px 0 10px; }
+#app .wk-bud small { font-size: 15px; }
+/* the week's groceries, above the tabs */
+#app .wk-gro { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--wn-nav, 66px); display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 8px max(16px, calc(50vw - 372px)); background: var(--k-1b2721,#1b2721); border-top: 1px solid var(--rd-line); }
+#app .wk-gro > svg { flex: none; width: 26px; height: 26px; color: var(--rd-accent); }
+#app .wk-gro > span { flex: 1; min-width: 0; }
+#app .wk-gro b { display: block; font: 700 16px/1.25 system-ui; color: var(--rd-text); }
+#app .wk-gro small { display: block; margin: 0; font: 500 14px/1.3 system-ui; color: var(--rd-muted); }
+#app .wk-gro .rd-primary { flex: none; min-height: 46px; margin: 0; padding: 0 18px; font-size: 16px; }
+@media (max-width: 350px) {
+  #app .wk-open { padding: 12px; } #app .wk-tiles { gap: 6px; } #app .wk-tile { font-size: 13px; } #app .wk-tile img { height: 62px; }
+  #app .wk-thumbs { gap: 4px; } #app .wk-thumbs img { width: 34px; height: 34px; border-radius: 9px; } #app .wk-row { gap: 6px; }
+  #app .wk-do .rd-secondary { font-size: 15px; padding: 0 4px; } #app .wk-gro { gap: 8px; } #app .wk-gro .rd-primary { padding: 0 12px; }
+}
+/* the windows it opens */
+#sheet517 .wk-sheet h2 { margin: 0 0 2px; font-size: 24px; } #sheet517 .wk-sheet > p { margin: 0 0 10px; font-size: 16px; color: var(--k-c5d6c9,#c5d6c9); }
+#sheet517 .wk-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 8px 0; padding: 10px 14px; text-align: left; white-space: normal; border: 1px solid var(--k-2d3d33,#2d3d33); border-radius: 16px; background: var(--k-1b2721,#1b2721); color: var(--k-eef5ef,#eef5ef); }
+#sheet517 .wk-opt span { flex: 1; min-width: 0; } #sheet517 .wk-opt b { display: block; font-size: 17px; line-height: 1.25; } #sheet517 .wk-opt small { display: block; margin: 1px 0 0; font-size: 15px; font-weight: 500; color: var(--k-c5d6c9,#c5d6c9); }
+#sheet517 .wk-opt svg { flex: none; width: 20px; height: 20px; color: var(--k-a5ef91,#a5ef91); }
+#sheet517 .wk-sheet label { display: block; margin: 0 0 12px; font-size: 16px; } #sheet517 .wk-sheet input { display: block; width: 100%; min-height: 52px; margin: 6px 0 0; font-size: 18px; } #sheet517 .wk-sheet .wide { margin-top: 8px; }

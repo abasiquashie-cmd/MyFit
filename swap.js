@@ -13,10 +13,10 @@
   var back = null;
 
   // The recipe finder for that meal, today.
-  function finder(type) {
-    safe(function () { closeSheet517(); });
+  function finder(type, d) {
+    d = d || today(); safe(function () { closeSheet517(); });
     back = safe(function () { return tab; }, 'Home') === 'Planner' ? null : 'Home';
-    safe(function () { if (day() !== today()) selectPlanDate(today()); });
+    safe(function () { if (day() !== d) selectPlanDate(d); });
     safe(function () { tab = 'Planner'; });
     safe(function () { browsePlannerMeal(type); });
   }
@@ -59,8 +59,8 @@
   function facts(x, slot) { var t = kc(x.r, slot); return { r: x.r, i: x.i, name: x.r[1], k: t[0], p: t[1], min: safe(function () { return tagsOf521(x.r).time; }, 0) || 0, fam: safe(function () { return protein516(x.r); }, ''), home: safe(function () { return kitchen734.share(x.r, slot); }, 0) || 0, has: safe(function () { return kitchen734.says(kitchen734.count(x.r, slot)); }, '') }; }
   /* Recipes that fit: picks() already applies diet, allergies and chosen cuisines. Not planned within 3 days, not one
      the person keeps turning down. Coach rules, cost and treats also count, and give way only if too little is left. */
-  function pool(slot, cur) {
-    var t = today(), no = {}; no[cur.name] = 1;
+  function pool(slot, cur, t) {
+    var no = {}; no[cur.name] = 1;
     for (var k = -3; k <= 3; k++) mealTypes.forEach(function (m) { var x = safe(function () { return planned(plus(t, k), m); }, null); if (x && x.r) no[x.r[1]] = 1; });
     safe(function () { foodLearn711.disliked().forEach(function (x) { no[x] = 1; }); });
     var list = picks(slot).filter(function (x) { return !no[x.r[1]]; });
@@ -88,11 +88,11 @@
     for (var g = 0; g < 3 && out.length < 3; g++) take(function () { return true; }, gap, 'Something different');
     return out;
   }
-  function open(type) {
-    var p = safe(function () { return planned(today(), type); }, null);
-    if (!p || !p.r) return finder(type);
-    var cur = facts(p, type); ui = { slot: type, cur: cur, all: pool(type, cur), seen: {} };
-    if (ui.all.length < 3) return finder(type);
+  function open(type, d) { // 7.51.0 Planner's week swaps a meal on any day
+    d = d || today(); var p = safe(function () { return planned(d, type); }, null);
+    if (!p || !p.r) return finder(type, d);
+    var cur = facts(p, type); ui = { d: d, slot: type, cur: cur, all: pool(type, cur, d), seen: {} };
+    if (ui.all.length < 3) return finder(type, d);
     others();
   }
   function others() {
@@ -103,33 +103,33 @@
   }
   function line(x) { return n(x.k) + ' kcal \u00b7 ' + n(x.p) + ' g protein' + (x.min ? ' \u00b7 ' + x.min + ' min' : ''); }
   function panel() {
-    sheet517('<div class="sw630 sw715"><h2>Swap ' + E(ui.slot.toLowerCase()) + '</h2><p class="sw630-d">Instead of ' + E(ui.cur.name) + '<br>' + line(ui.cur) + '</p>' +
+    sheet517('<div class="sw630 sw715"><h2>Swap ' + E(ui.slot.toLowerCase()) + '</h2><p class="sw630-d">' + (ui.d === today() ? '' : E(new Date(ui.d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })) + '<br>') + 'Instead of ' + E(ui.cur.name) + '<br>' + line(ui.cur) + '</p>' +
       ui.now.map(function (x) {
         var ph = safe(function () { return visualMealPhoto(x.name, ui.slot); }, null);
         return '<button class="sw715-row" onclick="swap630.choose(' + x.i + ')">' + (ph ? '<img src="' + E(ph) + '" alt="">' : '') + '<span><small>' + E(x.why) + '</small><b>' + E(x.name) + '</b><i>' + line(x) + (x.has ? '<br>' + E(x.has) : '') + '</i></span></button>';
       }).join('') +
       '<button class="wide alt" onclick="swap630.others()">Show 3 others</button>' +
-      '<button class="wide alt" onclick="swap630.finder(\'' + E(ui.slot) + '\')">Browse all recipes</button></div>');
+      '<button class="wide alt" onclick="swap630.finder(\'' + E(ui.slot) + '\',\'' + ui.d + '\')">Browse all recipes</button></div>');
   }
   /* Asks first only when the swap moves the day more than 10% off target, further than it already was. */
   function choose(i, sure) {
     if (!ui) return;
     var x = ui.now.filter(function (y) { return y.i === i; })[0]; if (!x) return;
-    var tg = safe(function () { return targets()[0]; }, 0), a = dayTotals(today())[0], off = a - ui.cur.k + x.k - tg;
+    var tg = safe(function () { return targets()[0]; }, 0), a = dayTotals(ui.d)[0], off = a - ui.cur.k + x.k - tg;
     if (!sure && tg > 0 && Math.abs(off) > tg * 0.1 && Math.abs(off) > Math.abs(a - tg)) {
       return sheet517('<div class="sw630"><h2>Swap to ' + E(x.name) + '?</h2><p class="sw630-warn">That puts the day about ' + n(Math.abs(off)) + ' kcal ' + (off > 0 ? 'over' : 'under') + ' your target. Your other meals stay as planned.</p>' +
         '<button class="wide" onclick="swap630.choose(' + i + ',true)">Swap anyway</button><button class="wide alt" onclick="swap630.panel()">Back</button></div>');
     }
-    var slot = ui.slot, k = today() + '|' + slot, y0 = scrollY, was = ui.cur.name, learned = safe(function () { return S.foodlearn711.swaps.length; }, 0);
+    var on = ui.d, slot = ui.slot, k = on + '|' + slot, y0 = scrollY, was = ui.cur.name, learned = safe(function () { return S.foodlearn711.swaps.length; }, 0);
     var had = function (o) { return o && k in o ? { v: o[k] } : null; };
     var snap = { manual: had(S.manualPlan), slot: had(S.mealSlots), own: had(S.self543 && S.self543.mp) };
     var type0 = mealType;
     ui = null; back = null; closeSheet517();
-    if (day() !== today()) safe(function () { selectPlanDate(today()); });
+    if (day() !== on) safe(function () { selectPlanDate(on); });
     mealType = slot;
     try { pending = i; swapRecipe(i, false); } finally { pending = null; mealType = type0; }
-    var now = safe(function () { return planned(today(), slot).i; }, -1);
-    last = now === i ? { k: k, day: today(), slot: slot, i: i, was: was, snap: snap, learned: learned, who: safe(function () { return activeProfileId; }, '') } : null;
+    var now = safe(function () { return planned(on, slot).i; }, -1);
+    last = now === i ? { k: k, on: on, day: today(), slot: slot, i: i, was: was, snap: snap, learned: learned, who: safe(function () { return activeProfileId; }, '') } : null;
     render(); scrollTo(0, y0);
   }
   function undo() {
@@ -141,9 +141,11 @@
     safe(function () { if (S.foodlearn711.swaps.length === u.learned + 1) S.foodlearn711.swaps.pop(); });
     save(); var y0 = scrollY; render(); scrollTo(0, y0);
   }
+  // the dish a quick swap replaced, while it can still be undone
+  function was(d, slot) { return last && last.on === d && last.slot === slot && last.day === today() && last.who === safe(function () { return activeProfileId; }, '') && safe(function () { return planned(d, slot).i; }, -1) === last.i ? last.was : ''; }
   function undoLine() {
     var c = document.querySelector('#rdNext .rd-next, #app .rd-idea'); if (!c || !last || c.querySelector('.sw715-undo')) return;
-    if (last.day !== today() || last.who !== safe(function () { return activeProfileId; }, '') || safe(function () { return planned(today(), last.slot).i; }, -1) !== last.i) return;
+    if (last.on !== today() || last.day !== today() || last.who !== safe(function () { return activeProfileId; }, '') || safe(function () { return planned(today(), last.slot).i; }, -1) !== last.i) return;
     if ((c.querySelector('h3') || {}).textContent !== recipes[last.i][1]) return;
     c.insertAdjacentHTML('beforeend', '<p class="sw715-undo"><span>Swapped from ' + E(last.was) + '</span><button class="rd-link" onclick="swap630.undo()">Undo</button></p>');
   }
@@ -162,5 +164,5 @@
     '#app .sw715-undo{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;color:var(--rd-muted);font-size:15px}#app .rd-next-btns .nx-recipe{grid-column:1/-1}';
   document.head.appendChild(css);
 
-  window.swap630 = { open: open, yes: yes, finder: finder, others: others, panel: panel, choose: choose, undo: undo };
+  window.swap630 = { open: open, yes: yes, finder: finder, others: others, panel: panel, choose: choose, undo: undo, was: was };
 })();

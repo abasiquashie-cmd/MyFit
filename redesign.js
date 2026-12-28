@@ -284,6 +284,14 @@
     }
     var w = weekWorkouts(); return { kind: 'rest', done: w.done, plan: w.plan };
   }
+  /* 7.51.0 A day's workout, for Planner: done, or how far today's has got. Past cardio and easy days count when anything was logged. */
+  function did(k) {
+    if (k === today()) { var d = woData(), m = dayMeter(d); if (!d.lift && !d.mx && d.w !== 'mobility') return null; var all = m.done > 0 && (m.done >= m.plan || S.finish749 === k); return { done: all, part: !all && m.done > 0 ? m.done + ' of ' + m.plan + (d.lift ? ' sets' : ' min') : '' }; }
+    var w = safe(function () { return traindays735.typeOn(k); }, ''); if (!w || w === 'rest') return null;
+    var on = function (f) { return safe(f, false); }, sets = on(function () { return Object.keys(S.work).some(function (x) { return x.indexOf(k + '|') === 0 && (+S.work[x].sets || 0) > 0; }); });
+    return { done: sets || (w === 'mobility' && (on(function () { return S.activity5324.log.some(function (x) { return x.date === k && +x.minutes > 0; }); }) || on(function () { return S.train537.stretch.some(function (x) { return x.d === k; }); }))), part: '' };
+  }
+  function nextSlot() { var i = nextIdx(); return ['Breakfast', 'Snack', 'Lunch', 'Snack', 'Dinner', 'Snack'][i] || ''; }
   /* This week's workouts, Monday to Sunday. Days before someone joined or changed their training days only count if they trained. */
   function weekWorkouts() {
     var week = safe(function () { return plannerPeriod(today(), 'Week'); }, []), sch = safe(function () { return schedule(); }, []), from = safe(function () { return traindays735.since(); }, '') || '';
@@ -559,7 +567,7 @@
   /* ---------- Planner ---------- */
   var plMonth = false;
   function plSeg(cur) {
-    return seg([['Meals', "openPlannerSection517('Meals')"], ['Workouts', "openPlannerSection517('Workouts')"], ['Groceries', "openPlannerSection517('Groceries')"], ['Recipes', 'redesign596.recipes()']], cur);
+    return seg([['Week', "openPlannerSection517('Meals')"], ['Workouts', "openPlannerSection517('Workouts')"], ['Groceries', "openPlannerSection517('Groceries')"], ['Recipes', 'redesign596.recipes()']], cur);
   }
   function plGear() { return '<button class="rd-gear" aria-label="Planner settings" onclick="plannerTab=\'Settings517\';render();scrollTo(0,0)">' + ICON.gear + '</button>'; }
   function recipes() { safe(function () { plannerArea = 'Meals'; browsePlannerMeal(activeMeal()); if (window.recipes750) { recipes750.plain(); render(); } }); } // 7.32.0 from Workouts it kept showing the schedule
@@ -567,57 +575,31 @@
   function plannerTab_(app) {
     var d = safe(function () { return day(); }, today());
     var week = safe(function () { return plannerPeriod(d, 'Week'); }, []);
-    var mon = new Date(week[0] + 'T12:00:00'), sun = new Date(week[6] + 'T12:00:00');
-    var mo = function (x) { return x.toLocaleDateString(undefined, { month: 'short' }); };
-    var range = mo(mon) + ' ' + mon.getDate() + '\u2013' + (mo(mon) === mo(sun) ? '' : mo(sun) + ' ') + sun.getDate();
-    var strip = app.querySelector(':scope > .dates517 .week-strip'), dots = {};
-    if (strip) [].forEach.call(strip.querySelectorAll('button'), function (b) { var m = (b.getAttribute('onclick') || '').match(/'(\d{4}-\d\d-\d\d)'/); if (m) dots[m[1]] = /•/.test(b.textContent); });
     var tot = safe(function () { return listTotal517(week, myStore517()); }, { left: 0, used: 0 }), cost = tot.used || tot.left, shop = tot.left, bud = safe(function () { return budgetFor516(week); }, 0);
     var pc = bud > 0 ? Math.min(100, Math.round(100 * cost / bud)) : 0, over = bud > 0 && cost > bud + 0.5;
-    var days = week.map(function (k) {
-      var x = new Date(k + 'T12:00:00'), cls = 'rd-day' + (k === d ? ' on' : '') + (k === today() ? ' today' : '');
-      return '<button class="' + cls + '" onclick="selectPlanDate(\'' + k + '\')"><small>' + x.toLocaleDateString(undefined, { weekday: 'narrow' }) + '</small><b>' + x.getDate() + '</b><i>' + (dots[k] ? '\u2022' : '') + '</i></button>';
-    }).join('');
-    var h = head('Planner', plGear()) + plSeg('Meals') +
-      '<section class="rd-card rd-week"><div class="rd-week-top"><button class="rd-arrow" aria-label="Previous week" onclick="selectPlanDate(coachDate(-7))">\u2039</button><button class="rd-range" aria-label="' + E(range) + ', month calendar" aria-expanded="' + plMonth + '" onclick="redesign596.plMonth()"><b>' + E(range) + '</b></button><button class="rd-arrow" aria-label="Next week" onclick="selectPlanDate(coachDate(7))">\u203a</button>' +
-      '</div>' +
-      '<div class="rd-days" id="rdDays"' + (plMonth ? ' hidden' : '') + '>' + days + '</div><div id="rdMonth"' + (plMonth ? '' : ' hidden') + '></div></section>' +
-      /* 7.17.0 The day's meals come first; the budget and eating style sit under them. */
-      '<div class="rd-row-head"><h2 class="rd-h2">' + E(nice(d)) + '</h2><button class="rd-link" onclick="plannerRange=\'Week\';render();scrollTo(0,0)">Whole week ›</button></div>' +
-      (over ? '<button class="rd-link rd-overline" onclick="document.querySelector(\'#app .rd-budget\').scrollIntoView({ block: \'center\' })">This week is over your budget \u203a</button>' : '') +
-      '<div id="rdMeals"></div>' +
-      '<section class="rd-card rd-budget"><span class="rd-ico">' + ICON.cart + '</span><div><b>This week\u2019s groceries</b><small class="g744">About ' + money(cost) + (bud > 0 ? ' of your ' + money(bud) : ' \u00b7 no budget set yet') + (over ? ' \u00b7 over' : '') + '</small>' +
+    var note = over ? safe(function () { var n = weekfit682.note(week[0]); return n ? '<div class="rd-fitnote">' + n + '</div>' : ''; }, '') : '';
+    /* 7.51.0 The page is the week: one day open, the others as rows (week751.js). The groceries are a bar at the bottom; the budget folds, and opens by itself when the week is over it. */
+    var h = week751.top(d, plSeg('Week'), plMonth) +
+      (over ? '<button class="rd-link rd-overline" onclick="redesign596.budget(true)">This week is over your budget \u203a</button>' : '') + week751.days(d) +
+      '<details class="rd-card rd-budget wk-bud"' + (over || budOpen ? ' open' : '') + '><summary onclick="redesign596.budget()"><b>Food budget</b><span>' + (bud > 0 ? (over ? 'Over ' : '') + money(bud) + ' a week' : 'Not set yet') + '</span></summary>' +
+      '<small class="g744">About ' + money(cost) + (bud > 0 ? ' of your ' + money(bud) : ' \u00b7 no budget set yet') + (over ? ' \u00b7 over' : '') + '</small>' +
       (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:var(--k-f0b66e,#f0b66e)' : '') + '"></em></i>' : '') +
       (shop > cost + 5 ? '<small class="rd-shop g744">' + money(shop) + ' at the till on your first shop \u00b7 oil, spices and staples last past this week</small>' : '') +
-      safe(function () { return window.groceries744 ? groceries744.extra(week, cost, bud) : ''; }, '') +
-      '</div>' +
-      '<button class="rd-secondary" onclick="openPlannerSection517(\'Groceries\')">Grocery list</button>' +
-      (over ? safe(function () { var n = weekfit682.note(week[0]); return n ? '<div class="rd-fitnote">' + n + '</div>' : ''; }, '') : '') + '</section>' +
+      safe(function () { return window.groceries744 ? groceries744.extra(week, cost, bud) : ''; }, '') + note + '</details>' +
       (window.mealstyle620 ? safe(function () { return mealstyle620.card(cost, bud); }, '') : '') +
-      moreTop('Planner', 'Settings, diet, coach tip') + '<div class="rd-more-list" id="rdPlMore">' +
-      '<button onclick="plannerTab=\'Settings517\';render();scrollTo(0,0)"><span>Planner settings<small>Budget, stores, cuisines and meal times</small></span>›</button></div></details>';
+      moreTop('Planner', 'Days and times, settings, diet') + '<div class="rd-more-list" id="rdPlMore">' +
+      (window.myday5924 ? '<button onclick="week751.myDay()"><span>Days and times<small>When you train, eat and sleep</small></span>›</button>' : '') +
+      '<button onclick="plannerRange=\'Week\';render();scrollTo(0,0)"><span>Meals by name<small>The whole week or month as a list</small></span>›</button>' +
+      '<button onclick="plannerTab=\'Settings517\';render();scrollTo(0,0)"><span>Planner settings<small>Budget, stores, cuisines and meal times</small></span>›</button></div></details>' + week751.bar(ICON.cart, d, cost, bud, money);
     var box = document.createElement('div'); box.className = 'rd rd-planner'; box.innerHTML = h;
-    app.insertBefore(box, app.firstChild);
+    app.insertBefore(box, app.firstChild); safe(function () { week751.fit(box); });
     adoptPlanner(); setTimeout(adoptPlanner, 60); setTimeout(adoptPlanner, 400);
   }
   function adoptPlanner() {
     var box = document.querySelector('#app > .rd-planner'); if (!box) return;
     var app = document.getElementById('app');
-    var ml = app.querySelector(':scope > .meals517'), slot = document.getElementById('rdMeals');
-    if (ml && slot && !slot.firstChild) {
-      slot.appendChild(ml);
-      [].forEach.call(ml.querySelectorAll('details.meal517'), function (m) {
-        var sm = m.querySelector('summary small'), su = m.querySelector('summary'); if (!su || su.querySelector('.rd-mstate')) return;
-        var t = (sm && sm.textContent) || '', type = m.dataset.type || '', logged = /Logged|Eaten|Completed/i.test(t), skipped = /Skipped/i.test(t);
-        if (sm) sm.textContent = type + (/·/.test(t) && !/Planned|Logged|Skipped|Eaten/i.test(t.split('·')[1]) ? ' \u00b7 ' + t.split('·')[1].trim() : '');
-        var st = document.createElement('span'); st.className = 'rd-mstate';
-        if (logged || skipped) { st.textContent = logged ? 'Logged' : 'Skipped'; }
-        else { var b = document.createElement('button'); b.type = 'button'; b.className = 'rd-swap'; b.textContent = 'Swap'; b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); browsePlannerMeal(type); }); st.appendChild(b); }
-        su.appendChild(st);
-      });
-    }
     var cal = app.querySelector(':scope > .dates517 details'), mo = document.getElementById('rdMonth');
-    if (cal && mo && !mo.firstChild) { cal.open = true; mo.appendChild(cal); }
+    if (cal && mo && !mo.firstChild) { cal.open = true; mo.appendChild(cal); mo.addEventListener('click', function (e) { if (e.target.closest('[onclick^="selectPlanDate"]')) plMonth = false; }, true); }
     var list = document.getElementById('rdPlMore'); if (!list) return;
     var tip = app.querySelector(':scope > p.cr61');
     if (tip && !box.contains(tip)) { var dv = document.createElement('div'); dv.appendChild(tip); foldTo('rdPlMore', 'style', 'How ' + ((tip.querySelector('b') || {}).textContent || 'your coach') + ' plans meals', 'Protein, treat meals and your diet', dv); }
@@ -629,12 +611,15 @@
       foldTo('rdPlMore', t, t, /Diet/.test(t) ? 'Eating style and ingredients to avoid' : /tip/i.test(t) ? 'A note from your coach on this week' : '', kids);
     });
   }
-  function plMonthSet(v) { plMonth = v === undefined ? !plMonth : !!v; var a = document.getElementById('rdDays'), b = document.getElementById('rdMonth'), c = document.querySelector('.rd-range'); if (a) a.hidden = plMonth; if (b) b.hidden = !plMonth; if (c) c.setAttribute('aria-expanded', plMonth); }
+  function plMonthSet(v) { plMonth = v === undefined ? !plMonth : !!v; var b = document.getElementById('rdMonth'), c = document.querySelector('.rd-range'); if (b) b.hidden = !plMonth; if (c) c.setAttribute('aria-expanded', plMonth); }
+  var budOpen = false;
+  function budget(show) { var el = document.querySelector('#app .wk-bud'); if (!el) return; if (!show) { budOpen = !el.open; return; } el.open = budOpen = true; el.scrollIntoView({ block: 'center' }); }
   function plannerSub(app) {
     if (app.querySelector(':scope > .rd-plsub')) return;
     [].forEach.call(app.querySelectorAll(':scope > h2.lu-banner, :scope > .seg517, :scope > p.cr61'), function (n) { n.classList.add('rd-hide'); });
     var pt = safe(function () { return plannerTab; }, ''), rec = pt === 'Recipes' || pt === 'Saved';
     var cur = rec || (pt === 'Detail' && safe(function () { return returnPlanner === 'Recipes' || returnPlanner === 'Saved'; }, false)) ? 'Recipes' : safe(function () { return plannerSection517(); }, 'Meals');
+    if (cur === 'Meals') cur = 'Week'; // 7.51.0 the tab's name; inside the app it is still 'Meals'
     if (rec && window.recipes750) return recipes750.draw(app, plSeg(cur)); // 7.50.0
     var box = document.createElement('div'); box.className = 'rd rd-plsub';
     box.innerHTML = head('Planner', plGear()) + plSeg(cur);
@@ -706,7 +691,7 @@
     document.body.classList.toggle('rd-on-coach', co);
     if (co && !app.querySelector(':scope > .rd-coach')) coachTab(app);
     var pl = tab === 'Planner' && !live && !!su.completed;
-    var plDay = pl && !!app.querySelector(':scope > .meals517') && !!app.querySelector(':scope > .dates517');
+    var plDay = pl && !!window.week751 && !!app.querySelector(':scope > .meals517') && !!app.querySelector(':scope > .dates517');
     document.body.classList.toggle('rd-on-planner', plDay);
     if (plDay && !app.querySelector(':scope > .rd-planner')) plannerTab_(app);
     document.body.classList.toggle('rd-on-plsub', pl && !plDay);
@@ -737,6 +722,6 @@
     return out;
   };
   window.redesign596 = {
-    moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    did: did, nextSlot: nextSlot, budget: budget, moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

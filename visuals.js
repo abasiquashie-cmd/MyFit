@@ -673,6 +673,12 @@
   ]);
 
   const mealCategories = [
+    // 7.51.0 Québécois dishes without a photo of their own: the closest one there is, before the general ones below (never ham for the vegetarian soup).
+    [/^crêpes with maple/, 'img/23f76e0bdb.webp'],
+    [/^fèves au lard/, 'img/f13bbc9d5f.webp'],
+    [/pâté chinois/, 'img/db117be118.webp'],
+    [/^tourtière with green salad/, 'img/98c553d40e.webp'],
+    [/^soupe aux pois with toast/, 'img/231ae1c2bd.webp'],
     [/\b(soup|broth|chowder)\b/i, 'img/meal-soup.8360527e29.webp'],
     [/\b(pasta|spaghetti|penne|rigatoni|macaroni)\b/i, 'img/meal-pasta.d409b14b5b.webp'],
     [/\bsalad\b/i, 'img/meal-salad.fd5299bcba.webp'],
