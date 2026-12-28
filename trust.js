@@ -31,7 +31,7 @@
   /* 7.49.0 Something that worked is one slim line with Undo, above the bars at the bottom, so it never covers the page. */
   function slim(msg, undo, ms) {
     var d = box(); clearTimeout(show.t); d.textContent = ''; d.setAttribute('role', 'status');
-    var low = innerHeight; ['.wn-add', '.lq-bar', '.lf-bar', '#nav'].forEach(function (q) { var e = document.querySelector(q), r = e && getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect(); if (r && r.height && r.top > innerHeight / 2) low = Math.min(low, r.top); });
+    var low = innerHeight; ['.wn-add', '.wk-gro', '.lq-bar', '.lf-bar', '#nav'].forEach(function (q) { var e = document.querySelector(q), r = e && getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect(); if (r && r.height && r.top > innerHeight / 2) low = Math.min(low, r.top); });
     d.className = 'slim749'; d.style.cssText = 'bottom:' + Math.round(innerHeight - low + 8) + 'px';
     var p = document.createElement('span'); p.textContent = String(msg); d.appendChild(p);
     if (undo) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = function () { d.remove(); try { undo(); } catch (e) { } }; d.appendChild(b); }

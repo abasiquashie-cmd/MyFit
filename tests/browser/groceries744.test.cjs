@@ -8,8 +8,9 @@ run('groceries744', async (t) => {
   // No budget typed in setup: it stays empty, with a start amount and a button.
   assert(await ev(() => prefs().budget === 0), 'budget empty');
   await t.tab('Planner'); await page.waitForTimeout(500);
+  assert(/Food budget\s+Not set yet/.test(await page.locator('.wk-bud > summary').innerText())); await page.locator('.wk-bud > summary').click(); // 7.51.0 a pull-down
   let card = await page.locator('.rd-budget').innerText();
-  assert(/This week.s groceries/.test(card) && /no budget set yet/.test(card) && /fair start/.test(card) && /How often do you shop/.test(card), card);
+  assert( /no budget set yet/.test(card) && /fair start/.test(card) && /How often do you shop/.test(card), card);
   const sug = await ev(() => groceries744.suggest(plannerPeriod(day(), 'Week')));
   assert(sug >= 20 && sug % 5 === 0, 'suggestion ' + sug);
   await page.locator('.g744b').click(); await page.waitForTimeout(800);

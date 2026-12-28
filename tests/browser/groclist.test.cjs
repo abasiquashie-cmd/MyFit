@@ -31,8 +31,8 @@ run('groclist', async (t) => {
   assert.strictEqual(await page.locator('#app [data-gl=ask]').count(), 0, 'question is gone once answered');
 
   // Leaving and coming back opens on the 2 weeks; the Planner itself goes back to today
-  await page.locator('.rd-plsub .rd-seg button', { hasText: 'Meals' }).click(); await page.waitForTimeout(400);
-  assert(/Wed, Dec 23/.test(await page.locator('.rd-planner .rd-row-head').innerText()), 'Meals is on today');
+  await page.locator('.rd-plsub .rd-seg button', { hasText: 'Week' }).click(); await page.waitForTimeout(400);
+  assert(await page.locator('.rd-planner .wk-open').getAttribute('data-day') === '2026-12-23', 'the week is on today');
   await go();
   assert(/Dec 25 . Jan 7[\s\S]*2 weeks[\s\S]*0 of \d+ picked up/.test(await sum('when').innerText()), 'opens on the shopping period: ' + await sum('when').innerText());
   await page.evaluate(() => openMainTab('Food')); assert.strictEqual(await page.evaluate(() => day()), '2026-12-23', 'food is still logged for today');
