@@ -5,6 +5,10 @@
       calorie target do not change.
    2. "Foods you eat most": tap chips (rice, Tim's, burgers, protein shakes, bannock, big weekend breakfast...).
       Dishes that match get a big boost when meals are picked and the coach layers keep them (mealPreferences.rank).
+   7.48.0 "How many are children under 13?" Before, everyone counted as a portion the size of the person's own, so a family
+      of four was told to budget for four adults. A child counts as about 1,600 calories a day (never more than the
+      person's own target): Health Canada's energy equations give about 1,150 at age 4 to 2,200 at age 12. With no
+      children nothing changes. Saved as S.prep.kids748; portions() is the number everything is multiplied by.
    Saved as S.prep.household743 (1-6) and S.prep.usual743 (list of chip keys). The setup draft holds the same two
    fields until the profile is saved. */
 const fits743 = (() => {
@@ -44,6 +48,18 @@ const fits743 = (() => {
   let pending;
   const owner = () => pending || S.prep || {};
   const household = () => { const h = +owner().household743; return h >= 1 && h <= 6 ? Math.round(h) : 1; };
+  const KID = 1600;
+  const asked = () => household() > 1 && owner().kids748 != null;
+  const kids = () => { const k = Math.round(+owner().kids748); return k > 0 ? Math.min(k, household() - 1) : 0; };
+  let size = { s: null, v: 1 }; // the child's share of a portion, kept until the page is drawn again
+  const share = () => { if (size.s !== S) { const t = safe(() => targets()[0], 0); size = { s: S, v: t > 0 ? Math.min(1, KID / t) : 1 }; } return size.v; };
+  const portions = () => { const k = kids(); return k ? household() - k + k * share() : household(); };
+  const kidWords = k => k === 1 ? '1 child' : k + ' children';
+  /* "4 people, 2 of them children" */
+  const folk = () => { const h = household(), k = kids(); return h === 1 ? 'one person' : h + ' people' + (k ? ', ' + k + ' of them ' + (k === 1 ? 'a child' : 'children') : ''); };
+  const draw748 = render;
+  window.render = render = function () { size.s = null; if (due) { due = false; location.reload(); return; } return draw748.apply(this, arguments); };
+  let due = false; // the number of people changed outside setup and the grocery amounts have not been redrawn yet
   const usualKeys = () => (Array.isArray(owner().usual743) ? owner().usual743 : []).filter(k => BY[k]);
 
   function matches(recipe, slot, keys) {
@@ -62,27 +78,52 @@ const fits743 = (() => {
   /* ---------- chips ---------- */
   function houseLabel(n) { return (HOUSE.find(h => h[0] === n) || HOUSE[0])[1]; }
   function controls(setup) {
-    const h = household(), keys = usualKeys();
+    const o = draftOwner(setup), h = +o.household743 || 1, keys = (Array.isArray(o.usual743) ? o.usual743 : []).filter(k => BY[k]); // 7.48.0 setup's own answers: coming back to this step showed "Just me" and no foods
     const chips = USUAL.map(u => '<button type="button" class="fit-chip' + (keys.includes(u[0]) ? ' picked' : '') + '" aria-pressed="' + keys.includes(u[0]) +
       '" data-k="' + u[0] + '" onclick="fits743.usual(this,' + !!setup + ')">' + esc(u[1]) + '</button>').join('');
     return '<div class="fits743"><h3>Who are you cooking for?</h3>' +
       '<small>Your own portions stay yours. The grocery list and its cost cover everyone you cook for.</small>' +
       '<div class="fit-row" role="group" aria-label="Who are you cooking for">' + HOUSE.map(x => '<button type="button" class="fit-chip' + (x[0] === h ? ' picked' : '') +
         '" aria-pressed="' + (x[0] === h) + '" data-n="' + x[0] + '" onclick="fits743.house(' + x[0] + ',' + !!setup + ')">' + x[1] + '</button>').join('') + '</div>' +
+      '<div class="fit-kids">' + kidRow(setup) + '</div>' +
       '<h3>Foods you eat most</h3><small>Tap the foods that are normal in your week. Your meals lean toward them, as long as your diet, allergies and calories allow.</small>' +
       '<div class="fit-row" role="group" aria-label="Foods you eat most">' + chips + '</div>' +
       '<small class="fit-count">' + (keys.length ? keys.length + ' chosen' : 'None chosen. That is fine.') + '</small></div>';
   }
+  function kidRow(setup) {
+    const o = draftOwner(setup), h = +o.household743 || 1, k = o.kids748 == null ? -1 : Math.min(+o.kids748 || 0, h - 1);
+    if (!(h > 1)) return '';
+    return '<h3>How many are children under 13?</h3><small>A child\u2019s portion is smaller, so you buy less and spend less. Count teenagers as adults.</small>' +
+      '<div class="fit-row" role="group" aria-label="How many are children under 13">' + Array.from({ length: h }, (_, i) => '<button type="button" class="fit-chip' + (i === k ? ' picked' : '') +
+        '" aria-pressed="' + (i === k) + '" data-c="' + i + '" onclick="fits743.children(' + i + ',' + !!setup + ')">' + (i || 'None') + '</button>').join('') + '</div>';
+  }
+  function children(n, setup) {
+    const o = draftOwner(setup), prev = o.kids748, before = due || (prev || 0) !== n;
+    o.kids748 = n;
+    if (!save()) { if (prev === undefined) delete o.kids748; else o.kids748 = prev; return; }
+    size.s = null;
+    document.querySelectorAll('.fits743 [data-c]').forEach(b => { const on = +b.dataset.c === n; b.classList.toggle('picked', on); b.setAttribute('aria-pressed', on); });
+    if (!setup) { if (before) again(); else { safe(() => closeSheet517()); render(); } }
+  }
+  function again() {
+    due = false;
+    try { voiceNotice59('Cooking for ' + folk() + '. Updating your grocery list.'); } catch (e) { }
+    setTimeout(() => location.reload(), 700);
+  }
+  /* from the grocery list, for people who said how many they cook for before this was asked */
+  function askKids() { sheet517('<div class="sheet522 fits743">' + kidRow(false) + '</div>'); }
   function draftOwner(setup) { return setup ? setup596().draft : (S.prep ??= {}); }
   function house(n, setup) {
-    const o = draftOwner(setup), prev = o.household743;
-    o.household743 = n;
-    if (!save()) { if (prev === undefined) delete o.household743; else o.household743 = prev; return; }
+    const o = draftOwner(setup), prev = o.household743, kid = o.kids748;
+    o.household743 = n; if (kid > n - 1) o.kids748 = n - 1;
+    if (!save()) { if (prev === undefined) delete o.household743; else o.household743 = prev; if (kid !== undefined) o.kids748 = kid; return; }
+    size.s = null;
+    document.querySelectorAll('.fits743 .fit-kids').forEach(b => { b.innerHTML = kidRow(setup); });
     document.querySelectorAll('.fits743 [data-n]').forEach(b => { const on = +b.dataset.n === n; b.classList.toggle('picked', on); b.setAttribute('aria-pressed', on); });
     if (!setup && prev !== n) {
       // Shopping amounts are remembered per meal in a few places; a fresh start is the sure way to redraw them all.
-      try { voiceNotice59('Cooking for ' + houseLabel(n).toLowerCase() + '. Updating your grocery list.'); } catch (e) { }
-      setTimeout(() => location.reload(), 700);
+      // With more than one person it waits for the children question, or for the next page they open.
+      if (n > 1) due = true; else again();
     }
   }
   function usual(btn, setup) {
@@ -105,7 +146,7 @@ const fits743 = (() => {
     if (s.step === 6 && html.includes('<h3>Your setup</h3>')) {
       const d = s.draft, keys = (Array.isArray(d.usual743) ? d.usual743 : []).filter(k => BY[k]);
       const lines = [];
-      if (+d.household743 > 1) lines.push('<div><b>Cooking for</b> · ' + houseLabel(+d.household743) + '</div>');
+      if (+d.household743 > 1) lines.push('<div><b>Cooking for</b> · ' + houseLabel(+d.household743) + (+d.kids748 > 0 ? ', ' + kidWords(+d.kids748) : '') + '</div>');
       if (keys.length) lines.push('<div><b>Foods you eat most</b> · ' + esc(keys.map(k => BY[k][1]).join(', ')) + '</div>');
       if (lines.length) return html.replace('<h3>Your setup</h3>', h => h + '<div class="meal-review">' + lines.join('') + '</div>');
     }
@@ -120,24 +161,25 @@ const fits743 = (() => {
   const finish = setupFinish596;
   setupFinish596 = function () {
     const d = safe(() => setup596().draft, null);
-    pending = d ? { household743: d.household743, usual743: d.usual743 } : undefined;
+    pending = d ? { household743: d.household743, kids748: d.kids748, usual743: d.usual743 } : undefined;
     try { return finish.apply(this, arguments); }
     finally {
       const done = safe(() => setup596().completed, false);
       if (pending && done) {
         S.prep = { ...(S.prep || {}) };
         if (pending.household743 >= 1) S.prep.household743 = +pending.household743;
+        if (pending.household743 > 1 && pending.kids748 != null) S.prep.kids748 = Math.min(+pending.kids748 || 0, S.prep.household743 - 1);
         if (Array.isArray(pending.usual743)) S.prep.usual743 = pending.usual743.filter(k => BY[k]);
         save();
       }
-      pending = undefined;
+      pending = undefined; size.s = null;
     }
   };
 
   /* ---------- shopping: everyone you cook for ---------- */
   const parts = shoppingRecipeParts;
   shoppingRecipeParts = function () {
-    const r = parts.apply(this, arguments), n = household();
+    const r = parts.apply(this, arguments), n = household() > 1 ? portions() : 1;
     if (n <= 1) return r;
     const out = {}; for (const k in r) out[k] = r[k] * n;
     return out;
@@ -146,7 +188,9 @@ const fits743 = (() => {
   shoppingView = function () {
     const html = view.apply(this, arguments), n = household();
     if (n <= 1 || typeof html !== 'string') return html;
-    return '<div class="fits743-note">Cooking for ' + n + (n === 6 ? ' or more' : '') + ': amounts and prices cover the whole household. Change this in Planning settings.</div>' + html;
+    const k = kids();
+    return '<div class="fits743-note">Cooking for ' + n + (n === 6 ? ' or more' : '') + (k ? ', with smaller portions for ' + kidWords(k) : '') + ': amounts and prices cover the whole household. Change this in Planning settings.' +
+      (asked() ? '' : '<button type="button" class="fit-ask" onclick="fits743.askKids()">Any children under 13? Buy less for them \u203a</button>') + '</div>' + html;
   };
 
   /* ---------- choosing dishes ----------
@@ -247,6 +291,7 @@ const fits743 = (() => {
     '.fits743 .fit-chip{min-height:48px !important;padding:10px 16px;border-radius:24px;border:2px solid var(--k-89958b,#89958b);background:transparent;color:inherit;font-size:17px !important;font-weight:600;cursor:pointer;width:auto !important;margin:0;display:inline-block}' +
     '.fits743 .fit-chip.picked{border-color:var(--k-a5ef91,#a5ef91);background:var(--k-a5ef9126,#a5ef9126);color:var(--k-e9ffe3,#e9ffe3)}' +
     '.fits743-note{margin:8px 0 12px;padding:12px;border:2px solid var(--k-a5ef91,#a5ef91);border-radius:14px;font-size:16px;line-height:1.45}' +
+    '.fits743-note .fit-ask{display:block;width:auto;min-height:44px;margin:4px 0 0;padding:6px 0;background:none;border:0;text-align:left;color:var(--k-a5ef91,#a5ef91);font-size:16px;font-weight:700}' +
     '</style>');
-  return { house, usual, household, matches: (r, s) => matches(r, s, usualKeys()), keys: usualKeys, USUAL, controls };
+  return { house, children, askKids, kids, portions, folk, usual, household, matches: (r, s) => matches(r, s, usualKeys()), keys: usualKeys, USUAL, controls };
 })();

@@ -5,6 +5,11 @@
    small moves, and the main lift stays.
    7.30.0 - Longer ones too. From 40 minutes, coach style, body focus and progress changes each added sets after the time
    had been fitted, so 60 minutes was usually 65 to 80. fitLong() has the last word now. Loads after every plan layer.
+   7.48.0 - Someone who always trains under 40 minutes had the same two moves every session (one plan: dead bugs and reverse
+   lunges for three weeks, nothing for the upper body). The days take turns now: across a week they cover legs, push, pull
+   and core, in the same time. turn() is for full-body days, second() gives a day type that comes twice a week different
+   moves, and coreDay() puts one core move in a week of split days. on(d, f) runs f as if it were that date, or weekday
+   0-6 of this week (0 = Monday), for lists of other days. The one-off "20-min option" in a week of longer workouts still keeps that day's main lift.
    Workouts people plan themselves have their own day names and never come through here. */
 (function () {
   'use strict';
@@ -31,7 +36,108 @@
     });
     return [main].concat(first, rest);
   }
+  /* ---------- 7.48.0 short days take turns ---------- */
+  var at = null, TURN = {
+    1: [['legs'], ['pull'], ['push']], // 20 minutes with a balance move
+    2: [['legs', 'pull'], ['push', 'core'], ['legs', 'push'], ['pull', 'core']],
+    3: [['legs', 'pull', 'push'], ['legs', 'push', 'core'], ['legs', 'pull', 'core'], ['legs', 'push', 'pull']],
+    4: [['legs', 'pull', 'push', 'core']]
+  };
+  var CORE = /dead bug|russian twist|bird dog|pallof|carry|hollow|sit-?up|woodchop|side bend|rollout|mountain climber|plank|crunch|hanging|leg raise|knee raise/i;
+  function on(i, f) { var was = at; at = i; try { return f(); } finally { at = was; } }
+  function always() { var l = safe(function () { return +S.profile.sessionMinutes516; }, 0); return l >= 10 && l < 40; }
+  function area(r) { var n = cell(r)[0]; return /balance/i.test(n) ? 'balance' : CORE.test(n) ? 'core' : part(r); }
+  function nameOf(r) { return cell(r)[0]; }
+  function little(r) { return SMALL.test(nameOf(r)) && !BIG.test(nameOf(r)); }
+  /* where this day falls among the week's days of the same kind, and whether it's an even or odd week */
+  function spot(k) {
+    var w = safe(schedule, []), d = new Date((typeof at === 'string' ? at : safe(function () { return day(); }, '') || today()) + 'T12:00:00'), i = typeof at === 'number' ? at : (d.getDay() + 6) % 7, days = [];
+    w.forEach(function (x, j) { if (x === k) days.push(j); });
+    var before = days.filter(function (j) { return j < i; }).length, mon = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - (d.getDay() + 6) % 7 - 4) / 7);
+    return { n: Math.max(1, days.length), at: days.indexOf(i) >= 0 ? days.indexOf(i) : before % Math.max(1, days.length), week: mon, i: i, sched: w };
+  }
+  /* for an area the plan has nothing for (some beginner plans have no pulling move): the first one their gear and limits allow */
+  var SPARE = {
+    legs: ['Leg press', 'Dumbbell goblet squat', 'Chair squat', 'Glute bridge'],
+    pull: ['Chest-supported row', 'Lat pulldown', 'Dumbbell row', 'Resistance band row', 'Backpack row', 'Prone lat pull'],
+    push: ['Machine chest press', 'Incline dumbbell press', 'Incline push-up', 'Wall push-up']
+  };
+  function backup(a, reps) {
+    var L = safe(function () { return self543._t.LIB; }, []) || [], gear = safe(function () { return trainingEquipment().gear; }, []) || [], lim = safe(function () { return effectiveGymRestrictions(trainingEquipment()); }, []);
+    var n = SPARE[a].find(function (x) {
+      var row = L.find(function (y) { return y[0] === x; }); if (!row) return false;
+      return String(row[2] || '').split('+').every(function (g) { return !g || gear.indexOf(g) >= 0; }) && safe(function () { return gymAllows(x, lim); }, false);
+    });
+    return n ? n + '|2|' + (reps || '10\u201312') : null;
+  }
+  /* a core move this person can do: gear, movement limits, and the gentle ones only after a baby */
+  function coreMove(pool, used, nth) {
+    var lim = safe(function () { return effectiveGymRestrictions(trainingEquipment()); }, []), gear = safe(function () { return trainingEquipment().gear; }, []) || [];
+    var soft = safe(function () { return bodyFocus700.postpartum(); }, false) || safe(function () { return coachMethod730.careful(); }, false);
+    var LIST = [['Dead bug', '10/side', ''], ['Plank', '30 sec', ''], ['Bird dog', '8/side', ''], ['Pallof press', '10/side', 'bands'], ['Suitcase carry', '30 sec/side', 'dumbbells']];
+    if (soft) LIST = LIST.filter(function (x) { return x[0] !== 'Plank'; });
+    var rows = soft ? [] : pool.filter(function (r) { return area(r) === 'core'; });
+    LIST.forEach(function (x) { if ((!x[2] || gear.indexOf(x[2]) >= 0) && safe(function () { return gymAllows(x[0], lim); }, false) && !rows.some(function (r) { return nameOf(r) === x[0]; })) rows.push(x[0] + '|2|' + x[1]); });
+    rows = rows.filter(function (r) { return safe(function () { return gymAllows(nameOf(r), lim); }, true); });
+    var free = rows.filter(function (r) { return used.indexOf(nameOf(r)) < 0; });
+    return (free.length ? free : rows)[free.length ? 0 : nth % Math.max(1, rows.length)];
+  }
+  function turn(k, rows, room, more) {
+    var w = spot(k), lead = cut(k, rows, room, more).filter(function (r) { return !plain(r); }), pool = [], bal = null, used = [], out = [], long = more(), j, x;
+    rows.concat(long).forEach(function (r) { if (!plain(r) || /back-off/i.test(r) || pool.some(function (p) { return nameOf(p) === nameOf(r); })) return; if (area(r) === 'balance') { bal = bal || r; return; } pool.push(r); });
+    room -= est(lead);
+    ['legs', 'pull', 'push'].forEach(function (a) { if (pool.some(function (r) { return area(r) === a; })) return; var n = pool.find(function (r) { return /^(legs|pull|push)$/.test(area(r)); }), x = backup(a, n && cell(n)[2]); if (x) pool.push(x); });
+    var keep = goal() === 'strong', spare = bal ? 3.5 : 0, c = room - spare < 16 ? 2 : room < 27 ? 3 : 4;
+    if (bal && c === 2 && est([sets(pool[0] || bal, 2), sets(pool[1] || bal, 2), sets(bal, 2)]) > room + 2) c = 1;
+    var pick = function (a, nth) {
+      if (a === 'core') return coreMove(pool, used, nth);
+      var of = pool.filter(function (r) { return area(r) === a; }), big = of.filter(function (r) { return !little(r); });
+      if (keep && of.length) return big[0] || of[0]; // the same lift each time, so its weight can climb
+      var fresh = big.filter(function (r) { return used.indexOf(nameOf(r)) < 0; });
+      return fresh[0] || big[nth % Math.max(1, big.length)] || of[0];
+    };
+    /* work through the week's earlier turns too, so this one knows what they used */
+    for (var i = 0; i <= w.at; i++) {
+      var P = TURN[c], want = P[(i + (w.n === 1 ? w.week : 0)) % P.length].slice();
+      if (c === 1 && w.n === 2 && i && w.week % 2) want = ['push'];
+      if (c === 2 && w.n === 3 && i === 2 && w.week % 2) want[1] = 'pull';
+      if (bal) want = want.map(function (a, q) { return a !== 'core' ? a : want.indexOf('legs') < 0 ? 'legs' : want.indexOf('push') < 0 ? 'push' : 'pull'; });
+      out = [];
+      want.forEach(function (a) { var r = pick(a, i); if (r && !out.some(function (o) { return nameOf(o) === nameOf(r); })) out.push(r); });
+      ['legs', 'pull', 'push'].forEach(function (a) { var r = out.length < c && !out.some(function (o) { return area(o) === a; }) && pick(a, i); if (r) out.push(r); }); // an area with nothing they can do
+      out.forEach(function (r) { used.push(nameOf(r)); });
+    }
+    var top = out.map(function (r) { return Math.max(3, Math.min(4, +cell(r)[1])); });
+    out = out.map(function (r) { return sets(r, 2); }); if (bal) { out.push(sets(bal, 2)); top.push(3); }
+    while (out.length > 2 && est(out) > room + 2) { j = out.length - (bal ? 2 : 1); out.splice(j, 1); top.splice(j, 1); }
+    /* the time that's left: another set, the main lift first; when rests are quicker, the others first, as before */
+    var order = out.map(function (r, q) { return q; }); if (hard() && !keep) order.push(order.shift());
+    for (var s = 3; s <= 4; s++) order.forEach(function (q) { if (top[q] < s) return; x = out.slice(); x[q] = sets(x[q], s); if (est(x) <= room + 1) out = x; });
+    return lead.concat(out);
+  }
+  /* the second day of a kind in a split week (two upper-body days, say): other moves for the same muscles */
+  function second(k, out, more) {
+    var w = spot(k); if (w.n < 2 || !w.at || goal() === 'strong') return out;
+    var pool = more().filter(function (r) { return plain(r) && !/back-off/i.test(r); }), have = out.map(nameOf);
+    return out.map(function (r) {
+      if (!plain(r) || !/^(legs|push|pull)$/.test(area(r))) return r;
+      var o = pool.find(function (p) { return area(p) === area(r) && little(p) === little(r) && have.indexOf(nameOf(p)) < 0; });
+      if (!o) return r; have.push(nameOf(o)); return sets(o, cell(r)[1]);
+    });
+  }
+  /* one core move a week for split days, in place of the last small move of the first leg day */
+  function coreDay(k, out, more) {
+    var w = spot(k), days = w.sched, on_ = ['lower', 'posterior', 'pull', 'push', 'upper'].filter(function (t) { return days.indexOf(t) >= 0; })[0];
+    if (days.indexOf('full') >= 0 || k !== on_ || w.at || out.length < 2 || out.some(function (r) { return /^(core|balance)$/.test(area(r)); })) return out;
+    var c = coreMove(more(), [], 0); if (!c) return out;
+    var l = out.slice(), j = l.length - 1; l[j] = sets(c, Math.min(3, +cell(l[j])[1] || 2)); return l;
+  }
   function fit(k, rows, room, more) {
+    if (always() && k === 'full') return turn(k, rows, room, more);
+    var l = cut(k, rows, room, more);
+    return always() ? coreDay(k, second(k, l, more), more) : l;
+  }
+  function cut(k, rows, room, more) {
     var out = rows.slice(), guard = 0, j, long = more();
     var has = function (r) { return out.some(function (o) { return cell(o)[0] === cell(r)[0]; }); };
     /* back-off sets go first; then a set less where there are more than two, from the last move up; then the main lift
@@ -158,11 +264,11 @@
      anyone who needs care (65+, health answers, pregnant, after a baby), with movement limits, after a poor check-in, in a
      lighter week, with the Zen Coach, or who hasn't trained in the last two weeks. */
   function safe(f, d) { try { var v = f(); return v === undefined ? d : v; } catch (e) { return d; } }
-  function day(n) { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() - n); return dateKey(d); }
+  function ago(n) { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() - n); return dateKey(d); }
   function mins() { return safe(function () { return +fuller539.limit(); }, 0); }
   function short() { var l = mins(); return l >= 10 && l < 40; }
   function trainedLately() {
-    var from = day(14), now = today();
+    var from = ago(14), now = today();
     return Object.keys(S.work || {}).some(function (k) { var d = k.slice(0, 10); return d >= from && d < now && +(S.work[k] || {}).sets > 0; });
   }
   function hard() {
@@ -202,7 +308,7 @@
   /* ---------- 7.29.0 what a short session means for the goal ---------- */
   var GOAL = {
     muscle: 'It\u2019s enough to keep the muscle you have. Building more will be slower, because growth depends on how many hard sets you do each week.',
-    strong: 'Your main lift stays, so you keep your strength. Getting stronger will be slower with fewer heavy sets.',
+    strong: 'Each workout starts with a main lift, so you keep your strength. Getting stronger will be slower with fewer heavy sets.',
     fat: 'You\u2019ll burn less in the workout, so your food plan does more of the work. Keep lifting: it protects your muscle while you lose fat.',
     recomp: 'Fat loss can stay on track if you follow your food plan. Adding muscle will be slower with fewer sets.',
     endure: 'Your stamina will build more slowly. Keep your cardio days full length if you can.',
@@ -220,9 +326,15 @@
     try { return f(); } finally { if (was === undefined) delete p.sessionMinutes516; else p.sessionMinutes516 = was; if (b === undefined) delete S.busy522; else S.busy522 = b; }
   }
   function days() { return safe(function () { return schedule().filter(function (k) { return LIFT.test(k); }); }, []); }
-  function week() { return days().reduce(function (n, k) { return n + count(exerciseList(k)); }, 0); }
+  function week() { return safe(schedule, []).reduce(function (n, k, i) { return n + (LIFT.test(k) ? on(i, function () { return count(exerciseList(k)); }) : 0); }, 0); }
+  /* what a week of short days covers, in words: said only when it's true */
+  function covers() {
+    var got = {}; safe(schedule, []).forEach(function (k, i) { if (LIFT.test(k)) on(i, function () { exerciseList(k).forEach(function (r) { if (plain(r)) got[area(r)] = 1; }); }); });
+    var w = ['legs', 'push', 'pull', 'core', 'balance'].filter(function (a) { return got[a]; });
+    return w.length > 2 && days().length > 1 ? 'Your days take turns, so each week covers ' + w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] + '.' : '';
+  }
   var NTH = { 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh' };
-  function shorts() { var n = 0; for (var i = 1; i < 7; i++) if ((S.busy522 || {})[day(i)]) n++; return n; } // the six days before today
+  function shorts() { var n = 0; for (var i = 1; i < 7; i++) if ((S.busy522 || {})[ago(i)]) n++; return n; } // the six days before today
   function effort(one) {
     return hard() ? 'To make up some of it, rests are shorter after your main lift (60 to 90 seconds), so more sets fit, and your coach asks for a little more effort.'
       : 'Keep your usual effort and rests' + (one ? ' today' : '') + '. Rushing won\u2019t make up for it.';
@@ -249,7 +361,7 @@
     var l = +S.profile.sessionMinutes516, now, lines, was = as(45, week);
     lines = as(0, function () {
       now = week();
-      return [now < was ? 'About <b>' + now + ' sets a week</b>, instead of ' + was + ' with 45 minutes.' : '', GOAL[goal()], days().length < 5 ? 'If time is tight, one more short day a week helps make up for it.' : '', effort(false)];
+      return [now < was ? 'About <b>' + now + ' sets a week</b>, instead of ' + was + ' with 45 minutes.' : '', covers(), GOAL[goal()], days().length < 5 ? 'If time is tight, one more short day a week helps make up for it.' : '', effort(false)];
     });
     show(l + '-minute workouts', lines, ['Keep ' + l + ' minutes', 'closeSheet517()'], ['Use 45 minutes', 'closeSheet517();setSessionMinutes516(45)']);
   }
@@ -285,5 +397,5 @@
     '#app .sd729-line{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 0 0;background:none;border:0;text-align:left;color:var(--k-a5ef91,#a5ef91);font:600 15px/1.35 system-ui}' +
     '.sd729-note{display:block;margin-top:6px;color:var(--k-ffd58a,#ffd58a);font-size:15px;line-height:1.35}.sd729-note:empty{display:none}';
   document.head.appendChild(css);
-  window.shortday728 = { fitLong: fitLong, small60: function () { return hard() || dense(); }, fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
+  window.shortday728 = { on: on, turns: function () { return always() && days().length > 1; }, area: area, fitLong: fitLong, small60: function () { return hard() || dense(); }, fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
 })();

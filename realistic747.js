@@ -84,6 +84,7 @@
   /* ---------- the least a full week can cost ---------- */
   function nextWeek() { return plannerPeriod(addDays518(plannerPeriod(today(), 'Week')[0], 7), 'Week'); }
   function people() { var h = +(S.prep && S.prep.household743); return h >= 1 && h <= 6 ? Math.round(h) : 1; }
+  function kids() { return safe(function () { return fits743.kids(); }, 0); }
   function sig() {
     var p = Object.assign({}, prefs()); ['budget', 'budgetMonth526', 'budgetMode526', 'pantry'].forEach(function (k) { delete p[k]; });
     var t = targets(), s = JSON.stringify([Math.round(t[0] / 50), Math.round(t[1] / 10), activeCoach(), region525(), S.store517 || '', p]), h = 0;
@@ -140,7 +141,7 @@
       window.save = function () { var b = storageBlocked; storageBlocked = true; try { save1(); } finally { storageBlocked = b; } return true; };
       window.render = window.alert = window.writeProfilePreference = function () { }; // the last one notes that the tour was offered
       S.setup596.draft.budget = ''; delete S.setup596.draft.kit734; // an ordinary week, without the food at home
-      setupFinish596(false);
+      (window.firstScreen748 ? firstScreen748.inner : setupFinish596)(false);
       if (S.setup596.completed) out = f();
     } catch (x) { out = null; } finally {
       S = keep; tab = was; window.save = save1; window.render = draw; window.alert = say; window.writeProfilePreference = note1; safe(function () { tourWords5171 = words; }); save(); forget();
@@ -154,7 +155,7 @@
     var a = answers(); if (asked && asked.a === a && asked.low) return asked; // the caller already let amounts that work through
     var x = trial(function () {
       var y = fits(v); if (y === null) y = find(v);
-      return y ? { ok: v, k: known() } : { low: low(), p: known().p, k: known(), kcal: targets()[0], h: people() };
+      return y ? { ok: v, k: known() } : { low: low(), p: known().p, k: known(), kcal: targets()[0], h: people(), c: kids() };
     });
     if (!x || !x.ok && !x.low) return null;
     if (x.k) { S.limit747 = x.k; save(); } // Planner starts from the same answer
@@ -180,7 +181,7 @@
   function setupLow(v, x, coach) {
     var who = coach ? safe(function () { var c = +setup596().draft.coach; return String(character58(Math.floor(c / 4), c % 4)[0]).split(' ')[0]; }, 'this coach') : '';
     sheet('<h3>' + money(v) + ' a week isn\u2019t enough ' + (coach ? 'with ' + E(who) : 'for a full plan') + '</h3>' +
-      (coach ? '<p>Each coach plans different meals, and ' + E(who) + '\u2019s cost a little more.</p>' : '') + priced(money(x.low) + ' a week', x.kcal, x.h) +
+      (coach ? '<p>Each coach plans different meals, and ' + E(who) + '\u2019s cost a little more.</p>' : '') + priced(money(x.low) + ' a week', x.kcal, x.h, x.c) +
       '<p>' + covers(v, x.low) + protein(x.p, x.low) + '</p>' +
       '<div class="r747-b"><button class="wide" onclick="realistic747.setup(' + x.low + ')">Use ' + money(x.low) + ' a week</button>' +
       '<button class="alt wide" onclick="realistic747.setup(0)">Continue without a budget</button>' +
@@ -209,10 +210,11 @@
     }, yes === null ? 80 : 20);
   };
   function sheet(h) { sheet517('<div class="sheet522 r747">' + h + '</div>'); }
-  function forWho() { var h = people(); return h === 1 ? 'one person' : h + ' people'; }
-  function priced(least, kcal, h) {
-    return '<p>I priced a full week for ' + (h === 1 ? 'one person' : h + ' people') + ' with the lowest-cost meals that fit your diet and about ' + (Math.round(kcal / 50) * 50).toLocaleString('en-CA') + ' calories a day' + (h > 1 ? ' each' : '') + '. The least I can plan is about <b>' + least + '</b>.</p>' +
-      (h > 1 ? '<p>That is a portion your size for everyone. If you cook for children, choose a smaller number of people.</p>' : '');
+  function forWho() { return folk(people(), kids()); }
+  function folk(h, c) { return h === 1 ? 'one person' : h + ' people' + (c ? ', ' + c + ' of them ' + (c === 1 ? 'a child' : 'children') + ',' : ''); }
+  function priced(least, kcal, h, c) {
+    return '<p>I priced a full week for ' + folk(h, c) + ' with the lowest-cost meals that fit your diet and about ' + (Math.round(kcal / 50) * 50).toLocaleString('en-CA') + ' calories a day' + (!c ? h > 1 ? ' each' : '' : h - c > 1 ? ' for each adult' : ' for you') + (c ? ' and less for ' + (c === 1 ? 'the child' : 'each child') : '') + '. The least I can plan is about <b>' + least + '</b>.</p>' +
+      (h > 1 && !c ? '<p>That is a portion your size for everyone. If any of them are children under 13, say so where you chose the number of people: their portions are smaller.</p>' : '');
   }
   function covers(v, l) { return money(v) + ' would cover about ' + Math.max(1, Math.floor(7 * v / l)) + ' of every 7 days.'; }
   function protein(p, least) { return p && p < 90 ? ' Even at ' + money(least) + ', the meals reach about ' + p + '% of your protein target.' : ''; }
@@ -221,7 +223,7 @@
     var l = low(), k = known(), byMonth = prefs().budgetMode526 === 'month', was = +prefs().budget || 0, days = Math.max(1, Math.floor(7 * w / l));
     var unit = byMonth ? ' a month' : ' a week', typed = byMonth && p.budgetMonth526 ? p.budgetMonth526 : w, least = byMonth ? monthOf(l) : l, now = byMonth ? prefs().budgetMonth526 || monthOf(was) : was;
     sheet('<h3>' + money(typed) + unit + ' isn\u2019t enough for a full plan</h3>' +
-      priced(money(least) + unit, targets()[0], people()) +
+      priced(money(least) + unit, targets()[0], people(), kids()) +
       '<p>' + money(typed) + ' would cover about ' + days + ' of every 7 days.' + protein(k.p, least) + '</p>' +
       '<div class="r747-b"><button class="wide" onclick="realistic747.use()">Use ' + money(least) + unit + '</button>' +
       (window.kitchen734 ? '<button class="alt wide" onclick="realistic747.home()">Add food I have at home</button>' : '') +

@@ -289,10 +289,11 @@
   function exercises() {
     var days = sched(), seen = {}, out = '', today = (new Date().getDay() + 6) % 7, opened = false;
     days.forEach(function (k, i) {
-      if (!LIFT.test(k) || seen[k]) return; seen[k] = 1;
-      var rows = safe(function () { return exerciseList(k); }, []) || [];
+      var turns = !!(window.shortday728 && shortday728.turns()); // 7.48.0 short days take turns, so each one is listed
+      if (!LIFT.test(k) || (seen[k] && !turns)) return; seen[k] = 1;
+      var rows = safe(function () { return turns ? shortday728.on(i, function () { return exerciseList(k); }) : exerciseList(k); }, []) || [];
       if (!rows.length) return;
-      var open = !opened && (i >= today || i === days.lastIndexOf(k)); if (open) opened = true;
+      var open = !opened && (i >= today || i === (turns ? days.length - 1 - days.slice().reverse().findIndex(function (x) { return LIFT.test(x); }) : days.lastIndexOf(k))); if (open) opened = true;
       out += '<details class="cp740-day"' + (open ? ' open' : '') + '><summary>' + DAYNAME[i] + ': ' + E(dayTitle(k)) + ' <small>' + rows.length + ' exercises</small></summary><ol class="cp740-ex">' +
         (function () {
           var seen = {}, main = -1;
@@ -344,8 +345,9 @@
         /* 7.6.3 an easy day is named by the coach, in their words */
         var dt = (function () { var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
         var et = k === 'mobility' ? safe(function () { return coachMoves760.easyTitle(dt); }, null) : null;
-        var title = et || (k === 'mobility' ? safe(function () { return coachMoves760.mobBase(); }, dayTitle(k)) : dayTitle(k));
-        return '<li><b>' + DAYNAME[i] + ': ' + E(title) + '</b><span>' + E(et ? coachMoves760.easyLine(dt) : WHY[k] || '') + '</span></li>';
+        var rt = k === 'mobility' ? safe(function () { return coachMoves760.runTitle(dt); }, null) : null; // 7.48.0
+        var title = rt || et || (k === 'mobility' ? safe(function () { return coachMoves760.mobBase(); }, dayTitle(k)) : dayTitle(k));
+        return '<li><b>' + DAYNAME[i] + ': ' + E(title) + '</b><span>' + E(rt ? 'A run for your run goal.' : et ? coachMoves760.easyLine(dt) : WHY[k] || '') + '</span></li>';
       }).join('') + '</ul>' +
       P('That\u2019s ' + count(days) + '.' + (spaced(days) ? ' Strength days are arranged so the same muscles aren\u2019t trained hard two days in a row; they need about 48 hours to recover.' : '')));
     }

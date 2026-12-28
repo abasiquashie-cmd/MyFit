@@ -21,7 +21,7 @@ run('setupbudget', async (t) => {
   await next(); await page.waitForTimeout(200); assert.strictEqual((await at())[0], 0, 'the kitchen step does not ask again');
   // Cooking for more people says what it counts, so a parent knows what to change.
   await ev(() => { setup596().step = 4; setupField596('household743', 3); setupField596('budget', '90'); render(); }); await next();
-  assert(/full week for 3 people .* calories a day each\. .*If you cook for children, choose a smaller number of people/.test(await until(/isn’t enough/))); await ev((n) => { closeSheet517(); setupField596('household743', 1); setupField596('budget', String(n)); setup596().step = 0; render(); }, least);
+  assert(/full week for 3 people .* calories a day each\. .*If any of them are children under 13, say so where you chose the number of people/.test(await until(/isn’t enough/))); await ev((n) => { closeSheet517(); setupField596('household743', 1); setupField596('budget', String(n)); setup596().step = 0; render(); }, least);
   // A coach whose meals cost more is priced too, and Planner agrees with what setup said.
   await ev(() => { setupField596('coach', 0); render(); }); await next(); const more = await until(/isn’t enough with Marcus/), least2 = await ev(() => S.limit747.low);
   assert(least2 > least && more.includes('Use $' + least2 + ' a week') && /Choose another coach/.test(more), more);

@@ -17,15 +17,16 @@
   window.prefs = prefs;
 
   function household() { var h = +(S.prep && S.prep.household743); return h >= 1 && h <= 6 ? Math.round(h) : 1; }
+  function portions() { return safe(function () { return fits743.portions(); }, household()); } // 7.48.0 children count as less than one
   function money(n) { return '$' + Math.round(n || 0).toLocaleString(); }
   function suggest(week) {
     var cost = safe(function () { return bagCost516(week); }, 0);
     // 7.47.0 meals already logged are not in this week's cost: late in the week it looked as if $35 were a fair start
     if (window.realistic747 && week.some(function (d) { return (S.meals && S.meals[d] || []).length; })) cost = Math.max(cost, safe(function () { return bagCost516(realistic747.nextWeek()); }, 0));
-    var base = cost > 0 ? cost : 60 * household();
+    var base = cost > 0 ? cost : 60 * portions();
     return Math.max(20, Math.round(base / 5) * 5);
   }
-  function who() { var h = household(); return h === 1 ? 'one person' : h + ' people'; }
+  function who() { var h = household(); return safe(function () { return fits743.folk(); }, h === 1 ? 'one person' : h + ' people'); }
   function shopLabel() {
     var c = S.cycle582;
     return c && c.every ? (c.every === 'week' ? 'every week' : c.every === '2weeks' ? 'every 2 weeks' : c.every === 'twice' ? 'twice a month' : 'once a month') : 'not set';
@@ -56,7 +57,7 @@
     try {
       if (!busy && hasBudget() && safe(function () { return setup596().completed; }, false)) {
         var wk = plannerPeriod(day(), 'Week'), ws = wk[0], bud = budgetFor516(wk);
-        var sig = [ws, bud, household(), S.prep.cuisines || '', S.prep.diet526 || ''].join('|');
+        var sig = [ws, bud, household() + (safe(function () { return fits743.kids(); }, 0) ? 'c' + fits743.kids() : ''), S.prep.cuisines || '', S.prep.diet526 || ''].join('|');
         if (bud > 0 && ws >= plannerPeriod(today(), 'Week')[0] && !(S.auto744 && S.auto744[ws] === sig)) {
           busy = 1;
           try {

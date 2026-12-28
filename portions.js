@@ -163,16 +163,16 @@
       var gro = out.filter(function (x) { return !x.side && !CAP[x.name] && !SEASON.test(x.name) && base[x.name]; }), gq = kcal(gro);
       if (gq > 0) { var up2 = 1 + Math.min(slot === 'Snack' ? .8 : .5, gap / gq); gro.forEach(function (x) { x.g = Math.round(Math.max(x.g, Math.min(x.g * up2, base[x.name] * 2.6))); }); }
     }
-    /* 6. 6.8.6 Vegetarian and vegan meals well short of their share of protein get Greek yogurt (vegetarian)
-       or soy milk (vegan) beside them. The dish shrinks to make room, so the meal's calories stay the same. */
+    /* 6. 6.8.6 Vegetarian and vegan meals well short of their share of protein get one beside them. 7.48.0: a different one
+       at each meal, because it used to be Greek yogurt (or soy milk) every time, up to three times a day. The dish shrinks to make room, so the meal's calories stay the same. */
     if (slot !== 'Snack' && !treat(r) && veg()) {
       var pNow = out.reduce(function (t, x) { return t + x.p * x.g / 100; }, 0), pWant = targets()[1] * (SHARE[slot] || .25);
       var hasP = out.some(function (x) { return x.name === 'greek yogurt' || x.name === 'soy milk'; });
       if (pNow < pWant * .8 && !hasP) {
-        var VP = [['greek yogurt', 175, '1 serving Greek yogurt (175 g)'], ['soy milk', 250, '1 cup soy milk']];
+        var VP = VEGP[vegan() ? 'vegan' : 'veg'][slot] || VEGP.veg.Breakfast;
         for (var v = 0; v < VP.length; v++) {
           var vf = food(VP[v][0]);
-          if (!vf || !allowed([VP[v][0], VP[v][1]]) || (VP[v][0] === 'greek yogurt' && vegan())) continue;
+          if (!vf || out.some(function (x) { return x.name === VP[v][0]; }) || !allowed([VP[v][0], VP[v][1]]) || (VP[v][0] === 'cottage cheese' && lessSalt())) continue;
           var vk = vf[1] * VP[v][1] / 100, all = kcal(out);
           if (all > vk) { var sh2 = Math.max(.7, (all - vk) / all); out.forEach(function (x) { if (!x.side) x.g = Math.max(1, Math.round(x.g * sh2)); }); }
           out.push({ name: VP[v][0], g: VP[v][1], k: vf[1], p: vf[2], c: vf[3], f: vf[4], source: 'Protein for a meatless meal',
@@ -183,6 +183,11 @@
     }
     return out;
   }
+  var YOG = ['greek yogurt', 175, '1 serving Greek yogurt (175 g)'], COT = ['cottage cheese', 150, '150 g cottage cheese'], TOF = ['tofu', 100, '100 g firm tofu'],
+    LEN = ['lentils', 150, '150 g cooked lentils'], SOY = ['soy milk', 250, '1 cup soy milk'];
+  var VEGP = { veg: { Breakfast: [YOG, COT, SOY], Lunch: [COT, TOF, LEN, YOG, SOY], Dinner: [TOF, LEN, COT, YOG, SOY] },
+    vegan: { Breakfast: [SOY, TOF], Lunch: [TOF, LEN, SOY], Dinner: [LEN, TOF, SOY] } };
+  function lessSalt() { return !!(S.prep && S.prep.lowSalt680); }
   function vegan() { var p = prefs(); return p.diet526 === 'vegan' || !!p.vegan; }
   function veg() { var p = prefs(); return vegan() || p.diet526 === 'vegetarian' || !!p.vegetarian; }
 

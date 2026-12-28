@@ -177,6 +177,11 @@
   }
   function undoEase() { S.ease745 = null; S.easeNo745 = tdy(); safe(save); safe(render); }
   function dismiss() { S.easeNo745 = tdy(); safe(save); safe(render); }
+  /* 7.48.0 the same minutes as Today and Workout, not a fixed "about 25" */
+  function mins(n) {
+    var m = safe(function () { return n && n.name === 'today' ? fuller539.minutes(schedule()[dow(n.date)]) : 0; }, 0);
+    return m ? ', about ' + m + ' minutes with the warm-up and stretch' : '';
+  }
   function cardHtml() {
     var e = safe(function () { return S.ease745; }, null), t = tdy();
     if (e && e.date >= t) {
@@ -185,7 +190,7 @@
     }
     var why = lowWhy(), n = nextDay();
     if (why && n && S.easeNo745 !== t) return '<h3>You checked in ' + why + '</h3><p>Want an easier session ' + n.name + '? Same moves, no jump in weight.</p><div class="p745-b"><button onclick="progress745.set(\'light\')">Lighter session</button><button class="alt" onclick="progress745.set(\'short\')">Shorter, about 20 min</button><button class="alt" onclick="progress745.no()">Not now</button></div>';
-    if (week1() && !(safe(function () { return S.wk1Hide745 === t; }, false))) return '<h3>Week 1 is lighter on purpose</h3><p>Two sets a move and about 25 minutes. Learn the moves first. From week 2 your coach adds sets and weight.</p>';
+    if (week1() && !(safe(function () { return S.wk1Hide745 === t; }, false))) return '<h3>Week 1 is lighter on purpose</h3><p>Two sets a move' + mins(n) + '. Learn the moves first. From week 2 your coach adds sets and weight.</p>';
     return '';
   }
   /* 7.47.0 on Today the offer goes in the one message place (nudge.js), and what was chosen is a line on the workout card */

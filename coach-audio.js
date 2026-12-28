@@ -77,7 +77,7 @@
     const planned=dates.filter(d=>!['rest','mobility'].includes(typeOn(d)));
     const completed=planned.filter((d)=>{
       const type=typeOn(d);
-      return trainingStatus(S,d,exerciseList(type)).kind==='complete';
+      return trainingStatus(S,d,window.shortday728?shortday728.on(d,()=>exerciseList(type)):exerciseList(type)).kind==='complete';
     });
     const logged=dates.filter(d=>S.meals?.[d]?.length);
     const cues=['sunday'];
