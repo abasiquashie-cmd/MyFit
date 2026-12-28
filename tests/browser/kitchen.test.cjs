@@ -87,8 +87,9 @@ run('kitchen', async t => {
   assert.match(await page.locator('#sheet517').innerText(), /You have (all )?\d+/); assert.match(await page.locator('#sheet517').innerText(), /Uses what you have/);
   await ev(() => { closeSheet517(); tab = 'Planner'; switchPlanner('Meals'); const p = planned(today(), 'Dinner'); openPlanned(p.i, 'Dinner'); });
   assert.match(await page.locator('.kt-have').innerText(), /You have (all \d+|\d+ of \d+) ingredients/);
-  await ev(() => { tab = 'Planner'; switchPlanner('Recipes', true); }); const all = await page.locator('.recipe-actions select option').count(); await page.locator('.kt-only input').click(); const some = await page.locator('.recipe-actions select option').count(); assert.ok(some > 0 && some < all, some + ' of ' + all);
-  await page.locator('.kt-only input').click();
+  await ev(() => { tab = 'Planner'; redesign596.recipes(); }); assert.match(await page.locator('.rx-row').first().innerText(), /^Uses what you have[\s\S]*You have (all )?\d+/); // 7.50.0 its own row, and a filter
+  const all = await ev(() => picks(activeMeal()).length); await page.locator('#rxBtn').click(); await page.locator('.rx-check', { hasText: 'Uses what I have' }).locator('input').click(); const some = +(await page.locator('#rxShow').innerText()).match(/\d+/)[0]; assert.ok(some > 0 && some < all, some + ' of ' + all);
+  assert.ok(await ev(() => [...document.querySelectorAll('.rx-card')].every(b => kitchen734.share(recipes[+b.getAttribute('onclick').match(/\((\d+)/)[1]], activeMeal()) >= .5))); await ev(() => recipes750.clear());
 
   /* 6. My kitchen: tap a new amount, or type the grams. */
   await ev(() => kitchen583.set('white rice')); await shot('k8'); await page.locator('#ktGrams').fill('1234'); await page.locator('button', { hasText: 'Save amount' }).click(); assert.equal(await ev(() => kitchen583.stock()['white rice'].g), 1234);

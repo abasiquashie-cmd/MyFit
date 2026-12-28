@@ -562,7 +562,7 @@
     return seg([['Meals', "openPlannerSection517('Meals')"], ['Workouts', "openPlannerSection517('Workouts')"], ['Groceries', "openPlannerSection517('Groceries')"], ['Recipes', 'redesign596.recipes()']], cur);
   }
   function plGear() { return '<button class="rd-gear" aria-label="Planner settings" onclick="plannerTab=\'Settings517\';render();scrollTo(0,0)">' + ICON.gear + '</button>'; }
-  function recipes() { safe(function () { plannerArea = 'Meals'; browsePlannerMeal(activeMeal()); }); } // 7.32.0 from Workouts it kept showing the schedule
+  function recipes() { safe(function () { plannerArea = 'Meals'; browsePlannerMeal(activeMeal()); if (window.recipes750) { recipes750.plain(); render(); } }); } // 7.32.0 from Workouts it kept showing the schedule
   function money(n) { return '$' + Math.round(n || 0).toLocaleString(); }
   function plannerTab_(app) {
     var d = safe(function () { return day(); }, today());
@@ -633,7 +633,9 @@
   function plannerSub(app) {
     if (app.querySelector(':scope > .rd-plsub')) return;
     [].forEach.call(app.querySelectorAll(':scope > h2.lu-banner, :scope > .seg517, :scope > p.cr61'), function (n) { n.classList.add('rd-hide'); });
-    var cur = safe(function () { return plannerTab === 'Recipes' ? 'Recipes' : plannerSection517(); }, 'Meals');
+    var pt = safe(function () { return plannerTab; }, ''), rec = pt === 'Recipes' || pt === 'Saved';
+    var cur = rec || (pt === 'Detail' && safe(function () { return returnPlanner === 'Recipes' || returnPlanner === 'Saved'; }, false)) ? 'Recipes' : safe(function () { return plannerSection517(); }, 'Meals');
+    if (rec && window.recipes750) return recipes750.draw(app, plSeg(cur)); // 7.50.0
     var box = document.createElement('div'); box.className = 'rd rd-plsub';
     box.innerHTML = head('Planner', plGear()) + plSeg(cur);
     app.insertBefore(box, app.firstChild);
