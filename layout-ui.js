@@ -316,7 +316,8 @@
         if (/^PROGRESS|^MY PLAN/.test(head)) { c.dataset.luPane = 'none'; continue; }
       }
       let pane = null;
-      if (/HELP/.test(head)) pane = null;
+      // 7.48.2 Help goes straight to its pull-down; polish.js used to mark it on a later pass, so the row showed outside for a moment
+      if (/HELP/.test(head)) pane = c.matches('.gh538, .list524, .upd524') ? 'app' : null;
       else if (c.classList.contains('setrow541')) pane = 'app';
       else if (c.classList.contains('mode543')) pane = 'plan';
       else if (/^PROGRESS/.test(head)) pane = 'progress';
