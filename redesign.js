@@ -264,12 +264,40 @@
     if (!d.lift) return safe(function () { fitfix579.startMix(); });
     dashboardStart();
   }
+  /* 7.47.1 What today's meter counts: sets on a lifting day, minutes on a cardio or easy day, and the week's workouts on a rest day. */
+  function dayMeter(d) {
+    var t = today(), setsIn = safe(function () { return Object.keys(S.work).filter(function (k) { return k.indexOf(t + '|') === 0; }).reduce(function (n, k) { return n + (+S.work[k].sets || 0); }, 0); }, 0);
+    var planned = function (rows) { return rows.reduce(function (n, r) { return n + (+r[1] || 0); }, 0); };
+    if (d.lift) return { kind: 'sets', done: setsIn, plan: planned(d.rows) };
+    var of = Math.round(+d.tot || (d.mx && +d.mx.min) || 0);
+    if ((d.mx || d.w === 'mobility') && of) {
+      var cardio = d.mx ? !!d.mx.cardio : false;
+      var min = safe(function () { return (S.activity5324.log || []).reduce(function (n, x) { return n + (x.date === t ? +x.minutes || 0 : 0); }, 0); }, 0);
+      // an easy day is mostly stretching, so that counts too; finishing the planned stretch finishes the day
+      if (!cardio) {
+        var st = safe(function () { return (S.train537.stretch || []).filter(function (x) { return x.d === t; }); }, []) || [], mine = safe(function () { return d.mx.plan.st.id || d.mx.plan.flow; }, '');
+        min += st.reduce(function (n, x) { return n + (+x.m || 0); }, 0);
+        if (mine && st.some(function (x) { return x.id === mine; })) min = Math.max(min, of);
+      }
+      // the easy moves can also be logged as sets
+      if (setsIn) { var all = planned(safe(function () { return exerciseList(d.w).map(function (r) { return String(r).split('|'); }); }, [])); if (all) min = Math.max(min, Math.round(of * Math.min(1, setsIn / all))); }
+      return { kind: cardio ? 'cardio' : 'easy', done: Math.round(min), plan: of };
+    }
+    var w = weekWorkouts(); return { kind: 'rest', done: w.done, plan: w.plan };
+  }
+  /* This week's workouts, Monday to Sunday. Days before someone joined or changed their training days only count if they trained. */
+  function weekWorkouts() {
+    var week = safe(function () { return plannerPeriod(today(), 'Week'); }, []), sch = safe(function () { return schedule(); }, []), from = safe(function () { return traindays735.since(); }, '') || '';
+    var did = function (d) { return safe(function () { return Object.keys(S.work).some(function (k) { return k.indexOf(d + '|') === 0 && (+S.work[k].sets || 0) > 0; }); }, false); };
+    var lift = function (d) { var x = sch[(new Date(d + 'T12:00:00').getDay() + 6) % 7]; return !!x && !/^(rest|mobility|cardio|walk|bike|swim|run|stretch)/i.test(x); };
+    return { done: week.filter(did).length, plan: week.filter(function (d) { return d < from ? did(d) : lift(d); }).length };
+  }
   function homeTab(app) {
     var d = woData(), busy = safe(function () { return busy522.on && busy522.on(); }, false);
     var tg = safe(function () { return targets(); }, [2000]), eaten = safe(function () { return sum()[0]; }, 0), left = tg[0] - eaten;
     var w = safe(function () { return waterToday(); }, 0), wg = safe(function () { return waterGoal(); }, 2000);
-    var done = 0, plan = 0;
-    if (d.lift) { plan = d.rows.reduce(function (n, r) { return n + (+r[1] || 0); }, 0); done = safe(function () { return Object.keys(S.work).filter(function (k) { return k.indexOf(today() + '|') === 0; }).reduce(function (n, k) { return n + (+S.work[k].sets || 0); }, 0); }, 0); }
+    var done = 0, plan = 0, moved = dayMeter(d);
+    if (d.lift) { plan = moved.plan; done = moved.done; }
     var meta = [d.tot ? d.tot + ' min' : '', d.lift || d.mx ? d.at : ''].filter(Boolean).join(' · ');
     var h = head('Today') +
       '<section class="rd-card rd-today-wo" style="background-image:url(\'img/workout-banner.bae51ff36e.webp\')"><div class="rd-today-in">' +
@@ -277,7 +305,7 @@
       '<p class="rd-note" id="rdNote" hidden></p>' +
       '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.homeStart()">' + (d.lift ? 'Start workout' : d.mx ? 'Start' : 'See this week') + '</button>' +
       (d.lift && !busy ? '<button class="rd-secondary" onclick="shortday728.start()">20-min option</button>' : '') + '</div></div></section>' +
-      (safe(function () { return themes738.progress({ kind: d.lift ? 'sets' : d.mx ? 'cardio' : 'rest', done: done, plan: plan, left: left, goal: tg[0], eaten: eaten, water: w, waterGoal: wg }); }, '') || '<section class="rd-card rd-rings">' +
+      (safe(function () { return themes738.progress({ kind: moved.kind, done: moved.done, plan: moved.plan, left: left, goal: tg[0], eaten: eaten, water: w, waterGoal: wg }); }, '') || '<section class="rd-card rd-rings">' +
       ring(fmt(Math.abs(left)), left >= 0 ? '' : 'over', left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), 'var(--k-a5ef91,#a5ef91)', "tab='Food';render()") +
       ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Sets today', plan ? done / plan : 0, 'var(--k-a5ef91,#a5ef91)', "tab='Workout';render()") +
       ring(fmt(w), 'of ' + fmt(wg), 'Water (ml)', w / Math.max(1, wg), 'var(--k-7cc8ef,#7cc8ef)', 'waterChange(250)') + '</section>') +
@@ -557,13 +585,10 @@
   function profileStats() {
     var week = safe(function () { return plannerPeriod(today(), 'Week'); }, []), t = today();
     var past = week.filter(function (d) { return d <= t; });
-    var sch = safe(function () { return schedule(); }, []);
-    var lift = function (x) { return x && !/^(rest|mobility|cardio|walk|bike|swim|run|stretch)/i.test(x); };
-    var planned = sch.filter(lift).length;
-    var done = week.filter(function (d) { return safe(function () { return Object.keys(S.work).some(function (k) { return k.indexOf(d + '|') === 0 && (+S.work[k].sets || 0) > 0; }); }, false); }).length;
+    var wo = weekWorkouts();
     var food = past.filter(function (d) { return safe(function () { return (S.meals[d] || []).length > 0; }, false); }).length;
     var w = safe(function () { return latestWeight518(); }, 0);
-    return [[w ? (Math.round(w * 10) / 10) + ' lb' : '\u2013', 'Latest weight'], [done + ' / ' + planned, 'Workouts'], [food + ' / 7', 'Food logs']];
+    return [[w ? (Math.round(w * 10) / 10) + ' lb' : '\u2013', 'Latest weight'], [wo.done + ' / ' + wo.plan, 'Workouts'], [food + ' / 7', 'Food logs']];
   }
   /* 7.23.0 One page: the You card, weight and goals, then pull-downs. layout-ui.js marks what each block is part of and
      calls this again whenever something is added, so it must change nothing when all is in place. */

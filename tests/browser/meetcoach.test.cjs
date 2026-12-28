@@ -9,7 +9,8 @@ run('meetcoach', async (t) => {
   const step = () => ev(() => { Object.assign(setup596().draft, { goal: 'bulk', goal518: { dir: 'strong', weeks: 12 }, name: 'Sam', age: '34', height: '178', weight: '190', level680: 'exp', time: '17:00', days: 5, duration: 60, equipment: 'gym', sex: 'male' }); setupGo596(0); });
   const win = page.locator('#sheet517 .mc736'), text = () => win.innerText(), btn = page.locator('.mc-play');
   const st = () => ev(() => { const s = meetCoach736.state(); return s && { at: s.at, going: !!s.going, held: !!s.held, playing: !player513.paused }; });
-  const skip = () => ev(() => { player513.currentTime = player513.duration - 0.15; });
+  // The test server can't serve part of a file, so a jump only works once the whole recording has loaded.
+  const skip = () => ev(async () => { const p = player513; for (let i = 0; i < 80 && !(p.duration > 0 && p.buffered.length && p.buffered.end(p.buffered.length - 1) > p.duration - 0.3); i++) await new Promise((ok) => setTimeout(ok, 100)); player513.currentTime = player513.duration - 0.15; });
   const until = async (f, m) => { for (let i = 0; i < 60; i++) { if (f(await st())) return; await wait(100); } assert.fail(m + ' ' + JSON.stringify(await st())); };
 
   // 1. Every coach has their three recordings and their own words, and none is a copy of another

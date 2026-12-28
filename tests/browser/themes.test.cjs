@@ -18,7 +18,7 @@ run('themes', async (t) => {
 
   // the same buttons with the same actions, whichever look is on: everything on a training day, and the meter's own on cardio and rest days
   const list = (box) => ev((box) => [...document.querySelectorAll(box + ' button, ' + box + ' summary')].map((b) => b.getAttribute('onclick') || b.textContent.trim()).sort(), box);
-  for (const [day, say, box] of [['2026-12-21', /^Sets today: 0 of \d+$/, '#app .rd-home'], ['2026-12-23', /^Cardio today$/, '#app .rd-rings'], ['2026-12-27', /^Rest day$/, '#app .rd-rings']]) {
+  for (const [day, say, box] of [['2026-12-21', /^Sets today: 0 of \d+$/, '#app .rd-home'], ['2026-12-23', /^Easy day: 0 of \d+ min$/, '#app .rd-rings'], ['2026-12-27', /^Rest day\. This week: 0 of 5 workouts$/, '#app .rd-rings']]) {
     const wait = box === '#app .rd-home' ? 480 : 0; // the More list fills a moment after the tab opens
     await t.at(day + 'T09:00:00'); await ev(() => looks738.pick('')); await t.tab('Home'); await page.waitForTimeout(500); const plain = await list(box); assert(plain.length >= 3);
     for (const id of ids) {
@@ -35,12 +35,13 @@ run('themes', async (t) => {
     for (const id of ids) {
       const all = await ev((id) => {
         looks738.pick(id); tab = 'Home'; render(); const out = [];
-        for (const [kind, done, plan] of [['sets', 0, 1], ['sets', 3, 7], ['sets', 9, 12], ['sets', 17, 17], ['sets', 9, 7], ['sets', 12, 30], ['sets', 40, 40], ['cardio', 0, 0], ['rest', 0, 0]]) {
+        for (const [kind, done, plan] of [['sets', 0, 1], ['sets', 3, 7], ['sets', 9, 12], ['sets', 17, 17], ['sets', 9, 7], ['sets', 12, 30], ['sets', 40, 40], ['cardio', 0, 35], ['cardio', 20, 35], ['cardio', 50, 35], ['cardio', 90, 180], ['easy', 6, 12], ['rest', 4, 5], ['rest', 6, 5], ['rest', 0, 2], ['cardio', 0, 0], ['rest', 0, 0]]) {
           document.querySelector('.th-rings').outerHTML = themes738.progress({ kind, done, plan, left: -120, goal: 2700, eaten: 2820, water: 1250, waterGoal: 2000 });
           const el = document.querySelector('.th-sets'), box = el.getBoundingClientRect(), dots = [...el.querySelectorAll('.th-dots i')], marks = [...el.querySelectorAll('.th-dots i, .th-over i, .th-bars i, .th-row, .th-r, text, circle, b, small')];
           const inside = (d) => { const q = d.getBoundingClientRect(); return q.left >= box.left - 1 && q.right <= box.right + 1 && q.top >= box.top - 1 && q.bottom <= box.bottom + 1; };
           out.push({ kind, done, plan, on: dots.filter((d) => d.classList.contains('on')).length, dots: dots.length, tiny: dots.filter((d) => d.getBoundingClientRect().width < 12).length, outside: marks.filter((d) => !inside(d)).length,
-            text: document.querySelector('.th-rings').textContent, led: [...el.querySelectorAll('.th-led')].map((l) => l.dataset.n).join('/'), wide: document.documentElement.scrollWidth - innerWidth, bad: /NaN|undefined/.test(el.innerHTML) });
+            text: document.querySelector('.th-rings').textContent, led: [...el.querySelectorAll('.th-led')].map((l) => l.dataset.n).join('/'), wide: document.documentElement.scrollWidth - innerWidth, bad: /NaN|undefined/.test(el.innerHTML),
+            off: !!el.querySelector('.th-off'), drawn: !!el.querySelector('svg, .th-dots, .th-overs, .th-bars, .th-row, .th-glass') });
         }
         return out;
       }, id);
@@ -48,7 +49,15 @@ run('themes', async (t) => {
         const at = `${id} at ${width}: ${JSON.stringify(r)}`;
         assert(/120 kcal/.test(r.text) && /over/.test(r.text) && r.text.includes('1,250 ml') && !r.bad, at);
         assert(r.tiny === 0 && r.outside === 0 && r.wide <= 0, at);
-        if (r.kind !== 'sets') { assert(/Cardio|Rest day|24h/.test(r.text), at); continue; }
+        // 7.47.1 every kind of day has the look's own meter: minutes on cardio and easy days, the week's workouts on a rest day
+        if (r.kind !== 'sets') {
+          if (!r.plan) { assert(/Cardio|Rest day|24h/.test(r.text), at); continue; }
+          assert(!r.off && r.drawn, at + ' has no meter of its own'); assert(/Cardio day|Easy day|Rest day|week/i.test(r.text), at);
+          const unit = r.kind === 'rest' ? ' workout' : ' min', over = r.kind === 'rest' && r.done > r.plan;
+          assert(over ? r.text.includes(r.done + unit) || r.led === `${r.done}/${r.plan}` || id === 'boxing' : r.text.includes(`${r.done} of ${r.plan}${unit}`) || r.text.includes(`${r.done}/${r.plan}`) || r.led === `${r.done}/${r.plan}`, at);
+          if (r.dots && r.done >= r.plan) assert.strictEqual(r.on, r.dots, at); if (r.dots && !r.done) assert.strictEqual(r.on, 0, at);
+          continue;
+        }
         assert(r.text.includes(`${r.done}/${r.plan}`) || r.text.includes(`${r.done} of ${r.plan} set`) || r.led === `${r.done}/${r.plan}`, at);
         if (r.dots) assert(r.on === r.done && r.dots === Math.max(r.done, r.plan), at);
       }
@@ -62,6 +71,26 @@ run('themes', async (t) => {
     await page.locator('.rd-ring[data-ring="water"]').click(); await page.waitForTimeout(200); assert((await page.locator('.rd-ring[data-ring="water"]').innerText()).includes(was + 250 + ' ml'), id);
     await page.locator('.th-sets').click(); await page.waitForTimeout(200); assert.strictEqual(await ev(() => tab), 'Workout');
   }
+
+  // 7.47.1 minutes logged on a cardio day, a stretch on an easy day and the week's workouts on a rest day all fill the meter
+  const label = () => ev(() => { tab = 'Home'; render(); return document.querySelector('.th-sets').getAttribute('aria-label'); });
+  await ev(() => looks738.pick('basketball')); await t.at('2026-12-23T09:00:00');
+  const easy = +(await label()).match(/^Easy day: 0 of (\d+) min$/)[1];
+  await ev(() => { S.train537 = S.train537 || {}; S.train537.stretch = [{ d: '2026-12-22', id: 'desk', m: 9 }, { d: today(), id: 'desk', m: 5 }]; save(); });
+  assert.strictEqual(await label(), `Easy day: 5 of ${easy} min`, 'yesterday does not count');
+  await ev(() => { S.train537.stretch.push({ d: today(), id: fitfix579.mix(today(), workout()).plan.st.id, m: 2 }); save(); });
+  assert.strictEqual(await label(), `Easy day: ${easy} of ${easy} min`, 'the planned stretch finishes the day');
+  await t.at('2026-12-27T09:00:00'); await ev(() => { ['2026-12-21', '2026-12-22', '2026-12-24'].forEach((d) => { S.work[d + '|Leg press'] = { sets: 3, reps: 10, load: 50 }; }); save(); });
+  assert.strictEqual(await label(), 'Rest day. This week: 3 of 5 workouts');
+  await ev(() => restday620.pick('mobility')); const mins = +(await label()).match(/^Cardio day: 0 of (\d+) min$/)[1];
+  await ev(() => { document.querySelector('.rd-today-wo .rd-primary').click(); }); await page.waitForTimeout(300); // the bike, from Start
+  await ev(() => { S.activity5324 = { ...activityData5324(), log: [...activityData5324().log, { name: 'Bike', minutes: 10, effort: 'moderate', date: today() }] }; save(); closeSheet517(); });
+  assert.strictEqual(await label(), `Cardio day: 10 of ${mins} min`);
+  await ev(() => restday620.undo()); assert.strictEqual(await label(), 'Rest day. This week: 3 of 5 workouts');
+  // someone who joined on Thursday is not behind on Monday's workout, and Front Desk says the same
+  await ev(() => { S.profile.trainSince = '2026-12-24'; S.work = {}; S.work['2026-12-25|Leg press'] = { sets: 3, reps: 10, load: 50 }; save(); });
+  assert.strictEqual(await label(), 'Rest day. This week: 1 of 3 workouts');
+  await t.tab('Profile'); let desk = ''; for (let i = 0; i < 20 && !/\d \/ \d\s*Workouts/.test(desk); i++) { await page.waitForTimeout(200); desk = await page.locator('#app').innerText(); } assert(/1 \/ 3\s*Workouts/.test(desk), desk.slice(0, 300));
 
   // photos and lettering are only fetched by people who picked that look
   const got = []; page.on('request', (r) => { if (/look-|fonts\//.test(r.url())) got.push(r.url().split('/').pop()); });

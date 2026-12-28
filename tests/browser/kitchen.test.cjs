@@ -106,7 +106,9 @@ run('kitchen', async t => {
   /* 8. "I'll do this later": Today reminds them once, on another day. */
   await t.reset(); await t.at('2026-12-23T09:00:00'); await t.open();
   await ev(d => { const s = setup596(); const a = document.querySelector('.arrival'); if (a) a.remove(); Object.assign(s.draft, d); setupGo596(7); }, DRAFT);
-  await page.locator('.kt-later').click(); assert.match(await t.text(), /Step 7 of 8/); await ev(() => { setupFinish596(); });
+  await page.locator('.kt-later').click();
+  for (let i = 0; i < 200 && !/Step 7 of 8/.test(await t.text()); i++) await page.waitForTimeout(100); // setup prices the budget here, because this test starts past the food step
+  assert.match(await t.text(), /Step 7 of 8/); await ev(() => { setupFinish596(); });
   await page.locator('#mt-choice button', { hasText: 'Skip the tour' }).click(); await page.locator('#mt-choice button', { hasText: 'Skip for now' }).click();
   await ev(() => { nudge714.later('tour'); }); assert.ok(!(await ev(() => nudge714.suggestions().some(x => x.key === 'kitchen'))), 'not on the day of setup');
   await t.at('2026-12-24T09:00:00'); await t.open(); await ev(() => { tab = 'Home'; render(); });

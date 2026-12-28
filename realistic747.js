@@ -5,6 +5,8 @@
       the typed amount would cover, and sets the workable amount in one tap. A budget saved before this (or one that is
       too low after a change of household or calories) says the same on Planner and Groceries, and the budget fit aims
       for the workable amount instead of chasing one it can't reach.
+      Setup asks the same way (7.47.1): Continue on the food step prices the week from the answers so far, and again on the
+      coach step when another coach is picked, because each coach's meals cost a different amount.
       S.limit747 = { sig, low (least a week, to the next $5), p (protein there, % of target) } or { sig, ok (an amount known to work) }.
    2. Goals. The fastest pace allowed is the one the calorie plan can deliver: 1.5 lb a week, 1% of body weight, or what
       is left above 1,500 kcal a day, whichever is lowest; for gaining, half a percent of body weight, 1 lb at most.
@@ -128,6 +130,67 @@
     S.limit747 = { sig: s, low: Math.max(five(r.cost * 1.05), five(v + 1)) /* prices and dishes differ a little from week to week */, p: r.p }; save(); return false;
   }
 
+  /* ---------- the budget in setup ---------- */
+  /* Setup's answers are still a draft, so setup is finished on a copy of the saved data and the week is priced there.
+     Nothing is written: saving is blocked, and the page, the messages and the open tab are put back. */
+  function trial(f) {
+    var keep = S, was = tab, words = safe(function () { return tourWords5171; }, false), save1 = window.save, draw = window.render, say = window.alert, note1 = window.writeProfilePreference, out = null;
+    try {
+      S = JSON.parse(JSON.stringify(keep));
+      window.save = function () { var b = storageBlocked; storageBlocked = true; try { save1(); } finally { storageBlocked = b; } return true; };
+      window.render = window.alert = window.writeProfilePreference = function () { }; // the last one notes that the tour was offered
+      S.setup596.draft.budget = ''; delete S.setup596.draft.kit734; // an ordinary week, without the food at home
+      setupFinish596(false);
+      if (S.setup596.completed) out = f();
+    } catch (x) { out = null; } finally {
+      S = keep; tab = was; window.save = save1; window.render = draw; window.alert = say; window.writeProfilePreference = note1; safe(function () { tourWords5171 = words; }); save(); forget();
+    }
+    return out;
+  }
+  var asked = null, worked = null /* the last budget that did, and with which coach */, busy = false, FOOD = 4, COACH = 0;
+  function answers() { var d = Object.assign({}, setup596().draft); delete d.budget; delete d.kit734; delete d.secretaryMode; return JSON.stringify(d); }
+  /* { ok } or { low, p, kcal, h } for these answers; null when it can't be told */
+  function setupLimit(v) {
+    var a = answers(); if (asked && asked.a === a && asked.low) return asked; // the caller already let amounts that work through
+    var x = trial(function () {
+      var y = fits(v); if (y === null) y = find(v);
+      return y ? { ok: v, k: known() } : { low: low(), p: known().p, k: known(), kcal: targets()[0], h: people() };
+    });
+    if (!x || !x.ok && !x.low) return null;
+    if (x.k) { S.limit747 = x.k; save(); } // Planner starts from the same answer
+    return (asked = Object.assign({ a: a }, x));
+  }
+  if (typeof orientationMove === 'function') {
+    var move0 = orientationMove;
+    window.orientationMove = orientationMove = function (dir) {
+      var me = this, all = arguments, go = function () { return move0.apply(me, all); };
+      var st = safe(setup596, null), d = st && st.draft, v = d ? +d.budget : 0;
+      if (busy) return;
+      if (!(dir > 0) || !st || st.completed || !(v > 0) || !isFinite(v) || orientationOrder.indexOf(st.step) < orientationOrder.indexOf(FOOD)) return go();
+      var a = answers(); if (asked && asked.a === a && (asked.low ? v >= asked.low : v >= asked.ok)) { worked = { v: v, coach: d.coach }; return go(); }
+      busy = true; var dearer = st.step === COACH && !!worked && v >= worked.v && String(worked.coach) !== String(d.coach);
+      sheet('<h3>Checking what ' + money(v) + ' a week can buy\u2026</h3><p>I\u2019m pricing a full week of meals for you. This takes a few seconds.</p>');
+      setTimeout(function () {
+        var x = null; try { x = setupLimit(v); } finally { busy = false; }
+        closeSheet517();
+        if (!x || !x.low) { if (x) worked = { v: v, coach: d.coach }; go(); } else setupLow(v, x, dearer);
+      }, 80);
+    };
+  }
+  function setupLow(v, x, coach) {
+    var who = coach ? safe(function () { var c = +setup596().draft.coach; return String(character58(Math.floor(c / 4), c % 4)[0]).split(' ')[0]; }, 'this coach') : '';
+    sheet('<h3>' + money(v) + ' a week isn\u2019t enough ' + (coach ? 'with ' + E(who) : 'for a full plan') + '</h3>' +
+      (coach ? '<p>Each coach plans different meals, and ' + E(who) + '\u2019s cost a little more.</p>' : '') + priced(money(x.low) + ' a week', x.kcal, x.h) +
+      '<p>' + covers(v, x.low) + protein(x.p, x.low) + '</p>' +
+      '<div class="r747-b"><button class="wide" onclick="realistic747.setup(' + x.low + ')">Use ' + money(x.low) + ' a week</button>' +
+      '<button class="alt wide" onclick="realistic747.setup(0)">Continue without a budget</button>' +
+      '<button class="alt wide" onclick="' + (coach ? 'closeSheet517()">Choose another coach' : 'realistic747.back()">Change my answers') + '</button></div>' +
+      '<small>' + (setup596().step === FOOD ? 'Next, you can add the food you have at home. It comes' : 'Food you have at home comes') + ' off your grocery list, so some weeks cost less than your budget.</small>');
+  }
+  /* someone who comes back to a half-finished setup can be past the food step, where the budget is */
+  function back() { closeSheet517(); if (setup596().step !== FOOD) setupGo596(FOOD); }
+  function setup(n) { closeSheet517(); setupField596('budget', n > 0 ? String(n) : ''); orientationMove(1); }
+
   /* ---------- typing a budget ---------- */
   var set0 = prepSet, pass = false, pend = null, wait = 0;
   function weekly(p) { return p.budget > 0 ? p.budget : Math.round(p.budgetMonth526 * 12 / 52); }
@@ -147,13 +210,19 @@
   };
   function sheet(h) { sheet517('<div class="sheet522 r747">' + h + '</div>'); }
   function forWho() { var h = people(); return h === 1 ? 'one person' : h + ' people'; }
+  function priced(least, kcal, h) {
+    return '<p>I priced a full week for ' + (h === 1 ? 'one person' : h + ' people') + ' with the lowest-cost meals that fit your diet and about ' + (Math.round(kcal / 50) * 50).toLocaleString('en-CA') + ' calories a day' + (h > 1 ? ' each' : '') + '. The least I can plan is about <b>' + least + '</b>.</p>' +
+      (h > 1 ? '<p>That is a portion your size for everyone. If you cook for children, choose a smaller number of people.</p>' : '');
+  }
+  function covers(v, l) { return money(v) + ' would cover about ' + Math.max(1, Math.floor(7 * v / l)) + ' of every 7 days.'; }
+  function protein(p, least) { return p && p < 90 ? ' Even at ' + money(least) + ', the meals reach about ' + p + '% of your protein target.' : ''; }
   function monthOf(w) { return Math.ceil(w * 52 / 12 / 5) * 5; }
   function tooLow(p, w) {
     var l = low(), k = known(), byMonth = prefs().budgetMode526 === 'month', was = +prefs().budget || 0, days = Math.max(1, Math.floor(7 * w / l));
     var unit = byMonth ? ' a month' : ' a week', typed = byMonth && p.budgetMonth526 ? p.budgetMonth526 : w, least = byMonth ? monthOf(l) : l, now = byMonth ? prefs().budgetMonth526 || monthOf(was) : was;
     sheet('<h3>' + money(typed) + unit + ' isn\u2019t enough for a full plan</h3>' +
-      '<p>I priced a full week for ' + forWho() + ' with the lowest-cost meals that fit your diet and about ' + (Math.round(targets()[0] / 50) * 50).toLocaleString('en-CA') + ' calories a day. The least I can plan is about <b>' + money(least) + unit + '</b>.</p>' +
-      '<p>' + money(typed) + ' would cover about ' + days + ' of every 7 days.' + (k.p && k.p < 90 ? ' Even at ' + money(least) + ', protein comes in a little under your target.' : '') + '</p>' +
+      priced(money(least) + unit, targets()[0], people()) +
+      '<p>' + money(typed) + ' would cover about ' + days + ' of every 7 days.' + protein(k.p, least) + '</p>' +
       '<div class="r747-b"><button class="wide" onclick="realistic747.use()">Use ' + money(least) + unit + '</button>' +
       (window.kitchen734 ? '<button class="alt wide" onclick="realistic747.home()">Add food I have at home</button>' : '') +
       '<button class="alt wide" onclick="closeSheet517()">' + (was > 0 ? 'Keep ' + money(now) + unit : 'No budget for now') + '</button></div>' +
@@ -190,5 +259,5 @@
 
   document.head.insertAdjacentHTML('beforeend', '<style>#sheet517 .r747 h3{margin:6px 52px 12px 0;font-size:22px;line-height:1.25}.r747 p{font-size:17px;line-height:1.45;margin:0 0 12px}.r747 small{display:block;font-size:15px;line-height:1.4;margin:10px 0 0}' +
     '.r747-b button{margin:0 0 10px!important;min-height:50px;font-size:17px}.fix747{display:grid;gap:8px;margin:10px 0}.fix747 button{margin:0;width:100%;min-height:48px;font-size:17px}</style>');
-  window.realistic747 = { low: low, short: short, note: note, button: button, use: use, home: home, find: find, fits: fits, price: price, nextWeek: nextWeek, goal: savedGoal, moveGoal: moveGoal };
+  window.realistic747 = { low: low, short: short, note: note, button: button, use: use, home: home, setup: setup, back: back, find: find, fits: fits, price: price, nextWeek: nextWeek, goal: savedGoal, moveGoal: moveGoal };
 })();
