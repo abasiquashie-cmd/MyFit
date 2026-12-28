@@ -718,6 +718,7 @@ function targets(){
  s=Math.round(Math.max(2,Math.min(5,s)));
  /* 5.94.0 muscle and strength goals lift on every day the person chose (unless they asked for more cardio) */
  if(/^(muscle|strong)$/.test(g1[0])&&mix!=="cardio"&&mix!=="mobility"){var dc=+(S.profile&&S.profile.days)||0;if(dc>s)s=Math.min(5,dc);if(dc===6&&level()!=="beginner")s=6}
+ var rn=runNeed();if(rn)s=Math.min(s,Math.max(2,(+S.profile.days||0)-rn));
  m=Math.round(Math.max(2,Math.min(7,m)));
  var lv=level(),start=lv==="exp"?1:lv==="some"?.8:.6,wk=weeksIn(),stepUp=.1;
  /* 7.42.0 a health answer (heart, joints, new baby, blood sugar...) starts the cardio build gentler and slower */
@@ -734,6 +735,14 @@ function restFlow(){var k=cfirst(),g=mainGoal(),t=G(g)[9];if(k==="Kenji"||k==="L
 /* 7.42.0 "Run a distance": real run days that build toward the race. The longest run grows from what you can run now to the
    race distance (at most 15% a week, an easier week every 4th, a short race week), with one or two easy runs beside it. */
 function runGoal(){try{var g=goal518();if(g&&g.dir==="run"&&+g.target>0)return g;var o=(S.otherTargets||[]).filter(function(x){return x&&x.dir==="run"&&+x.target>0})[0];return o||null}catch(e){return null}}
+/* 7.48.0 A run goal always has run days: one a week, two for people who train four days or more, and never fewer than two
+   lifting days. Before, "Build muscle" or "Get stronger" with a 10K second took every day for lifting, so there were no
+   runs at all, and nothing said so (mixNote does now). Two days a week is room for lifting only: those sessions end with a
+   short run. "More strength" keeps one run. Weeks people plan themselves and "Keep my current plan" never change. */
+var runOld=false;
+function runNeed(){if(runOld)return 0;try{var g=runGoal(),d=+(S.profile&&S.profile.days)||0;if(!g||!CMAP.jog||!okCardio(CMAP.jog)||(window.traindays735&&traindays735.own()))return 0;var m=T().mix||"balanced";return m==="classic"||d<3?0:d>=4&&m!=="strength"?2:1}catch(e){return 0}}
+/* run days a week now, and as they were before 7.48.0 */
+function runDays(old){runOld=!!old;try{return weekPlan().plan.filter(function(d){return d.runKm}).length}catch(e){return 0}finally{runOld=false}}
 function runLong(g,wk){var weeks=Math.max(4,+g.weeks||12),T0=+g.target,now=+g.now>0?+g.now:(level()==="exp"?3:level()==="some"?2:1.5),prev=Math.min(now,T0),w,L=prev;
  for(w=0;w<=wk;w++){var ideal=now+(T0-now)*Math.min(1,(w+1)/Math.max(1,weeks-2));L=Math.min(ideal,prev*1.15+.4,T0);var back=w%4===3&&w<weeks-1;prev=Math.max(prev,L);if(back)L=prev*.8}
  if(wk>=weeks-1)L=Math.max(now,T0*.5);return Math.max(1,Math.round(Math.min(L,T0)*2)/2)}
@@ -755,7 +764,7 @@ function weekPlan(){
  var pk735=window.traindays735?traindays735.others(lifts):null;if(pk735)cand=pk735.filter(function(x){return free.indexOf(x)>=0});
  if(pk735&&cand.indexOf(restIdx)>=0){restIdx=-1;free.forEach(function(x){if(cand.indexOf(x)<0)restIdx=x})}
  /* 6.8.1 workout days (strength + cardio) match the days the person chose; cardio that doesn't fit becomes finishers */
- var nW=Math.max(1,Math.min(5,Math.round(tg.cardio/30))),len=Math.max(10,Math.min(60,Math.round(tg.cardio/nW/5)*5));
+ var nW=Math.max(1,runNeed(),Math.min(5,Math.round(tg.cardio/30))),len=Math.max(10,Math.min(60,Math.round(tg.cardio/nW/5)*5));
  var dChose=+(S.profile&&S.profile.days)||0,nC=dChose?Math.max(0,Math.min(nW,dChose-lifts.length)):nW;
  var likes=activeLikes(),cardioDays=[],fin=[];
  var full=Math.min(nC,cand.length);
@@ -765,7 +774,7 @@ function weekPlan(){
  var extra=Math.min(lifts.length,nW-cardioDays.length);
  for(i=lifts.length-1;i>=0&&fin.length<extra;i-=2)fin.push(lifts[i]);
  for(i=lifts.length-1;i>=0&&fin.length<extra;i--)if(fin.indexOf(lifts[i])<0)fin.push(lifts[i]);
- var runMap=runWeek(cardioDays,tg),finMin=15,sessions=0,intervalDone=false;
+ var runMap=runWeek(cardioDays,tg),runFin=!runOld&&!runMap&&!!runGoal()&&!!CMAP.jog&&okCardio(CMAP.jog),finMin=15,sessions=0,intervalDone=false;
  var hasInt=tg.lv!=="beginner"&&/fat|run/.test(tg.goal[8])&&nC>=3;
  for(i=0;i<7;i++){var m=cur[i],d={i:i,base:m,main:"R",title:"Rest",min:0,cool:null,fin:0};
   if(lifts.indexOf(i)>=0){d.main="S";d.title=(typeof names!=="undefined"&&names[m])||"Strength";d.min=(typeof sessionMinutes516==="function"?sessionMinutes516():45)||45}
@@ -775,7 +784,7 @@ function weekPlan(){
     var rr=runMap&&runMap[i];if(rr){d.act="jog";d.eff=rr.kind;d.min=rr.min;d.runKm=rr.km;d.title=rr.kind+" · "+rr.km+" km"}}
   else if(i===restIdx){d.main="R";d.title="Rest day";d.restFlow=true}
   else{d.main="M";d.title="Stretch and mobility";d.min=Math.max(10,tg.stretchMin+4);d.flow=restFlow()}
-  if(fin.indexOf(i)>=0&&d.main==="S"){d.fin=finMin;d.finAct=likes[(sessions++)%likes.length]}
+  if(fin.indexOf(i)>=0&&d.main==="S"){d.fin=finMin;d.finAct=runFin?"jog":likes[(sessions++)%likes.length]}
   out.push(d)}
  /* 7.41.1 "Train today instead" > Cardio and mobility: that day becomes a real cardio day with a Start button */
  try{var rs=typeof S!=="undefined"&&S.restSwap620||{},td=new Date(today()+"T12:00:00"),mon=new Date(td);mon.setDate(td.getDate()-((td.getDay()+6)%7));
@@ -861,10 +870,14 @@ function todayItem(wp){var d=wp.plan[dow(TD())];if(!d)return"";var h="";
  return h}
 /* 6.8.1 say how the days chosen were split, and why */
 function mixNote(){var wp=weekPlan(),tg=wp.tg;if(tg.off||!wp.chose)return null;
- var ns=0,nc=0,nf=0;wp.plan.forEach(function(d){if(d.main==="S"){ns++;if(d.fin)nf++}else if(d.main==="C")nc++});
- var t="You chose "+wp.chose+" days: "+ns+" strength"+(nc?" and "+nc+" cardio":"")+".";
- if(nc)t+=" Your goal ("+goalNames()+") works best with cardio in the mix.";
- if(nf)t+=" "+(nf===ns?(ns===1?"Your strength day ends":"Each strength day ends"):nf===1?"One strength day ends":"Some strength days end")+" with 15 minutes of cardio.";
+ var ns=0,nc=0,nf=0,nr=0,jf=false;wp.plan.forEach(function(d){if(d.main==="S"){ns++;if(d.fin){nf++;if(d.finAct==="jog")jf=true}}else if(d.runKm)nr++;else if(d.main==="C")nc++});
+ var W=[ns+" strength"];if(nr)W.push(nr+(nr===1?" run":" runs"));if(nc)W.push(nc+" cardio");
+ var t="You chose "+wp.chose+" days: "+(W.length>1?W.slice(0,-1).join(", ")+" and "+W[W.length-1]:W[0])+".";
+ if(nr)t+=" Your run goal needs its own days."+(/^(muscle|strong|recomp)$/.test(mainGoal())?" That leaves less time to lift, so you\u2019ll "+(mainGoal()==="strong"?"get stronger":"build muscle")+" more slowly.":"");
+ else if(nc)t+=" Your goal ("+goalNames()+") works best with cardio in the mix.";
+ else if(jf)t+=" That\u2019s room for lifting only, so your running is the 15 minutes after it. A third day would give you a longer run.";
+ nc+=nr;
+ if(nf)t+=" "+(nf===ns?(ns===1?"Your strength day ends":"Each strength day ends"):nf===1?"One strength day ends":"Some strength days end")+" with 15 minutes of "+(jf?"easy running":"cardio")+".";
  t+=" Other days are rest or optional stretching.";
  return{text:t,strength:ns,cardio:nc,chose:wp.chose,canLift:nc>0&&(T().mix||"balanced")!=="strength"}}
 function weekSection(){var wp=weekPlan(),tg=wp.tg,ti=dow(TD()),mn=mixNote();
@@ -1021,7 +1034,7 @@ window.c537={
  apply:applySug,dismiss:dismissSug,
  photos:showPhotos,
  demo:function(){var b=document.getElementById("dm537");if(!b)return;b.hidden=!b.hidden;if(sr&&sr.run&&!b.hidden)stPause()},
- _t:{targets:targets,mixNote:mixNote,weekPlan:weekPlan,weekStats:weekStats,suggestion:suggestion}};
+ _t:{targets:targets,runDays:runDays,mixNote:mixNote,weekPlan:weekPlan,weekStats:weekStats,suggestion:suggestion}};
 window.c537.minusSafe=0;
 var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(false);run=null;sr=null;return _cs.apply(this,arguments)};
 })();
@@ -2156,7 +2169,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
         if (k === 'rest') out.push({ t: 'R', n: 'Rest', m: [] });
         else if (k === 'mobility') out.push({ t: 'C', n: 'Cardio and stretch', m: [] });
         else {
-          var l = []; try { l = exerciseList(k); } catch (e) { }
+          var l = []; try { l = window.shortday728 ? shortday728.on(i, function () { return exerciseList(k); }) : exerciseList(k); } catch (e) { }
           l = (Array.isArray(l) ? l : []).filter(function (r) { return typeof r === 'string' && r.split('|').length >= 3; });
           out.push({ t: 'S', n: (names[k] || 'Workout'), m: l.slice(0, 12) });
         }

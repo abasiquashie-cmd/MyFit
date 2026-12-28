@@ -163,9 +163,9 @@
     var keep = override; override = st;
     try {
       var days = safe(function () { return schedule(); }, []) || [], sets = 0, moves = {}, power = 0, mainR = {};
-      days.forEach(function (k) {
+      days.forEach(function (k, day) {
         if (!LIFT.test(k)) return;
-        exerciseList(k).map(parse).forEach(function (x, i) {
+        (window.shortday728 ? shortday728.on(day, function () { return exerciseList(k); }) : exerciseList(k)).map(parse).forEach(function (x, i) {
           if (x.keep || timed(x)) return;
           sets += x.s; moves[x.n] = 1; if (JUMP.test(x.n)) power++;
           if (!mainR.r && !JUMP.test(x.n)) mainR.r = x.r;

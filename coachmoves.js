@@ -273,14 +273,20 @@
       get: function () { return easyTitle() || mobBase; }, set: function (v) { mobBase = v; } });
   });
   /* lists of several days (the Planner's workout week) name each day for its own date */
+  /* 7.48.0 a run day says so: with its distance this week (later weeks grow, so they just say "Run day") */
+  function runTitle(d) {
+    var wd = safe(function () { return c537._t.weekPlan().plan[dowOf(d)]; }, null); if (!wd || !wd.runKm) return null;
+    var mon = function (k) { return safe(function () { return plannerPeriod(k, 'Week')[0]; }, ''); };
+    return mon(d) === mon(today()) ? wd.title : 'Run day';
+  }
   function fixLists() {
     safe(function () {
       [].forEach.call(document.querySelectorAll('#app [data-workout-date]'), function (b) {
         var d = b.dataset.workoutDate, t = b.querySelector('b'); if (!t || schedule()[dowOf(d)] !== 'mobility') return;
-        var want = easyTitle(d) || mobBase; if (t.textContent !== want) t.textContent = want;
+        var want = runTitle(d) || easyTitle(d) || mobBase; if (t.textContent !== want) t.textContent = want;
       });
       var det = document.querySelector('#plannerWorkoutDetails'), on = document.querySelector('#app [data-workout-date][aria-current]');
-      if (det && on) { var d = on.dataset.workoutDate, h3 = det.querySelector('h3'); if (h3 && schedule()[dowOf(d)] === 'mobility') { var w = easyTitle(d) || mobBase; if (h3.textContent !== w) h3.textContent = w; } }
+      if (det && on) { var d = on.dataset.workoutDate, h3 = det.querySelector('h3'); if (h3 && schedule()[dowOf(d)] === 'mobility') { var w = runTitle(d) || easyTitle(d) || mobBase; if (h3.textContent !== w) h3.textContent = w; } }
     });
   }
   safe(function () { var r0 = render; window.render = render = function () { var x = r0.apply(this, arguments); fixLists(); return x; }; });
@@ -295,7 +301,7 @@
   };
 
   window.coachMoves760 = {
-    P: P, SLOTS: SLOTS, CORE_REPS: CORE_REPS, EASY_T: EASY_T, easyAt: easyAt, easyTitle: easyTitle, easyLine: easyLine, mobBase: function () { return mobBase; }, styleRow: styleRow, easier: easier, block: block, blockEnds: blockEnds, slotOf: slotOf, swap: swap, cardioDay: cardioDay,
+    P: P, SLOTS: SLOTS, CORE_REPS: CORE_REPS, EASY_T: EASY_T, easyAt: easyAt, easyTitle: easyTitle, runTitle: runTitle, easyLine: easyLine, mobBase: function () { return mobBase; }, styleRow: styleRow, easier: easier, block: block, blockEnds: blockEnds, slotOf: slotOf, swap: swap, cardioDay: cardioDay,
     as: function (st, f) { var p = coachPrefs(), o = { auto: p.auto, style: p.style }; p.auto = false; p.style = st; try { return f(); } finally { p.auto = o.auto; p.style = o.style; } }
   };
 })();
