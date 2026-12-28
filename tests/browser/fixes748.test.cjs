@@ -64,11 +64,12 @@ run('fixes748', async (t) => {
   // 5. Children: asked only when cooking for two or more, smaller portions, and nothing changes without them.
   await t.reset(); await t.open(); await ev(() => { document.querySelector('.arrival')?.remove(); setup596().step = 4; render(); }); await page.waitForTimeout(300);
   assert.strictEqual(await page.locator('.fits743 [data-c]').count(), 0, 'not asked for one person');
+  await page.locator('[data-ff=like] > summary').click(); await page.locator('[data-ff=cost] > summary').click();
   await page.locator('.fits743 [data-n="4"]').click(); assert.deepStrictEqual(await page.locator('.fits743 [data-c]').allInnerTexts(), ['None', '1', '2', '3']);
   await page.locator('.fits743 [data-c="3"]').click(); await page.locator('.fits743 [data-n="3"]').click();
   assert.deepStrictEqual(await ev(() => [setup596().draft.household743, setup596().draft.kids748]), [3, 2], 'at least one adult');
   await page.locator('.fits743 [data-k="rice"]').click(); await ev(() => render()); await page.waitForTimeout(200);
-  assert.deepStrictEqual(await page.locator('.fits743 .fit-chip.picked').allInnerTexts(), ['3 people', '2', 'Rice'], 'the answers still show when they come back to the step');
+  assert.deepStrictEqual(await page.locator('.fits743 .fit-chip.picked').allInnerTexts(), ['Rice', '3 people', '2'], 'the answers still show when they come back to the step');
   await t.reset(); await t.user({ ...B, sex: 'male', weight: '200', height: '183', household743: 4, kids748: 2 });
   const bag = await ev(() => {
     const ds = realistic747.nextWeek(), sum = () => Object.values(shoppingBag(ds)).reduce((a, x) => a + x, 0), o = {}, T = targets()[0];

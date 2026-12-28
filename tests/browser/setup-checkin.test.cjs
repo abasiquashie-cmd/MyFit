@@ -31,7 +31,7 @@ run('setup-checkin', async (t) => {
   await page.evaluate(() => setupGo596(4)); await page.waitForTimeout(300);
   const vis = () => page.evaluate(() => [...document.querySelectorAll('#app .allergy516 > label')].filter((l) => l.offsetParent).length);
   assert.strictEqual(await vis(), 0, 'allergy list hidden at first');
-  await page.locator('#app .sl693-yn button', { hasText: 'Yes' }).click();
+  await page.locator('#app .ff-yn button', { hasText: 'Yes' }).click();
   assert(await vis() >= 9, 'allergy list shows on Yes');
   await page.locator('#app .allergy516 > label', { hasText: 'Peanuts' }).locator('input').check();
   assert.strictEqual(await page.evaluate(() => setup596().draft.allergy516_peanuts), true);

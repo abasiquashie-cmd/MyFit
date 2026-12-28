@@ -52,8 +52,8 @@ run('goalshealth742', async (t) => {
   // --- Setup has the eating question and pork is on by default
   await t.reset(); await t.at('2026-12-21T09:00:00'); await t.open();
   const s = await ev(() => ({ pork: setup596().draft.includePork, html: setupDietFilters(setup596().draft) }));
-  assert(s.pork === true && /checked/.test(s.html.split('Include pork')[0].split('<label>').pop()), 'Include pork is ticked');
-  assert(/Pescatarian/.test(s.html) && /Vegetarian/.test(s.html), 'asks how you eat');
+  assert(s.pork === true && /aria-pressed="false"/.test(s.html.split('>No pork<')[0].split('<button').pop()), 'pork is in unless No pork is picked');
+  assert(/Fish, no meat/.test(s.html) && /Vegetarian/.test(s.html), 'asks how you eat');
 
   // --- Québécois cuisine
   const q = await ev(() => ({ n: recipes.filter((r) => r[0] === 'Québécois').length, names: recipes.filter((r) => r[0] === 'Québécois').map((r) => r[1]), pref: JSON.stringify(mealPreferences.groups ? Object.keys(mealPreferences.groups.Cuisines || {}) : null), steps: null }));
