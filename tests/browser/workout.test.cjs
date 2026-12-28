@@ -26,7 +26,7 @@ run('workout', async (t) => {
   if (await accept.count()) await accept.last().click();
   { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   await page.locator('#entryPanel').waitFor();
-  const exercises = await page.evaluate(() => (document.querySelector('#entryPanel')?.innerText.match(/\d+\/(\d+) exercises complete/) || [])[1]);
+  const exercises = await page.evaluate(() => (document.querySelector('.lq-at')?.innerText.match(/Exercise \d+ of (\d+)()/) || [])[1]);
   assert.strictEqual(+exercises, +m[2], 'live workout has the same number of exercises');
 
   const logged = () => page.evaluate(() => Object.entries(S.work).filter(([k]) => k.startsWith(today() + '|')).reduce((n, [, r]) => n + (+r.sets || 0), 0));
@@ -39,7 +39,7 @@ run('workout', async (t) => {
     await page.locator('button:visible', { hasText: /^Log set$/ }).click();
     await page.waitForFunction((n) => Object.entries(S.work).filter(([k]) => k.startsWith(today() + '|')).reduce((a, [, r]) => a + (+r.sets || 0), 0) >= n, i + 1, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
-    const skip = page.locator('button:visible', { hasText: 'Skip rest timer' });
+    const skip = page.locator('button:visible', { hasText: /^Skip$/ });
     if (await skip.count()) await skip.click();
     await page.waitForTimeout(200);
   }
@@ -57,7 +57,7 @@ run('workout', async (t) => {
   { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   }
   assert(/Set 1 · 95 lb × 10/.test(await page.locator('#entryPanel').innerText()), 'logged sets shown when the workout reopens');
-  await page.locator('button:visible', { hasText: 'Finish workout' }).click();
+  await page.locator('.lq-fin').click(); await page.waitForTimeout(300); await page.locator('#sheet517 .wn-two button', { hasText: 'Finish workout' }).click(); // 7.49.0 asks while sets are left
   await page.waitForTimeout(800);
   assert(/recap|well earned|sets recorded|great work|done/i.test(await t.text()), 'finishing shows the recap');
 });

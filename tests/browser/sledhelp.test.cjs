@@ -32,20 +32,20 @@ run('sledhelp', async (t) => {
   /* ---------- the sled ---------- */
   await old(SL, {}); await open(SL, '20 m');
   assert.strictEqual(await txt('.lq-weight label'), 'Sled weight (lb)');
-  assert.strictEqual(await txt('.lq-ask'), 'How far did you go? target 20 m');
+  assert.strictEqual(await txt('.lq-ask'), 'Tap how far you went goal 20 m');
   assert.deepStrictEqual(await page.locator('.lq-chips button').allInnerTexts(), ['10 m', '15 m', '20 m', '30 m', '40 m', 'Other']);
   assert(!/\breps\b/i.test(await txt('#entryPanel .wo-live')), await txt('#entryPanel .wo-live'));
   await page.locator('.lq-chips [data-r="20"]').click(); await page.waitForTimeout(200);
   assert(/weight on the sled first. Use 0 for an empty sled/.test(await txt('.lq-msg')), await txt('.lq-msg')); assert.strictEqual((await sets(SL)).length, 0);
   await page.locator('.lq-step').last().click(); await page.locator('.lq-step').last().click(); assert.strictEqual(await val('#entryLoad'), '20');
-  assert.strictEqual(await txt('.lq-all'), 'All 3 sets done: 20 lb × 20 m');
+  assert.strictEqual(await txt('.lq-all'), 'All 3 done 20 lb × 20 m');
   await chip(20);
   assert.deepStrictEqual(await sets(SL), [{ load: 20, reps: 1, effort: 7, aim: 7, auto: 1, dist: 20 }]);
   assert(/20 lb × 20 m/.test(await txt('.lq-lines')), await txt('.lq-lines'));
   assert.strictEqual(await txt('.lq-chips .on'), '20 m', 'the distance stays for the next set');
   await page.locator('.lq-felt button', { hasText: 'Harder' }).click(); await page.waitForTimeout(150);
   assert(/Take 10 lb off if you need to/.test(await txt('.lq-coach')), await txt('.lq-coach'));
-  await page.locator('[data-undo]').first().click(); await page.waitForTimeout(400); assert.strictEqual((await sets(SL)).length, 0);
+  await page.locator('.lq-feel [data-undo]').first().click(); await page.waitForTimeout(400); assert.strictEqual((await sets(SL)).length, 0);
   // an empty sled is a real set, and stays empty for the next one
   await page.fill('#entryLoad', '0'); await page.waitForTimeout(100); await chip(15);
   assert.deepStrictEqual((await sets(SL)).map((s) => [s.load, s.dist]), [[0, 15]]); assert(/Empty sled × 15 m/.test(await txt('.lq-lines'))); assert.strictEqual(await val('#entryLoad'), '0');
@@ -61,7 +61,7 @@ run('sledhelp', async (t) => {
   assert(/50 lb × 20 m/.test(await txt('.lq-warm button.on')), await txt('.lq-warm button.on'));
   await page.locator('.lq-all').click(); await page.waitForTimeout(600);
   assert.deepStrictEqual((await sets(SL)).map((s) => [s.load, s.dist, s.reps]), Array(3).fill([100, 20, 1]));
-  assert(/New best: 100 lb × 20 m Heaviest sled push/.test(await txt('.pr560')), await txt('.pr560'));
+  assert(/New best: 100 lb × 20 m ?Heaviest sled push/.test(await txt('.pr560')), await txt('.pr560'));
   assert.strictEqual(await page.evaluate((n) => detailSummary(S.setDetails[today() + '|' + n]).volume, SL), 300, 'metres are not counted as reps');
 
   /* ---------- the assisted machine ---------- */
@@ -87,7 +87,7 @@ run('sledhelp', async (t) => {
   await page.locator('.lq-warm button.wu693').first().click(); await page.waitForTimeout(200);
   assert.deepStrictEqual(await page.evaluate((n) => S.warmup693[today() + '|' + n], AP), [{ load: 0, reps: 5, assist: 80 }]);
   await chip(8);
-  assert(/New best: 50 lb of help × 8 Least help/.test(await txt('.pr560')), await txt('.pr560'));
+  assert(/New best: 50 lb of help × 8 ?Least help/.test(await txt('.pr560')), await txt('.pr560'));
   assert(/10 lb less help/.test(await txt('.lq-lines')), await txt('.lq-lines'));
   await page.fill('#entryLoad', '70'); await page.waitForTimeout(100); await chip(8); assert(/More help/.test(await txt('.lq-lines')), await txt('.lq-lines'));
 

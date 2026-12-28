@@ -312,6 +312,8 @@
     more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', 'More for this workout'); more.hidden = shade.hidden = true;
     var mh = el('div', 'lq-mh', '<h2></h2>'); mh.append(btn('alt lq-x', '\u00d7', function () { setMore(false); }, 'Close')); more.append(mh, el('div', 'lq-list'));
     shade.addEventListener('click', function () { setMore(false); });
+    more.addEventListener('click', function (e) { if (e.target.closest('.gf695-btn, [onclick^="finishLiveWorkout"]')) setMore(false); }, true);
+    more.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMore(false); });
     if (how) more.append(how);
     var mu = p.querySelector('.mu591-live'); if (mu) row2.after(mu);
     var nx = box.querySelector('.wo-next'); if (nx) nx.remove(); // the list of exercises shows what's next

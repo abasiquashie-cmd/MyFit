@@ -61,6 +61,8 @@ run('progress745', async (t) => {
   const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click();
   await ev(() => { entryExercise = 'Leg press'; render(); }); await page.waitForTimeout(700);
   assert(/I don.t know my weight/.test(await page.locator('.sw745').innerText()), 'the helper shows on a first time');
+  assert(+(await page.inputValue('#entryLoad')) >= 50, 'the weight box already starts there (7.49.0)');
+  await page.fill('#entryLoad', ''); await page.locator('.lq-morebtn').click();
   await page.locator('.sw745 button').click(); await page.waitForTimeout(200);
   assert(+(await page.inputValue('#entryLoad')) >= 50, 'the weight box is filled in');
 
