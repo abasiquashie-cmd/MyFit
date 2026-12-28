@@ -88,7 +88,7 @@
       if (log) { log.classList.add('alt'); log.classList.remove('wide'); log.textContent = 'I ate this'; log.title = 'Log one serving · review first'; row.append(log); }
       acts.classList.add('r77-acts');
       const fav = [...acts.children].find(b => /saveRecipe\(/.test(b.getAttribute('onclick') || ''));
-      if (fav) fav.textContent = '♡ Save to favourites';
+      if (fav) fav.textContent = typeof S !== 'undefined' && (S.recipeFav || []).includes(ri) ? '♥ Saved · tap to remove' : '♡ Save to favourites';
       head.append(row, acts);
     } else head.append(row);
     sec.prepend(head);

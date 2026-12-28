@@ -1,0 +1,56 @@
+/* 7.50.0 The Recipes page: search, meals, then food photos (recipes750.js). The rows run to the edges of the screen: --rx is the page's side margin. */
+#app .rx { --rx: min(16px, 4vw); }
+#app .rx .rd-head { margin-bottom: 12px; }
+#app .rx .rd-head h1 { font-size: clamp(35px, 11.2vw, 46px); text-wrap: balance; }
+#app .rx .rx-for { margin: -4px 0 12px; color: var(--rd-muted); font-size: 16px; }
+#app .rx .rd-seg { margin-bottom: 12px; }
+#app .rx-find { display: flex; gap: 10px; margin: 0 0 12px; }
+#app .rx-q { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; box-sizing: border-box; margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--k-3a4f44,#3a4f44); border-radius: 16px; background: var(--k-1b2722,#1b2722); color: var(--k-b7c5bc,#b7c5bc); }
+#app .rx-q:focus-within { border-color: var(--rd-accent); }
+#app .rx-q svg { width: 20px; height: 20px; flex: none; }
+#app .rx-q input { flex: 1; min-width: 0; width: auto; height: 46px; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--rd-text); font: 400 17px system-ui; -webkit-appearance: none; appearance: none; }
+#app .rx-q input::placeholder { color: var(--k-b7c5bc,#b7c5bc); opacity: 1; }
+#app .rx-q input::-webkit-search-cancel-button { display: none; }
+#app .rx-q button { width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 0; background: none; color: inherit; }
+#app .rx-q button[hidden], #app .rx-panel[hidden] { display: none; }
+#app .rx-fbtn { position: relative; width: 52px; height: 50px; min-height: 0; flex: none; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--k-3a4f44,#3a4f44); border-radius: 16px; background: var(--k-1b2722,#1b2722); color: var(--rd-accent); }
+#app .rx-fbtn svg { width: 24px; height: 24px; }
+#app .rx-fbtn.on, #app .rx-fbtn[aria-expanded="true"] { border-color: var(--rd-accent); background: var(--rd-tile); }
+#app .rx-fbtn i { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 5px; border-radius: 11px; background: var(--rd-accent); color: var(--k-102015,#102015); font: 700 14px/22px system-ui; text-align: center; }
+#app .rx-panel { margin: 0 0 12px; padding: 14px 16px; }
+#app .rx-check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; color: var(--rd-text); font-size: 16px; }
+#app .rx-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--rd-accent); }
+#app .rx-pick { display: block; margin: 10px 0 0; color: var(--rd-muted); font-size: 15px; }
+#app .rx-pick select { width: 100%; min-height: 48px; margin: 5px 0 0; font-size: 16px; }
+#app .rx-panel > small { display: block; margin: 12px 0 0; color: var(--rd-muted); font-size: 14px; }
+#app .rx-panel .rx-set { display: flex; align-items: center; min-height: 44px; margin: 6px 0 -6px; padding: 0; text-align: left; }
+#app .rx-meals { display: flex; gap: 7px; margin: 0 calc(-1 * var(--rx)) 14px; padding: 0 var(--rx); overflow-x: auto; scrollbar-width: none; }
+#app .rx-meals::-webkit-scrollbar, #app .rx-scroll::-webkit-scrollbar { display: none; }
+#app .rx-meals button { flex: none; display: flex; align-items: center; gap: 7px; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--k-3a4f44,#3a4f44); border-radius: 22px; background: var(--k-1b2722,#1b2722); color: var(--rd-text); font: 600 15px system-ui; white-space: nowrap; }
+#app .rx-meals button.on { border-color: var(--rd-accent); background: var(--rd-tile); color: var(--rd-accent); }
+#app .rx-meals svg { width: 18px; height: 18px; }
+#app .rx-row { margin: 0 0 16px; padding: 0; border: 0; background: none; box-shadow: none; }
+#app .rx-rowh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+#app .rx-rowh h2, #app .rx-top h2 { margin: 0; color: var(--rd-text); font: 700 18px/1.25 system-ui; }
+#app .rx-rowh .rd-link { flex: none; min-height: 44px; margin: -10px 0; padding: 0 2px; }
+#app .rx-scroll { display: flex; gap: 12px; margin: 0 calc(-1 * var(--rx)); padding: 0 var(--rx); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--rx); scrollbar-width: none; }
+#app .rx-card { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 18px; background: none; box-shadow: none; color: var(--rd-text); text-align: left; white-space: normal; }
+#app .rx-scroll .rx-card { flex: none; width: 152px; scroll-snap-align: start; }
+#app .rx-card img { display: block; flex: none; width: 100%; height: 124px; margin: 0; object-fit: cover; border-radius: 18px; background: var(--rd-tile); }
+#app .rx-card b { display: block; margin: 8px 0 2px; font: 700 15.5px/1.25 system-ui; color: var(--rd-text); overflow-wrap: anywhere; }
+#app .rx-card small { display: block; margin: 0; font: 400 14px/1.35 system-ui; color: var(--rd-muted); }
+#app .rx-scroll .rx-card b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#app .rx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 18px 12px; }
+#app .rx-top { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+#app .rx-back { min-height: 44px; margin: 0; padding: 0 8px 0 0; border: 0; background: none; color: var(--rd-accent); font: 600 16px system-ui; }
+#app .rx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+#app .rx-chips button { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 12px 0 14px; border: 1px solid var(--rd-line); border-radius: 22px; background: var(--rd-tile); color: var(--rd-text); font: 600 15px system-ui; }
+#app .rx-chips svg { width: 15px; height: 15px; }
+#app .rx-note { margin: 0 0 12px; color: var(--rd-muted); font-size: 15px; }
+#app .rx-end { display: flex; gap: 10px; margin: 16px 0 14px; }
+#app .rx-end button { flex: 1; min-height: 50px; margin: 0; }
+#app .rx-panel .rx-end { margin: 14px 0 0; }
+#app .rx-panel .rd-primary { flex: 1.7; }
+#app .rx-none { padding: 6px 0 10px; color: var(--rd-text); font-size: 17px; }
+#app .rx-none .rd-secondary { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; }
+@media (max-width: 370px) { #app .rx-scroll .rx-card { width: 138px; } #app .rx-meals button { padding: 0 12px; } #app .rx-end { flex-wrap: wrap; } }

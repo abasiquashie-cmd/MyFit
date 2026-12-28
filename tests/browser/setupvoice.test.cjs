@@ -79,6 +79,6 @@ run('setupvoice', async (t) => {
   for (const from of ['Workouts', 'Groceries', 'Meals']) {
     await page.evaluate((a) => { tab = 'Planner'; render(); openPlannerSection517(a); }, from); await page.waitForTimeout(250);
     await page.locator('#app .rd-seg button', { hasText: 'Recipes' }).click(); await page.waitForTimeout(350);
-    assert(await page.evaluate(() => /What are you craving/i.test(document.getElementById('app').innerText) && !/Workout schedule/i.test(document.getElementById('app').innerText)), 'Recipes opens from ' + from);
+    assert(await page.evaluate(() => !!document.querySelector('#app .rx .rx-card') && !/Workout schedule/i.test(document.getElementById('app').innerText)), 'Recipes opens from ' + from);
   }
 });

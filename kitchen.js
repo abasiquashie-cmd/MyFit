@@ -337,7 +337,7 @@
     tab: function (t) { ui.tab = t; changed(); paint(); }, toggle: toggle, level: function (n, l) { ui.sel[n] = { l: l, p: ui.sel[n] && ui.sel[n].p }; changed(); paint(); },
     always: function (n) { if (ui.always[n]) delete ui.always[n]; else ui.always[n] = 1; ui.open = 1; changed(); paint(); }, open2: function (o) { if (ui) ui.open = o ? 1 : 0; },
     find: function (q) { ui.find = q; var h = document.getElementById('ktHits'); if (h) h.innerHTML = hits(); }, extra: function (n) { ui.sel[n] = { l: 'some', p: ui.tab }; ui.find = ''; changed(); paint(); },
-    skip: skip, open: open, save: commit, plan: plan, undo: takeBack, amount: amount, set: set, count: count, says: says, share: share, note: note, off: off
+    skip: skip, open: open, save: commit, plan: plan, undo: takeBack, amount: amount, set: set, count: count, says: says, share: share, only: function (v) { if (v !== undefined) homeOnly = v; return homeOnly; }, note: note, off: off
   };
   if (document.readyState === 'complete') safe(render);
 
