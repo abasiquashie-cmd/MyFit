@@ -227,7 +227,7 @@
       '<small>' + (setup596().step === FOOD ? 'Next, you can add the food you have at home. It comes' : 'Food you have at home comes') + ' off your grocery list, so some weeks cost less than your budget.</small>');
   }
   /* someone who comes back to a half-finished setup can be past the food step, where the budget is */
-  function back() { closeSheet517(); if (setup596().step !== FOOD) setupGo596(FOOD); }
+  function back() { closeSheet517(); if (setup596().step !== FOOD) setupGo596(FOOD); foodfirst752.budget(); }
   function setup(n) { closeSheet517(); setupField596('budget', n > 0 ? String(n) : ''); orientationMove(1); }
 
   /* ---------- typing a budget ---------- */

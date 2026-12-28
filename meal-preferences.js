@@ -190,6 +190,6 @@ const mealPreferences = (() => {
     const dish=!dishes.length||dishes.some(label=>groups[slot][label].test(String(recipe[1]).toLowerCase()));
     return (style?1:0)+(dish?2:0);
   }
-  return {toggle,applyWeek,rank};
+  return {toggle,applyWeek,rank,controls};
 })();
 if (!S.setup596?.completed && [4,6].includes(S.setup596?.step)) render();

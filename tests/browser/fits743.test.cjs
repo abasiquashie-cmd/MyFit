@@ -9,6 +9,7 @@ run('fits743', async (t) => {
   // --- Setup Food step shows both questions and the chips save into the draft
   await ev(() => { const s = setup596(); s.step = 4; render(); });
   await page.waitForTimeout(300);
+  await page.locator('[data-ff=like] > summary').click(); await page.locator('[data-ff=cost] > summary').click(); // 7.52.0 two pull-downs
   const txt = await t.text();
   assert(/Who are you cooking for\?/.test(txt) && /Foods you eat most/.test(txt), 'setup asks both questions');
   await page.locator('.fits743 [data-n="4"]').click();

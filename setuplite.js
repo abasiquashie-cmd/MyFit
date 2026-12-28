@@ -108,29 +108,8 @@
       var ro = shell.querySelector('.roster5171'), on = ro && ro.querySelector('[aria-pressed="true"]');
       if (ro && on && !ro.dataset.sl693) { ro.dataset.sl693 = '1'; ro.scrollLeft = Math.max(0, on.offsetLeft - ro.offsetLeft - 8); }
     }
-    if (step === 4) { // 6.9.3 allergies: one question first
-      var al = shell.querySelector('.allergy516');
-      if (al && !al.querySelector('.sl693-yn')) {
-        var na = ticked([al]), st = open.allergy || '';
-        var yn = document.createElement('div'); yn.className = 'sl693-yn';
-        yn.innerHTML = '<span>Any food allergies?</span><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button>';
-        var paint = function () {
-          var v = ticked([al]) ? 'yes' : (open.allergy || '');
-          al.classList.toggle('sl693-gate', v !== 'yes');
-          yn.querySelectorAll('button').forEach(function (b) { var on = b.dataset.v === v; b.className = on ? 'on' : 'alt'; b.setAttribute('aria-pressed', on); });
-        };
-        yn.addEventListener('click', function (ev) {
-          var b = ev.target.closest('button'); if (!b) return;
-          if (b.dataset.v === 'no' && ticked([al])) return; // untick first
-          open.allergy = b.dataset.v; paint();
-        });
-        var lg = al.querySelector('legend');
-        al.insertBefore(yn, lg ? lg.nextSibling : al.firstChild);
-        paint();
-      }
-    }
     if (step === 4) { // food
-      var mp = shell.querySelector(':scope > .meal-pref');
+      var mp = shell.querySelector('.meal-pref'); // in a pull-down since 7.52.0
       if (mp) {
         var slots = [].slice.call(mp.querySelectorAll(':scope > details')).filter(function (d) { return /^(Breakfast|Lunch|Dinner|Snacks)/.test(d.querySelector('summary') && d.querySelector('summary').textContent.trim()); });
         fold('slots', 'Optional: choices for each meal', slots, false);
@@ -182,8 +161,6 @@
     /* 6.9.3 shorter setup */
     '#app .sl693-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}#app .sl693-times label{margin:0;font-size:14px}#app .sl693-times input{width:100%;min-width:0;padding-left:6px;padding-right:4px}' +
     '#app .sl693-cap{grid-column:1/-1;color:var(--rd-muted,var(--k-9fb3a4,#9fb3a4));font-size:13px}' +
-    '#app .sl693-yn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}#app .sl693-yn span{flex:1 1 100%;font-weight:600}#app .sl693-yn button{flex:1;margin:0}' +
-    '#app .allergy516.sl693-gate>label,#app .allergy516.sl693-gate>small{display:none!important}' +
     '#app .orientation-shell .meal-pref>details>div{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 10px}' +
     '#app .orientation-shell .meal-pref>details>div>label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid var(--k-ffffff24,rgba(255,255,255,.14));border-radius:999px;font-size:14px;width:auto}' +
     '#app .orientation-shell .meal-pref>details>div>label input{width:auto;margin:0}' +

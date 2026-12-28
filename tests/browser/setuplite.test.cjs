@@ -29,8 +29,8 @@ run('setuplite', async (t) => {
   assert(!/Avoid overhead movements/.test(txt), 'limit boxes hidden');
   assert(/Do any of these apply to you\?[\s\S]*heart condition or high blood pressure/.test(txt), 'health check asks first, with the list in short');
 
-  // Food step: per-meal choices fold.
-  await go(4); await page.waitForTimeout(300);
+  // Food step: per-meal choices fold, inside what you like.
+  await go(4); await page.waitForTimeout(300); await page.locator('[data-ff=like] > summary').click();
   txt = await t.text();
   assert(/Optional: choices for each meal/.test(txt));
   assert(/Training is only part of the picture\./.test(txt) && !/favourite cuisines and grocery budget/.test(txt), 'a recorded step shows Maya’s first sentence');

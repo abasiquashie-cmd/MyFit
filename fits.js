@@ -77,18 +77,22 @@ const fits743 = (() => {
 
   /* ---------- chips ---------- */
   function houseLabel(n) { return (HOUSE.find(h => h[0] === n) || HOUSE[0])[1]; }
-  function controls(setup) {
-    const o = draftOwner(setup), h = +o.household743 || 1, keys = (Array.isArray(o.usual743) ? o.usual743 : []).filter(k => BY[k]); // 7.48.0 setup's own answers: coming back to this step showed "Just me" and no foods
+  function controls(setup) { return '<div class="fits743">' + houseHTML(setup) + usualHTML(setup) + '</div>'; }
+  function usualHTML(setup) {
+    const o = draftOwner(setup), keys = (Array.isArray(o.usual743) ? o.usual743 : []).filter(k => BY[k]); // 7.48.0 setup's own answers: coming back to this step showed "Just me" and no foods
     const chips = USUAL.map(u => '<button type="button" class="fit-chip' + (keys.includes(u[0]) ? ' picked' : '') + '" aria-pressed="' + keys.includes(u[0]) +
       '" data-k="' + u[0] + '" onclick="fits743.usual(this,' + !!setup + ')">' + esc(u[1]) + '</button>').join('');
-    return '<div class="fits743"><h3>Who are you cooking for?</h3>' +
+    return '<h3>Foods you eat most</h3><small>Tap the foods that are normal in your week. Your meals lean toward them, as long as your diet, allergies and calories allow.</small>' +
+      '<div class="fit-row" role="group" aria-label="Foods you eat most">' + chips + '</div>' +
+      '<small class="fit-count">' + (keys.length ? keys.length + ' chosen' : 'None chosen. That is fine.') + '</small>';
+  }
+  function houseHTML(setup) {
+    const h = +draftOwner(setup).household743 || 1;
+    return '<h3>Who are you cooking for?</h3>' +
       '<small>Your own portions stay yours. The grocery list and its cost cover everyone you cook for.</small>' +
       '<div class="fit-row" role="group" aria-label="Who are you cooking for">' + HOUSE.map(x => '<button type="button" class="fit-chip' + (x[0] === h ? ' picked' : '') +
         '" aria-pressed="' + (x[0] === h) + '" data-n="' + x[0] + '" onclick="fits743.house(' + x[0] + ',' + !!setup + ')">' + x[1] + '</button>').join('') + '</div>' +
-      '<div class="fit-kids">' + kidRow(setup) + '</div>' +
-      '<h3>Foods you eat most</h3><small>Tap the foods that are normal in your week. Your meals lean toward them, as long as your diet, allergies and calories allow.</small>' +
-      '<div class="fit-row" role="group" aria-label="Foods you eat most">' + chips + '</div>' +
-      '<small class="fit-count">' + (keys.length ? keys.length + ' chosen' : 'None chosen. That is fine.') + '</small></div>';
+      '<div class="fit-kids">' + kidRow(setup) + '</div>';
   }
   function kidRow(setup) {
     const o = draftOwner(setup), h = +o.household743 || 1, k = o.kids748 == null ? -1 : Math.min(+o.kids748 || 0, h - 1);
@@ -293,5 +297,5 @@ const fits743 = (() => {
     '.fits743-note{margin:8px 0 12px;padding:12px;border:2px solid var(--k-a5ef91,#a5ef91);border-radius:14px;font-size:16px;line-height:1.45}' +
     '.fits743-note .fit-ask{display:block;width:auto;min-height:44px;margin:4px 0 0;padding:6px 0;background:none;border:0;text-align:left;color:var(--k-a5ef91,#a5ef91);font-size:16px;font-weight:700}' +
     '</style>');
-  return { house, children, askKids, kids, portions, folk, usual, household, matches: (r, s) => matches(r, s, usualKeys()), keys: usualKeys, USUAL, controls };
+  return { house, children, askKids, kids, portions, folk, usual, household, matches: (r, s) => matches(r, s, usualKeys()), keys: usualKeys, USUAL, controls, houseHTML, usualHTML };
 })();
