@@ -11,7 +11,7 @@
   var inner = setupFinish596, going = false, LONGEST = 4000;
   var css = document.createElement('style');
   css.textContent = '#fs748{position:fixed;inset:0;z-index:9990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--k-101714,#101714);color:var(--k-eef5ef,#eef5ef)}' +
-    '#fs748 b{font-size:22px}#fs748 span{font-size:16px;color:var(--k-cfdcd3,#cfdcd3)}#fs748 i{width:44px;height:44px;border-radius:50%;border:4px solid var(--k-32463b,#32463b);border-top-color:var(--k-a5ef91,#a5ef91);animation:fs748 1s linear infinite}' +
+    '#fs748 b{font-size:22px}#fs748 span{font-size:16px;color:var(--k-cfdcd3,#cfdcd3)}#fs748 i{width:44px;height:44px;border-radius:50%;border:4px solid var(--k-3a5545,#3a5545);border-top-color:var(--k-a5ef91,#a5ef91);animation:fs748 1s linear infinite}' +
     '@keyframes fs748{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#fs748 i{animation:none}}';
   document.head.appendChild(css);
   function cover() {
