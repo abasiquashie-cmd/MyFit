@@ -77,7 +77,7 @@ run('quickswap', async (t) => {
   // Snacks get the same button, and keep View recipe
   await t.at('2026-12-22T09:50:00');
   await t.tab('Home'); await page.waitForTimeout(400);
-  assert(/SNACK/i.test(await next.innerText()) && /View recipe/.test(await next.innerText()), await next.innerText());
+  assert(/snack/i.test(await page.locator('#rdNext .rd-head h1').innerText()) && /More/.test(await next.innerText()), await next.innerText());
   await openSwap();
   assert(/Swap snack/.test(await sheet.innerText()) && (await rows()).length === 3);
   const pick = (await rows())[0];

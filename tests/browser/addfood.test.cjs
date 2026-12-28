@@ -167,6 +167,6 @@ run('addfood', async (t) => {
   await click('.fl-mic'); await page.waitForSelector('.fl716[data-step=review]'); assert.strictEqual((await draftNames()).length, 1);
 
   // Today's Log food opens the same page
-  await t.tab('Home'); await click('.rd-quick button', 'Log food'); assert.strictEqual(await step(), 'add');
+  await t.tab('Home'); await click('.rd-quick button', 'Food'); assert.strictEqual(await step(), 'add');
   t.noErrors();
 });

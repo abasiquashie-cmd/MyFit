@@ -100,7 +100,7 @@
     var list = [];
     if (preg()) list.push(NOTE[preg()]);
     if (diab()) list.push(DIAB);
-    var cards = app.querySelectorAll('.rd-workout .rd-session, .rd .rd-today-wo, .live-workout, .lw-card, [data-live-workout]');
+    var cards = app.querySelectorAll('.rd-workout .rd-session, .rd .rd-today-wo, .rd .wn-wo:not(.wn-done) .rd-today-in, .live-workout, .lw-card, [data-live-workout]');
     cards.forEach(function (el) {
       el.querySelectorAll('.care686-note').forEach(function (n) { if (list.indexOf(n.textContent) < 0) n.remove(); });
       list.forEach(function (t) {

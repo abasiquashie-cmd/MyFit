@@ -22,12 +22,13 @@ run('livequick', async (t) => {
     await page.evaluate(() => { try { const b = document.querySelector('#sheet517 .go'); if (b) b.click(); } catch (e) { } }); await page.waitForTimeout(900);
     { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click(); } await page.waitForTimeout(400);
   };
+  const effort = async (n) => { await page.locator('.lq-morebtn').click(); await page.fill('#entryEffort', String(n)); await page.locator('.lq-x').click(); }; // 7.49.0 under More
   await seed(9);
   await start();
   const first = await now();
   assert.strictEqual(first, 'Leg press');
   assert.strictEqual(await page.locator('#entryReps:visible').count(), 0, 'no typing needed');
-  assert(/^Carlos: effort 8\. Stop with 2 reps left\.$/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert(/^Stop with 2 reps left\. Effort 8$/.test(await txt('.lq-coach')), await txt('.lq-coach'));
   assert.strictEqual(await txt('.lq-chips .on'), '10', 'one more rep than last time is highlighted');
 
   // Weight by tapping, then one tap logs the set and starts the rest timer. A double tap is one set.
@@ -42,7 +43,7 @@ run('livequick', async (t) => {
 
   // How it felt changes the next set's advice; well short of the reps reads as hard without asking.
   await page.locator('.lq-felt button', { hasText: 'Harder' }).click(); await page.waitForTimeout(100);
-  assert(/effort 7\..*That last set was hard\. Drop 5 lb/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert(/That last set was hard\. Drop 5 lb.*Effort 7/.test(await txt('.lq-coach')), await txt('.lq-coach'));
   assert.strictEqual((await sets(first))[0].effort, 9);
   await page.locator('.lq-felt button', { hasText: 'Easier' }).click(); await page.waitForTimeout(100);
   assert(/You had more in you\. Add 5 lb/.test(await txt('.lq-coach')), await txt('.lq-coach'));
@@ -135,19 +136,19 @@ run('livequick', async (t) => {
   await page.waitForTimeout(2000);
   await open(true);
   await page.locator('.lq-alone').click(); await page.waitForTimeout(100);
-  assert(/effort 8\. Stop with 2 reps left\. No spotter/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert(/Stop with 2 reps left\. No spotter.*Effort 8/.test(await txt('.lq-coach')), await txt('.lq-coach'));
   await chip(10); assert.strictEqual((await sets('Barbell back squat'))[2].aim, 8, 'no spotter: logged at 8');
   await page.waitForTimeout(2000);
   // Typing a high effort yourself needs the box as well, and it is asked again for each set.
   await open(false);
   for (const n of [1, 2]) {
-    await page.fill('#entryEffort', '10'); await chip(10); assert.strictEqual((await sets('Barbell back squat')).length, n - 1);
+    await effort(10); await chip(10); assert.strictEqual((await sets('Barbell back squat')).length, n - 1);
     await page.locator('.lq-spot input').check(); await chip(10); assert.strictEqual((await sets('Barbell back squat')).length, n);
   }
 
   // Machines, cables and bodyweight never ask, even at effort 9 or 10.
   await page.evaluate(() => { entryExercise = 'Leg extension'; render(); }); await page.waitForTimeout(400);
-  await page.fill('#entryLoad', '50'); await page.fill('#entryEffort', '10'); await page.waitForTimeout(100);
+  await page.fill('#entryLoad', '50'); await effort(10); await page.waitForTimeout(100);
   assert.strictEqual(await txt('.lq-spot'), '');
   await chip(10); assert.strictEqual((await sets('Leg extension'))[0].effort, 10);
   const free = await page.evaluate(() => ['Barbell bench press', 'Dumbbell row', 'Kettlebell swing', 'EZ-bar curl', 'Trap bar deadlift', 'Barbell back squat · back-off', 'Zercher squat', 'Leg press', 'Hack squat', 'Smith machine squat', 'Cable row', 'Landmine press', 'Band curl', 'Push-up', 'Bodyweight squat', 'Pull-up'].map((n) => +liveQuick725.free(n)).join(''));
@@ -157,7 +158,8 @@ run('livequick', async (t) => {
   // 7.26.0 Plates load both sides of the bar, and nothing that needs a weight is ever "bodyweight".
   await page.evaluate(() => { S.setDetails = {}; S.work = {}; window.livePlan = livePlan = () => [['Barbell bench press', '5', '6–8'], ['Push-up', '3', '10'], ['Leg press', '3', '8–12']]; entryExercise = 'Barbell bench press'; render(); }); await page.waitForTimeout(400);
   const plate = async (n) => { await page.locator('.lq-plates button', { hasText: new RegExp('^' + n + '$') }).click(); await page.waitForTimeout(80); return page.inputValue('#entryLoad'); };
-  assert.strictEqual(await txt('.lq-all'), 'All 5 sets done');
+  assert(+(await page.inputValue('#entryLoad')) >= 45, 'a new lift opens at a light starting weight'); await page.fill('#entryLoad', '');
+  assert.strictEqual(await txt('.lq-all'), 'All 5 done');
   await chip(7); assert.strictEqual((await sets('Barbell bench press')).length, 0); assert(/The bar alone is 45 lb/.test(await txt('.lq-msg')));
   await page.fill('#entryLoad', '0'); assert(!/Bodyweight/.test(await txt('.lq-all'))); await page.locator('.lq-all').click(); await page.waitForTimeout(200);
   assert.strictEqual((await sets('Barbell bench press')).length, 0, '0 lb is not a bench press');

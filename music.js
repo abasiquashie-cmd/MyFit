@@ -128,7 +128,7 @@
     if (!on || !row) { if (btn) btn.remove(); }
     else if (!btn) {
       btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'alt wide mu591-live'; btn.textContent = '🎧 Music';
+      btn.type = 'button'; btn.className = 'alt wide mu591-live'; btn.textContent = 'Music'; // 7.49.0 one of four buttons in a row
       btn.onclick = function () { openSheet('lift'); };
       row.insertAdjacentElement('afterend', btn);
     }

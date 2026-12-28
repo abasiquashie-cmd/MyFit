@@ -38,7 +38,7 @@ run('boxjump', async (t) => {
   await page.locator('.lq-boxes button', { hasText: '20 in' }).click(); await page.waitForTimeout(150);
   assert.strictEqual(await txt('.lq-msg'), '');
   assert.strictEqual(await txt('.lq-boxes .on'), '20 in');
-  assert.strictEqual(await txt('.lq-all'), 'All 3 sets done: 20 in box × 5');
+  assert.strictEqual(await txt('.lq-all'), 'All 3 done 20 in box × 5');
   await page.locator('.lq-chips [data-r="5"]').click(); await page.waitForTimeout(850);
   assert.deepStrictEqual(await sets(), [{ load: 0, reps: 5, effort: 7, aim: 7, auto: 1, height: 20 }]);
   assert(/20 in box × 5/.test(await txt('.lq-lines')), await txt('.lq-lines'));
@@ -50,16 +50,16 @@ run('boxjump', async (t) => {
   // − and + move by 2 inches, for boxes in between
   await page.locator('.lq-step').first().click(); assert.strictEqual(await page.inputValue('#entryLoad'), '18');
   await page.locator('.lq-step').last().click(); await page.locator('.lq-step').last().click(); assert.strictEqual(await page.inputValue('#entryLoad'), '22');
-  await page.locator('[data-undo]').first().click(); await page.waitForTimeout(400);
+  await page.locator('.lq-feel [data-undo]').first().click(); await page.waitForTimeout(400);
   assert.strictEqual((await sets()).length, 0);
 
   // Next time: the same box once more, then a higher one. Reps never go up.
   await old({ '2026-12-14': three(16) }); await open(J);
   assert.strictEqual(await page.inputValue('#entryLoad'), '16');
-  assert(/16 in box × 5 You made every jump last time\. Do it again, then go higher/.test(await txt('.t560')), await txt('.t560'));
+  assert(/16 in box × 5 ?You made every jump last time\. Do it again, then go higher/.test(await txt('.t560')), await txt('.t560'));
   await old({ '2026-12-07': three(16), '2026-12-14': three(16) }); await open(J);
   assert.strictEqual(await page.inputValue('#entryLoad'), '20'); assert.strictEqual(await txt('.lq-chips .on'), '5');
-  assert(/effort 7\..*every jump at 16 in twice\. Try the 20 in box\./.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert(/every jump at 16 in twice\. Try the 20 in box\..*Effort 7/.test(await txt('.lq-coach')), await txt('.lq-coach'));
   // a lower box to warm up on
   await page.evaluate(() => { document.querySelector('.lq-warm').open = true; });
   await page.locator('.lq-warm button.wu693').first().click(); await page.waitForTimeout(200);
@@ -67,7 +67,7 @@ run('boxjump', async (t) => {
   // all sets in one tap, and the new best is a height
   await page.locator('.lq-all').click(); await page.waitForTimeout(600);
   assert.deepStrictEqual((await sets()).map((s) => [s.load, s.height, s.reps]), [[0, 20, 5], [0, 20, 5], [0, 20, 5]]);
-  assert(/New best: 20 in × 5 Highest box jump/.test(await txt('.pr560')), await txt('.pr560'));
+  assert(/New best: 20 in × 5 ?Highest box jump/.test(await txt('.pr560')), await txt('.pr560'));
 
   // Holding back: missed reps, a hard day, a tired check-in, and beginners stop at 20 inches.
   const T = (days, rec = 'baseline', st) => page.evaluate(([J, days, rec]) => { S.setDetails = {}; Object.entries(days).forEach(([d, a]) => { S.setDetails[d + '|' + J] = a; }); const x = lasttime555._t; const t = x.target(J, x.lastSession(J, today()), { lo: 5, hi: 5 }, rec); return [t.kind, t.load, t.reps]; }, [J, days, rec]);

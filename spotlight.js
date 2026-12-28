@@ -82,6 +82,7 @@
   const manage = open => { const p = $('rdCP-manage'); if (p && p.hidden === open) redesign596.cpanel('manage'); };
   let stage = '', dirty = false;
   function stand(name) {
+    safe(() => { if (document.body.classList.contains('lq-live')) liveQuick725.more(false); });
     app().querySelectorAll('.mt-example').forEach(x => x.remove());
     if (stage === name && !dirty) { if (!SHEETS.includes(name) && sheet()) closeSheet517(); return; }
     safe(() => monthplan650.leave()); // closing a half-made week would open the month again
@@ -114,7 +115,6 @@
     if (w && !(+w.value > 0)) { w.value = /barbell/i.test(entryExercise) ? 65 : 30; w.dispatchEvent(new Event('input', { bubbles: true })); }
     chip.click();
   }
-  const plan = open => { const p = $('rdPlan'); if (p && !!p.firstElementChild !== open) redesign596.fullPlan(); };
   const hasSet = () => (S.setDetails?.[today() + '|' + entryExercise] || []).length > 0;
 
   const level = k => one('.cl630-opt[onclick*="\'' + k + '\'"]', panel());
@@ -127,12 +127,13 @@
   const chapters = [
     ['Today', 'Home', [
       ['home', 'Your day at a glance', 'Here we are! We’ll go through Rep Your World one tab at a time, starting with Today. When you’ve only got a minute, it shows you how your day’s going. Follow the light.', { on: 'today', at: () => navTo('Home'), q: 1 }],
+      ['next', 'What’s next', 'The top of the page shows what’s next, like a meal or your workout. It changes as your day goes on.', { on: 'today', at: () => $('rdNext'), q: 1 }],
       ['cal', 'Calories left', 'These are the calories you’ve got left for today.', { on: 'today', at: () => one('.rd-ring[data-ring="cal"]'), q: 1 }],
       ['sets', 'Sets today', 'This one’s your training: the sets you’ve planned, and how many you’ve done.', { on: 'today', at: () => one('.rd-ring[data-ring="sets"]') }],
-      ['water', 'Add water', 'Just finished a glass of water? Tap Add water. We’re only practising, so nothing gets saved.', { on: 'today', at: () => one('.rd-quick [onclick^="waterChange"]'), tap: 'Tap Add water', act: () => waterChange(250), then: () => one('.rd-ring[data-ring="water"]'), q: 1 }],
+      ['water', 'Add water', 'Down here you can add things quickly. Just finished a glass of water? Tap Water. We’re only practising, so nothing gets saved.', { on: 'today', at: () => one('.rd-quick [onclick^="waterChange"]'), tap: 'Tap Water', act: () => waterChange(250), then: () => one('.rd-ring[data-ring="water"]'), q: 1 }],
       ['ate', 'Your next meal', 'Here’s your next meal. Had what your coach suggested? Tap I ate this. No need to enter each ingredient.', { on: 'today', at: () => mealBtn(/^i ate this/i), tap: 'Tap I ate this', act: el => { el.textContent = '✓ Logged'; el.classList.add('mt-done'); }, then: () => one('.mt-done'), q: 1 }],
       ['swap', 'Swap a meal', 'Not feeling that meal? Tap Swap. You’ll get three good matches, and one tap changes it.', { on: 'today', at: () => mealBtn(/^swap/i), tap: 'Tap Swap', act: el => swap630.open(slot(el) || 'Dinner'), then: () => panel() && all('.sw715-row', panel()), q: 1 }],
-      ['plan', 'Your whole day', 'Want to see the whole day? Open Full plan.', { on: 'today', at: () => $('rdPlanBtn'), tap: 'Tap Full plan', act: () => plan(true), then: () => $('rdPlan')?.firstElementChild ? $('rdPlan') : $('rdPlanBtn') }],
+      ['plan', 'The rest of your day', 'Here’s the rest of your day, in order. If you forgot to log something earlier, you can still open it here.', { on: 'today', at: () => $('rdRest') || $('rdNext') }],
       ['more', 'More', 'Everything else is tucked under More. You’ll find a More on most tabs.', { on: 'today', at: () => more('Home'), tap: 'Tap More', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="Home"]'), q: 1 }]
     ]],
     ['Food', 'Food', [
@@ -151,14 +152,14 @@
       ['short', '20-minute option', 'Short on time? There’s a twenty-minute option, and we’ll tell you what it means for your goal.', { on: 'workout', at: () => session('.rd-workout [onclick^="shortday728"]', /^20-min/i) }],
       ['start', 'Start workout', 'Tap Start workout. We’ll practise together so you know what to do when you get to the gym.', { on: 'workout', at: () => session('.rd-workout [onclick="redesign596.start()"]', /^start workout/i), tap: 'Tap Start workout', act: () => {}, q: 1 }],
       ['warm', 'Warm up', 'You’ll warm up first. A countdown gives you time to get into position for each move.', { on: 'warm', at: () => [panel()?.querySelector('.top726'), ...(panel()?.querySelectorAll('.top726 ~ .bar537') || [])].filter(Boolean) }],
-      ['how', 'How to do it', 'If a movement is new to you, How to do it gives you a few pointers on form.', { on: 'live', at: () => say(/^how to do it/i), tap: 'Tap How to do it', act: el => { el.parentElement.open = true; }, then: () => say(/^how to do it/i)?.parentElement }],
-      ['exercise', 'Swap exercise', 'Someone using the machine you need? Try Swap exercise instead of waiting around.', { on: 'live', at: () => say(/^swap exercise/i) }],
-      ['effort', 'How hard to push', 'Your coach suggests how hard each set should feel, based on how you’ve been doing.', { on: 'live', at: () => { const c = one('#entryPanel .lq-coach'); return c?.textContent ? c : $('entryEffort')?.closest('label'); } }],
+      ['how', 'How to do it', 'Is this movement new to you? Tap the picture for a few pointers on form.', { on: 'live', at: () => one('#entryPanel .lq-demo') || one('#entryPanel .lq-hero'), tap: 'Tap the picture', act: () => liveQuick725.more(true, true), then: () => one('#entryPanel .lq-how') || one('#entryPanel .lq-list') }],
+      ['exercise', 'Swap', 'Someone using the machine you need? Tap Swap instead of waiting around.', { on: 'live', at: () => one('#entryPanel .lq-bar [aria-controls="liveSwapPanel"]') }],
+      ['effort', 'How hard to push', 'Your coach suggests how hard each set should feel, based on how you’ve been doing.', { on: 'live', at: () => { const c = one('#entryPanel .lq-coach'); if (c?.textContent) return c; safe(() => liveQuick725.more(true)); return $('entryEffort')?.closest('label'); } }],
       ['weight', 'Set your weight', 'Set your weight with the plus and minus. On barbell lifts, just tap the plates you’ve added to each side.', { on: 'live', at: () => { const w = one('#entryPanel .lq-weight'), r = one('#entryPanel .lq-rack'); return seen(r) ? [w, r] : w || one('#entryPanel .lq-chips'); }, q: 1 }],
-      ['reps', 'Tap your reps', 'Do your set, then tap how many reps you did. That’s it, it’s logged.', { on: 'live', at: () => one('#entryPanel .lq-chips'), tap: 'Tap how many reps you did', act: logSet, then: () => one('#entryPanel .lq-lines') || one('#entryPanel .lq-chips'), q: 1 }],
+      ['reps', 'Tap your reps', 'Do your set, then tap how many reps you did. That’s it, it’s logged.', { on: 'live', at: () => one('#entryPanel .lq-chips'), tap: 'Tap how many reps you did', act: logSet, then: () => one('#entryPanel .lq-after') || one('#entryPanel .lq-chips'), q: 1 }],
       ['spotter', 'Get a spotter', 'Going really heavy with free weights? Get a spotter. We’ll ask you to confirm before you log that set.', { on: 'live', at: () => example(one('#entryPanel .lq-coach') || one('#entryPanel .wo-sethead') || one('#entryPanel'), '<label class="mt-check"><i>✓</i> I have a spotter for this set</label>') }],
       ['rest', 'Rest timer', 'Now you can catch your breath. The rest timer keeps an eye on the clock, and beeps when it’s time for your next set.', { on: 'live', go: () => { if (!hasSet()) logSet(); else if (!(restUntil > Date.now() + 5000)) restUntil = Date.now() + 90000; }, at: () => $('entryRest'), q: 1 }],
-      ['finish', 'Finish workout', 'When you’re done, tap Finish workout.', { on: 'live', at: () => one('#entryPanel [onclick="finishLiveWorkout()"]') || say(/^finish workout/i) }],
+      ['finish', 'Finish or leave', 'When you’re done, tap Finish, up here at the top. If you have to stop early, tap Leave. Your sets are saved.', { on: 'live', at: () => one('#entryPanel .lq-top') }],
       ['past', 'Log a past workout', 'And if you left your phone at home, add it later. Open More, then Log a past workout.', { on: 'workout', at: () => one('[data-more="Workout"] [onclick="entryStart(\'past\')"]') || more('Workout') }]
     ]],
     ['Coach', 'Coach', [
@@ -240,7 +241,6 @@
   }
   function handBack() {
     if (!kept) return;
-    safe(() => { if (stage === 'today') plan(false); });
     if (stage === 'coach') safe(() => manage(false));
     const k = kept; kept = null; coached = null;
     store.setItem = put; store.removeItem = drop;
@@ -280,8 +280,9 @@
   function follow() {
     if (!run || !active.length) return;
     if (!active.every(e => e.isConnected)) { retry = setTimeout(() => highlight(), 80); return; } // the page was drawn again
+    seat();
     const b = bounds(active), spot = $('mt-spot'), pad = 5, top = Math.max(3, roof() - 9, b.top - pad);
-    const floor = active[0].closest('#nav') ? innerHeight - 2 : $('mt-bar').getBoundingClientRect().top - 9;
+    const floor = fixed() ? innerHeight - 2 : $('mt-bar').getBoundingClientRect().top - 9;
     const left = Math.max(4, b.left - pad);
     const rect = [left, top, Math.min(innerWidth - 4 - left, b.right - b.left + 2 * pad), Math.max(0, Math.min(floor, b.bottom + pad) - top)].map(Math.round);
     if (spot.dataset.box !== rect.join(',')) { spot.dataset.box = rect.join(','); ['left', 'top', 'width', 'height'].forEach((v, i) => { spot.style[v] = rect[i] + 'px'; }); }
@@ -302,9 +303,16 @@
     })(begin);
   }
   // nothing above this shows: the edge of the pop-up when the light is in one
-  const roof = () => { const p = active[0] && active[0].closest('.panel517'); return p ? p.getBoundingClientRect().top + 12 : 0; };
+  const roof = () => { const p = active[0] && active[0].closest('.panel517, .lq-more'); return p ? p.getBoundingClientRect().top + (p.matches('.lq-more') ? 66 : 12) : 0; };
+  // bars that stay at the bottom of the screen: the tabs, Today's quick adds and the workout's own bar (7.49.0). Maya's card sits above the one in use.
+  const fixed = () => active[0] && active[0].closest('#nav, .wn-add, .lq-bar');
+  function seat() {
+    const f = fixed(), b = f && f.id !== 'nav' ? f : document.body.classList.contains('lq-live') ? one('.lq-bar') : null, v = b ? Math.round(innerHeight - b.getBoundingClientRect().top + 8) + 'px' : '';
+    if ($('mt-bar').style.bottom !== v) $('mt-bar').style.bottom = v;
+  }
   function position() {
-    if (!active.length || !active[0].isConnected || active[0].closest('#nav')) return;
+    seat();
+    if (!active.length || !active[0].isConnected || fixed()) return;
     const b = bounds(active), floor = $('mt-bar').getBoundingClientRect().top - 18, high = Math.max(58, roof()), from = high + 12, room = floor - from;
     if (b.top >= high && b.bottom <= floor) return;
     glide(scroller(active[0]), b.bottom - b.top > room ? b.top - from : b.top - (from + (room - (b.bottom - b.top)) / 2));

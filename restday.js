@@ -124,11 +124,11 @@
   /* ---------- cards ---------- */
   function decorate() {
     var app = document.getElementById('app'); if (!app) return;
-    var cards = [app.querySelector('.rd-today-wo .rd-today-in'), app.querySelector('.rd-session .rd-session-top > div')];
+    var cards = [app.querySelector('.rd-today-wo .rd-today-in, .wn-wo .rd-today-in'), app.querySelector('.rd-session .rd-session-top > div')];
     var n = note(), sw = canSwap();
     cards.forEach(function (c) {
       if (!c) return;
-      var card = c.closest('section'), acts = card && card.querySelector('.rd-actions');
+      var card = c.closest('.rd-today-wo, .wn-wo, section'), acts = card && card.querySelector('.rd-actions');
       if (acts && sw && !acts.querySelector('.rs620-btn')) {
         var b = document.createElement('button'); b.className = 'rd-secondary rs620-btn'; b.type = 'button';
         b.textContent = baseToday() === 'mobility' ? 'Lift instead' : 'Train today instead';

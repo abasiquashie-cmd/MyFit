@@ -271,7 +271,7 @@
   function addCue() {
     if (!heart()) return;
     var app = document.getElementById('app'); if (!app) return;
-    var card = app.querySelector('.rd-workout .rd-session, .rd .rd-today-wo');
+    var card = app.querySelector('.rd-workout .rd-session, .rd .rd-today-wo, .rd .wn-wo:not(.wn-done) .rd-today-in');
     var live = app.querySelector('.live-workout, .lw-card, [data-live-workout]');
     [card, live].forEach(function (el) {
       if (!el || el.querySelector('.hc680-cue')) return;
@@ -296,7 +296,7 @@
       if (top && (tab === 'Workout' || tab === 'Home') && !top.querySelector('.hc680-warn')) {
         var w = document.createElement('div'); w.className = 'hc680-warn';
         w.innerHTML = '<b>Check with your doctor before training.</b> Your health check says exercise needs a doctor\u2019s OK first. <button class="alt" onclick="health680.open()">Review</button>';
-        var head = top.querySelector('.rd-hero, .rd-head');
+        var head = tab === 'Home' ? null : top.querySelector('.rd-hero, .rd-head'); // Today: above what's next
         if (head && head.nextSibling) top.insertBefore(w, head.nextSibling); else top.insertBefore(w, top.firstChild);
       }
     }

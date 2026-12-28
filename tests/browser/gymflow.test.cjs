@@ -32,7 +32,7 @@ run('gymflow', async (t) => {
   assert(!s.sets || !s.sets.length, 'warm-ups are not work sets');
 
   // A work set: warm-ups stay listed, without the buttons.
-  await page.fill('#entryLoad', '270'); await page.fill('#entryReps', '10'); await page.fill('#entryEffort', '7');
+  await page.fill('#entryLoad', '270'); await page.fill('#entryReps', '10');
   await page.locator('#entryPanel button', { hasText: 'Log set' }).click(); await page.waitForTimeout(400);
   await page.locator('#entryPanel .lq-warm > summary').click();
   s = await page.evaluate(() => ({ n: S.setDetails['2026-12-21|Leg press'].length, card: (document.querySelector('.wu687') || {}).innerText || '', chips: document.querySelectorAll('.wu687 button').length }));
@@ -41,6 +41,7 @@ run('gymflow', async (t) => {
   assert.strictEqual(s.chips, 0);
 
   // Stretches any time during the workout; the workout stays live.
+  await page.locator('.lq-morebtn').click(); // 7.49.0
   await page.locator('#entryPanel .gf695-btn').click(); await page.waitForTimeout(200);
   assert(/Warm-up · \d+ min[\s\S]*Cool-down · \d+ min[\s\S]*Stretch library/.test(await sheet()));
   await page.locator('#sheet517 button', { hasText: "Cool-down ·" }).click(); await page.waitForTimeout(200);
@@ -49,7 +50,7 @@ run('gymflow', async (t) => {
   assert.strictEqual(await page.evaluate(() => entryMode), 'live');
 
   // Finish: the cool-down is offered and the recap lists the warm-ups.
-  await page.locator('#entryPanel button', { hasText: 'Finish workout' }).click(); await page.waitForTimeout(600);
+  await page.locator('.lq-fin').click(); await page.waitForTimeout(200); await page.locator('#sheet517 .wn-two button', { hasText: 'Finish workout' }).click(); await page.waitForTimeout(600);
   const c = page.getByText('Finish anyway'); if (await c.count()) { await c.first().click(); await page.waitForTimeout(600); }
   assert(/Skip stretch[\s\S]*Quads and calves stretch · move 1 of/.test(await sheet()), 'stretch starts at finish: ' + await sheet());
   assert(/Leg press: 135 lb × 10, 225 lb × 6/.test(await page.evaluate(() => (document.querySelector('.gf695-wu') || {}).innerText || '')));

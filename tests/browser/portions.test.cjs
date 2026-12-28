@@ -52,13 +52,12 @@ run('portions', async (t) => {
   assert(r.slot && /^\+ \d/.test(r.label), 'a planned meal today has a side: ' + r.label);
   r.names.forEach((n) => assert(r.groc.includes(n), n + ' is on the grocery list'));
   await t.tab('Home');
-  // In the evening Today shows only the next meal; the rest of the day is under Full plan.
-  await page.locator('#app button:visible', { hasText: 'Full plan' }).first().click(); await page.waitForTimeout(300);
-  assert((await page.locator('#rdPlan').innerText()).includes(r.label), 'Today shows the side: ' + r.label);
+  // 7.49.0 Today lists the rest of the day; earlier meals are one tap away.
+  const early = page.locator('#rdPlanBtn'); if (await early.count()) await early.click(); await page.waitForTimeout(300);
+  assert((await page.locator('#app .rd-home').innerText()).includes(r.label), 'Today shows the side: ' + r.label);
   await page.evaluate(() => render()); await page.waitForTimeout(300);
-  assert((await page.locator('#rdPlan').innerText()).includes(r.label), 'the full plan stays open when Today redraws');
-  await page.locator('#rdPlanBtn').click(); await page.waitForTimeout(200);
-  assert.strictEqual(await page.locator('#rdPlan').innerText(), '', 'Show less closes it');
+  assert((await page.locator('#app .rd-home').innerText()).includes(r.label), 'and still does when Today redraws');
+  if (await early.count()) { const n = await page.locator('#rdPlan > .wn-row').count(); assert.strictEqual(await early.innerText(), 'Hide earlier', 'the earlier meals stay open'); await early.click(); await page.waitForTimeout(200); assert(await page.locator('#rdPlan > .wn-row').count() < n, 'Hide earlier closes them'); }
   await page.locator('#rdNext').waitFor({ state: 'visible', timeout: 3000 }).catch(() => assert.fail('the next meal is back'));
   await t.tab('Planner');
   assert((await page.evaluate(() => document.body.textContent)).includes(r.label), 'Planner shows the side');

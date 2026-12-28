@@ -35,37 +35,42 @@
 [data-look="honky"] { --th-pic:url("img/look-honky.87385422cb.webp"); --th-f:#241410; --title738:"RYW Play"; --th-r:16px; --th-rb:10px; --th-two:#8c3823; --th-tab:#f8c97c; --th-tabi:#4a2b24; --th-tint:#946450; --th-meter:#3b2320; }
 [data-look="americana"] { --th-pic:url("img/look-americana.14d64e9ec8.webp"); --th-f:#22383f; --title738:"RYW Lora"; --th-r:8px; --th-rb:6px; --th-two:#9a4528; --th-tab:#ecdcb8; --th-tabi:#2d4956; --th-tint:#5f7f8c; }
 [data-look="nightshift"] { --th-pic:url("img/look-nightshift.489bdaf235.webp"); --th-f:#101922; --title738:"RYW Oswald"; --th-r:12px; --th-rb:8px; --th-tab:#ffc48a; --th-tabi:#141f2a; --th-tint:#4c6880; }
-[data-look="homebase"] { --th-pic:url("img/look-homebase.79b2e55fd4.webp"); --th-f:#2b4334; --title738:"RYW Lora"; --th-r:14px; --th-rb:10px; --th-two:#7d4f26; --th-tab:#d9e8d6; --th-tabi:#34513f; --th-tint:#6a8a74; --th-k1:44%; --th-k2:58%; }
-[data-look="trailhead"] { --th-pic:url("img/look-trailhead.9a2e7d473a.webp"); --th-f:#22392e; --th-r:14px; --th-rb:10px; --th-two:#7a4a2b; --th-tab:#dfe7c0; --th-tabi:#2d4a3c; --th-tint:#5b8068; --th-k1:44%; --th-k2:58%; }
-[data-look="road"] { --th-pic:url("img/look-road.513f6f99d1.webp"); --th-f:#1c2f4a; --th-r:12px; --th-rb:8px; --th-two:#2f5b8f; --th-tab:#2f5b8f; --th-tabi:#fff; --th-tint:#557399; --th-tab:#5b8fce; --th-tabi:#0f1d30; --th-k1:44%; --th-k2:58%; }
+[data-look="homebase"] { --th-pic:url("img/look-homebase.79b2e55fd4.webp"); --th-f:#2b4334; --title738:"RYW Lora"; --th-r:14px; --th-rb:10px; --th-two:#7d4f26; --th-tab:#d9e8d6; --th-tabi:#34513f; --th-tint:#6a8a74; }
+[data-look="trailhead"] { --th-pic:url("img/look-trailhead.9a2e7d473a.webp"); --th-f:#22392e; --th-r:14px; --th-rb:10px; --th-two:#7a4a2b; --th-tab:#dfe7c0; --th-tabi:#2d4a3c; --th-tint:#5b8068; }
+[data-look="road"] { --th-pic:url("img/look-road.513f6f99d1.webp"); --th-f:#1c2f4a; --th-r:12px; --th-rb:8px; --th-two:#2f5b8f; --th-tab:#2f5b8f; --th-tabi:#fff; --th-tint:#557399; --th-tab:#5b8fce; --th-tabi:#0f1d30; }
 [data-look="sunday"] { --th-pic:url("img/look-sunday.9d8e0c67f6.webp"); --th-f:#fdf4e5; --title738:"RYW Lora"; --th-r:16px; --th-rb:12px; --th-two:#86564a; --th-tab:#f0d3c6; --th-tabi:#5a352c; --th-tint:#97766c; --th-it:italic; }
-[data-look="prairie"] { --th-pic:url("img/look-prairie.87b1cc3cc1.webp"); --th-f:#233f4f; --title738:"RYW Lora"; --th-r:14px; --th-rb:10px; --th-two:#95502f; --th-tab:#f5dca8; --th-tabi:#2f5163; --th-tint:#5f8499; --th-k1:44%; --th-k2:58%; }
+[data-look="prairie"] { --th-pic:url("img/look-prairie.87b1cc3cc1.webp"); --th-f:#233f4f; --title738:"RYW Lora"; --th-r:14px; --th-rb:10px; --th-two:#95502f; --th-tab:#f5dca8; --th-tabi:#2f5163; --th-tint:#5f8499; --th-y:72%; }
 [data-look="citynights"] { --th-pic:url("img/look-citynights.2193912c5c.webp"); --th-f:#121a22; --title738:"RYW Oswald"; --th-r:10px; --th-rb:8px; --th-tab:#fdd07f; --th-tabi:#1a232c; --th-tint:#506679; }
-[data-look="y2k"] { --th-pic:url("img/look-y2k.13077a5585.webp"); --th-f:#f5fafe; --title738:"RYW Plex"; --th-r:24px; --th-rb:99px; --th-two:#2d609c; --th-tab:#2d609c; --th-tabi:#fff; --th-tint:#6d92b8; --th-k1:44%; --th-k2:58%; }
+[data-look="y2k"] { --th-pic:url("img/look-y2k.13077a5585.webp"); --th-f:#f5fafe; --title738:"RYW Plex"; --th-r:24px; --th-rb:99px; --th-two:#2d609c; --th-tab:#2d609c; --th-tabi:#fff; --th-tint:#6d92b8; }
 [data-look="seventies"] { --th-pic:url("img/look-seventies.584e48a283.webp"); --th-f:#fbe8c8; --title738:"RYW Lora"; --th-r:4px; --th-rb:3px; --th-two:#943a22; --th-tab:#f6c77e; --th-tabi:#56362a; --th-tint:#a06a4c; --th-it:italic; }
 [data-look="denim"] { --th-pic:url("img/look-denim.9c38da2656.webp"); --th-f:#1a2740; --title738:"RYW Lora"; --th-r:8px; --th-rb:6px; --th-tab:#f7cd8c; --th-tabi:#1f2e45; --th-tint:#4d6a96; }
-[data-look="steel"] { --th-pic:url("img/look-steel.6fbdf4002d.webp"); --th-f:#e6eaeb; --th-r:10px; --th-rb:6px; --th-two:#1b444e; --th-tab:#cde4ea; --th-tabi:#26353d; --th-tint:#6f8189; --th-k1:46%; --th-k2:62%; }
+[data-look="steel"] { --th-pic:url("img/look-steel.6fbdf4002d.webp"); --th-f:#e6eaeb; --th-r:10px; --th-rb:6px; --th-two:#1b444e; --th-tab:#cde4ea; --th-tabi:#26353d; --th-tint:#6f8189; }
 [data-look="terrazzo"] { --th-pic:url("img/look-terrazzo.a403748922.webp"); --th-f:#fff6e8; --title738:"RYW Lora"; --th-r:14px; --th-rb:10px; --th-two:#9d4633; --th-tab:#cfe3d3; --th-tabi:#24443f; --th-tint:#6d8a80; --th-it:italic; }
 
 /* ---------- shared rules ---------- */
-.pic738 #app :is(.rd-card, .rd-hero, .rd-today-wo, .rd-quick button, details.rd-more.rd-more.rd-more, details.ms620.ms620.ms620) { border-radius: var(--th-r, 18px); }
+.pic738 #app :is(.rd-card, .rd-hero, .rd-next > img, details.rd-more.rd-more.rd-more, details.ms620.ms620.ms620) { border-radius: var(--th-r, 18px); }
 .pic738 #app :is(.rd-primary, .rd-secondary, .rd-next-btns button) { border-radius: var(--th-rb, 12px); }
 .pic738 #app .rd-head h1 { font-style: var(--th-it, normal); text-transform: var(--th-up, none); }
-.pic738 #app .rd-today-wo h3 { text-transform: var(--th-up, none); overflow-wrap: break-word; }
 .pic738 #app :is(.rd-eyebrow.rd-eyebrow.rd-eyebrow, .rd-link) { color: var(--th-two, var(--rd-accent)); } /* the app greys every small; three times .rd-eyebrow outranks that */
-.pic738 #app :is(.rd-hero, .lu-wo, .th-dark), .pic738:not(.paper738) #app .rd-today-wo { --th-two: var(--rd-accent); }
+.pic738 #app :is(.rd-hero, .lu-wo, .th-dark), .pic738:not(.paper738) #app :is(.rd-today-wo, .wn-band) { --th-two: var(--rd-accent); }
 /* today's workout, on the look's photo */
-.pic738 #app .rd-today-wo { background-image: var(--th-pic) !important; background-size: cover; background-position: right top; background-color: var(--th-f); }
-.pic738 #app .rd-today-wo::before { background: linear-gradient(90deg, var(--th-f) 0%, color-mix(in srgb, var(--th-f) 82%, transparent) var(--th-k1, 38%), color-mix(in srgb, var(--th-f) 62%, transparent) var(--th-k2, 52%), transparent 82%), linear-gradient(0deg, var(--th-f) 6%, transparent 54%); }
-.pic738 #app .rd-today-in > :not(.rd-actions) { max-width: 64%; }
-.pic738 #app .rd-today-wo .rd-actions { margin-top: 18px; }
-.pic738 #app .rd-today-wo .rd-secondary { background: color-mix(in srgb, var(--rd-tile) 95%, transparent); }
-/* the photo as a block beside the words */
-.split738 #app .rd-today-wo { background-image: none !important; }
-.split738 #app .rd-today-wo::before { inset: 14px 14px 88px auto; width: 36%; background: var(--th-pic) center / cover; border-radius: calc(var(--th-r, 18px) * .6); }
-.split738 #app .rd-today-in > :not(.rd-actions) { max-width: 59%; }
+.pic738 #app .rd-today-wo { background: var(--th-f) var(--th-pic) right var(--th-y, top) / cover !important; }
+.pic738 #app .rd-today-wo::before { background: linear-gradient(0deg, var(--th-f) 38%, color-mix(in srgb, var(--th-f) 84%, transparent) 58%, color-mix(in srgb, var(--th-f) 62%, transparent) 72%, transparent 100%); }
+.pic738 #app .wn-work .rd-secondary { background: color-mix(in srgb, var(--rd-tile) 95%, transparent) !important; }
+/* a meal is next: the photo is a band behind the title */
+.pic738 #app .wn-band { position: relative; margin: -4px calc(-1 * var(--wn-in)) 14px; padding: 56px var(--wn-in) 12px; min-height: 150px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; overflow: hidden; background: var(--th-f) var(--th-pic) right var(--th-y, 30%) / cover; }
+.pic738 #app .wn-band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--th-f) 22%, color-mix(in srgb, var(--th-f) 80%, transparent) 56%, color-mix(in srgb, var(--th-f) 50%, transparent) 72%, transparent 100%); }
+.pic738 #app .wn-band > * { position: relative; }
+.chrome738 #app :is(.wn-band, .wn-work) { margin-top: -14px; }
+.pic738 #app .wn-band .rd-date { color: var(--rd-text); }
+/* square photos are too small to fill the width: a block beside the title */
+.split738 #app :is(.rd-today-wo, .wn-band) { background-image: none !important; }
+.split738 #app .rd-today-wo::before { inset: 12px var(--wn-in) auto; height: 178px; background: var(--th-pic) center / cover; border-radius: calc(var(--th-r, 18px) * .6); }
+.split738 #app .wn-work .rd-today-in { padding-top: 202px; }
+.split738 #app .wn-band::before { inset: 12px var(--wn-in) 12px auto; width: 34%; background: var(--th-pic) center / cover; border-radius: calc(var(--th-r, 18px) * .6); }
+.split738 #app .wn-band > * { max-width: 60%; }
 /* today's card in light looks that keep it light */
-.paper738 #app .rd-today-wo h3 { color: var(--rd-text); }
+.paper738 #app :is(.rd-today-wo, .wn-band) :is(h1, .rd-date) { color: var(--rd-text); }
 /* the photos on Workout and Planner, printed in the look's ink */
 .pic738 #app .rd-hero[style*="training-banner"], .pic738 #app .rd-hero.rd-slim { background-color: var(--th-tint); background-blend-mode: luminosity; }
 /* the bar on top, all the way across */
@@ -122,18 +127,14 @@
 :is([data-look="boxing"], [data-look="garage"]) #app .rd-session h3 { font-size: 40px; line-height: .98; letter-spacing: .3px; }
 :is([data-look="boxing"], [data-look="garage"]) #app .rd-coach-top h3 { font-size: 37px; line-height: .98; letter-spacing: .3px; }
 :is([data-look="boxing"], [data-look="garage"]) #app .rd-idea h3 { font-size: 30px; letter-spacing: .3px; }
-:is([data-look="boxing"], [data-look="garage"]) #app .rd-today-wo h3 { font-size: 56px; line-height: .92; letter-spacing: .5px; margin: 8px 0; }
-[data-look="garage"] #app .rd-today-wo h3 { font-size: 48px; }
+:is([data-look="boxing"], [data-look="garage"]) #app .wn-head h1 { font-size: 58px; line-height: .92; letter-spacing: .5px; }
+[data-look="garage"] #app .wn-head h1 { font-size: 52px; }
 
 /* Honky-Tonk: the page title is handwritten */
 [data-look="honky"] #app :is(.rd-head, .rd-hero) h1 { font-family: "RYW Hand", "RYW Play", system-ui; font-size: 54px; line-height: .82; }
 
 /* Boxing: round icons, a gold line over the tab, and a numbered round card */
-[data-look="boxing"] #app .rd-today-wo { border-color: #6d3a45; }
-[data-look="boxing"] #app .rd-today-wo .rd-eyebrow { font-size: 15px; }
-[data-look="boxing"] #app .rd-today-wo h3 { color: #fff3dc; }
-[data-look="boxing"] #app .rd-quick button { background: none; border-color: transparent; justify-content: flex-start; }
-[data-look="boxing"] #app .rd-quick svg { box-sizing: content-box; width: 24px; height: 24px; padding: 12px; border-radius: 50%; background: #4a2933; }
+[data-look="boxing"] #app .wn-head h1 { color: #fff3dc; }
 [data-look="boxing"] #nav button[aria-current="page"]::before { inset: 0 0 auto; height: 3px; border-radius: 0; }
 #app .th-rings .th-round { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: stretch; gap: 0; margin-bottom: 2px; padding: 14px 0; overflow: hidden; border-radius: 12px; color: #4d1524; background: linear-gradient(100deg, #fbecc8, #ecd5a8); }
 #app .th-round::before, #app .th-round::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #29121a; }
@@ -167,7 +168,7 @@
 #app .th-pitch .grass { fill: #2f7a4d; } #app .th-pitch .mow { fill: #35855a; } #app .th-pitch .chalk { stroke: #dff0e2; stroke-width: 1.5; } #app .th-pitch .run { stroke: #ffe08a; stroke-width: 3.5; } #app .th-pitch circle.here { fill: #fff; stroke: #1c2a22; stroke-width: 1.4; } #app .th-pitch .spot { fill: #1c2a22; }
 #app .th-draw .track { fill: color-mix(in srgb, var(--rd-text) 10%, transparent); } #app .th-draw .gain { fill: color-mix(in srgb, var(--m) 24%, transparent); } #app .th-draw .yard { stroke: color-mix(in srgb, var(--rd-text) 40%, transparent); stroke-width: 1.2; } #app .th-draw ellipse.here { fill: #9c4a26; stroke: #f0d3a2; stroke-width: 1.2; } #app .th-draw .lace { stroke: #fff; stroke-width: 1.4; }
 /* Skateboarding: a magazine page, with the photo taped on at an angle */
-[data-look="skate"] #app .rd-today-wo::before { inset: 20px 20px 96px auto; width: 35%; transform: rotate(4deg); border: 3px solid #fffaf0; box-sizing: border-box; border-radius: 0; box-shadow: 6px 6px 0 #a5371d; }
+[data-look="skate"] #app :is(.rd-today-wo, .wn-band)::before { transform: rotate(4deg); border: 3px solid #fffaf0; box-sizing: border-box; border-radius: 0; box-shadow: 6px 6px 0 #a5371d; }
 [data-look="skate"] #app .th-rings .th-plain { background: #e8eecb; }
 /* Brushed Steel: dark words on a grey photo, so the photo is lit a little more and the second button is filled */
 [data-look="steel"] #app .rd-today-wo.rd-today-wo .rd-actions .rd-secondary { background: #eef1f2 !important; }
@@ -239,8 +240,8 @@
 #app .th-chip i { border: 0; background: #e6d9c8; clip-path: polygon(12% 22%, 62% 4%, 96% 38%, 84% 88%, 30% 96%, 3% 62%); } #app .th-chip i.on { background: #b85a43; } #app .th-chip i.on.s2 { background: #3b7a6d; } #app .th-chip i.on.s3 { background: #e0a083; } #app .th-chip i.on.s4 { background: #8c9a94; } #app .th-chip i:nth-child(3n+2) { clip-path: polygon(24% 6%, 88% 14%, 98% 66%, 58% 97%, 8% 82%); } #app .th-chip i:nth-child(3n) { clip-path: polygon(6% 34%, 46% 3%, 92% 20%, 90% 74%, 48% 98%, 14% 84%); }
 
 @media (max-width: 350px) {
-  .pic738 #app .rd-today-wo { --th-k1: 46%; --th-k2: 64%; } .pic738 #app .rd-today-wo h3 { font-size: 33px; } :is([data-look="boxing"], [data-look="garage"]) #app .rd-today-wo h3 { font-size: 42px; }
-  .split738 #app .rd-today-wo h3 { font-size: 29px; } .split738 #app .rd-today-wo .rd-eyebrow { font-size: 12.5px !important; letter-spacing: 0; }
+  :is([data-look="boxing"], [data-look="garage"]) #app .wn-head h1 { font-size: 46px; }
+  .split738 #app .wn-band h1 { font-size: 32px; }
   #app .th-round .th-l { padding: 0 10px 0 14px; } #app .th-round .th-r { padding: 0 14px 0 10px; }
   #app .th-round .th-l b, #app .th-round.th-many .th-l b { font-size: 42px; } #app .th-many .th-dots { gap: 4px 3px; } #app .th-many .th-dots i { font-size: 10.5px; }
   #app .th-side { gap: 12px; } #app .th-side .th-l b { font-size: 38px; } #app .th-side .th-dots { gap: 5px 4px; } #app .th-rings .th-clock svg.th-draw { width: 112px; }
