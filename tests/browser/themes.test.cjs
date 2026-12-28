@@ -83,7 +83,7 @@ run('themes', async (t) => {
   await t.at('2026-12-27T09:00:00'); await ev(() => { ['2026-12-21', '2026-12-22', '2026-12-24'].forEach((d) => { S.work[d + '|Leg press'] = { sets: 3, reps: 10, load: 50 }; }); save(); });
   assert.strictEqual(await label(), 'Rest day. This week: 3 of 5 workouts');
   await ev(() => restday620.pick('mobility')); const mins = +(await label()).match(/^Cardio day: 0 of (\d+) min$/)[1];
-  await ev(() => { document.querySelector('.rd-today-wo .rd-primary').click(); }); await page.waitForTimeout(300); // the bike, from Start
+  await ev(() => { document.querySelector(':is(.rd-today-wo, .wn-wo) .rd-primary').click(); }); await page.waitForTimeout(300); // the bike, from Start
   await ev(() => { S.activity5324 = { ...activityData5324(), log: [...activityData5324().log, { name: 'Bike', minutes: 10, effort: 'moderate', date: today() }] }; save(); closeSheet517(); });
   assert.strictEqual(await label(), `Cardio day: 10 of ${mins} min`);
   await ev(() => restday620.undo()); assert.strictEqual(await label(), 'Rest day. This week: 3 of 5 workouts');

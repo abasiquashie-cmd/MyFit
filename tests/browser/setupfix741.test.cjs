@@ -58,7 +58,7 @@ run('setupfix741', async (t) => {
   await t.reset(); await t.at('2026-12-27T14:00:00'); await t.user({ name: 'Rest Swap', sex: 'male', equipment: 'gym', days: 4 });
   await ev(() => restday620.pick('mobility')); await page.waitForTimeout(500);
   assert.strictEqual(await ev(() => c537._t.weekPlan().plan[6].main), 'C', 'the swapped day is a cardio day');
-  assert.strictEqual(await page.locator('.rd-today-wo .rd-primary').innerText(), 'Start', 'with a Start button');
-  await page.locator('.rd-today-wo .rd-primary').click(); await page.waitForTimeout(500);
+  assert.strictEqual(await page.locator(':is(.rd-today-wo, .wn-wo) .rd-primary').innerText(), 'Start', 'with a Start button');
+  await page.locator(':is(.rd-today-wo, .wn-wo) .rd-primary').click(); await page.waitForTimeout(500);
   assert(/Target minutes/.test(await ev(() => document.querySelector('#sheet517').innerText)), 'that opens the cardio session');
 });

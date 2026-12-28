@@ -22,7 +22,7 @@ run('staying746', async (t) => {
   await fresh(); await t.tab('Home');
   assert.deepStrictEqual(await ev(() => staying746.cards().map((x) => x[0])), ['wb', 'wi'], 'two are due');
   assert.strictEqual(await page.locator('#app .nd714').count(), 1, 'one shows'); assert.strictEqual(await page.locator('.s746-wb').count(), 1, 'the most important');
-  assert(await ev(() => document.querySelector('.rd-today-wo').getBoundingClientRect().top + scrollY < 600), 'the workout is still on the first screen');
+  assert(await ev(() => document.querySelector('#rdNext .rd-next').getBoundingClientRect().bottom + scrollY < 400), 'what is next stays above it'); // 7.49.0
   await page.click('.s746-wb >> text=let'); await page.waitForTimeout(300);
   assert.strictEqual(await page.locator('#app .nd714').count(), 0, 'and that is all for today');
   await fresh(); await t.tab('Home');

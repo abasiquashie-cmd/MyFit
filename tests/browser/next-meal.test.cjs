@@ -4,11 +4,13 @@ const { run } = require('./helpers.cjs');
 const both = async (page) => {
   await page.evaluate(() => { tab = 'Home'; render(); }); await page.waitForTimeout(1200);
   // read it once the card is drawn: the app redraws by itself a couple of seconds after opening, and the card is blank for a moment then
-  const a = await page.waitForFunction(() => { const n = document.querySelector('#rdNext'); return n && n.innerText.trim() && n.innerText.replace(/\s+/g, ' '); }, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => '');
+  const a = await page.waitForFunction(() => { const n = document.querySelector('#rdNext'); return n && n.innerText.trim() && n.innerText.replace(/\s+/g, ' ').trim(); }, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => '');
   await page.evaluate(() => { tab = 'Food'; render(); }); await page.waitForTimeout(800);
   const b = await page.evaluate(() => { const h = [...document.querySelectorAll('#app .rd h2')].find((x) => /Next meal/.test(x.textContent)); return h.parentElement.nextElementSibling.innerText.replace(/\s+/g, ' '); });
   const head = (s) => (s.match(/^(BREAKFAST|LUNCH|DINNER|SNACK) · [0-9:]+ [AP]M .+? (?=I ate this)/) || [''])[0].replace(/ \d[\d,]* kcal.*/, '').trim();
-  return { today: a, food: b, t: head(a), f: head(b.replace(/ \d[\d,]* kcal · \d+ g protein/, '')) };
+  // 7.49.0 Today reads "Mon, Dec 21 · planned for 7:30 AM  Next: breakfast  <name>  <kcal>"
+  const m = a.match(/planned for ([0-9:]+ [AP]M) Next: (?:your )?(breakfast|lunch|dinner|snack) (.+?) \d[\d,]* kcal/i);
+  return { today: a, food: b, t: m ? m[2].toUpperCase() + ' · ' + m[1] + ' ' + m[3] : '', f: head(b.replace(/ \d[\d,]* kcal · \d+ g protein/, '')) };
 };
 
 run('next-meal', async (t) => {
@@ -36,6 +38,6 @@ run('next-meal', async (t) => {
   assert.strictEqual(r.f, r.t);
   await page.locator('#app .rd-idea-btns button', { hasText: 'I ate this' }).first().click(); await page.waitForTimeout(500);
   r = await both(page);
-  assert(/everything planned for today/.test(r.today), r.today);
+  assert(/Meals done for today.*workout isn.t logged/.test(r.today), r.today);
   assert(/No planned meal right now/.test(r.food), r.food);
 });

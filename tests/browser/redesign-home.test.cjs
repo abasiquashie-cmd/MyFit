@@ -9,23 +9,21 @@ run('redesign-home', async (t) => {
   const box = page.locator('#app > .rd-home');
   assert(await box.isVisible(), 'new Today layout shows');
   assert.strictEqual(await page.locator('#app > .dash').isVisible(), false, 'old dashboard is hidden');
-  assert(/Today/.test(await box.locator('.rd-head h1').innerText()), 'title says Today');
-  const wo = await box.locator('.rd-today-wo').innerText();
-  assert(/Back & biceps/.test(wo) && /\d+ min/.test(wo), 'workout card: ' + wo.slice(0, 80));
+  assert(/^Next: snack|^Next: breakfast/i.test(await box.locator('.rd-head h1').innerText()), 'the title says what is next: ' + await box.locator('.rd-head h1').innerText()); // 7.49.0
+  const wo = await box.locator('.wn-wo').innerText();
+  assert(/Back & biceps/.test(wo) && /\d+ min/.test(wo), 'workout line: ' + wo.slice(0, 80));
   const rings = await box.locator('.rd-rings').innerText();
-  assert(/Calories left/.test(rings) && /Sets today/.test(rings) && /Water/.test(rings), 'three rings: ' + rings);
+  assert(/Calories left/.test(rings) && /Sets today/.test(rings) && /water/.test(rings), 'three rings: ' + rings);
   // Water ring adds 250 ml
-  await box.locator('.rd-ring', { hasText: 'Water' }).click();
+  await box.locator('.rd-ring', { hasText: 'water' }).click();
   await page.waitForTimeout(300);
   assert(/250/.test(await page.locator('#app > .rd-home .rd-rings').innerText()), 'water ring adds 250 ml');
   // Quick tiles
-  for (const l of ['Snap meal', 'Log food', 'Add water', 'Log activity']) assert(await page.locator('.rd-quick button', { hasText: l }).count() === 1, 'tile ' + l);
+  for (const l of ['Photo: snap a meal', 'Food: log what you ate', 'Water: add 250 ml', 'Move: log activity']) assert(await page.locator('.rd-quick').getByRole('button', { name: l }).isVisible(), 'add ' + l);
   // Next item and full plan (drawn a moment after the page)
   await page.locator('#rdNext .rd-next h3').first().waitFor({ timeout: 5000 });
   assert(await page.locator('#rdNext .rd-next h3').count() === 1, 'next plan item shows');
-  await page.locator('.rd-home button', { hasText: 'Full plan' }).click();
-  await page.waitForTimeout(200);
-  assert(await page.locator('#rdPlan .lu-tli').count() > 2, 'full plan opens the day timeline');
+  assert(await page.locator('#rdPlan .wn-row').count() >= 3, 'the rest of today is listed');
   // More list keeps the old sections
   await page.locator('#app .rd-more > summary').click(); // 7.17.0 a pull-down
   const more = await page.locator('#rdHomeMore').innerText();

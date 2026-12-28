@@ -229,12 +229,14 @@
     return n ? adopt(n) : own(x);
   }
   function home(app) {
-    var box = app.querySelector(':scope > .rd-home'), wo = box && box.querySelector('.rd-today-wo');
-    if (!wo) return;
+    var box = app.querySelector(':scope > .rd-home'), wo = box && box.querySelector('.rd-today-wo, .wn-wo'), top = document.getElementById('rdNext');
+    if (!wo || !top) return;
     var ln = window.progress745 && progress745.line ? safe(function () { return progress745.line(); }, '') : '', at = wo.querySelector('.rd-actions');
     if (ln && at && !wo.querySelector('.p745l')) at.insertAdjacentHTML('beforebegin', '<p class="rd-sub p745l">' + ln + '</p>'); // a lighter day or week 1 is said on the workout itself
     if (box.querySelector('.nd714')) return;
-    var c = homeCard(app); if (c) box.insertBefore(c, wo);
+    // 7.49.0 what can't wait (tonight's thaw, a check-in, a reminder, an easier session, welcome back) goes under what's next; the rest after today's list
+    var c = homeCard(app), now = c && (c.matches('.th582, .checkin514, .p745, .s746-wb') || c.getAttribute('data-key') === 'remind');
+    if (c) (now ? top : document.getElementById('rdRest') || top).after(c);
   }
   /* Coach: one suggestion open, any others one tap away, so nothing is out of reach. */
   function coach(app) {

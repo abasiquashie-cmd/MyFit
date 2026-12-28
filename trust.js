@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   function box() {
-    var d = document.getElementById('trust740');
+    var d = document.getElementById('trust740'); if (d && d.className) { d.remove(); d = null; } // a slim line gives way to a message that has to be read
     if (!d) {
       d = document.createElement('div'); d.id = 'trust740'; d.setAttribute('role', 'alert');
       d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:92px;z-index:2147483000;background:var(--k-1b2721,#1b2721);color:var(--k-eef5ef,#eef5ef);border:2px solid var(--k-a5ef91,#a5ef91);border-radius:16px;padding:16px 18px;font-size:19px;line-height:1.4;font-weight:600;box-shadow:0 8px 30px var(--s-00000099,rgba(0,0,0,.6))';
@@ -28,6 +28,18 @@
     d.appendChild(row); d.hidden = false;
     if (ms) show.t = setTimeout(function () { d.remove(); }, ms);
   }
+  /* 7.49.0 Something that worked is one slim line with Undo, above the bars at the bottom, so it never covers the page. */
+  function slim(msg, undo, ms) {
+    var d = box(); clearTimeout(show.t); d.textContent = ''; d.setAttribute('role', 'status');
+    var low = innerHeight; ['.wn-add', '.lf-bar', '#nav'].forEach(function (q) { var e = document.querySelector(q), r = e && getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect(); if (r && r.height && r.top > innerHeight / 2) low = Math.min(low, r.top); });
+    d.className = 'slim749'; d.style.cssText = 'bottom:' + Math.round(innerHeight - low + 8) + 'px';
+    var p = document.createElement('span'); p.textContent = String(msg); d.appendChild(p);
+    if (undo) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = function () { d.remove(); try { undo(); } catch (e) { } }; d.appendChild(b); }
+    show.t = setTimeout(function () { d.remove(); }, ms || 6000);
+  }
+  document.head.insertAdjacentHTML('beforeend', '<style>#trust740.slim749{position:fixed;left:12px;right:12px;z-index:2147483000;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px 0 16px;border-radius:14px;background:var(--k-eef5ef,#eef5ef);color:var(--k-101714,#101714);font:600 16px/1.3 system-ui;box-shadow:0 6px 20px var(--s-00000073,rgba(0,0,0,.45))}' +
+    '#trust740.slim749 span{flex:1;padding:8px 0}#trust740.slim749 button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:inherit;font:800 16px system-ui;text-decoration:underline;text-underline-offset:3px}</style>');
+  window.trust740 = { show: show, slim: slim };
   window.alert = function (m) { show(m); };
   var vn = window.voiceNotice59;
   window.voiceNotice59 = function (m) { show(m); };
@@ -42,7 +54,7 @@
     var list = S.meals[d] || [];
     if (list.length > before) {
       var idx = -1; list.forEach(function (m, i) { if (m && m.planSlot === k) idx = i; });
-      if (idx >= 0) show(slot + ' logged.', [{ t: 'Undo', f: function () { try { removeMeal(d, idx); render(); } catch (e) { } } }, { t: 'OK' }], 8000);
+      if (idx >= 0) slim(slot + ' logged', function () { try { removeMeal(d, idx); render(); } catch (e) { } });
     }
     return out;
   };

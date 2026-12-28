@@ -7,7 +7,7 @@ run('restday', async (t) => {
   await t.user();
   await page.evaluate(() => { S.joined734 = '2026-12-01'; save(); }); // 7.35.0 nothing counts as missed before someone joined
   await t.tab('Home');
-  const card = page.locator('.rd-today-wo');
+  const card = page.locator(':is(.rd-today-wo, .wn-wo)');
   assert(/Rest day/.test(await card.innerText()), 'Sunday is a rest day');
   const lifts = () => page.evaluate(() => schedule().filter((w) => !['rest', 'mobility'].includes(w)).length);
   const before = await lifts();
@@ -20,7 +20,7 @@ run('restday', async (t) => {
   assert(/Missed Thursday/.test(st) && /Back & biceps/.test(st), 'sheet lists missed sessions: ' + st.slice(0, 200));
   await sheet.locator('.rs620-opt', { hasText: 'Missed Thursday' }).click();
   await page.waitForTimeout(400);
-  const wo = await page.locator('.rd-today-wo').innerText();
+  const wo = await page.locator(':is(.rd-today-wo, .wn-wo)').innerText();
   assert(/Back & biceps/.test(wo) && /Start workout/.test(wo), 'today becomes Back & biceps: ' + wo.slice(0, 120));
   assert(/Making up Thursday/.test(wo), 'note says it makes up Thursday');
   // 4. It counts toward the week rather than as an extra
@@ -35,14 +35,14 @@ run('restday', async (t) => {
   await t.tab('Home');
   await page.locator('.rs620-undo').first().click();
   await page.waitForTimeout(400);
-  assert(/Rest day/.test(await page.locator('.rd-today-wo').innerText()), 'back to rest day');
+  assert(/Rest day/.test(await page.locator(':is(.rd-today-wo, .wn-wo)').innerText()), 'back to rest day');
   assert.strictEqual(await page.evaluate(() => schedule()[3]), 'pull', 'Thursday restored');
 
   // Picking a workout with no missed day adds one
-  await page.locator('.rd-today-wo button', { hasText: 'Train today instead' }).click();
+  await page.locator(':is(.rd-today-wo, .wn-wo) button', { hasText: 'Train today instead' }).click();
   await page.locator('#sheet517 .rs620-grid .rs620-opt', { hasText: 'Full body' }).click();
   await page.waitForTimeout(400);
-  assert(/Full body/.test(await page.locator('.rd-today-wo').innerText()), 'pick Full body');
+  assert(/Full body/.test(await page.locator(':is(.rd-today-wo, .wn-wo)').innerText()), 'pick Full body');
   assert.strictEqual(await lifts(), before + 1, 'a picked extra session adds one');
   await page.locator('.rs620-undo').first().click();
   await page.waitForTimeout(300);
@@ -54,7 +54,7 @@ run('restday', async (t) => {
     restday620.pick('push');
   });
   await page.waitForTimeout(400);
-  assert(/trained 4 days in a row/.test(await page.locator('.rd-today-wo').innerText()) || /swapped/.test(await page.locator('.rd-today-wo').innerText()), 'card has a note');
+  assert(/trained 4 days in a row/.test(await page.locator(':is(.rd-today-wo, .wn-wo)').innerText()) || /swapped/.test(await page.locator(':is(.rd-today-wo, .wn-wo)').innerText()), 'card has a note');
   const light = await page.evaluate(() => ({ on: restday620.light(), rows: exerciseList('push') }));
   assert(light.on, 'streak makes today lighter');
   assert(light.rows.every((r) => +r.split('|')[1] <= 3), 'sets drop by one: ' + light.rows.join(', '));
@@ -75,7 +75,7 @@ run('restday', async (t) => {
   await page.waitForTimeout(400);
   const wb = await page.evaluate(() => ({ on: restday620.welcome(), gap: restday620.gap() }));
   assert(wb.on && wb.gap === 10, 'welcome back after 10 days: ' + JSON.stringify(wb));
-  await page.locator('.rd-today-wo .rd-primary').click();
+  await page.locator(':is(.rd-today-wo, .wn-wo) .rd-primary').click();
   await page.waitForTimeout(800);
   const accept = page.locator('button:visible').filter({ hasText: 'I understand and accept' });
   if (await accept.count()) await accept.last().click();

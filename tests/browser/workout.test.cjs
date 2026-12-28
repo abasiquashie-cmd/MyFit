@@ -7,7 +7,7 @@ run('workout', async (t) => {
   await t.at('2026-12-17T08:00:00'); // a Thursday: Back & biceps
   await t.user();
   await t.tab('Home');
-  const today = await page.locator('.rd-today-wo').innerText();
+  const today = await page.locator(':is(.rd-today-wo, .wn-wo)').innerText();
   const todayMin = +(today.match(/(\d+) min/) || [])[1];
   await t.tab('Workout');
   // 5.96.0: the redesigned session card
@@ -20,7 +20,7 @@ run('workout', async (t) => {
   assert(today.includes(title), 'same workout title on Today: ' + title);
 
   await t.tab('Home');
-  await page.locator('.rd-today-wo .rd-primary').click();
+  await page.locator(':is(.rd-today-wo, .wn-wo) .rd-primary').click();
   const accept = page.locator('button:visible').filter({ hasText: 'I understand and accept' });
   await page.waitForTimeout(800);
   if (await accept.count()) await accept.last().click();
@@ -51,7 +51,7 @@ run('workout', async (t) => {
   await page.waitForSelector('#entryPanel', { timeout: 3000 }).catch(() => {}); // the app reopens the workout a moment after a reload; how long it takes depends on the machine
   if (!(await page.locator('#entryPanel').count())) { // reopen the workout if the app didn't already
     await t.tab('Home');
-    await page.locator('.rd-today-wo .rd-primary').click();
+    await page.locator(':is(.rd-today-wo, .wn-wo) .rd-primary').click();
     await page.waitForTimeout(800);
     if (await accept.count()) await accept.last().click();
   { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await page.waitForTimeout(350); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer

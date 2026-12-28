@@ -34,7 +34,7 @@ run('progress745', async (t) => {
   assert.strictEqual(await page.locator('#app .nd714').count(), 1, 'as the one message on Today');
   const full = await ev(() => exerciseList('upper').map((r) => +r.split('|')[1]));
   await ev(() => progress745.set('light')); await page.waitForTimeout(300);
-  assert(/Lighter (today|session set)/.test(await page.locator('.rd-today-wo .p745l').innerText()), 'a line on the workout, not another card'); // 7.47.0
+  assert(/Lighter (today|session set)/.test(await page.locator(':is(.rd-today-wo, .wn-wo) .p745l').innerText()), 'a line on the workout, not another card'); // 7.47.0
   assert.strictEqual(await page.locator('#app .p745').count(), 0);
   await t.tab('Workout'); assert(/A lighter session/.test(await page.locator('.p745').innerText()), 'the card is on Workout'); await t.tab('Home');
   const light = await ev(() => exerciseList('upper').map((r) => +r.split('|')[1]));

@@ -67,8 +67,13 @@
     var st = rhythm().starts, m = function (x) { return 60 * +x.slice(0, 2) + +x.slice(3, 5); };
     var i = now58() < m(st[0]) ? 0 : current58();
     var logged = safe(function () { var P = { Breakfast: 0, Lunch: 2, Dinner: 4 }; return (S.meals[today()] || []).map(function (x) { var k = String(x.planSlot || '').split('|')[1]; return k in P ? P[k] : x.rhythmSlot; }); }, []);
-    while (i < st.length && logged.indexOf(i) >= 0) i++;
+    // 7.49.0 one snack is planned a day: once it's eaten or skipped it isn't offered again at the next snack time
+    while (i < st.length && (logged.indexOf(i) >= 0 || gone(type58(i)))) i++;
     return i < st.length ? i : -1;
+  }
+  function gone(slot) {
+    var k = today() + '|' + slot;
+    return safe(function () { return slotStatus(today(), slot) === 'skipped'; }, false) || (S.meals[today()] || []).some(function (m) { return m && m.planSlot === k; });
   }
   function idea() {
     return safe(function () {
@@ -292,34 +297,138 @@
     var lift = function (d) { var x = sch[(new Date(d + 'T12:00:00').getDay() + 6) % 7]; return !!x && !/^(rest|mobility|cardio|walk|bike|swim|run|stretch)/i.test(x); };
     return { done: week.filter(did).length, plan: week.filter(function (d) { return d < from ? did(d) : lift(d); }).length };
   }
+  /* 7.49.0 What's next. The top of Today is the one thing to do now: the meal or the workout that is due, with its own
+     buttons. Under it: today's numbers, then the rest of the day in order, then More. Adding food, water or activity
+     stays in a bar at the bottom of the screen.
+     An item: { kind: meal | work | rest, at: 'HH:MM', v: minutes on the person's own clock, done, name ... }.
+     The workout is always drawn once: in .rd-today-wo at the top (on the look's photo), or in .wn-wo in the list. The rest-day,
+     health and lighter-day layers add their notes and buttons to whichever is there. */
+  function dayItems(d) {
+    var t = today(), r = safe(function () { return rhythm(); }, null), out = []; if (!r) return out;
+    var log = (S.meals[t] || []), nx = nextIdx(), now = now58(), st = r.starts;
+    var own = function (slot) { return log.filter(function (m) { return m && m.planSlot === t + '|' + slot; })[0]; };
+    var add = function (i, slot) {
+      var x = safe(function () { return planned(t, slot); }, null); if (!x || !x.r) return;
+      var mine = own(slot), other = !mine && log.some(function (m) { return m && m.rhythmSlot === i && !/\|(Breakfast|Lunch|Dinner|Snack)$/.test(m.planSlot || ''); });
+      var skip = !mine && safe(function () { return slotStatus(t, slot) === 'skipped'; }, false);
+      var tt = safe(function () { return totals(mine && mine.items && mine.items.length ? mine.items : recipeItems(x.r, slot, true)); }, [0, 0]);
+      out.push({ kind: 'meal', slot: slot, i: i, x: x, at: st[i], v: minute58(st[i]), done: !!(mine || other || skip), how: mine ? 'logged' : skip ? 'skipped' : 'other', name: x.r[1], k: Math.round(tt[0]), p: Math.round(tt[1]),
+        side: safe(function () { return typeof side5930 === 'function' ? side5930(x.r, slot) : ''; }, '') || '', photo: safe(function () { return visualMealPhoto(x.r[1], slot); }, null) });
+    };
+    add(0, 'Breakfast'); add(2, 'Lunch'); add(4, 'Dinner');
+    // the day's one snack: when it was eaten, else the snack time we're in, else the next one
+    var sn = own('Snack'), si = sn && [1, 3, 5].indexOf(sn.rhythmSlot) >= 0 ? sn.rhythmSlot : nx % 2 === 1 ? nx : [1, 3, 5].filter(function (i) { return minute58(st[i]) > now; })[0] || 5;
+    add(si, 'Snack');
+    var at = safe(function () { return r.commit[t]; }, '') || r.work, m = dayMeter(d);
+    if (d.lift || d.mx) out.push({ kind: 'work', at: at, v: minute58(at), name: d.title, m: m, part: m.done > 0 && m.done < m.plan, done: m.done > 0 && (m.done >= m.plan || S.finish749 === t) });
+    else out.push({ kind: 'rest', at: '', v: 1e4, name: d.title });
+    return out.sort(function (a, b) { return a.v - b.v; });
+  }
+  /* The one thing to do now. The meal is the one Food calls "Next meal". The workout takes over an hour before its time, and
+     gives way again two and a half hours after it, or just before the next meal; its buttons stay in the list all day. */
+  function nextItem(items) {
+    var now = now58(), i = nextIdx(), m = items.filter(function (x) { return x.kind === 'meal' && !x.done && x.i === i; })[0] || null;
+    var w = items.filter(function (x) { return x.kind === 'work' && !x.done; })[0] || null;
+    if (!w) return m;
+    if (w.v > now) return !m || (m.v > now ? w.v <= m.v : w.v - now <= 60) ? w : m;
+    var until = w.v + 150; if (m && m.v > w.v) until = Math.max(w.v + 60, Math.min(until, m.v - 15));
+    return now < until ? w : m;
+  }
+  function when(at) { return at ? clock(at) : ''; }
+  function topLine(h1, at) { return '<span class="rd-date">' + E(nice(today()) + (at ? ' \u00b7 planned for ' + when(at) : '')) + '</span><h1>' + E(h1) + '</h1>'; }
+  function woButtons(d, it, busy, more) {
+    return '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.homeStart()">' + (d.lift ? it.part ? 'Carry on' : 'Start workout' : d.mx ? 'Start' : 'See this week') + '</button>' +
+      (d.lift && !busy ? '<button class="rd-secondary" onclick="shortday728.start()">20-min option</button>' : '') + (more ? '<button class="rd-secondary" onclick="redesign596.workMore()">More</button>' : '') + '</div>';
+  }
+  function woSub(d, it) {
+    if (it.part) return it.m.done + ' of ' + it.m.plan + (d.lift ? ' sets done' : ' min done');
+    return [d.tot ? d.tot + ' min' : '', d.rows.length ? d.rows.length + ' exercise' + (d.rows.length === 1 ? '' : 's') : ''].filter(Boolean).join(' \u00b7 ');
+  }
+  function topOf(it, d, busy, open) {
+    if (it && it.kind === 'work') return '<div class="rd-today-wo wn-big wn-work"><div class="rd-today-in"><div class="rd-head wn-head">' + topLine((it.part ? 'Finish: ' : 'Next: ') + it.name, it.part ? '' : it.at) + '</div>' +
+      '<p class="rd-meta">' + E(woSub(d, it) + (d.lift && !it.part ? ' \u00b7 ' + it.m.plan + ' sets' : '')) + '</p>' + (d.line ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') + woButtons(d, it, busy, true) + '</div></div>';
+    if (it) return '<div class="rd-head wn-head wn-big wn-band">' + topLine('Next: ' + (it.slot === 'Snack' ? 'your snack' : it.slot.toLowerCase()), it.at) + '</div>' +
+      '<div class="rd-next">' + (it.photo ? '<img src="' + E(it.photo) + '" alt="">' : '') + '<div class="wn-tx"><h3>' + E(it.name) + '</h3><p class="rd-sub">' + E(fmt(it.k) + ' kcal \u00b7 ' + it.p + '\u00a0g\u00a0protein') + '</p>' + (it.side ? '<p class="rd-sub wn-side">' + E(it.side) + '</p>' : '') +
+      '<div class="rd-next-btns"><button onclick="plannedEat(\'' + it.slot + '\')">I ate this</button><button class="alt" onclick="swap630.open(\'' + it.slot + '\')">Swap</button><button class="alt" onclick="redesign596.meal(\'' + it.slot + '\',1)">More</button></div></div></div>';
+    return '<div class="rd-head wn-head wn-big wn-band">' + topLine(open ? 'Meals done for today' : 'All done for today') + '</div><div class="wn-end"><p>' + (open ? 'Your workout isn\u2019t logged yet. It\u2019s below if you did it or still have time.' : 'That\u2019s everything planned for today.') + '</p>' + (tomorrow() ? '<p class="rd-sub">' + E(tomorrow()) + '</p>' : '') + '<button class="rd-secondary" onclick="redesign596.seeTomorrow()">See tomorrow</button></div>';
+  }
+  function nextDay() { return safe(function () { return addDays518(today(), 1); }, ''); }
+  function tomorrow() {
+    return safe(function () {
+      var k = nextDay(), w = schedule()[(new Date(k + 'T12:00:00').getDay() + 6) % 7], x = w === 'rest' ? null : fitfix579.mix(k, w);
+      return 'Tomorrow: ' + (w === 'rest' ? 'a rest day.' : (x && x.title || names[w] || w) + (w === 'mobility' && !x ? '' : ' at ' + clock(rhythm().commit[k] || rhythm().work)) + '.');
+    }, '');
+  }
+  function seeTomorrow() { var k = nextDay(); tab = 'Planner'; render(); safe(function () { selectPlanDate(k); }); window.scrollTo(0, 0); }
+  function row(it, d, busy) {
+    var mark = '<span class="wn-t">' + E(it.kind === 'rest' ? 'All day' : when(it.at)) + '</span><i class="wn-dot' + (it.done ? ' on' : '') + '"></i>';
+    if (it.kind === 'meal') {
+      var note = it.done ? { logged: 'Logged', skipped: 'Skipped', other: 'You logged something else' }[it.how] : fmt(it.k) + ' kcal' + (it.v < now58() && it.i < nextIdxNow() ? ' \u00b7 not logged' : '');
+      return '<button class="wn-row' + (it.done ? ' wn-done' : '') + '" onclick="redesign596.meal(\'' + it.slot + '\')">' + mark + '<span class="wn-b"><b>' + E(it.name) + '</b><small>' + E(it.slot + ' \u00b7 ' + note) + (it.side && !it.done ? '<br>' + E(it.side) : '') + '</small></span><span class="wn-go" aria-hidden="true">\u203a</span></button>';
+    }
+    if (it.done) return '<div class="wn-wo wn-row wn-done">' + mark + '<div class="rd-today-in wn-b"><b>' + E(it.name) + '</b><small class="rd-meta">' + E((d.lift ? it.m.done + ' of ' + it.m.plan + ' sets' : it.m.done + ' min') + ' \u00b7 done') + '</small><div class="rd-actions"><button class="rd-secondary" onclick="tab=\'Workout\';render();scrollTo(0,0)">See workout</button></div></div></div>';
+    return '<div class="wn-wo wn-row">' + mark + '<div class="rd-today-in wn-b"><b>' + E(it.name) + '</b><small class="rd-meta">' + E(it.kind === 'rest' ? 'No workout today' : woSub(d, it) + (it.v + 150 < now58() ? ' \u00b7 not done yet' : '')) + '</small>' + (d.line ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') + woButtons(d, it, busy) + '</div></div>';
+  }
+  function nextIdxNow() { var i = nextIdx(); return i < 0 ? 9 : i; }
+  /* The rest of the day, in order. Meals already logged, and earlier ones that weren't, are one tap away. */
+  function early(x) { return x.kind === 'meal' && (x.done || x.i < nextIdxNow()) || x.kind === 'work' && x.done; }
+  function rest(items, top, d, busy) {
+    var all = items.filter(function (x) { return x !== top; }), old = all.filter(early), ahead = all.filter(function (x) { return !early(x); });
+    var done = old.filter(function (x) { return x.done; }).length, left = old.length - done;
+    if (!old.length && !ahead.length) return '';
+    return '<div class="rd-row-head"><h2 class="rd-h2">' + (ahead.length ? 'Rest of today' : 'Earlier today') + '</h2>' + (old.length ? '<button class="rd-link" id="rdPlanBtn" aria-expanded="' + planOpen + '" onclick="redesign596.fullPlan()">' + (planOpen ? 'Hide earlier' : left ? left + ' not logged \u203a' : done + ' done \u203a') + '</button>' : '') + '</div>' +
+      '<div id="rdPlan" class="wn-list">' + (planOpen ? old : []).concat(ahead).map(function (x) { return row(x, d, busy); }).join('') +
+      // a finished workout stays in the page, out of sight, for the layers that look for it
+      (!planOpen && old.some(function (x) { return x.kind === 'work'; }) ? '<div hidden>' + row(old.filter(function (x) { return x.kind === 'work'; })[0], d, busy) + '</div>' : '') + '</div>';
+  }
+  function meter(key, val, label, frac, act) {
+    return '<button class="rd-ring wn-meter" data-ring="' + key + '" onclick="' + act + '"><b>' + E(val) + '</b><small>' + E(label) + '</small><i><em style="width:' + Math.round(100 * Math.max(0, Math.min(1, frac || 0))) + '%"></em></i></button>';
+  }
   function homeTab(app) {
     var d = woData(), busy = safe(function () { return busy522.on && busy522.on(); }, false);
     var tg = safe(function () { return targets(); }, [2000]), eaten = safe(function () { return sum()[0]; }, 0), left = tg[0] - eaten;
-    var w = safe(function () { return waterToday(); }, 0), wg = safe(function () { return waterGoal(); }, 2000);
-    var done = 0, plan = 0, moved = dayMeter(d);
-    if (d.lift) { plan = moved.plan; done = moved.done; }
-    var meta = [d.tot ? d.tot + ' min' : '', d.lift || d.mx ? d.at : ''].filter(Boolean).join(' · ');
-    var h = head('Today') +
-      '<section class="rd-card rd-today-wo" style="background-image:url(\'img/workout-banner.bae51ff36e.webp\')"><div class="rd-today-in">' +
-      '<small class="rd-eyebrow">Today\u2019s workout</small><h3>' + E(d.title) + '</h3>' + (meta ? '<p class="rd-meta">' + E(meta) + '</p>' : '') + (d.line ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') +
-      '<p class="rd-note" id="rdNote" hidden></p>' +
-      '<div class="rd-actions"><button class="rd-primary" onclick="redesign596.homeStart()">' + (d.lift ? 'Start workout' : d.mx ? 'Start' : 'See this week') + '</button>' +
-      (d.lift && !busy ? '<button class="rd-secondary" onclick="shortday728.start()">20-min option</button>' : '') + '</div></div></section>' +
-      (safe(function () { return themes738.progress({ kind: moved.kind, done: moved.done, plan: moved.plan, left: left, goal: tg[0], eaten: eaten, water: w, waterGoal: wg }); }, '') || '<section class="rd-card rd-rings">' +
-      ring(fmt(Math.abs(left)), left >= 0 ? '' : 'over', left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), 'var(--k-a5ef91,#a5ef91)', "tab='Food';render()") +
-      ring(d.lift ? done + '/' + plan : '–', d.lift ? 'sets' : '', 'Sets today', plan ? done / plan : 0, 'var(--k-a5ef91,#a5ef91)', "tab='Workout';render()") +
-      ring(fmt(w), 'of ' + fmt(wg), 'Water (ml)', w / Math.max(1, wg), 'var(--k-7cc8ef,#7cc8ef)', 'waterChange(250)') + '</section>') +
-      '<div class="rd-quick">' +
-      '<button onclick="dashboardFood(\'camera\')">' + ICON.camera + '<span>Snap meal</span></button>' +
-      '<button onclick="dashboardFoodMenu()">' + ICON.plate + '<span>Log food</span></button>' +
-      '<button onclick="waterChange(250)">' + ICON.water + '<span>Add water</span></button>' +
-      '<button onclick="openActivity5324()">' + ICON.run + '<span>Log activity</span></button></div>' +
-      '<div class="rd-row-head"><h2 class="rd-h2">Today\u2019s plan</h2><button class="rd-link" id="rdPlanBtn" onclick="redesign596.fullPlan()">Full plan ›</button></div>' +
-      '<div id="rdNext"></div><div id="rdPlan"></div>' +
-      moreTop('Home', 'Your goal and this week') + '<div class="rd-more-list" id="rdHomeMore"></div></details>';
+    var w = safe(function () { return waterToday(); }, 0), wg = safe(function () { return waterGoal(); }, 2000), moved = dayMeter(d);
+    var items = dayItems(d), top = nextItem(items), min = moved.kind === 'cardio' || moved.kind === 'easy';
+    var h = '<div id="rdNext" class="wn-next">' + topOf(top, d, busy, items.some(function (x) { return x.kind === 'work' && !x.done; })) + '</div>' +
+      (safe(function () { return themes738.progress({ kind: moved.kind, done: moved.done, plan: moved.plan, left: left, goal: tg[0], eaten: eaten, water: w, waterGoal: wg }); }, '') || '<div class="rd-rings wn-meters">' +
+      meter('cal', fmt(Math.abs(left)), left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), "tab='Food';render()") +
+      meter('sets', moved.done + '/' + moved.plan, d.lift ? 'Sets today' : min ? 'Minutes today' : 'Workouts this week', moved.plan ? moved.done / moved.plan : 0, "tab='Workout';render()") +
+      meter('water', fmt(w), 'of ' + fmt(wg) + ' ml water', w / Math.max(1, wg), 'waterChange(250)') + '</div>') +
+      '<div id="rdRest">' + rest(items, top, d, busy) + '</div>' +
+      moreTop('Home', 'Your goal and this week') + '<div class="rd-more-list" id="rdHomeMore"></div></details>' +
+      '<div class="rd-quick wn-add" role="group" aria-label="Add to today"><span aria-hidden="true">Add</span>' +
+      '<button aria-label="Photo: snap a meal" onclick="dashboardFood(\'camera\')">' + ICON.camera + '<span>Photo</span></button>' +
+      '<button aria-label="Food: log what you ate" onclick="dashboardFoodMenu()">' + ICON.plate + '<span>Food</span></button>' +
+      '<button aria-label="Water: add 250 ml" onclick="waterChange(250);redesign596.wet()">' + ICON.water + '<span>Water</span></button>' +
+      '<button aria-label="Move: log activity" onclick="openActivity5324()">' + ICON.run + '<span>Move</span></button></div>';
     var box = document.createElement('div'); box.className = 'rd rd-home'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild);
     adoptHome(); setTimeout(adoptHome, 60); setTimeout(adoptHome, 400);
+  }
+  /* Everything about one of today's meals, from the list or from More. */
+  function meal(slot, more) {
+    var it = dayItems(woData()).filter(function (x) { return x.slot === slot; })[0]; if (!it) return;
+    var b = function (act, title, say) { return '<button onclick="closeSheet517();' + act + '"><span>' + title + (say ? '<small>' + say + '</small>' : '') + '</span>\u203a</button>'; };
+    sheet517('<div class="wn-sheet"><div class="wn-sh">' + (it.photo ? '<img src="' + E(it.photo) + '" alt="">' : '') + '<div><small>' + E(it.slot + ' \u00b7 ' + when(it.at)) + '</small><h2>' + E(it.name) + '</h2><p>' + E(fmt(it.k) + ' kcal \u00b7 ' + it.p + ' g protein') + '</p></div></div>' +
+      (it.done || more ? '' : '<div class="wn-two"><button onclick="closeSheet517();plannedEat(\'' + slot + '\')">I ate this</button><button class="alt" onclick="closeSheet517();swap630.open(\'' + slot + '\')">Swap</button></div>') +
+      '<div class="wn-links">' + b('redesign596.recipe(' + it.x.i + ')', 'View recipe', 'Ingredients and steps') +
+      (it.how === 'skipped' && it.done ? b('redesign596.unskip(\'' + slot + '\')', 'Put this meal back', 'You skipped it earlier today') : it.done ? b("tab='Food';render();scrollTo(0,0)", 'See it in Food', 'Change it or undo it there') : b('dashboardFoodMenu()', 'I ate something else', 'Type it, say it or take a photo') + b('redesign596.skip(\'' + slot + '\')', 'Skip this meal', 'It comes off today\u2019s list')) + '</div></div>');
+  }
+  function unskip(slot) { delete (S.mealSlots || {})[today() + '|' + slot]; save(); render(); }
+  function skip(slot) {
+    var k = today() + '|' + slot; S.mealSlots = S.mealSlots || {}; S.mealSlots[k] = 'skipped'; save(); render();
+    note(slot + ' skipped', function () { unskip(slot); });
+  }
+  function workMore() {
+    var d = woData(), b = function (act, title, say) { return '<button onclick="closeSheet517();' + act + '"><span>' + title + '<small>' + say + '</small></span>\u203a</button>'; };
+    sheet517('<div class="wn-sheet"><h2>' + E(d.title) + '</h2><div class="wn-links">' + b("tab='Workout';render();scrollTo(0,0)", d.lift ? 'See the exercises' : 'See the plan', 'Warm-up, main part and cool-down') +
+      (d.lift ? b("redesign596.tool('warm')", 'Start with the warm-up', 'A few guided moves') : '') + b('openWorkoutSchedule()', 'This week\u2019s schedule', 'Every day, and what moves where') + b('myday5924.open()', 'Change my days or times', 'When you train, sleep and eat') + '</div></div>');
+  }
+  function note(msg, undo) { if (window.trust740 && trust740.slim) trust740.slim(msg, undo); }
+  function wet() { note(fmt(waterToday()) + ' ml of water today', function () { waterChange(-250); }); }
+  if (typeof finishLiveWorkout === 'function') { // a workout they ended is done, even with sets left over
+    var finish0 = finishLiveWorkout;
+    window.finishLiveWorkout = finishLiveWorkout = function () { if (safe(function () { return dayMeter(woData()).done > 0; }, false)) S.finish749 = today(); var v = finish0.apply(this, arguments); safe(function () { save(); }); return v; };
   }
   function fold(id, label, sub, node) {
     var list = document.getElementById('rdHomeMore'); if (!list || !node || list.querySelector('[data-rd="' + id + '"]')) return;
@@ -330,60 +439,22 @@
   function adoptHome() {
     var box = document.querySelector('#app > .rd-home'); if (!box) return;
     var app = document.getElementById('app'), q = function (sel) { return app.querySelector(':scope > :not(.rd) ' + sel) || app.querySelector(':scope > ' + sel); };
-    // Shift or moved-workout note from My day
-    var sh = document.getElementById('shift5925'), note = document.getElementById('rdNote');
-    if (sh && note && !box.contains(sh)) { sh.classList.add('rd-card', 'rd-shift'); box.insertBefore(sh, box.querySelector('.rd-today-wo')); }
-    // Setup reminder for people who skipped it
-    [].forEach.call(app.querySelectorAll(':scope > section'), function (sec) { if (/Complete your profile|Resume orientation/.test(sec.textContent) && !box.contains(sec)) { sec.classList.add('rd-card', 'rd-shift'); box.insertBefore(sec, box.querySelector('.rd-today-wo')); } });
-    // Next item on today's plan, with its own buttons
-    var tl = q('.lu-tl'), nx = document.getElementById('rdNext');
-    if (tl && nx && !nx.firstChild) {
-      // 6.9.4 the same meal as Food's "Next meal" when you're in its window; otherwise the next thing planned
-      var id = idea(), it = null;
-      if (id) it = [].slice.call(tl.querySelectorAll('.lu-tli')).filter(function (x) { var b = x.querySelector('b'); return b && b.textContent.trim() === id.name; })[0] || null;
-      if (id && !it) { // a snack: the timeline lists main meals only
-        nx.innerHTML = '<section class="rd-card rd-next">' + (id.photo ? '<img src="' + E(id.photo) + '" alt="">' : '') + '<div><small class="rd-eyebrow">' + E(id.slot) + (id.time ? ' \u00b7 ' + E(id.time) : '') + '</small><h3>' + E(id.name) + '</h3></div>' +
-          '<div class="rd-next-btns"><button onclick="plannedEat(\'' + E(id.slot) + '\')">I ate this</button><button class="alt" onclick="swap630.open(\'' + E(id.slot) + '\')">Swap</button><button class="alt nx-recipe" onclick="redesign596.recipe(' + id.i + ')">View recipe</button></div></section>';
-        it = 'done';
-      }
-      // no meal left to eat: only a workout still ahead can show here
-      it = it || [].slice.call(tl.querySelectorAll('.lu-tli:not(.lu-past)')).filter(function (x) { return !/Breakfast|Lunch|Dinner|Snack/.test((x.querySelector('small') || {}).textContent || ''); })[0];
-      if (it === 'done') { /* drawn above */ } else if (it) {
-        var time = (it.querySelector('.lu-tlt') || {}).textContent || '', kind = (it.querySelector('small') || {}).textContent || '', name = (it.querySelector('b') || {}).textContent || '';
-        var img = it.querySelector('img.lu-tlp'), btns = it.querySelector('.lu-tlb');
-        var c = document.createElement('section'); c.className = 'rd-card rd-next';
-        c.innerHTML = (img ? '<img src="' + E(img.getAttribute('src')) + '" alt="">' : '') + '<div><small class="rd-eyebrow">' + E(kind) + ' · ' + E(time.replace(/\s+/g, ' ').replace(/(\d)(AM|PM)/, '$1 $2').trim()) + '</small><h3>' + E(name) + '</h3></div>';
-        if (btns) { var b2 = btns.cloneNode(true); b2.className = 'rd-next-btns'; c.appendChild(b2); }
-        nx.appendChild(c);
-      } else nx.innerHTML = '<section class="rd-card"><p>That\u2019s everything planned for today.</p></section>';
-    }
-    showPlan();
+    var under = function (el) { el.classList.add('rd-card', 'rd-shift'); document.getElementById('rdNext').after(el); };
+    // Shift or moved-workout note from My day, and the setup reminder for people who skipped it
+    var sh = document.getElementById('shift5925'); if (sh && !box.contains(sh)) under(sh);
+    [].forEach.call(app.querySelectorAll(':scope > section'), function (sec) { if (/Complete your profile|Resume orientation/.test(sec.textContent) && !box.contains(sec)) under(sec); });
     fold('goal', 'Goal', 'Progress toward your goal', q('.gcard518'));
     fold('balance', 'Cardio, stretch and strength', 'This week\u2019s balance', q('section.c537'));
     fold('week', 'This week', 'Days trained so far', q('.week522'));
     fold('more', 'Schedule, recovery and check-in', 'Coach notes and your daily check-in', (function () { var m = q('details.more522'); if (!m) return null; var dv = document.createElement('div'); while (m.childNodes.length > 1) dv.appendChild(m.childNodes[1]); return dv.childNodes.length ? dv : null; })());
     fold('setup', 'How much coaching do you want?', 'Full coach, Partial or On my own', q('section.ask543'));
   }
-  /* 7.31.0: the next meal waits for the day's timeline, which a slow phone can finish after the timed tries above. Fill
-     the card when the timeline arrives, however late, so it never stays empty. */
-  if (window.MutationObserver) new MutationObserver(function () {
-    var nx = document.getElementById('rdNext');
-    if (nx && !nx.firstChild && document.querySelector('#app .lu-tl')) safe(adoptHome);
-  }).observe(document.getElementById('app'), { childList: true, subtree: true });
-  /* 7.24.1: stays open when Today redraws (after "I ate this", for example) until it's closed or the app is reopened. */
+  /* Earlier meals: stay open when Today redraws (after "I ate this", for example) until they're closed or the app is reopened. */
   var planOpen = false;
-  function fullPlan() { planOpen = !planOpen; showPlan(); }
-  function showPlan() {
-    var slot = document.getElementById('rdPlan'), n = document.getElementById('rdNext'), b = document.getElementById('rdPlanBtn'); if (!slot) return;
-    var tl = planOpen && document.querySelector('#app > :not(.rd) .lu-tl, #app > .lu-tl');
-    if (!planOpen) slot.textContent = '';
-    else if (tl && !slot.firstChild) {
-      var c = tl.cloneNode(true); c.classList.add('rd-card'); var h3 = c.querySelector('h3'); if (h3) h3.remove();
-      slot.appendChild(c);
-    }
-    var open = !!slot.firstChild;
-    if (n) n.hidden = open;
-    if (b) { b.textContent = open ? 'Show less' : 'Full plan ›'; b.setAttribute('aria-expanded', open); }
+  function fullPlan() {
+    planOpen = !planOpen; var at = document.getElementById('rdRest'); if (!at) return;
+    var d = woData(), items = dayItems(d); at.innerHTML = rest(items, nextItem(items), d, safe(function () { return busy522.on && busy522.on(); }, false));
+    safe(function () { restday620.decorate(); }); safe(function () { nudge714.place(); });
   }
 
   /* ---------- Coach ---------- */
@@ -670,6 +741,6 @@
     return out;
   };
   window.redesign596 = {
-    moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();
