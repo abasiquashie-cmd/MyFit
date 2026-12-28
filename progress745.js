@@ -124,13 +124,18 @@
     var take = [], seen = {}, left = rows.map(function (r, i) { return { r: r, i: i, p: part(cell(r)[0]) }; });
     function fits(list) { return est(list.map(function (x) { return x.r; })) <= 26; }
     while (left.length && take.length < 5) {
-      var k = left.findIndex(function (x) { return !seen[x.p]; }); if (k < 0) k = 0;
+      var k = left.findIndex(function (x) { return !seen[x.p] && /^(legs|push|pull)$/.test(x.p); }); // 7.48.1 these three first: a row could be left out for a core move
+      if (k < 0) k = left.findIndex(function (x) { return !seen[x.p]; }); if (k < 0) k = 0;
       var next = left.splice(k, 1)[0];
       var cand = take.concat([next]).map(function (x) { var p = cell(x.r); p[1] = Math.min(+p[1] || 2, 2); return { r: p.join('|'), i: x.i, p: x.p }; });
       if (take.length >= 3 && !fits(cand)) break;
       take = cand; seen[next.p] = 1;
     }
-    return take.sort(function (a, b) { return a.i - b.i; }).map(function (x) { return x.r; });
+    var out = take.sort(function (a, b) { return a.i - b.i; }).map(function (x) { return x.r; });
+    /* 7.48.1 the Zen Coach's breathing stays when there's time for it */
+    var calm = rows.filter(function (r) { return /breathing/i.test(r) && out.indexOf(r) < 0; })[0];
+    if (calm && est(out.concat([calm])) <= Math.max(26, est(rows))) out.splice(Math.min(1, out.length), 0, calm);
+    return out;
   }
   function easy() { var e = safe(function () { return S.ease745; }, null); return e && e.date === tdy() ? e : null; }
   function lighten(rows, mode) {

@@ -48,7 +48,7 @@
       var r = rule();
       if (!r || !(e && e[0] > 0)) return e;
       var kg = (+P().weight || 0) / 2.20462;
-      var k = Math.max(Math.min(1500, e[0]), 50 * Math.round((e[0] + r.kcal) / 50));
+      var k = Math.max(Math.min(leastFood748.kcal(null, r.kcal < 0 ? 'cut' : ''), e[0]), 50 * Math.round((e[0] + r.kcal) / 50));
       var pr = r.pk && kg ? Math.max(e[1], Math.round(kg * r.pk)) : e[1];
       pr = Math.min(pr, Math.floor(0.35 * k / 4));
       var f = Math.round(e[3] * k / e[0]);
