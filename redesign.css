@@ -133,13 +133,6 @@ body.rd-on-home #app > :not(.rd) { display: none !important; }
 #app .rd-rings { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px; }
 #app .rd-ring { position: relative; background: none; border: 0; color: var(--rd-text); display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 0; }
 #app .rd-ring + .rd-ring { border-left: 1px solid var(--rd-line); }
-#app .rd-ring svg { width: 86px; height: 86px; }
-#app .rd-ring-bg { fill: none; stroke: var(--k-2b3a33,#2b3a33); stroke-width: 7; }
-#app .rd-ring-fg { fill: none; stroke-width: 7; stroke-linecap: round; }
-#app .rd-ring-val { position: absolute; top: 0; height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-#app .rd-ring-val b { font-size: 19px; }
-#app .rd-ring-val small { font-size: 11px; color: var(--rd-muted); }
-#app .rd-ring-lab { font-weight: 700; font-size: 15px; color: var(--rd-muted); }
 /* what's next (7.49.0): the photo runs edge to edge under the header, with the title and the buttons on it */
 #app .wn-head { display: block; margin: 0 0 12px; }
 #app .wn-head .rd-date { display: block; padding: 0 0 4px; }

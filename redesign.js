@@ -257,12 +257,6 @@
   }
 
   /* ---------- Today ---------- */
-  function ring(val, sub, label, frac, color, act) {
-    var p = Math.max(0, Math.min(1, frac || 0)), r = 34, c = 2 * Math.PI * r;
-    return '<button class="rd-ring" data-ring="' + (/^Cal/.test(label) ? 'cal' : /^Sets/.test(label) ? 'sets' : 'water') + '" onclick="' + act + '"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="' + r + '" class="rd-ring-bg"/>' +
-      '<circle cx="40" cy="40" r="' + r + '" stroke="' + color + '" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 40 40)" class="rd-ring-fg"/></svg>' +
-      '<span class="rd-ring-val"><b>' + E(val) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</span><span class="rd-ring-lab">' + E(label) + '</span></button>';
-  }
   function homeStart() {
     var d = woData();
     if (!d.lift && !d.mx) return safe(function () { openWorkoutSchedule(); });

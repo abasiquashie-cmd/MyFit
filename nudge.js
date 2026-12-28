@@ -1,5 +1,5 @@
 /* MyFit 7.14.0 - One nudge at a time.
-   Today has a single place for prompts, above the workout card. What shows there, in order:
+   Today has a single place for prompts, right under what's next and the numbers (7.49.0). What shows there, in order:
      1. time-sensitive: move meat to the fridge tonight, then a meal or workout check-in, then the coach's reminder for
         that time of day (7.46.1; it used to be put above the logo, where it stayed and pushed the page down);
      2. an easier session, when today's check-in was low (7.47.0, progress745.js);

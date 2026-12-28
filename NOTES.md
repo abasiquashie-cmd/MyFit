@@ -21,7 +21,9 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.48.2**.
+Current version: **7.49.0**.
+
+7.49.0 (Design 2, "What's next"; the owner picked it from three mock-ups, with Design 3's big photo for workouts): (1) **Today** (`redesign.js` `dayItems`, `nextItem`, `topOf`, `rest`): the top is the one thing to do now, a meal, the workout (the look's photo) or, once everything is done, tomorrow. The meal is the one the rest of the app calls next (`nextIdx()`); the workout takes over when it comes first or is within an hour, and stays for up to 2.5 hours or until just before the next meal. Earlier things that weren't logged wait behind "N not logged" under Rest of today. Then the numbers (Original: three meters; a look: its own meter plus calories and water), the one message (`nudge.js`), the rest of the day in order, More. The quick adds (`.wn-add`) stay at the bottom. Snackbars (`trust.js` `slim`) are one line that sits above whichever bar is there. (2) **The workout takes the whole screen** (`livequick.js` `frame`, `tops`, `build`, `sweep`; body class `lq-live` hides the header and the tabs). Top: Leave (sets are saved, Today then says Carry on), the exercise (opens the list), Finish (asks while sets are left). Then the picture (opens How to do it), the sets, one line from the coach ("Stop with 3 reps left."), the weight, big rep buttons. Bar: all sets done / Next / Finish workout, Swap, Music, More. **Anything another layer adds to `#entryPanel` is moved under More by `sweep`**; to keep something on the main screen add it to the list there. A lift never logged before opens at `progress745.startWeight` ("a light start"). Other texts no longer say how many reps to leave: only the coach's line does. (3) The tour has 77 lines ("What's next" is new; water, the rest of the day, how to do it, swap and finish have new words); Maya's card now sits above whichever bar the light is on. Tests: `whatsnext`, `livescreen`. Still to come from the same design: Recipes with the food first, Planner's week, allergies first in setup's food step.
 
 7.48.2 (Front Desk): when the page opened, the "Help & tours" row showed outside its pull-down for about a tenth of a second, because `layout-ui.js` left it unmarked and `polish.js` marked it on a later pass. `layout-ui.js` marks it itself now, so every row lands in one pass. This is what made `redesign-profile.test.cjs` fail once in the final 7.48.1 run.
 
@@ -98,7 +100,7 @@ See `tests/README.md`. In short:
 
 ## Maya's tour (7.32.0, own plan 7.33.0)
 
-- `spotlight.js` holds the whole script: seven chapters, 76 lines: the six tabs in bar order, with "Your own plan" after Coach (going without a coach and building a schedule), each with the page it stands on, what it lights up and what a tap does. The wording is the owner's tour script doc: change both together.
+- `spotlight.js` holds the whole script: seven chapters, 77 lines: the six tabs in bar order, with "Your own plan" after Coach (going without a coach and building a schedule), each with the page it stands on, what it lights up and what a tap does. The wording is the owner's tour script doc: change both together.
 - Body focus is explained in setup only, never in the tour (owner's decision). People who set up earlier get one card on Today for one day (`focus:map` in `nudge.js`).
 - Filling in the kitchen is explained in setup too; the tour only shows where My kitchen is (7.34.0).
 - **It runs on a copy of `S`** (`practice()` / `handBack()`), and nothing is written to the phone or sent to a trainer while `#mt-root` is on the page. So the lines can use real buttons. A new global that a tour step changes must be added to `kept`.
