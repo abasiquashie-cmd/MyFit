@@ -49,7 +49,7 @@
     if (!week || app.querySelector('.wo-today')) return;
     const sections = [...app.children].filter((s) => s.tagName === 'SECTION');
     const records = sections.find((s) => s.querySelector('[onclick^="openWorkoutLog"]'));
-    const session = sections.find((s) => s !== week && s !== records && !s.classList.contains('intro538') &&
+    const session = sections.find((s) => s !== week && s !== records && !s.classList.contains('intro538') && !s.classList.contains('rd') && // 7.48.1 not the new layout's own cards (progress745.js)
       (s.querySelector('.workout-example, .fw539') || s.querySelector('h3')));
     const now = week.querySelector('.d537.now');
     const label = clean(now?.querySelector('b')?.textContent) || 'Today';

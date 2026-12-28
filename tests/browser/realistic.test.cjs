@@ -93,5 +93,5 @@ run('realistic', async (t) => {
   await ev(() => orientationMove(1)); await page.waitForTimeout(200); assert.strictEqual(await ev(() => setup596().step), 2, 'not past it');
   assert(/most I can plan safely for you/.test(await t.text()), 'setup says so');
   await page.locator('.fix747 button').first().click(); await page.waitForTimeout(300);
-  assert(await ev(() => setup596().draft.goal518.weeks === 20 && !goalIssue518(setup596().draft.goal518, 150, 163)), 'one tap in setup too');
+  assert(await ev(() => setup596().draft.goal518.weeks === 28 && !goalIssue518(setup596().draft.goal518, 150, 163)), 'one tap in setup too, from their own answers: 1.1 lb a week'); // 7.48.1 it was 20, worked out for the default profile
 });
