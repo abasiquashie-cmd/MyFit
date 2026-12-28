@@ -205,7 +205,7 @@ body.rd-on-home main { padding-bottom: calc(136px + env(safe-area-inset-bottom))
 #sheet517 .wn-sh img { width: 96px; height: 96px; border-radius: 16px; object-fit: cover; flex: none; }
 #sheet517 .wn-sheet h2 { margin: 2px 0 4px; font-size: 22px; line-height: 1.2; } #sheet517 .wn-sheet p { margin: 0; font-size: 16px; color: var(--k-c5d6c9,#c5d6c9); }
 #sheet517 .wn-sh small { font-size: 15px; font-weight: 700; color: var(--k-a5ef91,#a5ef91); }
-#sheet517 .wn-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #sheet517 .wn-two button { min-height: 52px; font-size: 17px; margin: 0; }
+#sheet517 .wn-two { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #sheet517 .wn-two button { min-height: 52px; font-size: 17px; margin: 0; }
 #sheet517 .wn-links { margin-top: 8px; }
 #sheet517 .wn-links button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; margin: 0; padding: 8px 2px; text-align: left; background: none; border: 0; border-radius: 0; border-bottom: 1px solid var(--k-2d3d33,#2d3d33); color: var(--k-eef5ef,#eef5ef); font: 700 17px system-ui; }
 #sheet517 .wn-links button:last-child { border-bottom: 0; } #sheet517 .wn-links small { display: block; margin-top: 2px; font: 500 15px system-ui; color: var(--k-a9bcb0,#a9bcb0); }

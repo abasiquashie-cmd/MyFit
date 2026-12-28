@@ -243,7 +243,7 @@
     return !/plank|hold|carry|walk|stretch|bridge$|crunch|dead bug|bird dog|push-up|pull-up|sit-up|march/i.test(name);
   }
   function sw(name) {
-    return '<div class="c560 sw745" style="margin:8px 0"><h4>Not sure what weight?</h4><p>A good place to start: <b>about ' + startWeight(name).w + ' lb' + (startWeight(name).each ? ' in each hand' : '') + '</b>. It should feel light. Stop with 2 or 3 reps still in the tank.</p><button class="alt wide" onclick="progress745.fill()">I don\u2019t know my weight: fill it in</button></div>';
+    return '<div class="c560 sw745" style="margin:8px 0"><h4>Not sure what weight?</h4><p>A good place to start: <b>about ' + startWeight(name).w + ' lb' + (startWeight(name).each ? ' in each hand' : '') + '</b>. It should feel light.</p><button class="alt wide" onclick="progress745.fill()">I don\u2019t know my weight: fill it in</button></div>';
   }
   function decorate() {
     var p = document.getElementById('entryPanel'); if (!p) return;
@@ -254,7 +254,7 @@
     if (!want) { if (old) old.remove(); return; }
     if (old && old.getAttribute('data-n') === name) return;
     if (old) old.remove();
-    (p.querySelector('.lq-weight') || box).insertAdjacentHTML(p.querySelector('.lq-weight') ? 'beforebegin' : 'afterend', sw(name));
+    box.insertAdjacentHTML('afterend', sw(name)); // 7.49.0 the weight box already starts there, so this is under More
     var ne = p.querySelector('.sw745'); if (ne) ne.setAttribute('data-n', name);
   }
   function fill() {

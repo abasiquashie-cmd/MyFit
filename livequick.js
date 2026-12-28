@@ -115,7 +115,7 @@
     if (isBox(name)) return jumpAim(name, i, prev, rec, room, easyWeek, a, p);
     if (isSled(name)) return sledAim(name, i, prev, rec, room, easyWeek, a, p);
     var H = isHelp(name), t = H && prev && !i && safe(function () { return lasttime555._t.target(name, prev, range(name), rec); }, null);
-    if (!prev) { a = Math.min(a, 7); why = body(name) ? 'New to you, so make every rep a clean one.' : H ? 'New to you, so start with plenty of help.' : 'New to you, so find a weight that feels right.'; }
+    if (!prev) { a = Math.min(a, 7); why = body(name) ? 'New to you, so make every rep a clean one.' : H ? 'New to you, so start with plenty of help.' : i ? '' : 'New to you, so start light.'; }
     else if (rough) { a = Math.min(a, 8) - 1; why = 'Last time was tough, so cleaner reps today.'; }
     else if (room && prev.a.filter(function (s) { return felt(s) < 0; }).length * 2 > prev.a.length) { a += 1; why = 'Last time felt easy, so push a little more.'; push = true; }
     else if (room && level(name, prev)) { a += 1; if (!i) { why = PUSH.same[st]; push = true; } }
@@ -209,7 +209,7 @@
     return out;
   };
   function done(name, before) {
-    mine = other = spotted = wantAll = false; lastLog = { name: name, date: today() }; hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700);
+    mine = other = spotted = wantAll = false; openSet = -1; moreFor = ''; lastLog = { name: name, date: today() }; hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700);
     var n = planned(name), c = sets(name).length;
     if (n && before < n && c >= n) advance(name);
     paint();
@@ -225,7 +225,6 @@
       var nx = nextUp(name); if (!nx) return;
       var pr = app.querySelector('.pr560'); if (lastLog && pr) lastLog.best = pr.firstChild && pr.textContent.replace(/(Heaviest|Highest|Least help|Furthest|Most reps).*$/, '').replace(/^\s*🏆\s*/, '').trim();
       entryExercise = nx[0]; entryNotice = '\u2713 ' + name + ' done. Next: ' + nx[0]; render();
-      if (window.innerHeight >= 760) safe(function () { window.scrollTo({ top: 0 }); });
     }, 1500);
   }
   function over(name) { var n = planned(name); return !!n && sets(name).length >= n && !nextUp(name); }
@@ -244,6 +243,9 @@
   }
   function all() {
     if (over(entryExercise)) return finishLiveWorkout();
+    var c0 = count(entryExercise), n0 = planned(entryExercise), nx = n0 && c0 >= n0 && nextUp(entryExercise);
+    if (nx) { clearTimeout(moving); moving = 0; return chooseLiveExercise(nx[0]); }
+    if (n0 && c0 >= n0 && timed(entryExercise)) return finishLiveWorkout();
     if (moving || hold || !ready()) return;
     var name = entryExercise, c = sets(name).length, n = planned(name) - c, r = asked(name), w = num('entryLoad'), list = [];
     if (!(n > 0) || !r || !spotOk(true)) return;
@@ -282,49 +284,144 @@
     var i = $('entryLoad'); if (!i) return;
     i.value = rd(v); i.dispatchEvent(new Event('input', { bubbles: true }));
   }
+  /* ---------- 7.49.0 the screen ----------
+     A workout takes over the whole screen, with no header and no tab bar. From the top: Leave, which exercise, Finish; the move;
+     the sets; what the coach asks for; the weight; the reps as big buttons. Everything else is one tap away under More, which is
+     where anything another layer adds to the panel goes too. */
+  var moreFor = '', openSet = -1;
+  function plan() { return safe(function () { return livePlan(); }, null) || []; }
+  function count(n) { return safe(function () { return loggedSetCount(S, key(n)); }, 0) || 0; }
+  function timed(n) { var r = row(n); return !!r && /\b(?:sec|min)\b/.test(r[2] || ''); }
+  function lastTime(n) { return safe(function () { return lasttime555._t.lastSession(n, today()); }, null); }
+  /* dumbbells you hold one of in each hand */
+  function hands(n) { return /dumbbell/i.test(n) && !/goblet|single|one[- ]arm|pullover|suitcase|triceps? extension/i.test(n); }
+  function firstLine(n) { return n && n.firstChild ? String(n.firstChild.textContent).trim() : ''; }
+  function frame(p, box) {
+    p.dataset.lqf = '1'; p.classList.add('lq', 'lqf');
+    var heading = p.querySelector('.live-exercise-heading'), photo = heading && heading.nextElementSibling, swap = p.querySelector('[aria-controls="liveSwapPanel"]'), row2 = box.querySelector('.wo-row2') || el('div', 'wo-row2');
+    var how = [].find.call(p.children, function (k) { return k.tagName === 'DETAILS' && /^How to do it/.test(k.textContent.trim()); });
+    var topBar = el('div', 'lq-top'), hero = el('div', 'lq-hero'), foot = el('div', 'lq-bar'), more = el('div', 'lq-more'), shade = el('div', 'lq-shade');
+    topBar.append(btn('lq-leave', 'Leave', leave, 'Leave the workout. Your sets are saved.'), btn('lq-at', '', function () { setMore(true); }), btn('lq-fin', 'Finish', finish, 'Finish workout'));
+    if (heading) hero.append(heading); if (photo && photo.classList.contains('visual-movement-photo')) hero.append(photo);
+    var old = box.querySelector('.wo-demo'); if (old) old.remove();
+    if (how) { how.classList.add('lq-how'); hero.append(btn('lq-demo', '', function () { setMore(true, true); }, 'How to do it, and the demo')); }
+    p.prepend(topBar, hero, el('div', 'lq-sets'));
+    if (swap) { swap.addEventListener('click', function () { window.scrollTo(0, 0); }); swap.textContent = 'Swap'; swap.setAttribute('aria-label', 'Swap exercise'); }
+    var skip = row2.querySelector('button[onclick^="restUntil"]'); if (skip) { skip.textContent = 'Skip'; skip.classList.add('lq-skip'); skip.setAttribute('aria-label', 'Skip rest timer'); skip.hidden = true; }
+    foot.append(btn('lq-all', '', all)); if (swap) foot.append(swap); foot.append(row2, btn('alt lq-morebtn', 'More', function () { setMore(!moreFor); }));
+    more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', 'More for this workout'); more.hidden = shade.hidden = true;
+    var mh = el('div', 'lq-mh', '<h2></h2>'); mh.append(btn('alt lq-x', '\u00d7', function () { setMore(false); }, 'Close')); more.append(mh, el('div', 'lq-list'));
+    shade.addEventListener('click', function () { setMore(false); });
+    if (how) more.append(how);
+    var mu = p.querySelector('.mu591-live'); if (mu) row2.after(mu);
+    var nx = box.querySelector('.wo-next'); if (nx) nx.remove(); // the list of exercises shows what's next
+    p.append(foot, shade, more);
+    if (moreFor && moreFor === entryExercise) setMore(true);
+  }
+  function setMore(on, demo) {
+    var p = $('entryPanel'), m = p && p.querySelector('.lq-more'); if (!m) return;
+    var was = !m.hidden; moreFor = on ? entryExercise || '-' : ''; m.hidden = p.querySelector('.lq-shade').hidden = !on;
+    p.querySelector('.lq-morebtn').setAttribute('aria-expanded', !!on);
+    if (on) { var d = m.querySelector('.lq-how'); if (d && demo) d.open = true; m.scrollTop = 0; if (d && demo) m.scrollTop = d.offsetTop - 70; m.querySelector('.lq-x').focus({ preventScroll: true }); }
+    else if (was) p.querySelector('.lq-morebtn').focus({ preventScroll: true });
+  }
+  function leave() { moreFor = ''; clearTimeout(moving); moving = 0; entryMode = ''; tab = 'Home'; render(); window.scrollTo(0, 0); }
+  /* Finish is at the top of the screen now, so it asks while there are sets left */
+  function finish() {
+    var l = plan(), n = 0, c = 0; l.forEach(function (r) { n += Number(r[1]) || 0; c += Math.min(Number(r[1]) || 0, count(r[0])); });
+    if (!n || c >= n) return finishLiveWorkout();
+    sheet517('<div class="wn-sheet"><h2>' + (c ? 'Finish now?' : 'Nothing logged yet') + '</h2><p>' + (c ? 'You\u2019ve done ' + c + ' of ' + n + ' sets. What you\u2019ve logged is saved either way.' : 'You can leave and come back to it any time today.') + '</p><div class="wn-two">' +
+      (c ? '<button onclick="closeSheet517();finishLiveWorkout()">Finish workout</button>' : '<button onclick="closeSheet517();liveQuick725.leave()">Leave for now</button>') + '<button class="alt" onclick="closeSheet517()">Keep going</button></div>' + (c ? '' : '<div class="wn-links"><button onclick="closeSheet517();finishLiveWorkout()"><span>Finish anyway</span>\u203a</button></div>') + '</div>');
+  }
+  /* what other layers put in the panel belongs under More; what's for this set stays on the screen */
+  function sweep(p, box) {
+    var more = p.querySelector('.lq-more'), stay = !entryExercise;
+    [].slice.call(p.children).forEach(function (k) {
+      if (k.matches('.lq-top,.lq-hero,.lq-sets,#liveSwapPanel,.wo-live,.lq-bar,.lq-shade,.lq-more') || k.tagName === 'H2') return;
+      if (k.id === 'tm551' || k.matches('[onclick^="logTimedRound"]') || (stay && /^(DETAILS|P)$/.test(k.tagName))) { if (k.parentNode !== box) box.append(k); if (stay && k.querySelector && k.querySelector('#liveWorkoutType')) k.open = true; return; }
+      if (k.getAttribute('role') === 'status') { k.classList.add('lq-sr'); box.append(k); return; }
+      if (/exercises complete$/.test(k.textContent.trim())) k.classList.add('lq-sr'); // the list above says the same
+      if (/^chooseLiveExercise/.test(k.getAttribute('onclick') || '')) { k.classList.add('wo-hide'); }
+      more.append(k);
+    });
+    var pic = p.querySelector(':scope > .visual-movement-photo'), hero = p.querySelector('.lq-hero'); if (pic) hero.append(pic);
+    p.querySelector('.lq-hero').classList.toggle('bare', !hero.querySelector('.visual-movement-photo'));
+    var b = p.querySelector('.box560'), slot = more.querySelector('.lq-last'); if (b && slot && b.parentNode !== slot) slot.append(b);
+  }
+  function short(s) { return measure737.line(s).replace(/ lb of help| lb/, '').replace('Bodyweight', 'BW').replace('No help', '0').replace('Empty sled', '0').replace(' in box', '\u2033'); }
+  function tops(p) {
+    var name = entryExercise, l = plan(), i = l.findIndex(function (r) { return r[0] === name; }), T = timed(name), n = planned(name), c = T ? count(name) : sets(name).length, h = '', k = Math.max(n, c + (n ? 0 : 1)), word = T ? 'Round' : 'Set', wide = k > 3;
+    var at = p.querySelector('.lq-at'); html(at, !name ? '' : E(i >= 0 ? 'Exercise ' + (i + 1) + ' of ' + l.length : 'Extra exercise') + ' <i aria-hidden="true">\u2304</i>'); at.setAttribute('aria-label', name ? at.textContent.replace('\u2304', '').trim() + '. See all exercises' : 'See all exercises');
+    if (name) for (var j = 0; j < k; j++) {
+      var s = T ? null : sets(name)[j];
+      h += j < c ? T || !s || (lastLog && lastLog.name === name && j === c - 1) ? '<span class="done">' + (s ? E(wide ? short(s) : show(s)) : '\u2713 ' + word + ' ' + (j + 1)) + '</span>' : '<button type="button" class="done' + (openSet === j ? ' open' : '') + '" data-set="' + j + '" aria-expanded="' + (openSet === j) + '" aria-label="Set ' + (j + 1) + ': ' + E(show(s)) + '. Remove it">' + E(wide ? short(s) : show(s)) + '</button>'
+        : '<span' + (j === c ? ' class="now" aria-current="step"' : '') + '>' + (wide && T ? '' : word + ' ') + (j + 1) + '</span>';
+    }
+    var sb = p.querySelector('.lq-sets'); html(sb, h); sb.style.setProperty('--n', Math.min(k, 6) || 1); sb.classList.toggle('many', wide); sb.hidden = !name;
+    p.querySelectorAll('.lq-lines .line').forEach(function (x, j) { x.classList.toggle('show', j === openSet); });
+    html(p.querySelector('.lq-mh h2'), E(safe(function () { return names[entryWorkout || workout()]; }, '') || 'Workout'));
+    var ex = safe(function () { return liveExtras(); }, []).filter(function (x) { return !l.some(function (r) { return r[0] === x; }); });
+    html(p.querySelector('.lq-list'), l.concat(ex.map(function (x) { return [x, '', '']; })).map(function (r) {
+      var d = count(r[0]), m = Number(r[1]) || 0, w = /\b(?:sec|min)\b/.test(r[2] || '') ? 'round' : 'set';
+      return '<button type="button" data-x="' + E(r[0]) + '"' + (r[0] === name ? ' class="on" aria-current="true"' : '') + '><b>' + E(r[0]) + '</b><small>' + (m && d >= m ? '\u2713 done' : (m ? d + ' of ' + m : d) + ' ' + w + ((m || d) === 1 ? '' : 's')) + '</small></button>';
+    }).join(''));
+  }
+  /* the wide button at the bottom: log the sets that are left, go on, or finish */
+  function wide(p, text, small, main, aria) { var b = p.querySelector('.lq-all'); b.hidden = !text; b.classList.toggle('go', !!main); html(b, E(text) + (small ? '<small>' + E(small) + '</small>' : '')); if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }
+  function onward(p, name, full) { var nx = nextUp(name); wide(p, !full ? '' : nx ? 'Next: ' + nx[0] : 'Finish workout', '', true); }
   function build(p, box) {
-    p.dataset.lq = '1'; p.classList.add('lq');
-    var head = box.querySelector('.wo-sethead'), pair = box.querySelector('.wo-pair'), log = box.querySelector('.wo-log'), rest = $('entryRest'), row2 = box.querySelector('.wo-row2'), eff = box.querySelector('.wo-effort'), next = box.querySelector('.wo-next');
-    var L = $('entryLoad').closest('label'), R = $('entryReps').closest('label');
-    var h2 = p.querySelector(':scope > h2'), at = safe(function () { return livePlan().findIndex(function (r) { return r[0] === entryExercise; }); }, -1);
-    if (h2 && at >= 0) h2.append(el('span', 'lq-at', (at + 1) + ' of ' + livePlan().length));
-    var say = el('p', 'lq-coach'), spot = el('div', 'lq-spot');
+    p.dataset.lq = '1';
+    var head = box.querySelector('.wo-sethead'), pair = box.querySelector('.wo-pair'), log = box.querySelector('.wo-log'), rest = $('entryRest'), eff = box.querySelector('.wo-effort'), more = p.querySelector('.lq-more'), name = entryExercise;
+    var L = $('entryLoad').closest('label'), R = $('entryReps').closest('label'), li = $('entryLoad'), prev = lastTime(name);
+    var say = el('div', 'lq-coach'), spot = el('div', 'lq-spot');
     var warm = el('details', 'lq-warm', '<summary>Warm-up sets</summary>');
     var wu = p.querySelector('.wu687'); if (wu) warm.append(wu);
     pair.classList.add('lq-weight');
-    if (needsWeight(entryExercise)) { var li = $('entryLoad'); if (li.value === '0') li.value = ''; li.placeholder = isBox(entryExercise) ? 'Pick one' : 'Enter'; }
+    if (needsWeight(name)) { if (li.value === '0') li.value = ''; li.placeholder = isBox(name) ? 'Pick one' : 'Enter'; }
     var word = [].find.call(L.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
-    if (measure737.kind(entryExercise)) { if (word) word.textContent = isSled(entryExercise) ? 'Sled weight (lb)' : measure737.label(entryExercise); if (isHelp(entryExercise)) $('entryLoad').placeholder = '0 = no help'; if (isSled(entryExercise)) $('entryLoad').placeholder = '0 = empty'; }
-    else if (body(entryExercise)) { if (word) word.textContent = 'Added weight (lb)'; if ($('entryLoad').value === '') $('entryLoad').value = '0'; }
+    if (measure737.kind(name)) { if (word) word.textContent = isSled(name) ? 'Sled weight (lb)' : measure737.label(name); if (isHelp(name)) li.placeholder = '0 = no help'; if (isSled(name)) li.placeholder = '0 = empty'; }
+    else if (body(name)) { if (word) word.textContent = 'Added weight (lb)'; if (li.value === '') li.value = '0'; }
+    else if (word) word.textContent = hands(name) ? 'Weight in each hand (lb)' : 'Weight (lb)';
+    /* a new lift opens at a light starting weight instead of an empty box */
+    if (li.value === '' && !prev && needsWeight(name) && !measure737.kind(name)) { var sw = safe(function () { return progress745.startWeight(name); }, null); if (sw && sw.w > 0) { li.value = sw.w; p.dataset.light = sw.w; } }
+    L.insertBefore(el('small', 'lq-was'), li);
     var rack = null;
-    if (bar(entryExercise)) {
+    if (bar(name)) {
       rack = el('div', 'lq-rack', '<span>Add to each side</span>');
       var pr = el('div', 'lq-plates'); rack.append(pr);
       pr.append(btn('alt', 'Bar', function () { setLoad(BAR); }, 'Empty bar, 45 pounds'));
       PLATES.forEach(function (x) { pr.append(btn('alt', x[1], function () { setLoad(Math.min(2000, Math.max(BAR, num('entryLoad') || 0) + 2 * x[0])); }, 'Add ' + x[0] + ' pounds to each side')); });
     }
-    if (isBox(entryExercise)) {
+    if (isBox(name)) {
       rack = el('div', 'lq-boxes');
       boxJump737.BOXES.forEach(function (h) { var b = btn('alt', h + ' in', function () { setLoad(h); }, 'Box height ' + h + ' inches'); b.dataset.h = h; rack.append(b); });
     }
-    var tall = isBox(entryExercise), aid = isHelp(entryExercise); pair.prepend(btn('alt lq-step', '\u2212', function () { bump(-1); }, tall ? 'Lower box' : aid ? 'Less help' : 'Less weight')); pair.append(btn('alt lq-step', '+', function () { bump(1); }, tall ? 'Higher box' : aid ? 'More help' : 'More weight'));
-    var ask = el('p', 'lq-ask', 'How many reps did you do?'), chips = el('div', 'lq-chips'), msg = el('p', 'lq-msg'); msg.setAttribute('role', 'status');
+    var tall = isBox(name), aid = isHelp(name); pair.prepend(btn('alt lq-step', '\u2212', function () { bump(-1); }, tall ? 'Lower box' : aid ? 'Less help' : 'Less weight')); pair.append(btn('alt lq-step', '+', function () { bump(1); }, tall ? 'Higher box' : aid ? 'More help' : 'More weight'));
+    p.classList.toggle('racked', !!rack);
+    var ask = el('p', 'lq-ask'), chips = el('div', 'lq-chips'), msg = el('p', 'lq-msg'), tip = el('p', 'lq-tip', 'Your rest timer starts by itself.'); msg.setAttribute('role', 'status');
     var own = el('div', 'lq-own'); own.append(R, log);
     var lines = el('div', 'lq-lines'); box.querySelectorAll('.line').forEach(function (x) { var b = x.querySelector('button'); if (b) b.textContent = 'Undo'; lines.append(x); });
-    var newest = lines.lastElementChild && lines.lastElementChild.querySelector('button'); if (newest) { newest.removeAttribute('onclick'); newest.onclick = null; newest.dataset.undo = entryExercise; }
-    var feelBox = el('div', 'lq-feel'), allBtn = btn('alt wide lq-all', '', all), slot = el('div', 'lq-last');
-    var b560 = p.querySelector('.box560'); if (b560) slot.append(b560);
-    head.after(say, spot, warm, pair, ask, chips, own, msg); if (rack) ask.before(rack); msg.after(rest); rest.after(lines, feelBox, allBtn);
-    if (row2) allBtn.after(row2);
-    (next || box.lastElementChild).after(slot); slot.after(eff);
+    var newest = lines.lastElementChild && lines.lastElementChild.querySelector('button'); if (newest) { newest.removeAttribute('onclick'); newest.onclick = null; newest.dataset.undo = name; }
+    var after = el('div', 'lq-after'), skip = p.querySelector('.lq-skip'); after.append(rest); if (skip) after.append(skip); after.append(el('div', 'lq-feel'));
+    var slot = el('div', 'lq-last'), b560 = p.querySelector('.box560'); if (b560) slot.append(b560);
+    if (head) head.remove();
+    box.prepend(lines, after, say, spot, warm, pair, ask, own, chips, msg, tip); if (rack) ask.before(rack);
+    var list = more.querySelector('.lq-how') || more.querySelector('.lq-list'); list.after(slot, eff);
     $('entryEffort').addEventListener('input', function () { mine = true; spotted = false; paint(); });
-    $('entryReps').addEventListener('input', paint); $('entryLoad').addEventListener('input', paint);
+    $('entryReps').addEventListener('input', paint); li.addEventListener('input', paint);
   }
+  function resting() { return safe(function () { return restUntil; }, 0) > Date.now(); }
+  function tick() { var k = app.querySelector('.lq-skip'); if (k && k.hidden === resting()) k.hidden = !resting(); }
+  function face() { return (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || ''; }
   function html(node, h) { if (node && node.__h !== h) { node.innerHTML = h; node.__h = h; } }
   function paint() {
     var p = $('entryPanel'), box = p && live() && p.querySelector('.wo-live');
-    if (!box || !$('entryLoad') || !$('entryReps') || !box.querySelector('.wo-pair')) return;
-    if (!p.dataset.lq) build(p, box);
+    if (!box || $('entryCount')) return;
+    if (!p.dataset.lqf) frame(p, box);
+    var rep = $('entryLoad') && $('entryReps') && p.querySelector('.wo-pair');
+    if (rep && !p.dataset.lq) build(p, box);
+    sweep(p, box); tops(p);
+    if (!rep) return onward(p, entryExercise, !!entryExercise && planned(entryExercise) > 0 && count(entryExercise) >= planned(entryExercise));
     var name = entryExercise, l = sets(name), c = l.length, n = planned(name), g = range(name), a = aim(name, c), chips = p.querySelector('.lq-chips');
     var full = n && c >= n;
     /* the reps to ask for: the target the app filled in, else the middle of the range */
@@ -339,35 +436,40 @@
     chips.classList.toggle('far', sledge);
     html(chips, h + '<button type="button" class="alt lq-other" aria-expanded="' + other + '">Other</button>');
     p.classList.toggle('lq-typing', other);
-    html(p.querySelector('.lq-ask'), full ? 'All ' + n + ' sets done. Did an extra one? Tap ' + (sledge ? 'how far.' : 'your reps.') : (sledge ? 'How far did you go?' : 'How many reps did you do?') + ' <small>' + (g.side ? 'each side, ' : '') + 'target ' + (sledge ? g.hi + ' m' : q) + '</small>');
-    html(p.querySelector('.lq-coach'), a && !full ? '<b>' + E(coach()) + ':</b> effort ' + a.n + '. ' + keep(name, a) + (a.why ? ' ' + E(a.why) : '') : '');
+    html(p.querySelector('.lq-ask'), full ? (n > 1 ? 'All ' + n + ' sets done' : 'Set done') + ' <small>Did an extra one? Tap ' + (sledge ? 'how far.' : 'your reps.') + '</small>' : (sledge ? 'Tap how far you went' : 'Tap the reps you did') + ' <small>goal ' + (sledge ? g.hi + ' m' : (g.lo === g.hi ? g.hi : g.lo + '\u2013' + g.hi) + (g.side ? ' each side' : '')) + '</small>');
+    html(p.querySelector('.lq-coach'), a && !full ? (face() ? '<img src="' + E(face()) + '" alt="' + E(coach()) + '">' : '') + '<p><b>' + keep(name, a) + '</b>' + (a.why ? ' ' + E(a.why) : '') + '</p><small>Effort <b>' + a.n + '</b></small>' : '');
     p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
     /* 7.47.0 the box is required again at effort 9 and up (7.45.0 had made it a tip); below that a heavy set gets the tip */
     var must = !full || mine ? needSpot(name, false) || (wantAll && needSpot(name, true)) : false, sp = p.querySelector('.lq-spot');
     html(sp, must ? '<label><input type="checkbox"> <span>I have a spotter for ' + (wantAll ? 'these sets' : 'this set') + ' <small>required at effort ' + SPOT + ' and up</small></span></label><button type="button" class="alt lq-alone">No spotter? Stay at effort ' + (SPOT - 1) + '</button>'
       : !full && heavy(name, going(name, c)) ? '<p><b>Heavy set.</b> Have a spotter with you, or set the safety bars, if you can.</p>' : '');
-    sp.classList.toggle('must', must); sp.classList.toggle('ok', must && spotted); var ck = sp.querySelector('input'); if (ck) ck.checked = spotted;
+    sp.classList.toggle('must', must); p.classList.toggle('tight', must && !spotted); sp.classList.toggle('ok', must && spotted); var ck = sp.querySelector('input'); if (ck) ck.checked = spotted;
     p.classList.toggle('lq-locked', needSpot(name, false) && !spotted && !(full && !mine));
     var eb = $('entryEffort'); if (a && !mine && document.activeElement !== eb && +eb.value !== a.n) eb.value = a.n;
     var w = num('entryLoad'), msg = p.querySelector('.lq-msg'); if (w != null && /weight|height/.test(msg.textContent)) msg.textContent = '';
     p.querySelectorAll('.lq-boxes button').forEach(function (b) { var on = +b.dataset.h === w; b.className = on ? 'on' : 'alt'; b.setAttribute('aria-pressed', on); });
-    var btnAll = p.querySelector('.lq-all'), rem = n - c; var fin = over(name); btnAll.hidden = !(rem > 0) && !fin; btnAll.classList.toggle('alt', !fin);
+    var rem = n - c, what = w == null || (!w && needsWeight(name)) ? '' : measure737.line(measure737.save(name, [{ load: w, reps: q }])[0]), say = c ? rem === 1 ? 'Last set done' : 'Last ' + rem + ' done' : rem === 1 ? 'Set done' : 'All ' + rem + ' done';
+    if (rem > 0) wide(p, say, what, false, say.replace(/ done$/, rem === 1 ? ' done' : ' sets done') + (what ? ': ' + what : '')); else onward(p, name, full);
+    /* where the number in the weight box comes from */
+    var pt = lastTime(name), pb = pt && top(pt.a); html(p.querySelector('.lq-was'), c ? '' : pb ? 'last time ' + E(measure737.line(pb)) : p.dataset.light && w === +p.dataset.light ? 'a light start' : '');
     /* nothing to rest from before the first set */
-    $('entryRest').hidden = !c && !(safe(function () { return restUntil; }, 0) > Date.now());
-    html(btnAll, fin ? 'Finish workout' : (c ? (rem === 1 ? 'Last set done' : 'Last ' + rem + ' sets done') : rem === 1 ? 'Set done' : 'All ' + rem + ' sets done') + (w == null || (!w && needsWeight(name)) ? '' : ': ' + measure737.line(measure737.save(name, [{ load: w, reps: q }])[0])));
+    $('entryRest').hidden = (!c || full) && !resting(); tick(); p.querySelector('.lq-tip').hidden = !!c || other || resting();
     /* the set just logged, also after the next exercise has opened */
     var f = p.querySelector('.lq-feel'), t = lastLog && lastLog.date === today() ? sets(lastLog.name) : [], s = t[t.length - 1], fh = '';
     if (s) {
-      if (lastLog.name !== name) fh += '<div class="line"><span>' + E(lastLog.name) + ' set ' + t.length + ' \u00b7 ' + show(s) + (lastLog.best && lastLog.best.endsWith('\u00d7 ' + measure737.count(s)) && t.filter(function (x) { return measure737.count(x) === measure737.count(s) && amt(x) === amt(s); }).length === 1 ? ' <b class="up560">\ud83c\udfc6 ' + E(lastLog.best.split(':')[0]) + '</b>' : '') + '</span><button type="button" class="alt" data-undo="' + E(lastLog.name) + '">Undo</button></div>';
-      if (s.aim) fh += '<p>How did that set feel? <small>optional</small></p><div class="lq-felt">' + [[-1, 'Easier'], [0, 'About right'], [1, 'Harder']].map(function (x) { var on = !s.auto && s.felt === x[0]; return '<button type="button" class="' + (on ? 'on' : 'alt') + '" aria-pressed="' + on + '" data-feel="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      var best = lastLog.name === name && firstLine(p.querySelector('.pr560'));
+      fh += '<div class="line"><span>' + (lastLog.name !== name ? E(lastLog.name) + ' set ' : 'Set ') + t.length + ' \u00b7 ' + show(s) + (best ? ' <b class="up560">' + E(best.split(':')[0]) + '</b>' : '') + (lastLog.best && lastLog.best.endsWith('\u00d7 ' + measure737.count(s)) && t.filter(function (x) { return measure737.count(x) === measure737.count(s) && amt(x) === amt(s); }).length === 1 ? ' <b class="up560">\ud83c\udfc6 ' + E(lastLog.best.split(':')[0]) + '</b>' : '') + '</span><button type="button" class="alt" data-undo="' + E(lastLog.name) + '">Undo</button></div>';
+      if (s.aim) fh += '<div class="lq-felt"><p>How did it feel?</p>' + [[-1, 'Easier'], [0, 'About right'], [1, 'Harder']].map(function (x) { var on = !s.auto && s.felt === x[0]; return '<button type="button" class="' + (on ? 'on' : 'alt') + '" aria-pressed="' + on + '" data-feel="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     }
-    html(f, fh);
+    html(f, fh); var aft = p.querySelector('.lq-after'); aft.hidden = !fh && !resting(); p.classList.toggle('rested', !aft.hidden);
     var wu = p.querySelector('.lq-warm .wu687'), k = wu ? wu.querySelectorAll('button.wu693').length : 0, warm = p.querySelector('.lq-warm');
     warm.hidden = !wu; html(warm.querySelector('summary'), wu && c ? 'Warm-ups logged' : 'Warm-up sets' + (k ? ' <small>' + k + (wu.dataset.effort ? '' : ' suggested') + (wu.dataset.effort ? ' \u00b7 effort ' + wu.dataset.effort.replace(' to ', '\u2013') : '') + '</small>' : ''));
   }
   app.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('#entryPanel.lq button'); if (!b) return;
     if (b.dataset.r && b.closest('.lq-chips')) return tapReps(+b.dataset.r);
+    if (b.dataset.set) { openSet = openSet === +b.dataset.set ? -1 : +b.dataset.set; return paint(); }
+    if (b.dataset.x) { setMore(false); return chooseLiveExercise(b.dataset.x); }
     if (b.classList.contains('lq-other')) { other = !other; paint(); if (other) { var r = $('entryReps'); r.focus(); safe(function () { r.select(); }); } return; }
     if (b.classList.contains('lq-alone')) { alone = entryExercise; mine = spotted = wantAll = false; $('entryEffort').value = SPOT - 1; var mm = app.querySelector('.lq-msg'); if (mm) mm.textContent = ''; return paint(); }
     if (b.dataset.feel) return feel(+b.dataset.feel);
@@ -390,13 +492,13 @@
 
   var shown = '';
   function sync() {
-    var id = live() ? entryExercise : '', changed = false; if (id !== shown) { shown = id; mine = other = spotted = wantAll = false; alone = ''; changed = !!id; }
-    safe(paint);
-    /* short phones: start at the exercise so the rep buttons are in view */
-    if (changed && window.innerHeight < 760) { var p = $('entryPanel'); if (p && p.dataset.lq) window.scrollTo({ top: Math.max(0, p.getBoundingClientRect().top + window.scrollY - 6) }); }
+    var id = live() ? entryExercise : '', changed = false; if (id !== shown) { shown = id; mine = other = spotted = wantAll = false; openSet = -1; alone = ''; changed = !!id; }
+    var on = !!(live() && safe(function () { return tab; }, '') === 'Home' && $('entryPanel') && !$('entryCount')); if (document.body.classList.contains('lq-live') !== on) document.body.classList.toggle('lq-live', on);
+    if (on) safe(paint);
+    if (changed && on) window.scrollTo(0, 0);
   }
   var q = 0;
-  new MutationObserver(function () { if (q || !$('entryPanel')) return; q = requestAnimationFrame(function () { q = 0; sync(); setTimeout(sync, 60); }); }).observe(app, { childList: true, subtree: true });
+  new MutationObserver(function () { if (q || !($('entryPanel') || document.body.classList.contains('lq-live'))) return; q = requestAnimationFrame(function () { q = 0; sync(); setTimeout(sync, 60); }); }).observe(app, { childList: true, subtree: true });
 
   /* ---------- the end of a rest (7.31.2) ----------
      Same sounds as the stretches: a short beep for each of the last 3 seconds, then the "go" beep. Quiet when the
@@ -411,25 +513,84 @@
     if (c > 0) timer551._t.beep(520, 90, 1); else timer551._t.beep(880, 220, 1);
   }
   if (window.timer551 && timer551._t.prime) {
-    setInterval(function () { safe(restTick); }, 200);
+    setInterval(function () { safe(restTick); safe(tick); }, 200);
     document.addEventListener('click', function () { if (live()) timer551._t.prime(); }, true);
   }
 
-  var css = el('style'); css.textContent =
-    '#entryPanel.lq>h2{display:flex;justify-content:space-between;font-size:16px;margin:0 0 2px;color:var(--k-b9cabe,#b9cabe)}' +
-    '#app #entryPanel.lq .visual-movement-photo{height:132px!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover}' +
-    '@media(max-height:759px){#app #entryPanel.lq .visual-movement-photo{height:88px!important}}' +
-    '#app .lq .wo-live{gap:9px}#app .lq p.lq-coach{margin:0;font-size:16px;line-height:1.4;color:var(--k-dfeae2,#dfeae2)}.lq-coach b{color:var(--k-a5ef91,#a5ef91)}#app .lq p.lq-coach.push{background:var(--k-22382a,#22382a);border-left:4px solid var(--k-a5ef91,#a5ef91);border-radius:12px;padding:8px 12px}.lq-coach:empty,.lq-msg:empty,.lq-feel:empty,.lq-lines:empty,.lq-last:empty,.lq-spot:empty{display:none}' +
-    '#app .lq .lq-spot p{margin:0;font-size:17px;color:var(--k-ffd27a,#ffd27a)}#app .lq .lq-spot.must{border:2px solid var(--k-f5a83a,#f5a83a);border-radius:14px;padding:4px 12px}#app .lq .lq-spot.ok{border-color:var(--k-a5ef91,#a5ef91)}#app .lq .lq-spot.ok .lq-alone,#app .lq .lq-spot.ok small{display:none}#app .lq .lq-spot small{display:block;font-size:14px;font-weight:400;color:var(--k-ffd27a,#ffd27a)}#app .lq .lq-spot label{display:flex;align-items:center;gap:12px;margin:0;min-height:44px;font-size:17px;font-weight:700;color:var(--k-ffffff,#fff)}#app .lq .lq-spot input{width:28px;height:28px;min-height:0;margin:0;flex:none;accent-color:var(--k-a5ef91,#a5ef91)}#app .lq .lq-alone{margin:2px 0 4px;width:100%;min-height:40px;padding:4px 0;font-size:15px;text-align:center}#app .lq.lq-locked .lq-chips button[data-r],#app .lq.lq-locked .wo-log{opacity:.45}' +
-    '#app .lq .lq-weight{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:stretch}#app .lq .lq-weight label{padding:5px 12px 0;text-align:center;margin:0}#app .lq .lq-weight input{text-align:center;margin:0;min-height:38px;padding:0}#app .lq .lq-step{margin:0;width:auto;font-size:28px;line-height:1;padding:0;min-height:60px}' +
-    '#app .lq .lq-rack>span{display:block;font-size:15px;color:var(--k-a6b9ad,#a6b9ad);margin:0 0 5px}#app .lq .lq-plates{display:grid;grid-template-columns:1fr 1.45fr repeat(4,1fr);gap:6px}#app .lq .lq-plates button{margin:0;padding:0;min-height:46px;width:auto;font-size:16px;white-space:nowrap}#app .lq .pl691{margin:0}#app .lq .pl691+.lq-rack>span{display:none}' +
-    '#app .lq .lq-boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#app .lq .lq-boxes button{margin:0;padding:0;min-height:46px;width:auto;font-size:16px;white-space:nowrap}' +
-    '#app .lq p.lq-ask{margin:2px 0 0;font-size:17px;font-weight:700}#app .lq .lq-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 1.3fr;gap:7px}#app .lq .lq-chips button{margin:0;padding:0;min-height:58px;width:auto;font-size:21px}#app .lq .lq-chips .lq-other{font-size:15px}#app .lq .lq-chips.far button{font-size:17px;white-space:nowrap}#app .lq .lq-chips.far .lq-other{font-size:15px}' +
-    '#app .lq .lq-own{display:none}#app .lq.lq-typing .lq-own{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}#app .lq .lq-own label{background:var(--k-142019,#142019);border:1px solid var(--k-304238,#304238);border-radius:14px;padding:6px 12px 0;margin:0;font-size:15px}#app .lq .lq-own input{font-size:24px;font-weight:700;border:0;background:transparent;margin:0;padding:0;min-height:42px}#app .lq .lq-own .wo-log{margin:0}' +
-    '#app .lq p.lq-msg{margin:0;color:var(--k-ffd27a,#ffd27a);font-size:16px}#app .lq .wo-live #entryRest{padding:9px;min-height:0;font-size:19px}' +
-    '#app .lq .lq-warm{border:1px solid var(--k-3a5545,#3a5545);border-left:4px solid var(--k-f5a83a,#f5a83a);border-radius:14px;padding:0 12px;margin:0}#app .lq .lq-warm>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:16px;margin:0}.lq-warm>summary small{white-space:nowrap;color:var(--k-a6b9ad,#a6b9ad)}#app .lq .lq-warm .wu687{border:0;background:none;padding:0 0 10px;margin:0}' +
-    '#app .lq-warm .wu687:has(.wu693-own)>b{display:none}#app .lq-warm .wu687:has(.wu693-own)>b+small{margin:0}#app .lq .lq-feel p{margin:2px 0 6px;font-size:16px}.lq-feel small,.lq-ask small{color:var(--k-a6b9ad,#a6b9ad);font-weight:400}#app .lq .lq-felt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#app .lq .lq-felt button{margin:0;padding:4px;min-height:46px;width:auto;font-size:15px}#app .lq .lq-all{margin:0}#app .lq [hidden]{display:none!important}';
+  var css = el('style'); css.textContent = [
+    '/* the frame: nothing but the workout, on the page\'s own background */',
+    'body.lq-live #nav, body.lq-live main > header, body.lq-live main > .top, body.lq-live #app > :not(#entryPanel) { display: none !important; }',
+    'body.lq-live main { padding-top: 0; }',
+    '#app #entryPanel.lqf { background: none; border: 0; box-shadow: none; border-radius: 0 !important; padding: 0 0 84px !important; margin: 0 !important; display: flex; flex-direction: column; gap: 14px; }',
+    '#app #entryPanel.lqf > h2, #app #entryPanel.lqf .lq-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }',
+    '#app #entryPanel.lqf button { margin: 0; }',
+    '#app #entryPanel.lqf [hidden] { display: none !important; }',
+    '#app #entryPanel.lqf .lq-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding-top: env(safe-area-inset-top); margin-bottom: -6px; }',
+    '#app #entryPanel.lqf .lq-top button { width: auto; min-height: 48px; padding: 0 4px; background: none; border: 0; box-shadow: none; font-size: 16px; font-weight: 700; color: var(--k-eef5ef,#eef5ef); white-space: nowrap; }',
+    '#app #entryPanel.lqf .lq-top .lq-leave { justify-self: start; } #app #entryPanel.lqf .lq-top .lq-leave::before { content: "\\2039"; font-size: 26px; line-height: 0; margin-right: 6px; position: relative; top: 2px; }',
+    '#app #entryPanel.lqf .lq-top .lq-fin { justify-self: end; color: var(--k-a5ef91,#a5ef91); } #app #entryPanel.lqf .lq-top .lq-at { font-weight: 600; font-size: 15px; } #app #entryPanel.lqf .lq-at i { font-style: normal; opacity: .75; }',
+    '#app #entryPanel.lqf .lq-hero { position: relative; display: flex; align-items: center; gap: 14px; }',
+    '#app #entryPanel.lqf .live-exercise-heading { display: block; flex: 1; min-width: 0; margin: 0; } #app #entryPanel.lqf .live-exercise-heading h3 { margin: 0; font: 700 38px/1 var(--title738, "MyFit Title"), "Arial Narrow", system-ui; overflow-wrap: break-word; color: var(--k-ffffff,#fff); }',
+    '#app #entryPanel.lqf .visual-movement-photo { order: -1; flex: none; width: 84px !important; height: 84px !important; min-height: 0 !important; max-height: none !important; aspect-ratio: auto !important; margin: 0 !important; object-fit: cover !important; border-radius: 18px !important; }',
+    '#app #entryPanel.lqf .lq-hero .lq-demo { position: absolute; left: 0; top: 50%; width: 84px; height: 84px; min-height: 0; margin-top: -42px; padding: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; }',
+    '#app #entryPanel.lqf .lq-demo::before { content: ""; grid-area: 1 / 1; width: 36px; height: 36px; border-radius: 50%; background: var(--k-101714e6,#101714e6); }',
+    '#app #entryPanel.lqf .lq-demo::after { content: ""; grid-area: 1 / 1; margin-left: 4px; border: solid transparent; border-width: 8px 0 8px 13px; border-left-color: var(--k-eef5ef,#eef5ef); }',
+    '#app #entryPanel.lqf .lq-hero.bare .lq-demo { position: static; order: -1; width: 56px; height: 56px; margin: 0; }',
+    '/* sets */',
+    '#app #entryPanel.lqf .lq-sets { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }',
+    '#app #entryPanel.lqf .lq-sets > * { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 4px; border-radius: 14px; border: 2px solid var(--k-304238,#304238); background: none; box-shadow: none; font-size: 16px; font-weight: 700; color: var(--k-b9cabe,#b9cabe); text-align: center; white-space: nowrap; }',
+    '#app #entryPanel.lqf .lq-sets .now { border-color: var(--k-a5ef91,#a5ef91); color: var(--k-a5ef91,#a5ef91); } #app #entryPanel.lqf .lq-sets .done { background: var(--k-22382a,#22382a); border-color: var(--k-22382a,#22382a); color: var(--k-eef5ef,#eef5ef); } #app #entryPanel.lqf .lq-sets .open { border-color: var(--k-eef5ef,#eef5ef); }',
+    '#app #entryPanel.lqf .lq-sets.many > * { font-size: 15px; }',
+    '/* this set */',
+    '#app #entryPanel.lqf .wo-live { display: flex; flex-direction: column; gap: 14px; margin: 0; }',
+    '#app #entryPanel.lqf .lq-lines { display: none; } #app #entryPanel.lqf .lq-lines:has(.show) { display: block; margin-top: -6px; } #app #entryPanel.lqf .lq-lines .line { display: none; } #app #entryPanel.lqf .lq-lines .line.show { display: flex; }',
+    '#app #entryPanel.lqf .line { align-items: center; gap: 10px; padding: 0; border: 0; font-size: 16px; } #app #entryPanel.lqf .line button { width: auto; min-height: 44px; padding: 0 16px; flex: none; }',
+    '#app #entryPanel.lqf .lq-after { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2px 8px; padding: 8px 8px 8px 14px; border-radius: 18px; background: var(--k-142019,#142019); border: 1px solid var(--k-304238,#304238); }',
+    '#app #entryPanel.lqf .lq-after .lq-feel, #app #entryPanel.lqf .lq-after .line { display: contents; }',
+    '#app #entryPanel.lqf .wo-live #entryRest { grid-column: 1; grid-row: 1; margin: 0; padding: 0; min-height: 0; border: 0; background: none; text-align: left; font-size: 21px; font-weight: 800; line-height: 1.2; color: var(--k-a5ef91,#a5ef91); }',
+    '#app #entryPanel.lqf .lq-after .line > span { grid-column: 1; grid-row: 2; font-size: 15px; color: var(--k-c5d6c9,#c5d6c9); } #app #entryPanel.lqf .lq-after .up560 { display: block; } #app #entryPanel.lqf .lq-after:has(#entryRest[hidden]) .line > span { grid-row: 1 / 3; font-size: 16px; font-weight: 600; color: var(--k-eef5ef,#eef5ef); }',
+    '#app #entryPanel.lqf .lq-after .lq-skip { grid-column: 2; grid-row: 1 / 3; width: auto; min-height: 46px; padding: 0 14px; } #app #entryPanel.lqf .lq-after .line button { grid-column: 3; grid-row: 1 / 3; min-height: 46px; padding: 0 14px; }',
+    '#app #entryPanel.lqf .lq-felt { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 7px; margin: 6px 0 0 -6px; } #app #entryPanel.lqf .lq-felt p { margin: 0 2px 0 6px; font-size: 14px; line-height: 1.15; width: 62px; color: var(--k-c5d6c9,#c5d6c9); }',
+    '#app #entryPanel.lqf .lq-felt button { width: auto; min-height: 44px; padding: 0 8px; font-size: 15px; white-space: nowrap; }',
+    '#app #entryPanel.lqf .lq-coach { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--k-22382a,#22382a); border: 2px solid transparent; } #app #entryPanel.lqf .lq-coach.push { border-color: var(--k-a5ef91,#a5ef91); }',
+    '#app #entryPanel.lqf .lq-coach img { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; } #app #entryPanel.lqf .lq-coach p { flex: 1; margin: 0; font-size: 16px; line-height: 1.3; color: var(--k-eef5ef,#eef5ef); } #app #entryPanel.lqf .lq-coach p b { font-size: 17px; }',
+    '#app #entryPanel.lqf .lq-coach > small { flex: none; text-align: center; font-size: 13px; line-height: 1.1; color: var(--k-c5d6c9,#c5d6c9); } #app #entryPanel.lqf .lq-coach > small b { display: block; font-size: 22px; color: var(--k-a5ef91,#a5ef91); }',
+    '#app #entryPanel.lqf :is(.lq-coach, .lq-msg, .lq-feel, .lq-last, .lq-spot):empty { display: none; }',
+    '#app #entryPanel.lqf .lq-spot p { margin: 0; font-size: 16px; color: var(--k-ffd27a,#ffd27a); } #app #entryPanel.lqf .lq-spot.must { border: 2px solid var(--k-f5a83a,#f5a83a); border-radius: 16px; padding: 4px 12px; } #app #entryPanel.lqf .lq-spot.ok { border-color: var(--k-a5ef91,#a5ef91); } #app #entryPanel.lqf .lq-spot.ok :is(.lq-alone, small) { display: none; }',
+    '#app #entryPanel.lqf .lq-spot small { display: block; font-size: 14px; font-weight: 400; color: var(--k-ffd27a,#ffd27a); } #app #entryPanel.lqf .lq-spot label { display: flex; align-items: center; gap: 12px; margin: 0; min-height: 44px; font-size: 17px; font-weight: 700; color: var(--k-ffffff,#fff); }',
+    '#app #entryPanel.lqf .lq-spot input { width: 28px; height: 28px; min-height: 0; margin: 0; flex: none; accent-color: var(--k-a5ef91,#a5ef91); } #app #entryPanel.lqf .lq-alone { margin: 2px 0 4px; width: 100%; min-height: 44px; padding: 4px 0; font-size: 15px; text-align: center; }',
+    '#app #entryPanel.lqf.lq-locked .lq-chips button[data-r], #app #entryPanel.lqf.lq-locked .wo-log { opacity: .45; }',
+    '#app #entryPanel.lqf .lq-warm { border: 1px solid var(--k-3a5545,#3a5545); border-left: 4px solid var(--k-f5a83a,#f5a83a); border-radius: 14px; padding: 0 12px; margin: 0; } #app #entryPanel.lqf .lq-warm > summary { min-height: 46px; display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0; } #app #entryPanel.lqf .lq-warm > summary small { white-space: nowrap; color: var(--k-a6b9ad,#a6b9ad); }',
+    '#app #entryPanel.lqf .lq-warm .wu687 { border: 0; background: none; padding: 0 0 10px; margin: 0; } #app #entryPanel.lqf .lq-warm .wu687:has(.wu693-own) > b { display: none; } #app #entryPanel.lqf .lq-warm .wu687:has(.wu693-own) > b + small { margin: 0; }',
+    '#app #entryPanel.lqf .lq-weight { display: grid; grid-template-columns: 64px 1fr 64px; gap: 10px; align-items: center; } #app #entryPanel.lqf .lq-weight label { display: block; padding: 0; margin: 0; border: 0; background: none; text-align: center; font-size: 15px; line-height: 1.2; color: var(--k-c5d6c9,#c5d6c9); }',
+    '#app #entryPanel.lqf .lq-weight input { display: block; width: 100%; min-height: 52px; margin: 0; padding: 0; border: 0; background: none; text-align: center; font-size: 42px; font-weight: 800; line-height: 1; color: var(--k-ffffff,#fff); } #app #entryPanel.lqf .lq-weight input::placeholder { font-size: 24px; font-weight: 600; } #app #entryPanel.lqf .lq-was { display: block; font-size: 14px; color: var(--k-a5ef91,#a5ef91); } #app #entryPanel.lqf .lq-was:empty { display: none; }',
+    '#app #entryPanel.lqf .lq-step { width: 64px; height: 64px; min-height: 0; padding: 0; border-radius: 50%; font-size: 32px; font-weight: 500; line-height: 1; }',
+    '#app #entryPanel.lqf .lq-rack > span { display: block; font-size: 15px; color: var(--k-a6b9ad,#a6b9ad); margin: 0 0 5px; } #app #entryPanel.lqf .lq-plates { display: grid; grid-template-columns: 1fr 1.45fr repeat(4, 1fr); gap: 6px; } #app #entryPanel.lqf .pl691 { margin: 0; text-align: center; } #app #entryPanel.lqf .pl691 + .lq-rack > span { display: none; }',
+    '#app #entryPanel.lqf .lq-boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } #app #entryPanel.lqf :is(.lq-plates, .lq-boxes) button { padding: 0; min-height: 46px; width: auto; font-size: 16px; white-space: nowrap; }',
+    '#app #entryPanel.lqf .lq-ask { margin: 2px 0 -6px; text-align: center; font-size: 18px; font-weight: 700; } #app #entryPanel.lqf .lq-ask small { font-size: 15px; font-weight: 500; color: var(--k-b9cabe,#b9cabe); white-space: nowrap; }',
+    '#app #entryPanel.lqf .lq-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; } #app #entryPanel.lqf .lq-chips button { width: auto; min-height: clamp(56px, 10.4vh, 98px); padding: 0; border-radius: 20px; font-size: 34px; font-weight: 800; } #app #entryPanel.lqf.racked .lq-chips button { min-height: clamp(54px, 8vh, 76px); } #app #entryPanel.lqf.tight .lq-chips button { min-height: 54px; font-size: 28px; }',
+    '#app #entryPanel.lqf.rested .lq-chips button { min-height: clamp(54px, 8.8vh, 84px); } #app #entryPanel.lqf.rested .visual-movement-photo { width: 60px !important; height: 60px !important; } #app #entryPanel.lqf.rested .lq-hero:not(.bare) .lq-demo { width: 60px; height: 60px; margin-top: -30px; }',
+    '#app #entryPanel.lqf .lq-chips.far button { font-size: 26px; } #app #entryPanel.lqf .lq-chips .lq-other { font-size: 19px; font-weight: 700; }',
+    '#app #entryPanel.lqf .lq-own { display: none; } #app #entryPanel.lqf.lq-typing .lq-own { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; } #app #entryPanel.lqf .lq-own label { display: grid; gap: 0; background: var(--k-142019,#142019); border: 1px solid var(--k-304238,#304238); border-radius: 14px; padding: 6px 12px 0; margin: 0; font-size: 15px; } #app #entryPanel.lqf .lq-own input { width: 100%; font-size: 24px; font-weight: 700; border: 0 !important; background: transparent; margin: 0; padding: 0; min-height: 42px; outline: 0; box-shadow: none; } #app #entryPanel.lqf .lq-own label:focus-within { border-color: var(--k-a5ef91,#a5ef91); }',
+    '#app #entryPanel.lqf .lq-msg { margin: 0; text-align: center; color: var(--k-ffd27a,#ffd27a); font-size: 16px; } #app #entryPanel.lqf .lq-tip { margin: -4px 0 0; text-align: center; font-size: 15px; color: var(--k-b9cabe,#b9cabe); }',
+    '#app #entryPanel.lqf #tm551 { margin: 0 !important; } #app #entryPanel.lqf .wo-live > button[onclick^="logTimedRound"] { width: 100%; }',
+    '/* the bar at the bottom */',
+    '#app #entryPanel.lqf .lq-bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 9px max(12px, calc(50vw - 372px)) calc(9px + env(safe-area-inset-bottom)); background: var(--k-1b2721,#1b2721); border-top: 1px solid var(--k-304238,#304238); }',
+    '#app #entryPanel.lqf .lq-bar button { flex: 1 1 0; width: auto; min-width: 0; min-height: 56px; padding: 0 4px; font-size: 16px; line-height: 1.15; white-space: nowrap; } #app #entryPanel.lqf .lq-bar .wo-row2 { display: none; }',
+    '#app #entryPanel.lqf .lq-bar .lq-all { flex: 2 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--k-22382a,#22382a); color: var(--k-eef5ef,#eef5ef); border: 1px solid var(--k-a5ef91,#a5ef91); font-weight: 700; overflow: hidden; text-overflow: ellipsis; } #app #entryPanel.lqf .lq-bar .lq-all small { font-size: 14px; font-weight: 500; }',
+    '#app #entryPanel.lqf .lq-bar .lq-all.go { flex: 2.6 1 0; white-space: normal; background: var(--k-a5ef91,#a5ef91); color: var(--k-101714,#101714); }',
+    '#app #entryPanel.lqf > #liveSwapPanel { margin-top: calc(16px + env(safe-area-inset-top)) !important; }',
+    '/* More */',
+    '#app #entryPanel.lqf .lq-shade { position: fixed; z-index: 19; inset: 0; background: var(--k-00000099,#00000099); }',
+    '#app #entryPanel.lqf .lq-more { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; max-width: 760px; margin: 0 auto; max-height: 84vh; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--k-1b2721,#1b2721); border-top: 1px solid var(--k-304238,#304238); }',
+    '#app #entryPanel.lqf .lq-mh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 62px; background: var(--k-1b2721,#1b2721); } #app #entryPanel.lqf .lq-mh h2 { margin: 0; font-size: 22px; } #app #entryPanel.lqf .lq-x { width: 48px; min-height: 48px; padding: 0; font-size: 26px; line-height: 1; border-radius: 50%; }',
+    '#app #entryPanel.lqf .lq-more > * { margin-top: 10px; } #app #entryPanel.lqf .lq-more > .lq-mh, #app #entryPanel.lqf .lq-more > .lq-list { margin-top: 0; } #app #entryPanel.lqf .lq-more > .wo-hide { display: none; }',
+    '#app #entryPanel.lqf .lq-list { display: grid; margin-bottom: 14px; } #app #entryPanel.lqf .lq-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--k-304238,#304238); border-radius: 0; background: none; box-shadow: none; text-align: left; color: var(--k-eef5ef,#eef5ef); font-size: 17px; } #app #entryPanel.lqf .lq-list b { font-weight: 600; } #app #entryPanel.lqf .lq-list small { flex: none; font-size: 15px; font-weight: 400; color: var(--k-b9cabe,#b9cabe); } #app #entryPanel.lqf .lq-list .on b { font-weight: 800; color: var(--k-a5ef91,#a5ef91); }',
+    '@media (max-height: 759px) { #app #entryPanel.lqf, #app #entryPanel.lqf .wo-live { gap: 10px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 32px; } #app #entryPanel.lqf .visual-movement-photo { width: 64px !important; height: 64px !important; } #app #entryPanel.lqf .lq-hero .lq-demo { width: 64px; height: 64px; margin-top: -32px; } #app #entryPanel.lqf .lq-chips button { font-size: 28px; } #app #entryPanel.lqf .lq-weight input { font-size: 36px; min-height: 44px; } #app #entryPanel.lqf .lq-step { width: 56px; height: 56px; } #app #entryPanel.lqf .lq-weight { grid-template-columns: 56px 1fr 56px; } }',
+    '@media (max-height: 759px) { #app #entryPanel.lqf.rested { gap: 8px; } #app #entryPanel.lqf.rested .wo-live { gap: 8px; } #app #entryPanel.lqf.rested .lq-top { min-height: 44px; } #app #entryPanel.lqf.rested .visual-movement-photo { width: 44px !important; height: 44px !important; border-radius: 12px !important; } #app #entryPanel.lqf.rested .lq-hero:not(.bare) .lq-demo { width: 44px; height: 44px; margin-top: -22px; } #app #entryPanel.lqf.rested .live-exercise-heading h3 { font-size: 26px; } #app #entryPanel.lqf.rested .lq-sets > * { min-height: 40px; } #app #entryPanel.lqf.rested .lq-after { padding-top: 5px; padding-bottom: 5px; } #app #entryPanel.lqf.rested .lq-felt { margin-top: 3px; } #app #entryPanel.lqf.rested .lq-coach { padding: 5px 12px 5px 8px; } #app #entryPanel.lqf.rested .lq-coach img { width: 38px; height: 38px; } #app #entryPanel.lqf.rested .lq-chips button { min-height: 50px; } #app #entryPanel.lqf.rested .lq-chips { gap: 7px; } #app #entryPanel.lqf.rested .lq-weight input { min-height: 38px; font-size: 32px; } #app #entryPanel.lqf.rested .lq-step { width: 50px; height: 50px; } }',
+    '@media (max-width: 350px) { #app #entryPanel.lqf .lq-felt { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app #entryPanel.lqf .lq-felt p { grid-column: 1 / -1; width: auto; } #app #entryPanel.lqf .lq-felt button { padding: 0 2px; font-size: 14px; } #app #entryPanel.lqf .lq-bar { gap: 5px; padding-left: 8px; padding-right: 8px; } #app #entryPanel.lqf .lq-bar button { font-size: 15px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 28px; } }'
+  ].join('\n');
   document.head.append(css);
-  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, body: body, guess: guess, paint: paint, plain: plain };
+  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, body: body, guess: guess, paint: paint, plain: plain, leave: leave, finish: finish, more: setMore };
   sync();
 })();
