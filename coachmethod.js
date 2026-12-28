@@ -67,6 +67,7 @@
 
   function parse(r) { var a = String(r).split('|'); return { n: a[0], s: +a[1], r: a[2] || '', raw: r, keep: a.length < 3 || isNaN(+a[1]) }; }
   function out(x) { return x.keep ? x.raw : x.n + '|' + x.s + '|' + x.r; }
+  function part(x) { return safe(function () { return shortday728.area(x.n + '|2|10'); }, ''); }
   function timed(x) { return /sec|min/i.test(x.r); }
   var FIX = { '8\u201312': '10', '12\u201315': '12', '15\u201320': '15', '10\u201315': '12', '12\u201320': '15', '6\u20138': '8', '4\u20136': '5', '6\u201310': '8', '10\u201312': '10' };
   var ZEN = {
@@ -110,6 +111,13 @@
     } else if (st === 5) { // The Cheerleader
       var kept = [], n = 0;
       xs.forEach(function (x) { if (x.keep || timed(x)) return; if (n < 5) { kept.push(x); n++; } });
+      /* 7.48.1 five moves, but a full-body day keeps a leg, a push and a pull move: the row was often the sixth */
+      if (k === 'full') ['legs', 'push', 'pull'].forEach(function (a) {
+        var is = function (x) { return part(x) === a; }; if (kept.some(is)) return;
+        var y = xs.filter(function (x) { return !x.keep && !timed(x) && is(x) && kept.indexOf(x) < 0; })[0]; if (!y) return;
+        for (var i = kept.length - 1; i > 1; i--) if (kept.filter(function (q) { return part(q) === part(kept[i]); }).length > 1 || !/^(legs|push|pull)$/.test(part(kept[i]))) { kept.splice(i, 1); break; }
+        kept.splice(Math.min(2, kept.length), 0, y);
+      });
       kept.forEach(function (x, i) { x.s = i < 2 ? Math.min(x.s, 3) : Math.min(x.s, 2); });
       xs = kept;
     } else if (st === 6) { // The Zen Coach

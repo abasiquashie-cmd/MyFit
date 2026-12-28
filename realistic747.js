@@ -9,9 +9,11 @@
       coach step when another coach is picked, because each coach's meals cost a different amount.
       S.limit747 = { sig, low (least a week, to the next $5), p (protein there, % of target) } or { sig, ok (an amount known to work) }.
    2. Goals. The fastest pace allowed is the one the calorie plan can deliver: 1.5 lb a week, 1% of body weight, or what
-      is left above 1,500 kcal a day, whichever is lowest; for gaining, half a percent of body weight, 1 lb at most.
+      is left above the fewest calories the app plans for them (leastfood.js), whichever is lowest; for gaining, half a percent of body weight, 1 lb at most.
       A faster date can't be saved; the editor offers a realistic date and a realistic first target, one tap each.
       Strength, running and skill aims are only stopped when they are more than three times a realistic pace.
+      7.48.1: fat loss is refused when it can't work (less than a quarter pound a week at the fewest calories) and for anyone
+      under the healthy weight for their height, with or without a goal weight (goalNever747).
    goalLimit747, goalStop747 and goalFix747 are called from pace518, goalIssue518 and goalEditor518 in app.js. */
 (function () {
   'use strict';
@@ -19,22 +21,21 @@
   function safe(f, d) { try { return f(); } catch (x) { return d; } }
   function E(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(n) { return '$' + Math.round(n || 0).toLocaleString('en-CA'); }
-  function set() { return safe(function () { return S.setup596.completed !== false; }, true); }
+  /* 7.48.1 a new person's setup has no `completed` at all, so this used to say they were done and the goal limits in setup
+     were worked out for the default profile instead of their answers */
+  function set() { return safe(function () { var s = S.setup596; return !s || !!s.completed || !!s.paused; }, true); }
 
   /* ---------- goals ---------- */
-  var LEAST = 1500, r1 = function (n) { return Math.round(n * 10) / 10; };
+  var r1 = function (n) { return Math.round(n * 10) / 10; };
   function person() { return safe(function () { return set() ? S.profile : setup596().draft; }, {}) || {}; }
-  function maintenance(w) {
-    var p = person(), kg = w / 2.20462, bf = +p.bodyFat559, b = bf >= 3 && bf <= 60 ? 370 + 21.6 * kg * (1 - bf / 100)
-      : 10 * kg + 6.25 * (+p.height || 0) - 5 * (+p.age || 0) + (p.sex === 'male' ? 5 : -161);
-    return b * (+p.activity || 1.375);
-  }
+  /* pounds a week that food alone can take off at the fewest calories the app plans for them */
+  function room(w) { var p = person(); return (leastFood748.burns(p, w) - leastFood748.kcal(p, 'cut', w)) / 500; }
   function ownFood() { return safe(function () { return !!(S.profile.myTargets660 && S.profile.myTargets660.k > 0) || !!(S.self543 && S.self543.food); }, false); }
   window.goalLimit747 = function (g, w) {
     if (!g || !(w > 0)) return null;
     if (g.dir === 'bulk') return { most: Math.max(0.3, r1(Math.min(1, w * 0.005))) };
     if (g.dir !== 'cut') return null;
-    var body = Math.min(1.5, w * 0.01), food = ownFood() ? 9 : Math.max((maintenance(w) - LEAST) / 500, w * 0.0025);
+    var body = Math.min(1.5, w * 0.01), food = ownFood() ? 9 : room(w);
     return { most: Math.max(0.2, r1(Math.min(body, food))), food: food < body };
   };
   function over(g, w) {
@@ -53,10 +54,44 @@
     var lim = goalLimit747(g, w), pace = o.p.wk + ' ' + o.unit + ' a week';
     if (!o.weight) return 'That is ' + pace + ', which is more than I can plan safely.' + (o.need <= 104 ? ' About ' + o.need + ' weeks is realistic.' : ' Pick a closer aim first.');
     return 'That is ' + pace + '. The most I can plan safely for you is about ' + r1(o.p.hi) + ' lb a week.' +
-      (g.dir === 'bulk' ? ' Faster than that is mostly fat.' : lim && lim.food ? ' Any faster would mean eating under ' + LEAST.toLocaleString('en-CA') + ' calories a day.' : ' Any faster costs you muscle and is hard to keep up.');
+      (g.dir === 'bulk' ? ' Faster than that is mostly fat.' : lim && lim.food ? ' Any faster would mean eating under ' + leastFood748.kcal(person(), 'cut', w).toLocaleString('en-CA') + ' calories a day.' : ' Any faster costs you muscle and is hard to keep up.');
+  };
+  /* 7.48.1 fat loss that can't work for them now, whatever the date: '' when it can */
+  window.goalNever747 = function (w) {
+    var p = person(); w = +w || 0; if (!(w > 0) || !(+p.height > 100)) return '';
+    if (leastFood748.under(p, w)) return 'At your height, the healthy range starts at ' + leastFood748.healthy(p.height) + ' lb and you\u2019re under it now, so I won\u2019t plan weight loss. Building muscle or keeping your weight will do you more good. If you\u2019ve lost weight without trying, see your doctor.';
+    if (ownFood() || !(+p.age > 0) || !p.sex || room(w) >= 0.25) return '';
+    var b = 50 * Math.round(leastFood748.burns(p, w) / 50), l = leastFood748.kcal(p, 'cut', w);
+    return 'Eating less won\u2019t get you there safely. You burn about ' + b.toLocaleString('en-CA') + ' calories a day, and ' + l.toLocaleString('en-CA') + ' is the least I can plan for you, so your weight would ' + (b - l >= 50 ? 'hardly change' : 'stay the same') + '. Getting stronger, moving more or keeping your weight steady will do more for you. If you\u2019re more active than you told me, change that first.';
+  };
+  /* another goal in one tap, in setup or on the Goals page */
+  function instead(dir) {
+    if (set()) { closeSheet517(); goalCommit518({ dir: dir, weeks: defaultWeeks518(dir) }); return; }
+    var d = setup596().draft; setupField596('goal518', { dir: dir, weeks: defaultWeeks518(dir) }); setupField596('goal', legacyGoal518(dir));
+    setupField596('otherTargets', (d.otherTargets || []).filter(function (g) { return g && g.dir !== dir && g.dir !== 'cut'; })); setupField596('openTarget', dir); closeSheet517(); render();
+  }
+  function insteadOf(w) {
+    var thin = leastFood748.under(person(), w), b = function (d, t, c) { return '<button type="button"' + (c ? ' class="alt"' : '') + ' onclick="realistic747.instead(\'' + d + '\')">' + t + '</button>'; };
+    return '<div class="fix747">' + (thin ? b('bulk', 'Build muscle') : b('strong', 'Get stronger')) + b('habit', 'Keep my weight and stay consistent', 1) + '</div>';
+  }
+  /* someone under a healthy weight isn't offered Lose fat: the tile says so, and a tap says why */
+  var grid0 = goalGrid518;
+  window.goalGrid518 = goalGrid518 = function (e) {
+    var h = grid0.apply(this, arguments), w = safe(function () { return set() ? latestWeight518() : +setup596().draft.weight; }, 0), had = (e && e.dir) === 'cut' || !set() && safe(function () { var d = setup596().draft; return [d.goal518].concat(d.otherTargets || []).some(function (g) { return g && g.dir === 'cut'; }); }, false);
+    if (had || !leastFood748.under(person(), w)) return h; // already picked: the usual tile, so it can be tapped off
+    return h.replace(/<button class="gc518 [^"]*" aria-pressed="false" onclick="goalPick518\('cut'\)">([\s\S]*?)<small>[^<]*<\/small>/, '<button class="gc518 off748" aria-pressed="false" onclick="realistic747.why()">$1<small>Not for your weight now</small>');
+  };
+  function why() { var w = set() ? latestWeight518() : +setup596().draft.weight; sheet('<h3>' + (leastFood748.under(person(), w) ? 'Lose fat isn\u2019t right for you now' : 'Let\u2019s pick a goal that works') + '</h3><p>' + E(goalNever747(w)) + '</p>' + insteadOf(w)); }
+  /* setup skipped this check for a second or third goal, so an underweight person could still add Lose fat there */
+  var valid0 = validateOrientationStep;
+  window.validateOrientationStep = validateOrientationStep = function (step) {
+    var d = step === 2 && safe(function () { return setup596().draft; }, null), w = d ? +d.weight : 0;
+    if (d && goalNever747(w) && ((d.goal518 || {}).dir === 'cut' || leastFood748.under(d, w) && (d.otherTargets || []).some(function (g) { return g && g.dir === 'cut'; }))) { why(); return false; }
+    return valid0.apply(this, arguments);
   };
   /* one tap to a realistic date, or to a realistic first target by the date they chose */
   window.goalFix747 = function (g, w) {
+    if (g && g.dir === 'cut' && goalNever747(w)) return insteadOf(w);
     var o = over(g, w), p = o ? null : safe(function () { return pace518(g, w); }, null), h = '';
     if (!o) {
       if (!p || isWeightDir518(g.dir) || !/fast|hard/.test(p.tone)) return '';
@@ -69,13 +104,16 @@
   };
   /* a goal saved before these limits: one suggestion on Today (nudge.js) */
   function savedGoal() {
-    var g = safe(function () { return S.goal518; }, null); if (!g || g.implied || !isWeightDir518(g.dir) || !(g.target > 0) || !(g.startWeight > 0) || !(g.weeks > 0)) return null;
+    var g = safe(function () { return goal518(); }, null), w = safe(function () { return latestWeight518(); }, 0), no = g && g.dir === 'cut' && set() ? goalNever747(w) : '';
+    if (no) return { g: g, never: true, title: leastFood748.under(person(), w) ? 'You\u2019re under a healthy weight' : 'Let\u2019s pick a goal that works', text: no };
+    if (!g || g.implied || !isWeightDir518(g.dir) || !(g.target > 0) || !(g.startWeight > 0) || !(g.weeks > 0)) return null;
     if (addDays518(g.startDate, 7 * g.weeks) <= today()) return null; // that date has passed; the review handles it
     var o = over(g, g.startWeight); if (!o) return null;
     return { g: g, o: o, text: Math.round(Math.abs(g.startWeight - g.target) * 10) / 10 + ' lb in ' + g.weeks + ' weeks is ' + o.p.wk + ' lb a week. The most I can plan safely for you is about ' + r1(o.p.hi) + '.' + (o.need <= 104 ? ' ' + by(o.need, g.startDate) + ' is a realistic date.' : '') };
   }
   function moveGoal() {
     var x = savedGoal(); if (!x) return;
+    if (x.never) { safe(function () { goalEditing518 = true; goalDraft518 = Object.assign({}, x.g); }); openMainTab('Goals'); return; }
     if (x.o.need > 104) { safe(function () { goalEditing518 = true; goalDraft518 = Object.assign({}, x.g); }); openMainTab('Goals'); return; }
     S.goal518 = Object.assign({}, x.g, { weeks: x.o.need }); save(); render();
     safe(function () { toast('Your goal date is now ' + by(x.o.need, x.g.startDate) + '.'); });
@@ -260,6 +298,6 @@
   function button() { var l = short(); return l ? '<button class="g744b" onclick="realistic747.use()">Use ' + money(l) + ' a week</button>' : ''; }
 
   document.head.insertAdjacentHTML('beforeend', '<style>#sheet517 .r747 h3{margin:6px 52px 12px 0;font-size:22px;line-height:1.25}.r747 p{font-size:17px;line-height:1.45;margin:0 0 12px}.r747 small{display:block;font-size:15px;line-height:1.4;margin:10px 0 0}' +
-    '.r747-b button{margin:0 0 10px!important;min-height:50px;font-size:17px}.fix747{display:grid;gap:8px;margin:10px 0}.fix747 button{margin:0;width:100%;min-height:48px;font-size:17px}</style>');
-  window.realistic747 = { low: low, short: short, note: note, button: button, use: use, home: home, setup: setup, back: back, find: find, fits: fits, price: price, nextWeek: nextWeek, goal: savedGoal, moveGoal: moveGoal };
+    '.r747-b button{margin:0 0 10px!important;min-height:50px;font-size:17px}.goal518 .gc518.off748{opacity:.62}.fix747{display:grid;gap:8px;margin:10px 0}.fix747 button{margin:0;width:100%;min-height:48px;font-size:17px}</style>');
+  window.realistic747 = { low: low, short: short, note: note, button: button, use: use, home: home, setup: setup, back: back, find: find, fits: fits, price: price, nextWeek: nextWeek, goal: savedGoal, moveGoal: moveGoal, instead: instead, why: why };
 })();

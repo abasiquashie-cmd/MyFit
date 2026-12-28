@@ -59,7 +59,7 @@
   }
   function band() { var d = dir(); return d === 'cut' ? [-1, -0.25] : d === 'bulk' ? [0.1, 0.5] : [-0.5, 0.5]; }
   var STEP = [150, 100, 100, 100, 100, 100, 75];
-  function floor() { return safe(function () { return S.profile.sex === 'male' ? 1500 : 1200; }, 1200); }
+  function floor() { return safe(function () { return leastFood748.under() ? Math.max(1500, t0()[0]) : leastFood748.low(); }, 1200); } // 7.48.1 never trimmed under a healthy weight
   function review() {
     if (follow()) safe(function () { save(); });
     if (mine() || selfFood()) return;

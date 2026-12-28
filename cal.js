@@ -34,7 +34,7 @@
       } else {
         k = bmr() * act() + (e[0] - mifflin() * act()); // keep MyFit's usual goal adjustment, on the body-fat base
       }
-      k = Math.max(1500, r50(k));
+      k = Math.max(leastFood748.kcal(), r50(k));
       if (k === e[0]) return e;
       var pr = Math.min(e[1], Math.floor(0.35 * k / 4)), f = Math.round(e[3] * k / e[0]);
       return [k, pr, Math.max(0, Math.round((k - 4 * pr - 9 * f) / 4)), f];
@@ -54,6 +54,8 @@
     var p = P(), t = targets(), tab = paceTable(), pace = p.pace559, m = maintenance();
     var line;
     if (tab && pace && tab[pace]) line = (p.goal === 'cut' ? 'Fat loss' : 'Muscle gain') + ' at a ' + pace + ' pace: ' + tab[pace][1] + ' a week.';
+    if (line && p.goal === 'cut' && (m - t[0]) / 500 < tab[pace][0] / 550 - 0.2) line = 'Fat loss at about ' + Math.max(0.1, Math.round((m - t[0]) / 50) / 10) + ' lb a week. That is the fastest I can plan safely for you.'; // 7.48.1
+    else if (line) { /* the pace they picked */ }
     else if (tab) line = 'Standard pace. Pick a pace below if you want to choose your own.';
     else line = 'Your goal keeps you close to maintenance.';
     var h = '<div class="tag559">YOUR DAILY TARGET</div><div class="big559">' + t[0].toLocaleString() + ' kcal</div>' +

@@ -22,9 +22,9 @@
   /* which part of the body a move is for, so a short day keeps its balance: legs on full-body days, a push and a pull on
      upper-body days */
   var LEGS = /squat|leg|lunge|deadlift|hip thrust|glute|step-up|calf|hamstring|sit-to-stand|sled|good morning|knee extension|wall sit/i,
-    PULL = /row|pull-?up|pulldown|chin-up|curl|face pull|rear delt|reverse pec|pull-apart|shrug/i,
+    PULL = /\brow\b|\b[tyw] raise|lat pull\b|pull-?up|pulldown|chin-up|curl|face pull|rear delt|reverse pec|pull-apart|shrug/i,
     PUSH = /press|push-?up|dip|fly|raise|pushdown|triceps|pec deck/i, NEED = { full: ['legs', 'pull', 'push'], upper: ['push', 'pull'] };
-  function part(r) { var n = cell(r)[0]; return /balance|hanging|leg raise|knee raise|plank|crunch/i.test(n) ? 'core' : LEGS.test(n) ? 'legs' : PULL.test(n) ? 'pull' : PUSH.test(n) ? 'push' : 'other'; }
+  function part(r) { var n = cell(r)[0]; return /balance|hanging|leg raise|knee raise|plank|crunch|pallof/i.test(n) ? 'core' : LEGS.test(n) ? 'legs' : PULL.test(n) ? 'pull' : PUSH.test(n) ? 'push' : 'other'; }
   /* the main lift, then one move for each part still missing, then the rest: moves are dropped from the end */
   function balance(k, out, long) {
     var need = NEED[k]; if (!need) return out;
