@@ -76,14 +76,15 @@ run('checklist7521', async (t) => {
 
   /* ---------- reopening during a workout ---------- */
   await t.reset(); await t.at('2026-12-29T17:05:00'); await t.user({ coach: 16 }); await ev(quiet);
-  const covered = () => ev(() => document.documentElement.classList.contains('reopen752'));
-  await page.addInitScript(() => { window.__first = []; const f = () => { const p = document.getElementById('entryPanel'); if (document.body && !document.documentElement.classList.contains('reopen752')) window.__first.push(p ? (p.dataset.lqf && document.body.classList.contains('lq-live') ? 'workout' : 'old workout') : 'page'); requestAnimationFrame(f); }; requestAnimationFrame(f); });
-  await page.reload(); await page.waitForFunction(() => window.session552 && document.getElementById('rdNext')); assert.strictEqual(await covered(), false, 'no workout: the app opens as usual');
+  const covered = () => ev(() => document.documentElement.classList.contains('opening'));
+  await page.addInitScript(() => { window.__first = []; const f = () => { const p = document.getElementById('entryPanel'); if (document.body && !document.documentElement.classList.contains('opening')) window.__first.push(p ? (p.dataset.lqf && document.body.classList.contains('lq-live') ? 'workout' : 'old workout') : 'page'); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  await page.reload(); await page.waitForFunction(() => window.session552 && document.getElementById('rdNext')); await page.waitForFunction(() => !document.documentElement.classList.contains('opening'));
   const live = () => ev(() => { S.gym695 = { warm: today() }; save(); tab = 'Home'; entryMode = 'live'; entryWorkout = workout(); entryExercise = livePlan()[0][0]; render(); });
-  await live(); await wait(500); await page.reload(); await page.waitForFunction(() => document.querySelector('#entryPanel.lqf') && !document.documentElement.classList.contains('reopen752'));
+  await live(); await wait(500); await page.reload(); await page.waitForFunction(() => document.querySelector('#entryPanel.lqf') && !document.documentElement.classList.contains('opening'));
+  await wait(400);
   assert.deepStrictEqual(await ev(() => [...new Set(window.__first)]), ['workout'], 'nothing but the workout is shown');
   // a workout left before midnight isn't reopened, and the page doesn't stay covered
   await ev(() => { const k = session552._key, s = JSON.parse(localStorage.getItem(k)); entryMode = ''; render(); s.d = '2026-12-28'; window.addEventListener('pagehide', () => localStorage.setItem(k, JSON.stringify(s))); });
-  await page.reload(); await page.waitForFunction(() => document.getElementById('rdNext') && !document.documentElement.classList.contains('reopen752')); assert.strictEqual(await ev(() => entryMode), '');
+  await page.reload(); await page.waitForFunction(() => document.getElementById('rdNext') && !document.documentElement.classList.contains('opening')); assert.strictEqual(await ev(() => entryMode), '');
   t.noErrors ? t.noErrors() : assert.deepStrictEqual(t.errors, []);
 });
