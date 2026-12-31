@@ -8,7 +8,7 @@ run('pilot', async (t) => {
   for (const id of ['wu_push', 'wu_lower', 'cs_push', 'cs_lower']) { const m = await page.evaluate((i) => c537x.min(i), id); assert(m >= 5 && m <= 9, id + ' ' + m); }
   assert(await page.evaluate(() => c537x.min('cs_push') > 5), 'the breaks are counted');
   await page.evaluate(() => { S.profile.sessionMinutes516 = 60; });
-  const day = await page.evaluate(() => [fuller539.minutes('push'), fuller539.extras('push', true), c537x.min('wu_push') + c537x.min('cs_push'), intensity550.est(exerciseList('push'))]);
+  const day = await page.evaluate(() => [fuller539.minutes('push'), fuller539.extras('push', true), c537x.min('wu_push') + c537x.min('cs_push'), changeover754.est(exerciseList('push'))]);
   assert.strictEqual(day[1], day[2]); assert.strictEqual(day[0], day[1] + Math.round(day[3]), 'today\'s total counts the real warm-up and stretch');
 
   // 2. A new main goal doesn't keep the old one's calories or explanation, whichever screen changes it.

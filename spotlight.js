@@ -39,6 +39,7 @@
     tab = 'Home'; entryMode = 'live'; entryNotice = ''; // the live workout is drawn on Today entryExercise = ''; restUntil = 0;
     entryWorkout = /^(rest|cardio|mobility)$/.test(own) || !safe(() => exerciseList(own).length, 0) ? 'full' : own;
     S.gym695 = Object.assign(S.gym695 || {}, { warm: today() }); // the warm-up has its own line
+    warmstep754.fold(true); // the lines are about the real sets, so the light ones wait (on the tour's copy)
     const lifts = safe(() => livePlan(), []).filter(r => !/\b(?:sec|min)\b/.test(r[2] || '')).map(r => r[0]);
     entryExercise = lifts.find(n => /barbell|bench press|dumbbell|leg press|pulldown|row|curl/i.test(n) && !/inverted|assisted/i.test(n)) || lifts[0] || '';
     render();

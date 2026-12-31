@@ -15,7 +15,10 @@ run('coachmethod', async (t) => {
   assert.deepStrictEqual(pt, await page.evaluate(() => exerciseList('lower')), 'default coach keeps the plan');
   // The Beast: more sets, isolation 10-15.
   const beast = await plan(0, 'upper');
-  assert(sets(beast) > sets(ptUp), 'beast adds sets');
+  // 7.54.0 changing exercises takes time too, so at 60 minutes the extra set goes to the main lift; with more time there are more in all.
+  assert(+beast[0].split('|')[1] > +ptUp[0].split('|')[1] && sets(beast) >= sets(ptUp), 'beast works the main lift harder: ' + beast);
+  const longer = await page.evaluate(() => { const p = S.profile, was = p.sessionMinutes516; p.sessionMinutes516 = 75; const r = [4, 0].map((st) => coachMethod730.as(st, () => exerciseList('upper'))); if (was === undefined) delete p.sessionMinutes516; else p.sessionMinutes516 = was; return r; });
+  assert(sets(longer[1]) > sets(longer[0]), 'beast adds sets');
   assert.strictEqual(row(beast, 'Close-grip lat pulldown')[2], '10–15'); // 7.6.0 The Beast picks its own pulldown
   // The Drill Sergeant: fixed targets.
   const drill = await plan(1, 'upper');
@@ -51,7 +54,7 @@ run('coachmethod', async (t) => {
   await page.locator('#app button', { hasText: /^Change coach$/ }).first().click(); await page.waitForTimeout(400);
   await page.locator('#coachAppearance .roster button', { hasText: 'The Zen Coach' }).click(); await page.waitForTimeout(400);
   const box = await page.evaluate(() => document.getElementById('cm730').innerText);
-  assert(/How The Zen Coach trains you: Mobility and low impact[\s\S]*Switching changes your workouts[\s\S]*fewer sets a week[\s\S]*Drops/.test(box), box);
+  assert(/How The Zen Coach trains you: Mobility and low impact[\s\S]*Switching changes your workouts[\s\S]*Main lifts: 10–15 reps[\s\S]*Drops/.test(box), box);
   await page.evaluate(() => confirmCoachSelection()); await page.waitForTimeout(300);
   await page.evaluate(() => { tab = 'Workout'; render(); }); await page.waitForTimeout(400);
   assert(/Zen Coach method: mobility and low impact/.test(await page.evaluate(() => (document.getElementById('cm730-note') || {}).textContent || '')), 'workout note');

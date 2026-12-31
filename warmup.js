@@ -87,9 +87,12 @@
   function toggle(name, w, r) {
     var l = wlist(name).slice(), i = -1;
     l.forEach(function (x, k) { if (amt(x) === w && cnt(x) === r) i = k; });
-    if (i >= 0) l.splice(i, 1); else l.push(one(name, w, r));
+    if (i >= 0) l.splice(i, 1); else { l.push(one(name, w, r)); if (window.changeover754 && changeover754.on()) changeover754.ready(); } // you've arrived
     wsave(name, l); draw();
   }
+  /* 7.54.0 for the step-by-step warm-up (warmstep.js) */
+  function add(name, w, r) { var l = wlist(name).slice(); l.push(one(name, w, r)); wsave(name, l); draw(); }
+  function drop(name) { wsave(name, wlist(name).slice(0, -1)); draw(); }
   function logBoxes(name) {
     var L = document.getElementById('entryLoad'), R = document.getElementById('entryReps');
     var w = L && L.value !== '' ? +L.value : 0, r = R && R.value !== '' ? +R.value : 0;
@@ -126,11 +129,11 @@
       if (box.dataset.effort !== span) box.dataset.effort = span;
       var chips = sug.map(function (x) { var on = done.some(function (d) { return amt(d) === x[0] && cnt(d) === x[1]; }); return '<button type="button" class="wu693' + (on ? ' on' : '') + '" data-w="' + x[0] + '" data-r="' + x[1] + '" aria-pressed="' + on + '">' + (on ? '\u2713 ' : '') + show(one(name, x[0], x[1]), name) + eff(x[0]) + '</button>'; });
       done.forEach(function (d) { if (!sug.some(function (x) { return x[0] === amt(d) && x[1] === cnt(d); })) chips.push('<button type="button" class="wu693 on" data-w="' + amt(d) + '" data-r="' + cnt(d) + '" aria-pressed="true">\u2713 ' + show(d, name) + '</button>'); });
-      h = '<b>Warm-up sets</b> <small>tap one when you\u2019ve done it \u00b7 not counted as work sets</small>' +
+      h = '<b>Warm-up sets</b> <small>tap one when you\u2019ve done it \u00b7 they don\u2019t count as your sets</small>' +
         (aims.length ? '<p class="wu725"><b>' + E(aims[0].who) + ':</b> ' + E(aims[0].say) + '</p>' : '') +
         (chips.length ? '<div class="wu693-row">' + chips.join('') + '</div>' : '<div>' + (J ? W ? 'Low enough to start without warm-up jumps.' : 'Pick today\u2019s box height below to see your warm-up jumps.' : K === 'help' ? 'Enter today\u2019s machine help below to see your warm-up set.' : K === 'sled' && load && load.value !== '' ? 'Light enough to start without a warm-up set.' : own(name) && !W ? 'Do a few easy reps first, well short of your best.' : W ? 'Light enough to start without warm-up sets.' : 'Enter today\u2019s working weight below to see your warm-up sets.') + '</div>') +
         '<button type="button" class="wu693-own">+ Log the ' + (J ? 'height' : K === 'help' ? 'help' : 'weight') + ' and ' + (K === 'sled' ? 'distance' : 'reps') + ' below as a warm-up</button><small class="wu693-msg"></small>' +
-        (sug.length ? '<small>Rest about a minute between them, then start your first work set.</small>' : '');
+        (sug.length ? '<small>Rest a little between them, then start your first real set.</small>' : '');
     }
     box.dataset.name = name;
     if (box.innerHTML !== h) box.innerHTML = h;
@@ -160,5 +163,5 @@
   var st2 = document.createElement('style');
   st2.textContent = '.pl691{color:var(--k-a5ef91,#a5ef91);font-weight:700;font-size:15px;margin:-2px 0 10px}';
   document.head.appendChild(st2);
-  window.warmup687 = { steps: steps, text: text, draw: draw, warmups: wlist, plates: plates, plateText: plateText };
+  window.warmup687 = { plan: plan, effort: effort, add: add, drop: drop, show: function (w, r, name) { return show(one(name, w, r), name); }, steps: steps, text: text, draw: draw, warmups: wlist, plates: plates, plateText: plateText };
 })();

@@ -20,7 +20,8 @@ run('shortgoal', async (t) => {
   for (const L of [20, 30]) {
     r['h' + L].forEach((x, i) => { assert(x.n >= r['e' + L][i].n, 'never fewer sets: ' + JSON.stringify([x, r['e' + L][i]])); assert(x.m <= L + 3, 'still fits: ' + JSON.stringify(x)); });
     const sum = (l) => l.reduce((a, x) => a + x.n, 0);
-    assert(sum(r['h' + L]) > sum(r['e' + L]) * 1.15, L + ' min has more sets: ' + sum(r['h' + L]) + ' vs ' + sum(r['e' + L]));
+    // 7.54.0 was 1.15: changing exercises takes the same 3 minutes however hard the sets are
+    assert(sum(r['h' + L]) > sum(r['e' + L]) * 1.1, L + ' min has more sets: ' + sum(r['h' + L]) + ' vs ' + sum(r['e' + L]));
   }
   assert.strictEqual(r.main, null, 'the main lift keeps its rest'); assert.strictEqual(r.other.rest, 60); assert.strictEqual(r.big.rest, 90);
 

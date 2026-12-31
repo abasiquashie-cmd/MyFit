@@ -77,7 +77,8 @@ async function run(name, body) {
     async tab(name) { await page.evaluate((n) => { try { document.getElementById('mt-root')?.remove(); } catch (e) { } tab = n; edit597 = false; render(); }, name); await page.waitForTimeout(250); },
     /* Past the safety note and the warm-up window when a live workout starts, whenever they come: fixed waits were too short on a
        busy computer. Counted with the page's own timers, so a slow page gets more time. */
-    async pastWarm() {
+    async pastWarm(steps) { // the warm-up sets come first since 7.54.0; most tests are about the real sets, so they stay folded unless asked for
+      if (!steps) await page.evaluate(() => { S.warm754 = { off: 1 }; save(); if (document.getElementById('entryPanel')) liveQuick725.paint(); });
       await page.evaluate(() => new Promise((ok) => {
         const seen = (e) => e && e.getClientRects().length; let quiet = 0, went = false;
         const step = () => {

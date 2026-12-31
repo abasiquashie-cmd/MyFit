@@ -1218,7 +1218,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     var key = NAMES[day], wm = 0, sm = 0, r = rows || [];
     // Lifting time uses the intensity layer's per-set timing (heavy sets 3.5 min, others 2.25), the same clock
     // that fills the session (5.92.0); the older flat 2.5 min a set is only a fallback.
-    var lm = Math.round(window.intensity550 && intensity550.est ? intensity550.est(r) : r.reduce(function (s, x) { return s + rowMinutes516(x); }, 0));
+    var lm = Math.round(window.changeover754 ? changeover754.est(r) : window.intensity550 && intensity550.est ? intensity550.est(r) : r.reduce(function (s, x) { return s + rowMinutes516(x); }, 0));
     if (on() && key) { wm = X.ok('wu_' + key) ? X.min('wu_' + key) : 0; sm = X.ok('cs_' + key) ? X.min('cs_' + key) : 0; }
     else if (lm) wm = 5;
     return { wm: wm, lm: lm, sm: sm, tot: wm + lm + sm };

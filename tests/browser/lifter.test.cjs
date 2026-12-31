@@ -30,6 +30,7 @@ run('lifter', async (t) => {
   await page.locator('#app button', { hasText: 'Start workout' }).first().click(); await page.waitForTimeout(500);
   const acc = page.getByText('I understand and accept · Start workout'); if (await acc.count()) { await acc.click(); await page.waitForTimeout(500); }
   { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await sk.first().waitFor({ timeout: 2500 }).catch(() => {}); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
+  await page.evaluate(() => { warmstep754.fold(true); liveQuick725.paint(); }); // the folded list; the steps are in betweenlifts
   await page.fill('#entryLoad', '315'); await page.waitForTimeout(200);
   await page.locator('#entryPanel .lq-warm > summary').click(); // 7.25.0 warm-up sets are a pull-down
   const card = await page.evaluate(() => { const w = document.querySelector('#entryPanel .wu687'); return w && { text: w.innerText, next: w.nextElementSibling && w.nextElementSibling.className }; });
