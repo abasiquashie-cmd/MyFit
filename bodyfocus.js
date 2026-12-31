@@ -284,7 +284,7 @@
   }
   function bodyMap() {
     return '<div class="bm710">' +
-      '<div class="bm710-seg" role="group" aria-label="Body side">' + ['front', 'back'].map(function (s) { return '<button type="button" class="' + (view === s ? 'on' : '') + '" aria-pressed="' + (view === s) + '" onclick="bodyFocus700.side(\'' + s + '\')">' + cap(s) + '</button>'; }).join('') + '</div>' +
+      '<div class="bm710-seg" role="group" aria-label="Body side">' + ['front', 'back'].map(function (s) { return '<button type="button" class="' + (view === s ? 'on' : '') + '" aria-pressed="' + (view === s) + '" onclick="bodyFocus700.side(\'' + s + '\')">' + cap(s) + ' view</button>'; }).join('') + '</div>' +
       '<div class="bm710-fig">' + figure(view, sex()) + '</div>' +
       '<div class="bm710-key"><span class="k-build">Build up</span><span class="k-tone">Tone</span><span class="k-slim">Slim down</span></div>' +
       pickPanel() + chosen() + listView() + '</div>';

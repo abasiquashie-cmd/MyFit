@@ -1,3 +1,22 @@
+/* 7.52.1 Tapping a button right after typing a number: the box saves its number as the finger lands, and drawing the page again
+   there and then took the button away before the tap was over, so "8 wks", Continue or a pull-down did nothing the first time.
+   The number is still saved at once; the page is drawn when the tap is done. */
+window.afterTap752 = (() => {
+  let tapping = false, due = null, guard = 0;
+  const flush = () => { tapping = false; if (due) { const f = due; due = null; f(); } };
+  addEventListener('mousedown', () => { tapping = true; clearTimeout(guard); guard = setTimeout(flush, 600); }, true);
+  addEventListener('click', e => {
+    tapping = false; clearTimeout(guard);
+    const top = e.target.closest?.('summary'), box = top?.parentElement, name = top?.textContent;
+    setTimeout(() => {
+      if (!due) return;
+      const open = box?.open; flush();
+      if (open) [...document.querySelectorAll('#app summary')].forEach(s => { if (s.textContent === name) s.parentElement.open = true; });
+    }, 0);
+  }, true);
+  return draw => { if (tapping) { due = draw; return; } due = null; draw(); };
+})();
+
 // The onboarding draft owns the ordered targets until setup succeeds.
 const orientationTargets = (() => {
   const planKey = {cut:'fat',bulk:'muscle',recomp:'recomp',strong:'strong',
@@ -9,6 +28,19 @@ const orientationTargets = (() => {
   function reveal(dir) {
     const panel=document.querySelector('[data-target="'+dir+'"]');
     if(panel){panel.open=true;panel.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+  }
+  // 7.52.1 Continue is far below the goals: go back up to the one that needs a change. True when its reason and the buttons
+  // that fix it are on the page, so no message has to cover them.
+  function back(dir) {
+    const panel=document.querySelector('[data-target="'+dir+'"]'),why=panel?.querySelector('.say518.warn'),fix=panel?.querySelector('.fix747 button');
+    if(!panel)return false;
+    const at=el=>el.getBoundingClientRect(),end=at(fix?panel.querySelector('.fix747'):why||panel).bottom,room=innerHeight-190;
+    // from the goal's name if it all fits above the tabs, else from its numbers
+    const from=[panel,panel.querySelector('.two518')].find(el=>el&&end-at(el).top<=room);
+    window.scrollTo({top:Math.max(0,scrollY+(from?at(from).top:end-room)-76),behavior:'instant'});
+    if(!why||!fix)return false;
+    why.setAttribute('role','alert');why.tabIndex=-1;why.focus({preventScroll:true});
+    return true;
   }
   function measure(i,key,value) {
     const g=list(setup596().draft)[i];
@@ -40,7 +72,7 @@ const orientationTargets = (() => {
     d.openTarget = open;
     if (rows.length) d.goal = legacyGoal518(rows[0].dir);
     save();
-    render();
+    afterTap752(() => { if (inSetup()) render(); });
   }
   function select(dir, first = false) {
     const d = setup596().draft, rows = list(d);
@@ -126,7 +158,7 @@ const orientationTargets = (() => {
           ((!Number.isInteger(g.weeks)||g.weeks<2||g.weeks>104) && 'Choose 2 to 104 weeks.')
         ) || goalIssue518(g,+d.weight,+d.height);
         if (issue) {
-          if(specific(g.dir))reveal(g.dir);else commit(rows,g.dir);
+          if(specific(g.dir))reveal(g.dir);else{commit(rows,g.dir);if(back(g.dir))return false;}
           alert(title(g)+' — '+issue);
           return false;
         }
