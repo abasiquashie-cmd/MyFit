@@ -131,11 +131,49 @@
     return w;
   }
   function round5(x) { return Math.max(45, Math.round(x / 5) * 5); }
+  /* 7.53.1 Pull-ups. A back-off set is lighter than the sets before it, and nobody can be lighter than their own body. So with no
+     weight added last time, the plan has the same number of sets of a move that can be made lighter: assisted pull-ups with about
+     15% of your weight as help, else a pulldown or a row. With weight added, back-off sets come off your body and the weight together. */
+  var OWN = /^(Pull-up|Chin-up|Neutral-grip pull-up|Parallel bar dip)$/, EASIER = ['Assisted pull-up', 'Lat pulldown', 'Close-grip lat pulldown', 'Band pulldown', 'Chest-supported row', 'Dumbbell row', 'Barbell row', 'Inverted row'];
+  function you() { var w = 0; try { w = +latestWeight518(); } catch (e) { } return w > 0 ? w : +S.profile.weight || 170; }
+  function setsOn(d, name) { return ((S.setDetails || {})[d + '|' + name] || []).filter(function (s) { return s && +s.reps > 0; }); }
+  function lastDay(name, before) { return Object.keys(S.setDetails || {}).reduce(function (b, k) { var i = k.indexOf('|'), d = k.slice(0, i); return k.slice(i + 1) === name && d < before && d > b && setsOn(d, name).length ? d : b; }, ''); }
+  function added(name, before) { var d = lastDay(name, before); return d ? top(d, name) : 0; }
+  /* a coach who swaps the main lift for a gentler one (the Zen Coach: dumbbell presses, goblet squats) gets back-off sets of that
+     lift, not of one that isn't in the workout */
+  function follow(rows) {
+    return rows.map(function (r, i) {
+      if (!i || !BO.test(nm(r)) || rows.some(function (x) { return nm(x) === base(nm(r)); })) return r;
+      var up = rows[i - 1], n = nm(up), q = window.liveQuick725; if (BO.test(n) || !/^\d/.test(up.split('|')[2] || '') || (q && !q.needsWeight(n) && !OWN.test(n) && !/dumbbell|kettlebell/i.test(n))) return null;
+      return [n + ' back-off sets'].concat(r.split('|').slice(1)).join('|');
+    }).filter(Boolean);
+  }
+  function ownWeight(k, rows0) {
+    var rows = follow(rows0);
+    var i = rows.findIndex(function (r) { return BO.test(nm(r)) && OWN.test(base(nm(r))); }); if (i < 0) return rows;
+    var name = nm(rows[i]), d = today(), swapped = false;
+    try { swapped = !!sessionSwaps(S, d, k)[name]; } catch (e) { }
+    if (added(base(name), d) >= you() * .1 || setsOn(d, name).length || swapped) return rows; // enough weight to take off (5 lb isn't), or already started today
+    var have = rows.map(nm), n = EASIER.filter(function (x) { return have.indexOf(x) < 0 && can(x); })[0], out = rows.slice();
+    if (n) out[i] = [n].concat(rows[i].split('|').slice(1)).join('|'); else out.splice(i, 1);
+    return out;
+  }
+  /* the help for assisted pull-ups that follow your own */
+  function aid(name) {
+    if (!/^Assisted pull-up$/i.test(name) || !livePlan().some(function (r) { return OWN.test(r[0]); })) return 0;
+    return Math.max(10, Math.round(you() * .15 / 10) * 10);
+  }
   function backoff(name) {
     var main = base(name), d; try { d = today(); } catch (e) { d = new Date().toISOString().slice(0, 10); }
     var t = top(d, main), src = 'today\'s top sets';
+    if (OWN.test(main)) {
+      if (!setsOn(d, main).length) { t = added(main, d); src = 'your last ' + main.toLowerCase() + ' session'; }
+      if (t) return { load: Math.max(0, Math.round(((you() + t) * .85 - you()) / 5) * 5), from: t, src: src, own: true };
+      return { load: 0, from: 0, src: src, own: true };
+    }
     if (!t) { t = lastTop(main, d); src = 'your last ' + main.toLowerCase() + ' session'; }
-    return t ? { load: round5(t * 0.85), from: t, src: src } : null;
+    var bar = !window.liveQuick725 || liveQuick725.bar(main); // 7.53.1 only a barbell can't go under 45
+    return t ? { load: bar ? round5(t * 0.85) : Math.max(2.5, t < 30 ? Math.round(t * 0.85 / 2.5) * 2.5 : Math.round(t * 0.85 / 5) * 5), from: t, src: src } : null;
   }
-  window.liftplan690 = { need: function (k) { return NEED[k] || []; }, fix: fix, backoff: backoff, strongSquat: strongSquat, base: base };
+  window.liftplan690 = { need: function (k) { return NEED[k] || []; }, fix: fix, backoff: backoff, ownWeight: ownWeight, aid: aid, strongSquat: strongSquat, base: base };
 })();
