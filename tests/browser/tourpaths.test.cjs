@@ -8,7 +8,7 @@ run('tourpaths', async (t) => {
   const choose = (re) => page.locator('#mt-choice button', { hasText: re }).click();
   const lit = (key) => page.waitForFunction((k) => { const s = mayaTour732.state(), b = document.getElementById('mt-spot'); return s && s.key === k && !b.hidden && b.dataset.box && +b.dataset.box.split(',')[3] > 18; }, key);
   await t.at('2026-12-21T11:30:00'); await t.user({ coach: 16 });
-  await page.evaluate(() => { render(); save(); }); await page.waitForTimeout(400);
+  await page.evaluate(() => { pushPrefs527(); render(); save(); }); await page.waitForTimeout(400); // the reminder settings are filled in the first time they are read
 
   /* closing in the middle of the practice workout, then carrying on */
   const mid = await page.evaluate(() => JSON.stringify(S));
