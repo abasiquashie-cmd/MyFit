@@ -15,7 +15,7 @@
   'use strict';
   if (typeof exerciseList !== 'function' || !window.fuller539 || !window.intensity550) return;
   var LIFT = /^(lower|push|pull|posterior|upper|full)$/, inside = false;
-  var est = function (l) { return intensity550.est(l); };
+  var est = function (l) { return changeover754.est(l); }; // 7.54.0 with the time to change exercises
   function cell(r) { return String(r).split('|'); }
   function sets(r, n) { var p = cell(r); p[1] = n; return p.join('|'); }
   function plain(r) { var p = cell(r); return p.length >= 3 && +p[1] > 0 && !/min/.test(p[2]); }
@@ -223,9 +223,15 @@
       for (j = out.length - 1; j > main; j--) if (out.length > 5 && focus(name(j)) && !off(j) && out.filter(function (r) { return part(r) === part(out[j]); }).length > 1) { out.splice(j, 1); return true; }
       return false;
     };
+    /* 7.54.0 two or three core moves and carries in one day: each needs its own setting up, so the last one waits */
+    var trunk = function (j) { return plain(out[j]) && (part(out[j]) === 'core' || /carry|dead bug|bird dog|woodchop|pallof/i.test(name(j))) && !/balance/i.test(name(j)) && !focus(name(j)); };
+    var core = function () {
+      var c = out.map(function (r, i) { return i; }).filter(function (i) { return i > main && trunk(i); }); if (out.length < 4 || c.length < 2) return false;
+      out.splice(c[c.length - 1], 1); return true;
+    };
     while (est(out) > room + 3 && guard++ < 80) {
       if (cut(3, free) || cut(3, off) || drop(7) || cut(2, function (j) { return free(j) && SMALL.test(name(j)); }) ||
-        (!heavy && top(4)) || cut(2, off) || drop(lim < 50 ? 4 : 5) || cut(2, free) || top(heavy ? 4 : 3) || drop(4) || cut(3, function () { return true; }) || drop(3) || spare() || cut(2, function () { return true; }) || top(3)) continue;
+        (!heavy && top(4)) || cut(2, off) || drop(lim < 50 ? 4 : 5) || cut(2, free) || top(heavy ? 4 : 3) || drop(4) || cut(3, function () { return true; }) || drop(3) || spare() || core() || cut(2, function () { return true; }) || top(3)) continue;
       if (main > 0 && plain(out[0]) && n(0) > 2) { out[0] = sets(out[0], n(0) - 1); continue; }
       break;
     }
@@ -297,7 +303,7 @@
     window.entrySave = entrySave = function () {
       var name = entryExercise, was = restUntil, out = save0.apply(this, arguments);
       safe(function () {
-        if (entryMode !== 'live' || restUntil === was || !(restUntil > Date.now())) return;
+        if (entryMode !== 'live' || restUntil === was || !(restUntil > Date.now()) || changeover754.on()) return;
         var i = livePlan().findIndex(function (r) { return r[0] === name; }), q = quick(name, i);
         if (q) restUntil = Math.min(restUntil, Date.now() + q.rest * 1000);
       });

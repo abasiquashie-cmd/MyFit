@@ -171,7 +171,7 @@
   function keep(name, a) { return isSled(name) ? a.n <= 6 ? 'Walk it, and breathe easily.' : a.n === 7 ? 'Hard work, but you never have to stop.' : 'Very hard by the last few metres.' : 'Stop with ' + left(a.n) + '.'; }
   /* warm-ups get an effort too: always easy, rising with the weight, and easier for beginners, anyone who
      needs care, the Zen Coach and tired days */
-  var WARM = ['Wake the muscle up, don\u2019t tire it out.', 'Clean reps. Warm-ups count too.', 'Move the last one with speed and control.', 'Stay far from failure. This is only preparation.', 'Smooth and easy. Save your energy for the work sets.', 'Nice and easy. You\u2019re getting ready for a great set!', 'Slow and steady. Breathe.'];
+  var WARM = ['Wake the muscle up, don\u2019t tire it out.', 'Clean reps. Warm-ups count too.', 'Move the last one with speed and control.', 'Stay far from failure. This is only preparation.', 'Smooth and easy. Save your energy for the heavier sets.', 'Nice and easy. You\u2019re getting ready for a great set!', 'Slow and steady. Breathe.'];
   function warm(w, W) {
     if (!coached() || !(W > 0)) return null;
     var M = window.coachMethod730, st = safe(function () { return M.style(); }, 4), r = w / W, a = r < 0.45 ? 2 : r < 0.65 ? 3 : r < 0.78 ? 4 : 5;
@@ -213,8 +213,8 @@
   };
   function done(name, before) {
     mine = other = spotted = wantAll = false; openSet = -1; moreFor = ''; lastLog = { name: name, date: today() }; hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700);
-    var n = planned(name), c = sets(name).length;
-    if (n && before < n && c >= n) advance(name);
+    var n = planned(name), c = sets(name).length; changeover754.mark();
+    if (n && before < n && c >= n) { changeover754.start(name); advance(name); } // 7.54.0 time to wipe down and move
     paint();
   }
   function nextUp(name) { return safe(function () { return livePlan().find(function (r) { return r[0] !== name && loggedSetCount(S, key(r[0])) < Number(r[1]); }); }, null); }
@@ -298,6 +298,8 @@
   function lastTime(n) { return safe(function () { return lasttime555._t.lastSession(n, today()); }, null); }
   /* dumbbells you hold one of in each hand, by the library's equipment as well as the name (7.53.1: hammer curls, lunges) */
   function hands(n) { return (/dumbbell|\bdbs?\b/i.test(n) || /dumbbells/.test(gear(n))) && !/goblet|single|one[- ]arm|pullover|suitcase|concentration|calf|triceps? extension/i.test(n); }
+  /* what the number in the weight box means; the form for past workouts says the same (7.54.0) */
+  function weightWord(n) { return body(n) ? 'Added weight (lb)' : hands(n) ? 'Weight in each hand (lb)' : bar(n) ? 'Total with the bar (lb)' : 'Weight (lb)'; }
   function firstLine(n) { return n && n.firstChild ? String(n.firstChild.textContent).trim() : ''; }
   function frame(p, box) {
     p.dataset.lqf = '1'; p.classList.add('lq', 'lqf');
@@ -308,7 +310,7 @@
     if (heading) hero.append(heading); if (photo && photo.classList.contains('visual-movement-photo')) hero.append(photo);
     var old = box.querySelector('.wo-demo'); if (old) old.remove();
     if (how) { how.classList.add('lq-how'); hero.append(btn('lq-demo', '', function () { setMore(true, true); }, 'How to do it, and the demo')); }
-    p.prepend(topBar, hero, el('div', 'lq-sets'));
+    p.prepend(topBar, hero, el('div', 'lq-sets'), changeover754.card(paint));
     if (swap) { swap.addEventListener('click', function () { window.scrollTo(0, 0); }); swap.textContent = 'Swap'; swap.setAttribute('aria-label', 'Swap exercise'); }
     var skip = row2.querySelector('button[onclick^="restUntil"]'); if (skip) { skip.textContent = 'Skip'; skip.classList.add('lq-skip'); skip.setAttribute('aria-label', 'Skip rest timer'); skip.hidden = true; }
     foot.append(btn('lq-all', '', all)); if (swap) foot.append(swap); foot.append(row2, btn('alt lq-morebtn', 'More', function () { setMore(!moreFor); }));
@@ -318,6 +320,7 @@
     more.addEventListener('click', function (e) { if (e.target.closest('.gf695-btn, [onclick^="finishLiveWorkout"]')) setMore(false); }, true);
     more.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMore(false); });
     if (how) more.append(how);
+    more.append(changeover754.setting(paint), warmstep754.setting(paint));
     var mu = p.querySelector('.mu591-live'); if (mu) row2.after(mu);
     var nx = box.querySelector('.wo-next'); if (nx) nx.remove(); // the list of exercises shows what's next
     p.append(foot, shade, more);
@@ -342,7 +345,7 @@
   function sweep(p, box) {
     var more = p.querySelector('.lq-more'), stay = !entryExercise;
     [].slice.call(p.children).forEach(function (k) {
-      if (k.matches('.lq-top,.lq-hero,.lq-sets,#liveSwapPanel,.wo-live,.lq-bar,.lq-shade,.lq-more') || k.tagName === 'H2') return;
+      if (k.matches('.lq-top,.lq-hero,.lq-sets,.lq-move,#liveSwapPanel,.wo-live,.lq-bar,.lq-shade,.lq-more') || k.tagName === 'H2') return;
       if (k.id === 'tm551' || k.matches('[onclick^="logTimedRound"]') || (stay && /^(DETAILS|P)$/.test(k.tagName))) { if (k.parentNode !== box) box.append(k); if (stay && k.querySelector && k.querySelector('#liveWorkoutType')) k.open = true; return; }
       if (k.getAttribute('role') === 'status') { k.classList.add('lq-sr'); box.append(k); return; }
       if (/exercises complete$/.test(k.textContent.trim())) k.classList.add('lq-sr'); // the list above says the same
@@ -354,15 +357,18 @@
     var b = p.querySelector('.box560'), slot = more.querySelector('.lq-last'); if (b && slot && b.parentNode !== slot) slot.append(b);
   }
   function short(s) { return measure737.line(s).replace(/ lb of help| lb/, '').replace('Bodyweight', 'BW').replace('No help', '0').replace('Empty sled', '0').replace(' in box', '\u2033'); }
+  /* not while a weight is being typed: the box would vanish under the person's finger */
+  function wstep(name) { return name && (document.activeElement !== $('entryLoad') || $('entryPanel').classList.contains('lq-wup')) && !sets(name).length && $('entryLoad') ? warmstep754.now(name, num('entryLoad'), num('entryReps')) : null; }
   function tops(p) {
-    var name = entryExercise, l = plan(), i = l.findIndex(function (r) { return r[0] === name; }), T = timed(name), n = planned(name), c = T ? count(name) : sets(name).length, h = '', k = Math.max(n, c + (n ? 0 : 1)), word = T ? 'Round' : 'Set', wide = k > 3;
+    var name = entryExercise, l = plan(), i = l.findIndex(function (r) { return r[0] === name; }), T = timed(name), n = planned(name), c = T ? count(name) : sets(name).length, h = '', k = Math.max(n, c + (n ? 0 : 1)), word = T ? 'Round' : 'Set', wide = k > 3, W = T ? null : wstep(name), wd = !T && !c && !W && warmstep754.done(name).length;
     var at = p.querySelector('.lq-at'); html(at, !name ? '' : E(i >= 0 ? 'Exercise ' + (i + 1) + ' of ' + l.length : 'Extra exercise') + ' <i aria-hidden="true">\u2304</i>'); at.setAttribute('aria-label', name ? at.textContent.replace('\u2304', '').trim() + '. See all exercises' : 'See all exercises');
+    if (W || wd) h = '<span class="wu ' + (W ? 'now" aria-current="step">' : 'done">\u2713 ') + 'Warm-up</span>'; // 7.54.0
     if (name) for (var j = 0; j < k; j++) {
       var s = T ? null : sets(name)[j];
       h += j < c ? T || !s || (lastLog && lastLog.name === name && j === c - 1) ? '<span class="done">' + (s ? E(wide ? short(s) : show(s)) : '\u2713 ' + word + ' ' + (j + 1)) + '</span>' : '<button type="button" class="done' + (openSet === j ? ' open' : '') + '" data-set="' + j + '" aria-expanded="' + (openSet === j) + '" aria-label="Set ' + (j + 1) + ': ' + E(show(s)) + '. Remove it">' + E(wide ? short(s) : show(s)) + '</button>'
-        : '<span' + (j === c ? ' class="now" aria-current="step"' : '') + '>' + (wide && T ? '' : word + ' ') + (j + 1) + '</span>';
+        : '<span' + (j === c && !W ? ' class="now" aria-current="step"' : '') + '>' + (wide && (T || W || wd) ? '<span class="lq-sr">' + word + ' </span>' : word + ' ') + (j + 1) + '</span>';
     }
-    var sb = p.querySelector('.lq-sets'); html(sb, h); sb.style.setProperty('--n', Math.min(k, 6) || 1); sb.classList.toggle('many', wide); sb.hidden = !name;
+    var sb = p.querySelector('.lq-sets'); html(sb, h); sb.style.setProperty('--n', Math.min(k, 6) || 1); sb.classList.toggle('many', wide); sb.classList.toggle('wu', !!(W || wd)); sb.hidden = !name;
     p.querySelectorAll('.lq-lines .line').forEach(function (x, j) { x.classList.toggle('show', j === openSet); });
     html(p.querySelector('.lq-mh h2'), E(safe(function () { return names[entryWorkout || workout()]; }, '') || 'Workout'));
     var ex = safe(function () { return liveExtras(); }, []).filter(function (x) { return !l.some(function (r) { return r[0] === x; }); });
@@ -378,15 +384,14 @@
     p.dataset.lq = '1';
     var head = box.querySelector('.wo-sethead'), pair = box.querySelector('.wo-pair'), log = box.querySelector('.wo-log'), rest = $('entryRest'), eff = box.querySelector('.wo-effort'), more = p.querySelector('.lq-more'), name = entryExercise;
     var L = $('entryLoad').closest('label'), R = $('entryReps').closest('label'), li = $('entryLoad'), prev = lastTime(name);
-    var say = el('div', 'lq-coach'), spot = el('div', 'lq-spot');
+    var say = el('div', 'lq-coach'), spot = el('div', 'lq-spot'), step1 = el('div', 'lq-wstep'); step1.hidden = true;
     var warm = el('details', 'lq-warm', '<summary>Warm-up sets</summary>');
     var wu = p.querySelector('.wu687'); if (wu) warm.append(wu);
     pair.classList.add('lq-weight');
     if (needsWeight(name)) { if (li.value === '0') li.value = ''; li.placeholder = isBox(name) ? 'Pick one' : 'Enter'; }
     var word = [].find.call(L.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
     if (measure737.kind(name)) { if (word) word.textContent = isSled(name) ? 'Sled weight (lb)' : measure737.label(name); if (isHelp(name)) li.placeholder = '0 = no help'; if (isSled(name)) li.placeholder = '0 = empty'; }
-    else if (body(name)) { if (word) word.textContent = 'Added weight (lb)'; if (li.value === '') li.value = '0'; }
-    else if (word) word.textContent = hands(name) ? 'Weight in each hand (lb)' : bar(name) ? 'Total with the bar (lb)' : 'Weight (lb)';
+    else { if (word) word.textContent = weightWord(name); if (body(name) && li.value === '') li.value = '0'; }
     /* 7.53.1 back-off sets open at their own target, not at a beginner's starting weight */
     var off = / back-off sets$/i.test(name) && !sets(name).length && document.activeElement !== li && safe(function () { return liftplan690.backoff(name); }, null); if (off) li.value = off.load;
     /* easier sets after your own pull-ups: a little help, not the half your weight a beginner starts with */
@@ -414,13 +419,18 @@
     var after = el('div', 'lq-after'), skip = p.querySelector('.lq-skip'); after.append(rest); if (skip) after.append(skip); after.append(el('div', 'lq-feel'));
     var slot = el('div', 'lq-last'), b560 = p.querySelector('.box560'); if (b560) slot.append(b560);
     if (head) head.remove();
-    box.prepend(lines, after, say, spot, warm, pair, ask, own, chips, msg, tip); if (rack) ask.before(rack);
+    box.prepend(lines, after, step1, say, spot, warm, pair, ask, own, chips, msg, tip); if (rack) ask.before(rack);
     var list = more.querySelector('.lq-how') || more.querySelector('.lq-list'); list.after(slot, eff);
     $('entryEffort').addEventListener('input', function () { mine = true; spotted = false; paint(); });
-    $('entryReps').addEventListener('input', paint); li.addEventListener('input', paint);
+    $('entryReps').addEventListener('input', paint); li.addEventListener('input', paint); li.addEventListener('blur', function () { setTimeout(paint, 0); });
   }
   function resting() { return safe(function () { return restUntil; }, 0) > Date.now(); }
-  function tick() { var k = app.querySelector('.lq-skip'); if (k && k.hidden === resting()) k.hidden = !resting(); }
+  function tick() {
+    var move = changeover754.on(), k = app.querySelector('.lq-skip'), y = resting() && !move; if (k && k.hidden === y) k.hidden = !y;
+    if (move !== !!(app.querySelector('.lq-move:not([hidden])'))) paint(); else moveCard();
+  }
+  /* the card closing moves the reps up, so a tap in that moment doesn't count */
+  function moveCard() { if (changeover754.draw(app.querySelector('.lq-move'))) { hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700); } }
   function face() { return (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || ''; }
   function html(node, h) { if (node && node.__h !== h) { node.innerHTML = h; node.__h = h; } }
   function paint() {
@@ -429,7 +439,7 @@
     if (!p.dataset.lqf) frame(p, box);
     var rep = $('entryLoad') && $('entryReps') && p.querySelector('.wo-pair');
     if (rep && !p.dataset.lq) build(p, box);
-    sweep(p, box); tops(p);
+    sweep(p, box); tops(p); moveCard();
     if (!rep) return onward(p, entryExercise, !!entryExercise && planned(entryExercise) > 0 && count(entryExercise) >= planned(entryExercise));
     var name = entryExercise, l = sets(name), c = l.length, n = planned(name), g = range(name), a = aim(name, c), chips = p.querySelector('.lq-chips');
     var full = n && c >= n;
@@ -448,6 +458,9 @@
     html(p.querySelector('.lq-ask'), full ? (n > 1 ? 'All ' + n + ' sets done' : 'Set done') + ' <small>Did an extra one? Tap ' + (sledge ? 'how far.' : 'your reps.') + '</small>' : (sledge ? 'Tap how far you went' : 'Tap the reps you did') + ' <small>goal ' + (sledge ? g.hi + ' m' : (g.lo === g.hi ? g.hi : g.lo + '\u2013' + g.hi) + (g.side ? ' each side' : '')) + '</small>');
     html(p.querySelector('.lq-coach'), a && !full ? (face() ? '<img src="' + E(face()) + '" alt="' + E(coach()) + '">' : '') + '<p><b>' + keep(name, a) + '</b>' + (a.why ? ' ' + E(a.why) : '') + '</p><small>Effort <b>' + a.n + '</b></small>' : '');
     p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
+    /* 7.54.0 the warm-up sets come first, one at a time */
+    var W = wstep(name), wc = p.querySelector('.lq-wstep'), wa = W && warmstep754.effort(name, W); wc.hidden = !W; p.classList.toggle('lq-wup', !!W); if (!W) p.classList.remove('lq-wchange');
+    if (W) { html(wc, warmstep754.html(name, W, n)); wc.querySelector('[data-wu="weight"]').setAttribute('aria-expanded', p.classList.contains('lq-wchange')); html(p.querySelector('.lq-coach'), wa ? (face() ? '<img src="' + E(face()) + '" alt="' + E(coach()) + '">' : '') + '<p>' + E(wa.say) + '</p><small>Effort <b>' + wa.n + '</b></small>' : ''); p.querySelector('.lq-coach').classList.remove('push'); }
     /* 7.47.0 the box is required again at effort 9 and up (7.45.0 had made it a tip); below that a heavy set gets the tip */
     var must = !full || mine ? needSpot(name, false) || (wantAll && needSpot(name, true)) : false, sp = p.querySelector('.lq-spot');
     html(sp, must ? '<label><input type="checkbox"> <span>I have a spotter for ' + (wantAll ? 'these sets' : 'this set') + ' <small>required at effort ' + SPOT + ' and up</small></span></label><button type="button" class="alt lq-alone">No spotter? Stay at effort ' + (SPOT - 1) + '</button>'
@@ -462,21 +475,22 @@
     /* where the number in the weight box comes from */
     var pt = lastTime(name), pb = pt && top(pt.a); html(p.querySelector('.lq-was'), c ? '' : pb ? 'last time ' + E(measure737.line(pb)) : p.dataset.light && w === +p.dataset.light ? isHelp(name) ? 'your lighter sets' : 'a light start' : '');
     /* nothing to rest from before the first set */
-    $('entryRest').hidden = (!c || full) && !resting(); tick(); p.querySelector('.lq-tip').hidden = !!c || other || resting();
+    var move = changeover754.on(); $('entryRest').hidden = move || ((!c || full) && !resting()); tick(); p.querySelector('.lq-tip').hidden = !!c || other || resting();
     /* the set just logged, also after the next exercise has opened */
     var f = p.querySelector('.lq-feel'), t = lastLog && lastLog.date === today() ? sets(lastLog.name) : [], s = t[t.length - 1], fh = '';
-    if (s) {
+    if (s && (lastLog.name === name || c || !warmstep754.done(name).length)) {
       var best = lastLog.name === name && firstLine(p.querySelector('.pr560'));
       fh += '<div class="line"><span>' + (lastLog.name !== name ? E(lastLog.name) + ' set ' : 'Set ') + t.length + ' \u00b7 ' + show(s) + (best ? ' <b class="up560">' + E(best.split(':')[0]) + '</b>' : '') + (lastLog.best && lastLog.best.endsWith('\u00d7 ' + measure737.count(s)) && t.filter(function (x) { return measure737.count(x) === measure737.count(s) && amt(x) === amt(s); }).length === 1 ? ' <b class="up560">\ud83c\udfc6 ' + E(lastLog.best.split(':')[0]) + '</b>' : '') + '</span><button type="button" class="alt" data-undo="' + E(lastLog.name) + '">Undo</button></div>';
       if (s.aim) fh += '<div class="lq-felt"><p>How did it feel?</p>' + [[-1, 'Easier'], [0, 'About right'], [1, 'Harder']].map(function (x) { var on = !s.auto && s.felt === x[0]; return '<button type="button" class="' + (on ? 'on' : 'alt') + '" aria-pressed="' + on + '" data-feel="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     }
-    html(f, fh); var aft = p.querySelector('.lq-after'); aft.hidden = !fh && !resting(); p.classList.toggle('rested', !aft.hidden);
+    html(f, fh); var aft = p.querySelector('.lq-after'); aft.hidden = !fh && (!resting() || move); p.classList.toggle('rested', !aft.hidden || move);
     var wu = p.querySelector('.lq-warm .wu687'), k = wu ? wu.querySelectorAll('button.wu693').length : 0, warm = p.querySelector('.lq-warm');
-    warm.hidden = !wu; html(warm.querySelector('summary'), wu && c ? 'Warm-ups logged' : 'Warm-up sets' + (k ? ' <small>' + k + (wu.dataset.effort ? '' : ' suggested') + (wu.dataset.effort ? ' \u00b7 effort ' + wu.dataset.effort.replace(' to ', '\u2013') : '') + '</small>' : ''));
+    warm.hidden = !wu; html(warm.querySelector('summary'), wu && c ? 'Warm-ups logged' : 'Warm-up sets <small>' + (warmstep754.done(name).length ? warmstep754.done(name).length + ' done' : warmstep754.skipped(name) ? 'skipped' : warmstep754.list(name, w, q).length ? k + ' suggested' : 'optional') + '</small>');
   }
   app.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('#entryPanel.lq button'); if (!b) return;
     if (b.dataset.r && b.closest('.lq-chips')) return tapReps(+b.dataset.r);
+    if (b.dataset.wu) return warmTap(b, b.dataset.wu);
     if (b.dataset.set) { openSet = openSet === +b.dataset.set ? -1 : +b.dataset.set; return paint(); }
     if (b.dataset.x) { setMore(false); return chooseLiveExercise(b.dataset.x); }
     if (b.classList.contains('lq-other')) { other = !other; paint(); if (other) { var r = $('entryReps'); r.focus(); safe(function () { r.select(); }); } return; }
@@ -488,6 +502,13 @@
     if (!ev.target.closest || !ev.target.closest('.lq-spot')) return;
     spotted = ev.target.checked; var m = app.querySelector('.lq-msg'); if (m && spotted) m.textContent = ''; paint();
   });
+  function warmTap(b, what) {
+    var name = entryExercise, W = wstep(name), p = $('entryPanel'); if (what === 'weight') { b.setAttribute('aria-expanded', p.classList.toggle('lq-wchange')); return; }
+    if (hold || (!W && what !== 'undo')) return; // a double tap is one warm-up
+    if (what === 'done') warmstep754.add(name, W); else if (what === 'undo') warmstep754.undo(name); else warmstep754.skip(name);
+    safe(updateEntryRest); // the clock itself only ticks once a second
+    hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700); paint();
+  }
   /* logging your own warm-up needs the reps box, so the first tap opens it */
   app.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.lq .wu693-own'); if (!b || other) return;
@@ -598,9 +619,10 @@
     '#app #entryPanel.lqf .lq-list { display: grid; margin-bottom: 14px; } #app #entryPanel.lqf .lq-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--k-304238,#304238); border-radius: 0; background: none; box-shadow: none; text-align: left; color: var(--k-eef5ef,#eef5ef); font-size: 17px; } #app #entryPanel.lqf .lq-list b { font-weight: 600; } #app #entryPanel.lqf .lq-list small { flex: none; font-size: 15px; font-weight: 400; color: var(--k-b9cabe,#b9cabe); } #app #entryPanel.lqf .lq-list .on b { font-weight: 800; color: var(--k-a5ef91,#a5ef91); }',
     '@media (max-height: 759px) { #app #entryPanel.lqf, #app #entryPanel.lqf .wo-live { gap: 10px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 32px; } #app #entryPanel.lqf .visual-movement-photo { width: 64px !important; height: 64px !important; } #app #entryPanel.lqf .lq-hero .lq-demo { width: 64px; height: 64px; margin-top: -32px; } #app #entryPanel.lqf .lq-chips button { font-size: 28px; } #app #entryPanel.lqf .lq-weight input { font-size: 36px; min-height: 44px; } #app #entryPanel.lqf .lq-step { width: 56px; height: 56px; } #app #entryPanel.lqf .lq-weight { grid-template-columns: 56px 1fr 56px; } }',
     '@media (max-height: 759px) { #app #entryPanel.lqf.rested { gap: 8px; } #app #entryPanel.lqf.rested .wo-live { gap: 8px; } #app #entryPanel.lqf.rested .lq-top { min-height: 44px; } #app #entryPanel.lqf.rested .visual-movement-photo { width: 44px !important; height: 44px !important; border-radius: 12px !important; } #app #entryPanel.lqf.rested .lq-hero:not(.bare) .lq-demo { width: 44px; height: 44px; margin-top: -22px; } #app #entryPanel.lqf.rested .live-exercise-heading h3 { font-size: 26px; } #app #entryPanel.lqf.rested .lq-sets > * { min-height: 40px; } #app #entryPanel.lqf.rested .lq-after { padding-top: 5px; padding-bottom: 5px; } #app #entryPanel.lqf.rested .lq-felt { margin-top: 3px; } #app #entryPanel.lqf.rested .lq-coach { padding: 5px 12px 5px 8px; } #app #entryPanel.lqf.rested .lq-coach img { width: 38px; height: 38px; } #app #entryPanel.lqf.rested .lq-chips button { min-height: 50px; } #app #entryPanel.lqf.rested .lq-chips { gap: 7px; } #app #entryPanel.lqf.rested .lq-weight input { min-height: 38px; font-size: 32px; } #app #entryPanel.lqf.rested .lq-step { width: 50px; height: 50px; } }',
+    '@media (max-width: 380px) { #app #entryPanel.lqf .lq-felt { gap: 5px; } #app #entryPanel.lqf .lq-felt p { width: 56px; margin: 0 0 0 6px; } #app #entryPanel.lqf .lq-felt button { padding: 0 6px; } }',
     '@media (max-width: 350px) { #app #entryPanel.lqf .lq-felt { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app #entryPanel.lqf .lq-felt p { grid-column: 1 / -1; width: auto; } #app #entryPanel.lqf .lq-felt button { padding: 0 2px; font-size: 14px; } #app #entryPanel.lqf .lq-bar { gap: 5px; padding-left: 8px; padding-right: 8px; } #app #entryPanel.lqf .lq-bar button { font-size: 15px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 28px; } }'
   ].join('\n');
   document.head.append(css);
-  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, gear: gear, hands: hands, body: body, guess: guess, paint: paint, plain: plain, leave: leave, finish: finish, more: setMore };
+  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, gear: gear, hands: hands, body: body, weightWord: weightWord, guess: guess, paint: paint, plain: plain, leave: leave, finish: finish, more: setMore };
   sync();
 })();

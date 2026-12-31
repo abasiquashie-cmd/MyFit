@@ -29,7 +29,7 @@
   function dir() { try { return goal518().dir; } catch (e) { return ''; } }
   function nm(r) { return String(r).split('|')[0]; }
 
-  var CALF = /calf/i, TRI = /triceps|pushdown|skull|close-grip|dip\b|dips\b/i, BI = /curl/i, REAR = /face pull|rear delt|pull-apart|t-raise|reverse fly/i;
+  var CALF = /calf/i, TRI = /triceps|pushdown|skull|close-grip|dip\b|dips\b/i, BI = /curl/i, REAR = /face pull|rear delt|reverse pec|pull-apart|t-raise|reverse fly/i;
   var NEED = {
     lower: [[CALF, ['Calf raise', 'Seated calf raise'], '12–20']],
     push: [[TRI, ['Triceps pushdown', 'Overhead triceps extension', 'Dumbbell skull crusher', 'Close-grip push-up'], '10–15']],

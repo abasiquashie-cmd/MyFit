@@ -161,7 +161,9 @@
     var main = num && +reps.split(/[–-]/)[0] <= 8;
     return Math.min(L === 'beginner' ? 3 : 4, c.r.sets[main ? 0 : 1]);
   }
-  window.coachrules61 = { maxSets: function (row) { try { return ceiling(who(), lvl(), row); } catch (e) { return Infinity; } } };
+  window.coachrules61 = { maxSets: function (row) { try { return ceiling(who(), lvl(), row); } catch (e) { return Infinity; } },
+    /* seconds of rest after a set of this row: the coach's own, or the app's 90 (7.54.0) */
+    rest: function (row) { try { var c = who(), reps = String(row[2] || ''), lo = NUM.test(reps) ? +reps.split(/[–-]/)[0] : 99; return c ? c.r.rest[lo <= 8 ? 0 : 1] : 90; } catch (e) { return 90; } } };
   if (typeof exerciseList === 'function') {
     var e0 = exerciseList;
     exerciseList = function (day) {
@@ -197,8 +199,7 @@
         var c = who();
         if (c && entryMode === 'live' && restUntil !== before && restUntil > Date.now() + 80000) {
           var row = (livePlan() || []).filter(function (x) { return x[0] === entryExercise; })[0];
-          var reps = row ? String(row[2] || '') : '', lo = NUM.test(reps) ? +reps.split(/[–-]/)[0] : 99;
-          restUntil = Date.now() + 1000 * c.r.rest[lo <= 8 ? 0 : 1];
+          restUntil = Date.now() + 1000 * coachrules61.rest(row || []);
         }
       } catch (e) { }
       return out;

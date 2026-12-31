@@ -16,6 +16,7 @@ run('gymflow', async (t) => {
 
   // Machine warm-ups: 50% x 10 and 75% x 5, one tap to log, kept apart from work sets.
   assert.strictEqual(await page.evaluate(() => entryExercise), 'Leg press');
+  await page.evaluate(() => { warmstep754.fold(true); liveQuick725.paint(); }); // the folded list; the steps are in betweenlifts
   await page.fill('#entryLoad', '270'); await page.waitForTimeout(300);
   await page.locator('#entryPanel .lq-warm > summary').click(); // 7.25.0 warm-up sets are a pull-down
   const chips = await page.locator('.wu687 button.wu693').allInnerTexts();
