@@ -44,7 +44,7 @@
       var mk = s + '|' + d + '|' + slot + '|protein', m = h.mem()[mk], pick = x;
       /* a swap, once chosen, stays put while the meal underneath is the same */
       if (m && m.b === x.i && recipes[m.i] && fits(WORTH)(recipes[m.i]) && h.ok(s, recipes[m.i], d, slot) && safe(function () { return recipeAllowed(recipes[m.i]); }, false) &&
-        !Object.keys(final).some(function (k) { return days.indexOf(k.split('|')[0]) < 0 ? k.split('|')[1] === slot && final[k] && final[k].i === m.i : final[k] && final[k].i === m.i; })) pick = { r: recipes[m.i], i: m.i };
+        !Object.keys(final).some(function (k) { if (k.slice(0, 10) < T && !h.own(k.slice(0, 10), k.split('|')[1], final[k])) return false; /* 7.54.1 a past meal nobody logged doesn't push it out */ return days.indexOf(k.split('|')[0]) < 0 ? k.split('|')[1] === slot && final[k] && final[k].i === m.i : final[k] && final[k].i === m.i; })) pick = { r: recipes[m.i], i: m.i };
       [gap, gap / 2, WORTH].forEach(function (least) { if (pick === x) pick = h.choose(s, d, slot, x, final, h.inner, false, fits(Math.max(WORTH, least))); });
       if (pick === x) return;
       h.mem()[mk] = { b: x.i, i: pick.i };

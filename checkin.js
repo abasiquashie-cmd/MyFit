@@ -35,7 +35,7 @@
   /* Today's old readiness form becomes the check-in's result and a button to the sheet. */
   if (typeof recoveryPanel === 'function') {
     window.recoveryPanel = recoveryPanel = function () {
-      var r = safe(function () { return S.recovery[today()]; }, null), t = safe(function () { return recoveryAdvice(r); }, 'baseline');
+      var r = safe(function () { return S.recovery ? S.recovery[today()] : null; }, null), t = safe(function () { return recoveryAdvice(r); }, 'baseline');
       var n = { baseline: 'Check in for today\u2019s training guidance.', stop: 'Avoid movements that cause pain. Seek medical advice for new, severe or persistent symptoms.', recover: 'Consider rest or gentle pain-free movement today. Do not make up missed volume.', light: 'Consider fewer sets or lighter loads; keep effort comfortable.', normal: 'Follow your planned session if you feel well. Progress only with good technique.' }[t];
       var s = summary();
       return '<section class="ci693"><h3>Daily check-in</h3><p class="ci693-sum">' + E(s ? 'Today: ' + s : 'Sleep, energy, mood and aches. All optional.') + '</p>' +

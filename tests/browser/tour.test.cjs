@@ -23,6 +23,7 @@ run('tour', async (t) => {
     await t.at(c.at); await t.user(c.user);
     await page.evaluate(() => { render(); save(); });
     await page.waitForTimeout(400);
+    await page.evaluate(() => save()); // drawing can leave a small note that isn't saved yet, like today's empty check-in list
     const before = await saved(), data = await page.evaluate(() => JSON.stringify(S));
 
     // Let me try it: tap every highlighted button

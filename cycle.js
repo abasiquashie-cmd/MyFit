@@ -362,5 +362,5 @@
 
   // Open on the user's own cycle.
   try { var c0 = cfg(); if (hasCycleTab(c0) && groceryRange === 'Week') groceryRange = 'Cycle'; } catch (x) { }
-  try { render(); } catch (x) { }
+  try { if (!window.opening754) render(); } catch (x) { }
 })();

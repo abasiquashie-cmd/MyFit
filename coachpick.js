@@ -52,7 +52,7 @@
       if (!p.goals.length) p.goals = [safe(function () { return GMAP[goal518().dir]; }, '') || 'muscle'];
       p.lvl = t.level === 'exp' && t.adv ? 'adv' : (t.level || 'beginner');
       p.age = safe(function () { return +S.profile.age || 0; }, 0);
-      var yes = safe(function () { return S.health680.yes || []; }, []);
+      var yes = safe(function () { return S.health680 && S.health680.yes || []; }, []);
       p.health = yes.some(function (k) { return k !== 'preg' && k !== 'none'; });
       p.preg = yes.indexOf('preg') >= 0 || safe(function () { return !!(S.care686 && S.care686.preg); }, false);
       p.recovering = safe(function () { return !!(window.bodyFocus700 && bodyFocus700.postpartum()); }, false);

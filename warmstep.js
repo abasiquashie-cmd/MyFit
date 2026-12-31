@@ -29,11 +29,11 @@
     return l.length > 2 && short() ? i ? [l[0], l[i]] : [l[0]] : l; // a workout under 40 minutes: two at most
   }
   function short() { return safe(function () { return fuller539.limit() < 40; }, false); }
-  function off() { return !!safe(function () { return S.warm754.off; }, 0); }
+  function off() { return !!safe(function () { return S.warm754 && S.warm754.off; }, 0); }
   /* folded or not counts at once on the screen, and from the next day for the plan, so no sets come or go mid-workout */
   function fold(y) { var w = S.warm754 = S.warm754 || {}; if (w.od !== today()) { w.was = off() ? 1 : 0; w.od = today(); } if (y) w.off = 1; else { delete w.off; delete w.d; delete w.l; } }
   function offPlan() { var w = safe(function () { return S.warm754; }, null) || {}; return w.od === today() ? !!w.was : off(); }
-  function skipped(name) { return !!safe(function () { return S.warm754.d === today() && S.warm754.l.indexOf(name) >= 0; }, false); }
+  function skipped(name) { return !!safe(function () { return !!S.warm754 && S.warm754.d === today() && S.warm754.l.indexOf(name) >= 0; }, false); }
   function trained(name) { return Object.keys(S.setDetails || {}).concat(Object.keys(S.work || {})).filter(function (k) { return k.slice(0, 11) === today() + '|' && k.slice(11) !== name && loggedSetCount(S, k) > 0; }).map(function (k) { return k.slice(11); }); }
   function list(name, W, r) { return sets(name, W, r, need(name, safe(function () { return trained(name); }, []))); }
   function done(name) { return safe(function () { return warmup687.warmups(name); }, []); }

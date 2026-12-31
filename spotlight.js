@@ -597,7 +597,7 @@
     requestAnimationFrame(() => {
       sideQueued = false;
       const hint = button?.querySelector('#hint522');
-      if (!hint) return;
+      if (!hint || button.classList.contains('hdr590')) return; // in the header the hint never shows (design590.css): don't measure for it
       const box = button.getBoundingClientRect();
       hint.classList.toggle('to-right', box.left + box.width / 2 < innerWidth / 2);
     });

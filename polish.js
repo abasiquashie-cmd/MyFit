@@ -7,6 +7,9 @@
   var busy = false, queued = false;
 
   function txt(e) { return ((e && e.innerText) || '').replace(/\s+/g, ' ').trim(); }
+  /* Reading the words as they show makes the browser lay the page out there and then, up to 25 times a tap. So look first
+     whether the words are there at all, which costs nothing (7.54.1). */
+  function has(e, words) { return !!e && (e.textContent || '').replace(/\s+/g, '').toLowerCase().indexOf(words) >= 0; }
   function isHome() { return !!app.querySelector(':scope > .dash, :scope > .lu-dash'); }
 
   /* 1. One setup prompt. Big card on Dashboard only, a one-line bar elsewhere. */
@@ -15,7 +18,7 @@
     if (note) note.classList.toggle('pl-mini', !isHome());
     document.body.classList.toggle('pl-setup-note', !!note);
     var fold = app.querySelector(':scope > details.visual-disclosure > summary');
-    if (fold && /^Set up Rep Your World$/.test(txt(fold))) fold.textContent = 'How do you want to use Rep Your World?';
+    if (fold && has(fold, 'setuprepyourworld') && /^Set up Rep Your World$/.test(txt(fold))) fold.textContent = 'How do you want to use Rep Your World?';
   }
 
   /* 2. "About this tab" becomes a small ? button in the header. */
@@ -51,12 +54,12 @@
       if (b) b.textContent = 'Accountability notes';
       if (s) s.textContent = 'What your coach is tracking and why it nudged you';
     }
-    var h2 = [].slice.call(app.querySelectorAll('h2')).filter(function (h) { return /^Rep Your World Coach$/.test(txt(h)); })[0];
+    var h2 = [].slice.call(app.querySelectorAll('h2')).filter(function (h) { return has(h, 'repyourworldcoach') && /^Rep Your World Coach$/.test(txt(h)); })[0];
     if (!h2) return;
     h2.textContent = 'Daily check-in';
     var box = h2.nextElementSibling;
     if (!box || box.querySelector(':scope > details.pl-voice')) return;
-    var h3 = [].slice.call(box.children).filter(function (c) { return c.tagName === 'H3' && /Hear your coach/.test(txt(c)); })[0];
+    var h3 = [].slice.call(box.children).filter(function (c) { return c.tagName === 'H3' && has(c, 'hearyourcoach') && /Hear your coach/.test(txt(c)); })[0];
     if (!h3) return;
     var d = document.createElement('details'); d.className = 'pl-voice';
     var sm = document.createElement('summary'); sm.textContent = 'Coach voice and Sunday recap';
@@ -74,7 +77,7 @@
     if (report) report.dataset.luPane = 'progress';
     var seenHelp = false;
     [].slice.call(ph.children).forEach(function (c) {
-      if (c.classList.contains('gh538') && /HELP/i.test(txt(c))) { seenHelp = true; c.dataset.luPane = 'app'; }
+      if (c.classList.contains('gh538') && has(c, 'help') && /HELP/i.test(txt(c))) { seenHelp = true; c.dataset.luPane = 'app'; }
       else if (seenHelp && (c.classList.contains('list524') || c.classList.contains('upd524'))) c.dataset.luPane = 'app';
     });
     var pr = ph.querySelector('.visual-profile-progress button > div, .g538 > button[onclick*="Progress"] > div');
@@ -92,7 +95,7 @@
     if (!d) return;
     var more = d.querySelector(':scope > details.more522');
     var chk = [].slice.call(d.children).filter(function (c) {
-      return c.matches && c.matches('details.d538') && /How are you today/.test(txt(c));
+      return c.matches && c.matches('details.d538') && has(c, 'howareyoutoday') && /How are you today/.test(txt(c));
     })[0];
     if (more && chk) more.appendChild(chk);
   }
@@ -101,7 +104,7 @@
   function food() {
     [].slice.call(app.querySelectorAll(':scope > div')).forEach(function (d) {
       var b = d.querySelector(':scope > button[onclick*="openCoachAppearance"]');
-      if (b && /Your coach/.test(txt(d)) && !d.dataset.pl) { d.dataset.pl = 1; d.hidden = true; }
+      if (b && has(d, 'yourcoach') && /Your coach/.test(txt(d)) && !d.dataset.pl) { d.dataset.pl = 1; d.hidden = true; }
     });
   }
 
@@ -113,15 +116,15 @@
       if (t && t.nodeType === 3 && /Dashboard/.test(t.nodeValue)) t.nodeValue = 'Today';
     });
     [].slice.call(app.querySelectorAll('details.visual-disclosure > summary')).forEach(function (s) {
-      if (/^Diet & meal preferences$/.test(txt(s))) s.textContent = 'Diet & eating style';
+      if (has(s, 'diet&mealpreferences') && /^Diet & meal preferences$/.test(txt(s))) s.textContent = 'Diet & eating style';
     });
     [].slice.call(document.querySelectorAll('button, summary')).forEach(function (b) {
       // Reading on-screen text forces a layout: skip the many buttons that can't match (5.92.8).
       if (!/(Food|Planner) settings/.test(b.textContent || '')) return;
-      if (/^Food settings/.test(txt(b)) && /allergies/.test(txt(b))) {
+      if (has(b, 'allergies') && /^Food settings/.test(txt(b)) && /allergies/.test(txt(b))) {
         var sp = b.querySelector('span,small'); if (sp) sp.textContent = 'Default photo scan, nutrition goals';
       }
-      if (/^Planner settings/.test(txt(b)) && /Budget, store, week and theme/.test(txt(b))) {
+      if (has(b, 'budget,store,weekandtheme') && /^Planner settings/.test(txt(b)) && /Budget, store, week and theme/.test(txt(b))) {
         var sp2 = b.querySelector('span,small'); if (sp2) sp2.textContent = 'Allergies, budget, store, week and theme';
       }
     });

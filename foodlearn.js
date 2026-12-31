@@ -69,7 +69,7 @@
     var n = 0, active = 0;
     for (var i = 1; i <= 7; i++) {
       var d = add(T(), -i), logs = planLogs(d), any = safe(function () { return (S.meals[d] || []).length > 0; }, false);
-      var sk = safe(function () { return S.mealSlots[d + '|' + slot] === 'skipped'; }, false);
+      var sk = safe(function () { return !!S.mealSlots && S.mealSlots[d + '|' + slot] === 'skipped'; }, false);
       if (any || sk) active++;
       if (sk || (logs.length >= 2 && logs.indexOf(slot) < 0)) n++;
     }

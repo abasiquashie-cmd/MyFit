@@ -56,7 +56,9 @@ run('workout', async (t) => {
     if (await accept.count()) await accept.last().click();
   { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip' }); await sk.first().waitFor({ timeout: 2500 }).catch(() => {}); if (await sk.count()) { await sk.first().click(); await page.waitForTimeout(150); } } // 6.9.5 warm-up offer
   }
-  assert(/Set 1 · 95 lb × 10/.test(await page.locator('#entryPanel').innerText()), 'logged sets shown when the workout reopens');
+  /* 7.54.1 the finished screen: it used to be read while the old panel was still showing for a moment */
+  await page.waitForFunction(() => { const e = document.querySelector('#entryPanel .lq-sets'); return e && e.getClientRects().length; }, null, { timeout: 3000 });
+  assert.strictEqual((await page.locator('#entryPanel .lq-sets').innerText()).split('95 lb × 10').length - 1, 2, 'logged sets shown when the workout reopens');
   await page.locator('.lq-fin').click(); await page.waitForTimeout(300); await page.locator('#sheet517 .wn-two button', { hasText: 'Finish workout' }).click(); // 7.49.0 asks while sets are left
   await page.waitForTimeout(800);
   assert(/recap|well earned|sets recorded|great work|done/i.test(await t.text()), 'finishing shows the recap');

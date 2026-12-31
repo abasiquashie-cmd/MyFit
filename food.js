@@ -116,10 +116,10 @@
         if (JSON.stringify(next) !== JSON.stringify(w.slots)) { S.weekPlans[wk] = Object.assign({}, w, { slots: next }); changed = true; }
       });
       S.tidy5929 = 1; save();
-      if (changed && typeof render === 'function') render();
+      if (changed && !window.opening754 && typeof render === 'function') render();
     } catch (x) { }
   }
-  window.tidy5929 = tidySaved;
+  window.tidy5929 = tidySaved; // 7.54.1 quicker754.js calls it before the first draw, so the page isn't drawn again under a finger
   if (document.readyState === 'complete') setTimeout(tidySaved, 0); else window.addEventListener('load', function () { setTimeout(tidySaved, 0); });
   // Days without a saved weekly plan pick each meal by date: give a meal that repeats an earlier one
   // that day the next dish on its list instead.

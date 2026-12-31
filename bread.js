@@ -138,5 +138,5 @@
     };
   }
 
-  if (typeof render === 'function' && typeof tab !== 'undefined') try { render(); } catch (x) { /* ignore */ }
+  if (!window.opening754 && typeof render === 'function' && typeof tab !== 'undefined') try { render(); } catch (x) { /* ignore */ }
 })();

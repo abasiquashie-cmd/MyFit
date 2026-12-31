@@ -58,7 +58,7 @@
   }
 
   /* ---------- meals per day ---------- */
-  function foodOn() { return safe(function () { return S.self543.food === 1; }, false); }
+  function foodOn() { return safe(function () { return !!S.self543 && S.self543.food === 1; }, false); }
   function mp() { S.self543 = S.self543 || {}; S.self543.mp = S.self543.mp || {}; return S.self543.mp; }
   function idx(name) { if (!name) return -1; for (var i = 0; i < recipes.length; i++) if (recipes[i] && recipes[i][1] === name) return i; return -1; }
   var kc = {};

@@ -19,11 +19,12 @@
 
   /* ---------- what was logged ---------- */
   function entries() {
+    var t = todayK(); // 7.54.1 asked once, not once per set logged
     return safe(function () { return workoutHistory(S); }, []).map(function (e) {
       var sets = (e.a || []).filter(function (s) { return +s.reps > 0; });
       if (!sets.length && +e.r.sets > 0) sets = [{ load: +e.r.weight || 0, reps: +e.r.reps || 0 }];
       return { date: e.date, name: e.name, sets: sets };
-    }).filter(function (e) { return e.sets.length && e.date <= todayK(); });
+    }).filter(function (e) { return e.sets.length && e.date <= t; });
   }
   function stats() {
     var en = entries(), t = todayK(), dates = {};
