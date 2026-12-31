@@ -35,7 +35,9 @@
   function show(s) { return measure737.line(s); }
   /* moves people do with nothing but their body: they start at bodyweight, and + still adds a vest or a plate.
      Lunges and calf raises are left out, because many people hold dumbbells for those. */
-  function body(name) { return gear(name) === '-' && !/lunge|calf/i.test(name); }
+  /* 7.53.1 also the ones that only need a bar, a bench or a wheel: pull-ups, dips, hanging leg raises */
+  var OWN = /^(weighted )?((neutral|wide|close|narrow)-grip )?(pull|chin|push|sit)[- ]?ups?$|^(weighted )?((parallel|bench|chest|triceps?)( bar)? )?dips?$|^(hanging|toes-to-bar|decline (push|sit)-up|nordic|copenhagen|reverse hyper|inverted row|back extension|ab wheel|stir the pot)/i;
+  function body(name) { var g = gear(name); return g === '-' ? !/lunge|calf/i.test(name) : OWN.test(plainName(name)); }
 
   /* ---------- the coach's effort for a set ---------- */
   var BASE = [8, 8, 8, 7, 8, 7, 6];
@@ -43,8 +45,9 @@
      box is checked, once per set; without one, the coach keeps that exercise a step below. */
   var SPOT = 9, spotted = false, alone = '', wantAll = false;
   /* 7.26.0 what the exercise is loaded with, from the library ("Hamstring curl" and typed-in names go by name) */
+  function plainName(name) { return String(name).replace(/\s*(\u00b7\s*)?back-off.*$/i, ''); } // "Pull-up back-off sets" is a pull-up
   function gear(name) {
-    var n = String(name).replace(/\s*\u00b7\s*back-off.*$/i, ''), x = safe(function () { return self543._t.LIB.find(function (y) { return y[0].toLowerCase() === n.toLowerCase(); }); }, null);
+    var n = plainName(name), x = safe(function () { return self543._t.LIB.find(function (y) { return y[0].toLowerCase() === n.toLowerCase(); }); }, null);
     return x ? x[2] || '-' : '';
   }
   /* a 45 lb bar with plates on both sides */
@@ -63,7 +66,7 @@
   }
   /* free weights by the exercise library's own equipment; an exercise the person typed in goes by its name */
   function free(name) {
-    var n = String(name).replace(/\s*\u00b7\s*back-off.*$/i, ''), x = safe(function () { return self543._t.LIB.find(function (y) { return y[0].toLowerCase() === n.toLowerCase(); }); }, null);
+    var n = plainName(name), x = safe(function () { return self543._t.LIB.find(function (y) { return y[0].toLowerCase() === n.toLowerCase(); }); }, null);
     if (x) return /(^|\+)(barbell|dumbbells|kettlebell|ezbar|trapbar)(\+|$)/.test(x[2] || '');
     if (/machine|smith|cable|band|landmine|leg press|hack|body ?weight|wall|jump/i.test(n)) return false;
     return /barbell|dumbbell|kettlebell|\b(db|kb|bb)\b|ez[- ]?bar|trap bar|free weight|squat|dead ?lift|bench press|(overhead|military|shoulder|push) press|clean|snatch|skull/i.test(n);
@@ -115,7 +118,7 @@
     if (isBox(name)) return jumpAim(name, i, prev, rec, room, easyWeek, a, p);
     if (isSled(name)) return sledAim(name, i, prev, rec, room, easyWeek, a, p);
     var H = isHelp(name), t = H && prev && !i && safe(function () { return lasttime555._t.target(name, prev, range(name), rec); }, null);
-    if (!prev) { a = Math.min(a, 7); why = body(name) ? 'New to you, so make every rep a clean one.' : H ? 'New to you, so start with plenty of help.' : i ? '' : 'New to you, so start light.'; }
+    if (!prev) { a = Math.min(a, 7); why = / back-off sets$/i.test(name) || (H && safe(function () { return liftplan690.aid(name); }, 0)) ? i ? '' : 'Lighter sets now, so make every rep a clean one.' : body(name) ? 'New to you, so make every rep a clean one.' : H ? 'New to you, so start with plenty of help.' : i ? '' : 'New to you, so start light.'; }
     else if (rough) { a = Math.min(a, 8) - 1; why = 'Last time was tough, so cleaner reps today.'; }
     else if (room && prev.a.filter(function (s) { return felt(s) < 0; }).length * 2 > prev.a.length) { a += 1; why = 'Last time felt easy, so push a little more.'; push = true; }
     else if (room && level(name, prev)) { a += 1; if (!i) { why = PUSH.same[st]; push = true; } }
@@ -293,8 +296,8 @@
   function count(n) { return safe(function () { return loggedSetCount(S, key(n)); }, 0) || 0; }
   function timed(n) { var r = row(n); return !!r && /\b(?:sec|min)\b/.test(r[2] || ''); }
   function lastTime(n) { return safe(function () { return lasttime555._t.lastSession(n, today()); }, null); }
-  /* dumbbells you hold one of in each hand */
-  function hands(n) { return /dumbbell/i.test(n) && !/goblet|single|one[- ]arm|pullover|suitcase|triceps? extension/i.test(n); }
+  /* dumbbells you hold one of in each hand, by the library's equipment as well as the name (7.53.1: hammer curls, lunges) */
+  function hands(n) { return (/dumbbell|\bdbs?\b/i.test(n) || /dumbbells/.test(gear(n))) && !/goblet|single|one[- ]arm|pullover|suitcase|concentration|calf|triceps? extension/i.test(n); }
   function firstLine(n) { return n && n.firstChild ? String(n.firstChild.textContent).trim() : ''; }
   function frame(p, box) {
     p.dataset.lqf = '1'; p.classList.add('lq', 'lqf');
@@ -369,7 +372,7 @@
     }).join(''));
   }
   /* the wide button at the bottom: log the sets that are left, go on, or finish */
-  function wide(p, text, small, main, aria) { var b = p.querySelector('.lq-all'); b.hidden = !text; b.classList.toggle('go', !!main); html(b, E(text) + (small ? '<small>' + E(small) + '</small>' : '')); if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }
+  function wide(p, text, small, main, aria) { var b = p.querySelector('.lq-all'); b.hidden = !text; b.classList.toggle('go', !!main); html(b, E(text) + (small ? '<small>' + E(small.replace(' of help', ' help')) + '</small>' : '')); if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }
   function onward(p, name, full) { var nx = nextUp(name); wide(p, !full ? '' : nx ? 'Next: ' + nx[0] : 'Finish workout', '', true); }
   function build(p, box) {
     p.dataset.lq = '1';
@@ -383,7 +386,11 @@
     var word = [].find.call(L.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
     if (measure737.kind(name)) { if (word) word.textContent = isSled(name) ? 'Sled weight (lb)' : measure737.label(name); if (isHelp(name)) li.placeholder = '0 = no help'; if (isSled(name)) li.placeholder = '0 = empty'; }
     else if (body(name)) { if (word) word.textContent = 'Added weight (lb)'; if (li.value === '') li.value = '0'; }
-    else if (word) word.textContent = hands(name) ? 'Weight in each hand (lb)' : 'Weight (lb)';
+    else if (word) word.textContent = hands(name) ? 'Weight in each hand (lb)' : bar(name) ? 'Total with the bar (lb)' : 'Weight (lb)';
+    /* 7.53.1 back-off sets open at their own target, not at a beginner's starting weight */
+    var off = / back-off sets$/i.test(name) && !sets(name).length && document.activeElement !== li && safe(function () { return liftplan690.backoff(name); }, null); if (off) li.value = off.load;
+    /* easier sets after your own pull-ups: a little help, not the half your weight a beginner starts with */
+    var aid0 = isHelp(name) && !prev && li.value === '' && safe(function () { return liftplan690.aid(name); }, 0); if (aid0) { li.value = aid0; p.dataset.light = aid0; }
     /* a new lift opens at a light starting weight instead of an empty box */
     if (li.value === '' && !prev && needsWeight(name) && !measure737.kind(name)) { var sw = safe(function () { return progress745.startWeight(name); }, null); if (sw && sw.w > 0) { li.value = sw.w; p.dataset.light = sw.w; } }
     L.insertBefore(el('small', 'lq-was'), li);
@@ -453,7 +460,7 @@
     var rem = n - c, what = w == null || (!w && needsWeight(name)) ? '' : measure737.line(measure737.save(name, [{ load: w, reps: q }])[0]), say = c ? rem === 1 ? 'Last set done' : 'Last ' + rem + ' done' : rem === 1 ? 'Set done' : 'All ' + rem + ' done';
     if (rem > 0) wide(p, say, what, false, say.replace(/ done$/, rem === 1 ? ' done' : ' sets done') + (what ? ': ' + what : '')); else onward(p, name, full);
     /* where the number in the weight box comes from */
-    var pt = lastTime(name), pb = pt && top(pt.a); html(p.querySelector('.lq-was'), c ? '' : pb ? 'last time ' + E(measure737.line(pb)) : p.dataset.light && w === +p.dataset.light ? 'a light start' : '');
+    var pt = lastTime(name), pb = pt && top(pt.a); html(p.querySelector('.lq-was'), c ? '' : pb ? 'last time ' + E(measure737.line(pb)) : p.dataset.light && w === +p.dataset.light ? isHelp(name) ? 'your lighter sets' : 'a light start' : '');
     /* nothing to rest from before the first set */
     $('entryRest').hidden = (!c || full) && !resting(); tick(); p.querySelector('.lq-tip').hidden = !!c || other || resting();
     /* the set just logged, also after the next exercise has opened */
@@ -594,6 +601,6 @@
     '@media (max-width: 350px) { #app #entryPanel.lqf .lq-felt { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app #entryPanel.lqf .lq-felt p { grid-column: 1 / -1; width: auto; } #app #entryPanel.lqf .lq-felt button { padding: 0 2px; font-size: 14px; } #app #entryPanel.lqf .lq-bar { gap: 5px; padding-left: 8px; padding-right: 8px; } #app #entryPanel.lqf .lq-bar button { font-size: 15px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 28px; } }'
   ].join('\n');
   document.head.append(css);
-  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, body: body, guess: guess, paint: paint, plain: plain, leave: leave, finish: finish, more: setMore };
+  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, gear: gear, hands: hands, body: body, guess: guess, paint: paint, plain: plain, leave: leave, finish: finish, more: setMore };
   sync();
 })();

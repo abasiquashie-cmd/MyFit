@@ -57,8 +57,7 @@ run('progress745', async (t) => {
   assert(sw[0] >= 50 && sw[1] >= 40 && sw[2] >= 45 && sw[3] >= 5 && sw[4] >= 2.5, 'starting weights: ' + sw);
   await ev(() => { S.setDetails = {}; S.work = {}; save(); window.__plan = livePlan; livePlan = window.livePlan = () => [['Leg press', '3', '8–12'], ['Lat pulldown', '3', '8–12']]; entryMode = ''; tab = 'Workout'; render(); entryStart('live'); tab = 'Home'; render(); });
   await page.waitForTimeout(500);
-  await ev(() => { const b = document.querySelector('#sheet517 .go'); if (b) b.click(); }); await page.waitForTimeout(700);
-  const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click();
+  await t.pastWarm();
   await ev(() => { entryExercise = 'Leg press'; render(); }); await page.waitForTimeout(700);
   assert(/I don.t know my weight/.test(await page.locator('.sw745').innerText()), 'the helper shows on a first time');
   assert(+(await page.inputValue('#entryLoad')) >= 50, 'the weight box already starts there (7.49.0)');

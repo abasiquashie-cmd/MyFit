@@ -20,8 +20,7 @@ run('sledhelp', async (t) => {
       entryMode = ''; tab = 'Workout'; render(); entryStart('live'); tab = 'Home'; render();
     }, [n, reps]);
     await page.waitForTimeout(400);
-    await page.evaluate(() => { const b = document.querySelector('#sheet517 .go'); if (b) b.click(); }); await page.waitForTimeout(700);
-    const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click();
+    await t.pastWarm();
     await page.evaluate((n) => { entryExercise = n; render(); }, n); await page.waitForTimeout(500);
   };
 

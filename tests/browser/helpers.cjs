@@ -75,6 +75,20 @@ async function run(name, body) {
     },
     /* Open a main tab and wait for it to draw. */
     async tab(name) { await page.evaluate((n) => { try { document.getElementById('mt-root')?.remove(); } catch (e) { } tab = n; edit597 = false; render(); }, name); await page.waitForTimeout(250); },
+    /* Past the safety note and the warm-up window when a live workout starts, whenever they come: fixed waits were too short on a
+       busy computer. Counted with the page's own timers, so a slow page gets more time. */
+    async pastWarm() {
+      await page.evaluate(() => new Promise((ok) => {
+        const seen = (e) => e && e.getClientRects().length; let quiet = 0, went = false;
+        const step = () => {
+          const skip = [...document.querySelectorAll('#sheet517 button')].find((b) => seen(b) && /Skip warm-up/.test(b.textContent)), go = document.querySelector('#sheet517 .go');
+          if (skip) { skip.click(); return setTimeout(ok, 300); }
+          if (!went && seen(go)) { went = true; quiet = 0; go.click(); } else if (++quiet > 30) return ok();
+          setTimeout(step, 50);
+        };
+        step();
+      }));
+    },
     text() { return page.evaluate(() => document.body.innerText); },
     noErrors() { assert.deepStrictEqual(errors, [], 'no page errors'); }
   };

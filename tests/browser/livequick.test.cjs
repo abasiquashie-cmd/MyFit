@@ -19,8 +19,7 @@ run('livequick', async (t) => {
   const start = async () => {
     await page.evaluate(() => { entryMode = ''; tab = 'Workout'; render(); });
     await page.evaluate(() => { entryStart('live'); tab = 'Home'; render(); }); await page.waitForTimeout(400);
-    await page.evaluate(() => { try { const b = document.querySelector('#sheet517 .go'); if (b) b.click(); } catch (e) { } }); await page.waitForTimeout(900);
-    { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click(); } await page.waitForTimeout(400);
+    await t.pastWarm(); await page.waitForTimeout(400);
   };
   const effort = async (n) => { await page.locator('.lq-morebtn').click(); await page.fill('#entryEffort', String(n)); await page.locator('.lq-x').click(); }; // 7.49.0 under More
   await seed(9);

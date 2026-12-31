@@ -1032,8 +1032,10 @@
 
 
   // Shared with the workout layout (workout-ui.*.js): photo path for an exercise name, or null.
+  const mainLift = (name) => String(name || '').replace(/ back-off sets$/i, ''); // 7.53.1 back-off sets show their lift's photo
   window.visualMovementPhoto = (name) => {
     if (!name) return null;
+    name = mainLift(name);
     const entry = Object.hasOwn(movementPhotoTiles, name) ? movementPhotoTiles[name] : null;
     return (entry && entry[0]) || (Object.hasOwn(movementPhotos, name) ? movementPhotos[name] : null);
   };
@@ -1068,6 +1070,7 @@
 
   function showMovementPhoto(name, anchor) {
     if (!anchor) return;
+    name = name && mainLift(name);
     const next = anchor.nextElementSibling;
     const existing = next?.classList.contains('visual-movement-photo') ? next : null;
     const entry = Object.hasOwn(movementPhotoTiles, name) ? movementPhotoTiles[name] : null;

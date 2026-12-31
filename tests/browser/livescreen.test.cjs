@@ -8,7 +8,7 @@ run('livescreen', async (t) => {
   const txt = (q) => page.evaluate((q) => (document.querySelector(q) || { innerText: '' }).innerText.replace(/\s+/g, ' ').trim(), q);
   const seen = (q) => page.locator(q).first().isVisible();
   const sets = (n) => page.evaluate((n) => ((S.setDetails || {})[today() + '|' + n] || []), n);
-  const go = async (n) => { await page.evaluate((n) => { entryMode = 'live'; tab = 'Home'; entryExercise = n; render(); }, n); await page.waitForTimeout(700); const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click(); await page.waitForTimeout(300); };
+  const go = async (n) => { await page.evaluate((n) => { entryMode = 'live'; tab = 'Home'; entryExercise = n; render(); }, n); await page.waitForTimeout(700); await t.pastWarm(); await page.waitForTimeout(300); };
   await go('Leg press');
 
   // The whole screen, and one instruction.
@@ -58,8 +58,7 @@ run('livescreen', async (t) => {
   assert(await seen('#nav') && await seen('main > header'), 'the tabs are back'); assert.strictEqual((await sets('Leg press')).length, 1);
   assert(/3 of 17 sets done/.test(await txt('#app')), 'Today knows how far you got');
   await page.locator('#app button:visible', { hasText: 'Carry on' }).first().click(); await page.waitForTimeout(700);
-  { const ok = page.locator('#sheet517 .go'); if (await ok.count()) { await ok.first().click(); await page.waitForTimeout(700); } }
-  { const sk = page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }); if (await sk.count()) await sk.first().click(); await page.waitForTimeout(300); }
+  await t.pastWarm();
   assert(await seen('.lq-top'), 'back in the workout');
   await page.evaluate(() => { tab = 'Coach'; render(); }); await page.waitForTimeout(300); assert(await seen('#nav'), 'other tabs are never covered');
 

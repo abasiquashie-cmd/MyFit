@@ -157,6 +157,7 @@
       r = safe(function () { return rotate(k, r); }, r);
       if (week1()) r = safe(function () { return gentle(r); }, r);
       var e = easy(); if (e) r = safe(function () { return lighten(r, e.mode); }, r);
+      r = safe(function () { return liftplan690.ownWeight(k, r); }, r); // 7.53.1 last, so every other rule still sees back-off sets
       return r;
     } finally { inside = false; }
   };
@@ -228,13 +229,24 @@
   ];
   var LVL = { beginner: 1, some: 1.3, exp: 1.8, adv: 2.3 };
   function round(w, kind) { if (kind === 'd') return w < 20 ? Math.max(2.5, Math.round(w / 2.5) * 2.5) : Math.round(w / 5) * 5; return Math.max(5, Math.round(w / 5) * 5); }
+  /* 7.53.1 by what you hold. "Dumbbell Romanian deadlift" used to match the barbell deadlift first, and the screen then said
+     "in each hand": 215 lb a hand. A barbell only takes the barbell rows and a dumbbell or kettlebell only the hand-held ones. */
+  var HELD = [
+    [/[tyw] raise/i, .03], [/lateral raise|front raise|rear delt/i, .045], [/curl|extension|skull|kickback|fly/i, .08], [/shoulder|overhead|arnold|clean|snatch|thruster|renegade/i, .1],
+    [/kettlebell deadlift|shrug|farmer|suitcase|calf/i, .2], [/\brow\b|single-arm/i, .16], [/press|romanian|\brdl\b|deadlift|goblet|split squat|lunge|step-up|squat|pullover|swing|hip thrust/i, .14]
+  ], ONBAR = [[/romanian|\brdl\b|stiff.?leg/i, .4], [/lunge/i, .2], [/clean|snatch|push press|close-grip bench/i, .25], [/pendlay/i, .3], [/squat/i, .35], [/good morning|curl|shrug/i, .2]];
+  function held(name) { var g = safe(function () { return liveQuick725.gear(name); }, ''); return g ? /dumbbells|kettlebell/.test(g) : /dumbbell|kettlebell|\b(db|kb)s?\b/i.test(name); }
+  function onBar(name) { return safe(function () { return liveQuick725.bar(name); }, false); }
   function startWeight(name) {
-    var bw = +S.profile.weight || 170, sex = S.profile.sex === 'female' ? .65 : 1, f = .2, kind = 'm';
-    for (var i = 0; i < TAB.length; i++) if (TAB[i][0].test(name)) { f = TAB[i][1]; kind = TAB[i][2]; break; }
+    var bw = +S.profile.weight || 170, sex = S.profile.sex === 'female' ? .65 : 1, f = .2, kind = 'm', d = held(name), b = !d && onBar(name);
+    var list = d ? HELD : b ? ONBAR.concat(TAB.filter(function (r) { return r[2] === 'b'; })) : [[/romanian|\brdl\b/i, .14, 'd']].concat(TAB); // equipment not known: the lighter one
+    if (/svend/i.test(name)) { f = .05; kind = 'd'; }
+    else { if (d) { f = .1; kind = 'd'; } else if (b) kind = 'b'; for (var i = 0; i < list.length; i++) if (list[i][0].test(name)) { f = list[i][1]; kind = d ? 'd' : b ? 'b' : list[i][2]; break; } }
     var w = bw * f * sex * (LVL[level()] || 1);
+    if (/ back-off sets$/i.test(name)) w *= .85;
     if (kind === 'b') w = Math.max(45, w);
     w = round(w, kind);
-    return { w: w, kind: kind, each: kind === 'd' || (kind === 'm' && false) };
+    return { w: w, kind: kind, each: safe(function () { return liveQuick725.hands(name); }, kind === 'd') };
   }
   function weighted(name) {
     if (safe(function () { return liveQuick725.body(name); }, false)) return false;

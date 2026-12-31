@@ -28,8 +28,7 @@ run('restbeep', async (t) => {
   });
   await page.evaluate(() => { entryStart('live'); tab = 'Home'; render(); });
   await page.waitForTimeout(400);
-  await page.evaluate(() => { const b = document.querySelector('#sheet517 .go'); if (b) b.click(); }); await page.waitForTimeout(700);
-  await page.locator('#sheet517 button:visible', { hasText: 'Skip warm-up' }).click(); await page.waitForTimeout(500);
+  await t.pastWarm(); await page.waitForTimeout(500);
   const rest = (ms, during) => page.evaluate(async ([ms, during]) => { __b.length = 0; restUntil = Date.now() + ms; await new Promise((r) => setTimeout(r, 600)); if (during) (0, eval)(during); await new Promise((r) => setTimeout(r, Math.max(0, ms) + 500)); return __b.slice(); }, [ms, during || '']);
 
   await page.locator('#entryLoad').fill('50');
