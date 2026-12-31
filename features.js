@@ -3458,18 +3458,19 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     } catch (e) { }
   }
   function blocked() { return !!(document.querySelector('#lgGate1:not([hidden])') || (document.getElementById('orientation') && !document.getElementById('orientation').hidden)); }
+  function uncover(ms) { if (window.reopen752) reopen752.done(ms); }
   function restore() {
     if (restored) return; restored = true;
     try {
       var s = saved;
-      if (!s || live() || s.d !== today() || Date.now() - s.t > 4 * 3600e3 || blocked()) { note(); return; }
-      if (typeof tab !== 'undefined' && !/^(Home|Workout)$/.test(tab)) { note(); return; }
+      if (!s || live() || s.d !== today() || Date.now() - s.t > 4 * 3600e3 || blocked()) { note(); uncover(); return; }
+      if (typeof tab !== 'undefined' && !/^(Home|Workout)$/.test(tab)) { note(); uncover(); return; }
       tab = 'Home'; entryMode = 'live'; entryNotice = ''; entryWorkout = s.w || ''; entryExercise = s.x || '';
       if (s.r && s.r > Date.now()) restUntil = s.r;
       try { document.getElementById('date').value = today(); } catch (e) { }
       render(); window.scrollTo(0, 0);
       toast('Welcome back. Your workout is right where you left it.');
-    } catch (e) { if (window.console) console.warn('session552 restore', e); }
+    } catch (e) { if (window.console) console.warn('session552 restore', e); uncover(); }
     note();
   }
   var app = document.getElementById('app'), busy = false, obs = null;
@@ -3481,7 +3482,11 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   document.addEventListener('visibilitychange', function () { if (document.hidden) { note(); lock = null; } else wake(live()); });
   window.addEventListener('pagehide', note);
   function go() { setTimeout(restore, 300); }
-  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  if (document.readyState === 'complete') go(); else {
+    window.addEventListener('load', go);
+    // 7.52.1 with a workout waiting, as soon as the last file is in, not after every picture
+    if (window.reopen752 && reopen752.on) document.addEventListener('DOMContentLoaded', function () { setTimeout(restore, 0); });
+  }
   window.session552 = { restore: restore, _key: KEY };
 })();
 ;window.__myfitFeatures++;

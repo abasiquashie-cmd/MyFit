@@ -1,9 +1,10 @@
 /* MyFit 7.14.0 - One nudge at a time.
    Today shows one prompt at a time. What can't wait (1, 2 and welcome back) goes right under what's next; the others go
    after the rest of today's list (7.49.0). What shows, in order:
-     1. time-sensitive: move meat to the fridge tonight, then a meal or workout check-in, then the coach's reminder for
-        that time of day (7.46.1; it used to be put above the logo, where it stayed and pushed the page down);
-     2. an easier session, when today's check-in was low (7.47.0, progress745.js);
+     1. time-sensitive: move meat to the fridge tonight, then an easier session when today's check-in was low (7.47.0,
+        progress745.js; before the two below since 7.52.1, as it matters most just before a workout);
+     2. a meal or workout check-in, then the coach's reminder for that time of day (7.46.1; it used to be put above the
+        logo, where it stayed and pushed the page down);
      3. one more a day: welcome back, the Sunday note or the weekly weigh-in (staying746.js), else a suggestion: a goal
         date that can't work, a training day that keeps getting missed, a level-up, a meal-time change.
         (Up to three cards used to sit above the page's title, with the workout below the first screen.)
@@ -209,7 +210,9 @@
   function homeCard(app) {
     var th = app.querySelector(':scope > .th582'), thaw = 'thaw:' + today();
     if (th && !resting(thaw)) return adopt(th, 'Tonight', thaw);
-    var open = checkinOpen(), ci = app.querySelector(':scope > .checkin514');
+    var open = checkinOpen(), ci = app.querySelector(':scope > .checkin514'), warn = app.querySelector('.hc680-warn');
+    // "loading": the files with the more important messages aren't in yet
+    var ez = !warn && document.readyState !== 'loading' && window.progress745 && progress745.offer ? safe(function () { return progress745.offer(); }, '') : ''; if (ez) return card('p745', ez);
     if (open && ci) {
       // The old Reschedule button opened a panel that is folded away in this layout.
       var rs = ci.querySelector('[onclick*="reschedule"]'); if (rs) rs.setAttribute('onclick', 'closeCheckin514();openWorkoutSchedule()');
@@ -217,9 +220,7 @@
       return adopt(ci, 'Check-in');
     }
     var rm = reminder(); if (rm) return remindCard(rm);
-    if (app.querySelector('.hc680-warn')) return null;
-    if (document.readyState === 'loading') return null; // the files with the more important messages aren't in yet
-    var ez = window.progress745 && progress745.offer ? safe(function () { return progress745.offer(); }, '') : ''; if (ez) return card('p745', ez);
+    if (warn || document.readyState === 'loading') return null;
     var st = staying(); if (st) return st;
     // without a coach there are no suggestions, but Maya's tour and My kitchen are not the coach's
     var own1 = safe(function () { return coachLevel630.level(); }, '') === 'own', x = own1 ? ownPick() : pick(), sh = store().shown; if (!x) return null;

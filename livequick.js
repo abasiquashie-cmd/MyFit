@@ -498,6 +498,7 @@
     var on = !!(live() && safe(function () { return tab; }, '') === 'Home' && $('entryPanel') && !$('entryCount')); if (document.body.classList.contains('lq-live') !== on) document.body.classList.toggle('lq-live', on);
     if (on) safe(paint);
     if (changed && on) window.scrollTo(0, 0);
+    if (on && window.reopen752 && $('entryPanel').dataset.lqf) reopen752.done(150); // 7.52.1 the workout is drawn: show it
   }
   var q = 0;
   new MutationObserver(function () { if (q || !($('entryPanel') || document.body.classList.contains('lq-live'))) return; q = requestAnimationFrame(function () { q = 0; sync(); setTimeout(sync, 60); }); }).observe(app, { childList: true, subtree: true });

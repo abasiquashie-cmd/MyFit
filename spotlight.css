@@ -9,6 +9,7 @@ body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-root:has(#mt-choice[hidden]) #mt-block{background:transparent}
 #mt-root #mt-spot{z-index:3201;padding:0;margin:0;border:3px solid var(--lime);min-height:0;background:transparent;border-radius:16px;box-shadow:0 0 0 200vmax var(--s-030b08a6,#030b08a6),0 0 22px var(--k-a6fe82aa,#a6fe82aa),inset 0 0 11px var(--k-a6fe8230,#a6fe8230);overflow:visible;pointer-events:none}
 #mt-root #mt-spot.mt-round{border-radius:30px}
+#mt-root #mt-spot.mt-tap{pointer-events:auto}
 #mt-root #mt-spot.mt-wait{pointer-events:auto;animation:mt-glow 1.5s infinite}
 #mt-spot:not(.mt-tap) span{display:none}
 #mt-spot span{position:absolute;bottom:-13px;right:1px;font-size:27px;animation:mt-touch 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 3px var(--s-00000088,#0008))}
@@ -31,6 +32,7 @@ body.mt-active #nav .tour572{animation:none!important;outline:none!important}
 #mt-meter{height:3px;background:var(--k-314038,#314038);margin-top:4px;border-radius:6px;overflow:hidden}
 #mt-meter i{display:block;height:100%;background:var(--lime);transition:width .3s}
 #mt-words{max-height:21vh;overflow:auto;padding:6px}
+#mt-note{margin:0;padding:0 6px 4px;font-size:14px;line-height:1.35;color:var(--k-c5d5cc,#c5d5cc)}
 #mt-tools,#mt-nav{margin-top:5px}
 #mt-root #mt-skip{display:block;width:100%;background:transparent;color:var(--lime);min-height:34px;padding:4px 6px;font-size:13px;text-align:left}
 #mt-tools button,#mt-nav button{flex:1;font-size:13px}

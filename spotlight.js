@@ -239,6 +239,8 @@
     store.setItem = function (k) { if (held() && !mine(k)) return; return put.apply(this, arguments); };
     store.removeItem = function (k) { if (held() && !mine(k)) return; return drop.apply(this, arguments); };
   }
+  // something from today that the practice day leaves out
+  const logged = () => !!kept && !!((kept.S.meals?.[today()] || []).length || Object.keys(kept.S.setDetails || {}).some(k => k.startsWith(today() + '|') && kept.S.setDetails[k]?.length));
   function handBack() {
     if (!kept) return;
     if (stage === 'coach') safe(() => manage(false));
@@ -346,7 +348,7 @@
       <aside id="mt-bar" aria-label="Maya's tour">
         <div class="mt-row"><span class="host-avatar" id="mt-face"></span><div class="mt-title"><small id="mt-status"></small><strong id="mt-name"></strong></div>
         <button id="mt-pause">Pause</button><button id="mt-menu" aria-label="More tour controls" aria-expanded="false">•••</button><button id="mt-close" aria-label="Close tour">×</button></div>
-        <div id="mt-meter"><i></i></div><div id="mt-words" aria-live="polite"></div>
+        <div id="mt-meter"><i></i></div><div id="mt-words" aria-live="polite"></div><p id="mt-note" hidden>What you’ve logged today is safe. This is a practice day, and yours is back when the tour ends.</p>
         <button id="mt-skip" hidden>Keeping your coach? Skip to Planner ›</button>
         <div id="mt-nav" class="mt-row"><button id="mt-back">‹ Back</button><button id="mt-forward">Next ›</button></div>
         <div id="mt-tools" hidden><button id="mt-chapters">Chapters</button><button id="mt-repeat">Replay</button><button id="mt-next">Next chapter</button><button id="mt-cc">Captions</button></div>
@@ -358,7 +360,7 @@
     $('mt-repeat').onclick = () => { dirty = true; go(run.chapter, run.tip); };
     $('mt-forward').onclick = () => run.waiting ? perform() : move(1);
     $('mt-next').onclick = $('mt-skip').onclick = () => go(run.chapter + 1, 0);
-    $('mt-spot').onclick = () => { if (run.waiting) perform(); };
+    $('mt-spot').onclick = () => { if (run.waiting) perform(); else act(); }; // 7.52.1 in every way through, not only "Let me try it"
     $('mt-cc').onclick = () => { run.captions = !run.captions; bar(); position(); };
     $('mt-menu').onclick = () => { run.open = !run.open; bar(); position(); };
     $('mt-chapters').onclick = () => choose(true);
@@ -371,6 +373,7 @@
     $('mt-face').classList.toggle('mt-coach', coach);
     $('mt-words').hidden = run.voice && !run.captions && !coach;
     $('mt-words').textContent = words(); $('mt-words').scrollTop = 0;
+    $('mt-note').hidden = run.from !== run.chapter + ':' + run.tip || !logged(); // once, on the line the tour opens on
     $('mt-skip').hidden = name !== 'Your own plan' || run.alone || run.mode === 'quick' || run.tip === steps.length - 1;
     $('mt-pause').hidden = $('mt-cc').hidden = !run.voice;
     $('mt-pause').textContent = run.paused ? 'Play' : 'Pause';
@@ -414,7 +417,7 @@
     $('mt-dismiss').onclick = () => chapterList ? go(run.chapter, run.tip) : stopSecretaryTour();
     const option = (name, caption, fn, tag) => { const b = document.createElement('button'); if (tag) b.dataset[tag] = ''; b.innerHTML = '<b>' + esc(name) + '</b><small>' + esc(caption) + '</small>'; b.onclick = fn; box.append(b); };
     const begin = (mode, c = 0, t = 0) => {
-      run.mode = mode; run.paused = false;
+      run.mode = mode; run.paused = false; run.from = c + ':' + t;
       if (run.voice) { player513.src = silent513; player513.play().catch(() => {}); }
       go(c, t);
     };
