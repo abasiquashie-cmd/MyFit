@@ -53,7 +53,7 @@ run('coachchat', async (t) => {
   await page.locator('#sheet517 button', { hasText: 'See exactly' }).click(); const shown = await page.locator('#sheet517').innerText(); assert(!/Protein on target/.test(shown)); await page.locator('#sheet517 button', { hasText: 'Back' }).click();
   await page.locator('#sheet517 button', { hasText: 'Share these' }).click(); await wait(300); b = sent[3];
   assert.strictEqual(b.msgs[b.msgs.length - 1].t, 'And what now?', 'the message that was waiting goes out'); assert(!b.msgs.some((m) => /4 for 4|How am I doing/.test(m.t))); assert.deepStrictEqual(Object.keys(b.ctx.about), ['work']); assert(shown.includes(b.ctx.about.work), 'the very text that was shown: ' + b.ctx.about.work);
-  assert(/^4 of 4 workouts done last week\./.test(b.ctx.about.work)); const kg = await ev(() => String(S.profile.weight)); assert(!JSON.stringify(b).includes(kg), 'body weight is never sent');
+  assert(/^4 of 4 workouts done last week\./.test(b.ctx.about.work)); assert(/Planned for today, not lifted yet: .* at \d+ lb \(last time \d+\)\.$/.test(b.ctx.about.work), b.ctx.about.work); const kg = await ev(() => String(S.profile.weight)); assert(!JSON.stringify(b).includes(kg), 'body weight is never sent');
   x = await page.locator('#sheet517').innerText(); assert(/Change what Marcus sees/.test(x), x); assert(/Smart chat: On/.test(x));
   await say('How am I doing?'); assert.strictEqual(sent.length, 5, 'smart chat may know this now');
   /* 7.60.1 today's workout: planned, started, done, as Today has it */

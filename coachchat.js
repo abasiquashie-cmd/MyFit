@@ -124,7 +124,7 @@
       if (f.gain) o.push(lc(K.nice(f.gain.n)) + ': ' + f.gain.a.load + ' to ' + f.gain.b.load + ' lb since ' + K.month(f.gain.a.date) + '.');
       if (f.missed) o.push('Missed this week: ' + (names[f.missed.type] || 'a workout') + '.');
       if (finished()) o.push('Today\u2019s workout is done.');
-      else if (f.today === 'lift') { var x = f.names.map(K.next).filter(Boolean)[0]; if (x) o.push('Today: ' + K.nice(x.n) + ' at ' + x.next + ' lb' + (x.kind === 'up' ? ', up from ' + x.W : ', same as last time') + '.'); }
+      else if (f.today === 'lift') { var x = f.names.map(K.next).filter(Boolean)[0]; if (x) o.push('Planned for today, not lifted yet: ' + K.nice(x.n) + ' at ' + x.next + ' lb' + (x.kind === 'up' ? ' (last time ' + x.W + ')' : ', same as last time') + '.'); }
     } else if (k === 'food') {
       if (p) o.push('Protein on target ' + p.hit + ' of ' + p.n + ' logged days.');
       if (f.food.g && p) o.push(f.food.g >= p.goal * .95 ? 'Today\u2019s planned meals cover the protein target.' : 'Today\u2019s planned meals are short of the protein target.');
