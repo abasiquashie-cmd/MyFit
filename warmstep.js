@@ -92,7 +92,9 @@
     P + '.lq-after:has(.lq-feel:empty) #entryRest { grid-row: 1 / 3 !important; }',
     P + '.lq-gap.two > div { grid-template-columns: 1fr 1fr; }',
     '@media (max-height: 759px) { ' + P + '.lq-wstep { padding: 10px 12px; } ' + P + '.lq-wstep .w b { font-size: 30px; } ' + P + '.lq-wstep .y { margin: 6px 0 8px; } ' + P + '.lq-wstep > button { min-height: 54px; } }',
-    '@media (max-width: 350px) { ' + P + '.lq-wstep > div button { font-size: 14px; padding: 0 3px; } ' + P + '.lq-sets .wu { padding: 0 6px; font-size: 14px; } }'
+    '@media (max-width: 430px) { ' + P + '.lq-wstep > div { gap: 6px; } ' + P + '.lq-wstep > div button { font-size: 14px; padding: 0 2px; min-width: 0; } }',
+    '@media (max-width: 335px) { ' + P + '.lq-wstep > div { flex-wrap: wrap; } }',
+    '@media (max-width: 350px) { ' + P + '.lq-sets .wu { padding: 0 6px; font-size: 14px; } }'
   ].join('\n');
   document.head.append(css);
   window.warmstep754 = { need: need, sets: sets, list: list, now: now, skip: skip, add: add, undo: undo, done: done, skipped: skipped, html: html, effort: effort, minutes: minutes, setting: setting, off: off, fold: fold };

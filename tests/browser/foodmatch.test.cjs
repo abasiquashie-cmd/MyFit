@@ -63,6 +63,15 @@ run('foodmatch', async (t) => {
   assert.strictEqual(await page.evaluate(() => draft.map((x) => x.name).join()), 'Peanut butter sandwich,banana'); assert(!/Not counted/.test(await page.textContent('#draft')));
   await page.click('.fl-fix summary'); await page.click('.fl-two button:text-is("Enter by hand")'); assert(await page.evaluate(() => draft[0].manual && draft[0].k > 0 && draft[0].name === 'Peanut butter and banana sandwich'));
 
+  // 7.55.2 A coach's check-in redraws the page while the lists are still loading: the words typed must not be lost
+  for (const typed of [true, false]) {
+    await page.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); }); let go; const gate = new Promise((ok) => { go = ok; });
+    await page.route(/foods-dishes/, async (r) => { await gate; await r.continue(); }); await page.reload(); await page.waitForTimeout(800); await t.tab('Food'); await open();
+    if (typed) await page.fill('#mealtext', 'steak tacos'); else await page.evaluate(() => { document.getElementById('mealtext').value = 'steak tacos'; });
+    await page.evaluate(() => { window.__p = parse(); setTimeout(render, 100); }); await page.waitForTimeout(400); go(); await page.evaluate(() => __p);
+    assert.deepStrictEqual(await page.evaluate(() => draft.map((x) => [x.name, x.g])), [['Steak tacos', 204]], 'redrawn while loading, typed ' + typed); await page.unroute(/foods-dishes/);
+  }
+
   // Without the lists the old way still works
   await page.route(/foods-dishes/, (r) => r.abort()); await page.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });
   await page.reload(); await page.waitForTimeout(800); await t.tab('Food'); await open(); await page.waitForTimeout(200);
