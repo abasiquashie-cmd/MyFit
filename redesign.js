@@ -735,5 +735,5 @@
   window.redesign596 = {
     adopt: adopt,
     did: did, week: weekTotals, nextSlot: nextSlot, budget: budget, moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
-  try { apply(); } catch (e) { }
+  if (!window.opening754) try { apply(); } catch (e) { } // 7.57.0 while the app opens, quicker754.js draws once at the end: this drew the whole of Today a first time, for nobody
 })();

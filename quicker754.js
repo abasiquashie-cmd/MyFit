@@ -115,7 +115,7 @@
   }
 
   safe(function () { window.tidy5929(); }); // food.js: once per profile, a dish planned twice for one day
-  window.opening754 = false;
+  window.opening754 = false; if (window.instant756) instant756.scores();
   var el = document.activeElement; // not over something already being typed
   if (typeof render === 'function' && !(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) try { render(); } catch (e) { console.warn('first draw', e); }
 })();
