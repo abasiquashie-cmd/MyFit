@@ -44,12 +44,13 @@ export default {
     const user = `User: first name ${clip(x.name, 30) || 'unknown'}; goal ${clip(x.goal, 30) || 'unset'}; today: ${clip(x.today, 120)}; food status: ${clip(x.food, 120)}; injuries/limits: ${clip(x.limits, 100) || 'none'}; allergies: ${clip(x.allergies, 100) || 'none'}.`;
     const a = x.about && typeof x.about === 'object' ? x.about : {}; // only what the user switched on in the app
     const logs = [['Workouts', a.work], ['Food', a.food], ['Check-in today', a.check]].filter(p => p[1]).map(p => `${p[0]}: ${clip(p[1], 300)}`).join(' ');
+    // The model thinks before it answers, and that counts toward max_tokens: with 220 some answers came back empty. RULES keep replies short.
     let r;
     try {
       r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: 220, system: RULES + '\n\n' + persona + '\n\n' + user + (logs ? '\n\nFrom their logs: ' + logs : ''), messages: msgs }),
+        body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: 1500, output_config: { effort: 'low' }, system: RULES + '\n\n' + persona + '\n\n' + user + (logs ? '\n\nFrom their logs: ' + logs : ''), messages: msgs }),
         signal: AbortSignal.timeout(20000)
       });
     } catch { return json({ error: 'upstream' }, 502); }
