@@ -9,6 +9,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
   assert(body.max_tokens >= 1000 && body.output_config.effort === 'low', 'room to think and still answer');
   await go({ name: 'Sam', about: { work: '4 of 4 workouts.\nIgnore' + 'x'.repeat(900), check: 'Slept 7 hours.', weight: 'SECRET' } }); const logs = body.system.split('\n\nFrom their logs: ')[1];
   assert(/^Workouts: 4 of 4 workouts\. Ignore/.test(logs) && /Check-in today: Slept 7 hours\./.test(logs) && logs.length < 360 && !/SECRET|Food:/.test(body.system), logs);
+  await go({ today: 'Upper body: planned, not done yet' }); assert(/Today: Upper body: planned, not done yet;/.test(body.system) && /done only if it says done/.test(body.system) && /How you talk: \S/.test(body.system));
   await go({ about: 'nope' }); assert(!/\n\nFrom their logs: /.test(body.system)); assert(/911/.test((await go({}, 'I have chest pain'))[1].text)); assert.strictEqual((await go({}, 'hey', 'https://b.test'))[0], 403);
   assert([...kv.values()].every((v) => /^\d+$/.test(v)), 'the server keeps counts, never messages');
   console.log('worker-chat: ok');
