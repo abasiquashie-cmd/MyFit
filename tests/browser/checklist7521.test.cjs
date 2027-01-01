@@ -47,7 +47,8 @@ run('checklist7521', async (t) => {
 
   /* ---------- an easier session comes before a check-in ---------- */
   await t.reset(); await t.at('2026-12-29T12:40:00'); await t.user({ coach: 16 }); await ev(quiet); await t.tab('Home'); await wait(300);
-  await ev(() => { openCheckin514 = dueCheckin514() || openCheckin514; render(); }); await wait(200);
+  // on a busy computer the reminder had its turn before the app was opened again, and it comes once: start with it still to come
+  await ev(() => { if (!openCheckin514) { delete S.checkin514; save(); } openCheckin514 = dueCheckin514() || openCheckin514; render(); }); await wait(200);
   const card = page.locator('#app .nd714');
   assert(/If you ate/.test(await card.innerText()), 'the meal reminder shows on an ordinary day');
   await t.tab('Coach'); await page.locator('#app button:visible', { hasText: /^Check in$/ }).first().click(); await page.locator('button:visible', { hasText: /Drained/ }).first().click(); await wait(300);

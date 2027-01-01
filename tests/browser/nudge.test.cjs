@@ -24,7 +24,7 @@ run('nudge', async (t) => {
   await t.at('2026-12-22T13:30:00');
   await t.user(U);
   await page.evaluate(() => writeProfilePreference('myfit-tour', 'done')); // the reminder to take the tour has its own test: frontdesk
-  await page.evaluate(() => { dueCheckin514 = () => null; }); // the app's own timer would open a check-in mid-test
+  await page.evaluate(() => { dueCheckin514 = () => null; openCheckin514 = null; render(); }); // the app's own timer would open a check-in mid-test, or has already: it opens sooner since 7.57.0
   await page.evaluate(seed);
   assert.deepStrictEqual(await page.evaluate(() => nudge714.suggestions().map((x) => x.key.split(':')[0])), ['missed', 'level', 'time'], 'three things to suggest');
 
@@ -113,7 +113,9 @@ run('nudge-reminder', async (t) => {
   const words = await cards.first().innerText();
   assert(/meal reminder/i.test(words) && /Did you eat|logged/i.test(words), words);
   await ev(() => coachTick()); assert.strictEqual(await cards.count(), 1, 'once');
-  await t.open(); await ev(() => { dueCheckin514 = () => null; openCheckin514 = null; save(); }); // a reload brings the check-ins back, and an open one goes first
+  // a reload brings the check-ins back, and an open one takes the reminder's place: answer today's first (the app can open one before the next line runs)
+  await ev(() => { const c = checkins514(); ['workout', ...[0, 1, 2, 3, 4, 5].map((n) => 'meal' + n)].forEach((k) => { c.done[k] = true; }); save(); });
+  await t.open(); await ev(() => { dueCheckin514 = () => null; openCheckin514 = null; save(); });
   await t.tab('Home'); assert(/meal reminder/i.test(await cards.first().innerText()), 'still there after reopening');
   await cards.locator('button', { hasText: 'Got it' }).click(); await page.waitForTimeout(250);
   assert.strictEqual(await page.locator('[data-key=remind]').count(), 0, 'Got it puts it away');
