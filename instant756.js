@@ -16,6 +16,7 @@
     if (!v || typeof v !== 'object' || !k) return v;
     return Array.isArray(v) ? (v.length > 30 ? v.length : v) : dated(v) ? 0 : v;
   }
+  function taste() { var p = coachPhilosophy(); return p && [p[0], p[3]]; } // not p[2], which changes the number of sets and is set a moment after opening
   function scoredBy() {
     var o = {}, k, v;
     for (k in S) {
@@ -25,8 +26,40 @@
     }
     return JSON.stringify(o, part) + '|' + foods.length + '|' + recipes.length + '|' +
       foods.reduce(function (n, f) { return n + (+f[1] || 0) + 3 * (+f[2] || 0) + 5 * (+f[3] || 0) + 7 * (+f[4] || 0); }, 0) + '|' +
-      JSON.stringify([prefs(), activeCoach(), coachPhilosophy(), targets(), today()]); // the day's target moves with the weight trend and the training day
+      JSON.stringify([prefs(), activeCoach(), taste(), targets(), today()]); // the day's target moves with the weight trend and the training day
   }
+  /* 1b. The scores are kept for the next opening (7.57.0). They are used only if everything they depend on is the same, the day, the
+     recipes and the version included; otherwise they are worked out as before. app.js remembered nothing while the page was still
+     loading, and the first draw comes just then, so it scored the same meals again. Only numbers are kept: recipe and score. */
+  var KEPT = 'ryw-scores-v1', wrote = '';
+  function mark(t) { var a = 5381, b = 52711, i = t.length; while (i) { var c = t.charCodeAt(--i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length.toString(36); }
+  function stamp(k) { return mark(k + '|' + (document.querySelector('header small') || {}).textContent + '|' + recipes.map(function (r) { return r[1]; }).join()); }
+  function fetchScores() {
+    try {
+      var k = sig5928(), o = JSON.parse(localStorage.getItem(KEPT) || 'null'); if (!o || o.k !== stamp(k) || rank5928.k === k) return;
+      var m = new Map(); Object.keys(o.m).forEach(function (n) { m.set(n, o.m[n].map(function (x) { if (!recipes[x[0]]) throw 0; return { r: recipes[x[0]], i: x[0], rank: x[1] }; })); });
+      rank5928.k = k; rank5928.m = m; wrote = o.k + '|' + Object.keys(o.m).length;
+    } catch (e) { }
+  }
+  function keepScores() {
+    try {
+      if (!rank5928.k || rank5928.k !== sig5928() || document.getElementById('mt-root')) return;
+      var o = { k: stamp(rank5928.k), m: {} }, n = 0;
+      rank5928.m.forEach(function (v, name) { if (/\|All cuisines$/.test(name) && v.every(function (x) { return Object.keys(x).join() === 'r,i,rank' && isFinite(x.rank); })) { o.m[name] = v.map(function (x) { return [x.i, x.rank]; }); n++; } });
+      if (n && wrote !== o.k + '|' + n) { localStorage.setItem(KEPT, JSON.stringify(o)); wrote = o.k + '|' + n; }
+    } catch (e) { }
+  }
+  if (typeof ranked5928 === 'function') {
+    var ranked0 = ranked5928;
+    window.ranked5928 = ranked5928 = function (e, work) {
+      if (window.opening754 || document.readyState !== 'loading') return ranked0(e, work);
+      var k; try { k = sig5928(); } catch (x) { return work(); }
+      if (rank5928.k !== k) { rank5928.k = k; rank5928.m = new Map(); }
+      var v = rank5928.m.get(e); if (!v) rank5928.m.set(e, v = work());
+      return v.map(function (x) { return Object.assign({}, x); });
+    };
+  }
+
   /* 2. Planning a week asks for the portions of the same few hundred recipes thousands of times, and a page for hundreds. While a
      page is drawn (quicker754.js), a week is planned (variety.js) or a swap is looked up, each is worked out once; the answers are
      used again next time if what scoredBy() looks at is still the same. A save in the middle looks again, and while the budget
@@ -77,6 +110,7 @@
     var jobs = mealTypes.map(function (s) { return function () { picks(s); }; });
     var left = 6 - (new Date(today() + 'T12:00:00').getDay() + 6) % 7; // to Sunday
     for (var n = 0; n <= left; n++) (function (n) { jobs.push(function () { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + n); mealTypes.forEach(function (s) { planned(dateKey(d), s); }); }); })(n);
+    jobs.splice(mealTypes.length, 0, keepScores);
     (function next() {
       if (!jobs.length) return;
       later(function () {
@@ -132,5 +166,5 @@
     '@keyframes ring756{0%,100%{opacity:1}50%{opacity:0}}' +
     '@media(prefers-reduced-motion:reduce){#ask517.nudge522::before,#ask517.nudge522::after{animation:none}#ask517.nudge522::after{display:none}}</style>');
 
-  window.instant756 = { not: Object.keys(NOT), key: scoredBy, steady: steady, draw: draw, trying: function (n) { trying += n; look = true; }, steadily: function (f) { return function () { var me = this, a = arguments; return steady(function () { return f.apply(me, a); }); }; }, later: later };
+  window.instant756 = { not: Object.keys(NOT), key: scoredBy, scores: fetchScores, keep: keepScores, steady: steady, draw: draw, trying: function (n) { trying += n; look = true; }, steadily: function (f) { return function () { var me = this, a = arguments; return steady(function () { return f.apply(me, a); }); }; }, later: later };
 })();
