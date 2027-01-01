@@ -138,8 +138,8 @@ body.rd-on-home #app > :not(.rd) { display: none !important; }
 #app .wn-head { display: block; margin: 0 0 12px; }
 #app .wn-head .rd-date { display: block; padding: 0 0 4px; }
 #app .wn-head h1 { font-size: 46px; overflow-wrap: break-word; }
-#app .wn-work { margin: -4px calc(-1 * var(--wn-in)) 0; min-height: 350px; display: flex; flex-direction: column; justify-content: flex-end; }
-#app .wn-work .rd-today-in { padding: 118px var(--wn-in) 16px; }
+#app .wn-work { margin: -4px calc(-1 * var(--wn-in)) 0; display: flex; flex-direction: column; justify-content: flex-end; }
+#app .wn-work .rd-today-in { padding: 52px var(--wn-in) 8px; }
 #app .wn-work .wn-head { margin: 0 0 6px; }
 #app .wn-work .rd-date { color: var(--k-d5e3d9,#d5e3d9); }
 #app .wn-work .rd-meta { font-size: 18px; }
@@ -158,14 +158,45 @@ body.rd-on-home #app > :not(.rd) { display: none !important; }
 #app .rd-next-btns button.alt.alt:not(:disabled) { background: none !important; border: 0 !important; color: var(--rd-accent) !important; }
 #app .wn-end p { font-size: 18px; margin: 0 0 4px; } #app .wn-end .rd-secondary { margin-top: 12px; min-height: 48px; padding: 0 18px; }
 /* today's numbers: a slim bar each */
-#app .wn-meters { grid-template-columns: 1fr 1fr 1.18fr; padding: 14px 0; margin: 18px 0 0; gap: 12px; border: solid var(--rd-line); border-width: 1px 0; }
+#app .wn-meters { grid-template-columns: 1fr 1fr 1.18fr; padding: 4px 0 14px; margin: 0; gap: 12px; border: solid var(--rd-line); border-width: 0 0 1px; }
 #app .rd-ring.wn-meter { align-items: stretch; gap: 0; text-align: left; border: 0; min-height: 56px; }
 #app .wn-meter b { display: block; font-size: 20px; line-height: 1.2; color: var(--rd-text); }
 #app .wn-meter small { display: block; margin-bottom: 7px; font: 500 14px/1.3 system-ui; color: var(--rd-muted); }
 #app .wn-meter i { display: block; height: 7px; margin-top: auto; border-radius: 9px; background: var(--k-2b3a33,#2b3a33); overflow: hidden; }
 #app .wn-meter em { display: block; height: 100%; border-radius: 9px; background: var(--rd-accent); }
 #app .wn-meter[data-ring="water"] em { background: var(--k-7cc4ff,#7cc4ff); }
-#app .wn-next + .rd-rings.th-rings, #app .wn-next + .nd714 { margin-top: 16px; }
+#app .td-week + .rd-rings.th-rings { margin-top: 8px; }
+/* 7.58.0 under what's next: the other half of the day, the coach's sentence, the week */
+#app .td-pair { width: 100%; margin: 14px 0 0; padding: 0; box-sizing: border-box; border: 1px solid var(--rd-line); border-radius: 16px; background: var(--rd-tile); color: var(--rd-text); text-align: left; }
+#app .td-meal, #app .td-pair > .rd-today-in { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 8px 10px 8px 9px; }
+#app .td-meal { cursor: pointer; }
+#app .td-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: var(--btn2-fill); color: var(--rd-accent); }
+#app .td-ico img { width: 100%; height: 100%; object-fit: cover; } #app .td-ico svg { width: 25px; height: 25px; }
+#app .td-open { display: block; min-width: 0; min-height: 48px; padding: 4px 0; background: none; border: 0; text-align: left; color: inherit; cursor: pointer; }
+#app .td-open small { display: block; font: 600 14px/1.3 system-ui; color: var(--rd-muted); }
+#app .td-open b { display: block; font: 700 17px/1.25 system-ui; color: var(--rd-text); overflow-wrap: anywhere; } #app .td-open b span { font-weight: 500; font-size: 15px; color: var(--rd-muted); white-space: nowrap; }
+#app .td-pair.td-pair .rd-actions { margin: 0; } #app .td-pair.td-pair .rd-actions > * { flex: none; min-height: 46px; padding: 0 15px; border-radius: 12px; font-size: 15.5px; }
+#app .td-pair .rd-today-in > p { grid-column: 1 / -1; order: 5; margin: 6px 2px 2px; font-size: 15px; line-height: 1.4; }
+#app .td-open small em { font-style: normal; }
+@media (max-width: 359px) { #app .td-pair:not(.td-meal) .td-open small em { display: none; } #app .td-pair.td-pair .rd-actions > * { padding: 0 11px; } #app .td-meal, #app .td-pair > .rd-today-in { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 10px; } #app .td-ico { width: 40px; height: 40px; } }
+#app .td-coach:empty, #app .td-coach > .checkin514 > :is(b, small:not(.rd-eyebrow)) { display: none; }
+#app .td-say { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 11px; align-items: center; width: 100%; min-height: 48px; margin: 12px 0 0; padding: 0; background: none; border: 0; text-align: left; font: 500 16px/1.38 system-ui; color: var(--rd-text); cursor: pointer; }
+#app .td-say img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; } #app .td-say span:only-child { grid-column: 1 / -1; } #app .td-say b { color: var(--rd-accent); font-weight: 700; }
+#app .td-week { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; margin: 12px 0 0; padding: 0; background: none; border: 0; border-top: 1px solid var(--rd-line); border-radius: 0; text-align: left; white-space: nowrap; cursor: pointer; }
+#app .td-week > span { font: 600 15px system-ui; color: var(--rd-text); overflow: hidden; text-overflow: ellipsis; } #app .td-week > small { flex: none; font: 600 14px system-ui; color: var(--rd-muted); }
+#app .td-week i { display: inline-flex; gap: 4px; margin-right: 9px; vertical-align: 1px; } #app .td-week u { width: 13px; height: 7px; border-radius: 5px; background: color-mix(in srgb, var(--rd-text) 24%, transparent); } #app .td-week u.on { background: var(--rd-accent); }
+/* something that needs an answer, in the coach's place: no second bright button on the page */
+#app .td-coach > .nd714 { display: grid; gap: 4px 0; margin: 12px 0 0; padding: 0 0 0 47px; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none; }
+#app .td-coach > .nd714::before { content: ""; position: absolute; margin-left: -47px; width: 36px; height: 36px; border-radius: 50%; background: var(--td-face, none) center / cover; }
+#app .td-coach > .nd714 :is(p, h3, b) { margin: 0; font-size: 16px; line-height: 1.38; } #app .td-coach > .nd714 > .rd-eyebrow { font-size: 13px; }
+#app .td-coach > .nd714 :is(.rd-actions, .grid, .p745-b, .s746-b) { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+#app .td-coach > .nd714 > button { justify-self: start; }
+#app .td-coach > .nd714:has(h3) > .rd-eyebrow { display: none; }
+#app .td-coach > :is([data-key="remind"], .s746-wb) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+#app .td-coach > :is([data-key="remind"], .s746-wb) > :is(.rd-actions, .s746-b) { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
+/* the cards lower down keep their size, without a second bright button */
+#app .rd-home .nd714 :is(.rd-primary, button:not(.alt):not(.rd-secondary):not(.p745-u)) { background: var(--btn2-fill) !important; border: 1.5px solid var(--btn2-line) !important; color: var(--btn2-ink) !important; }
+#app .td-coach > .nd714 button:not(.p745-u) { flex: 0 1 auto; width: auto; min-height: 46px; margin: 0; padding: 0 15px; border-radius: 12px; font-size: 15.5px; background: var(--btn2-fill) !important; border: 1.5px solid var(--btn2-line) !important; color: var(--btn2-ink) !important; }
 /* the rest of the day, in order */
 #app .wn-list { position: relative; }
 #app .wn-row { position: relative; display: grid; grid-template-columns: 66px 12px 1fr auto; gap: 0 12px; align-items: start; width: 100%; min-height: 56px; padding: 7px 0 13px; text-align: left; background: none; border: 0; border-radius: 0; color: var(--rd-text); font: 500 15px/1.35 system-ui; }
@@ -189,7 +220,7 @@ body.rd-on-home main { padding-bottom: calc(136px + env(safe-area-inset-bottom))
 #app .wn-add button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 54px; padding: 0 2px; background: none; border: 0; color: var(--rd-text); font: 600 15px system-ui; cursor: pointer; }
 #app .wn-add svg { flex: none; width: 21px; height: 21px; color: var(--rd-accent); }
 @media (max-width: 350px) {
-  #app .wn-head h1 { font-size: 38px; } #app .wn-work { min-height: 310px; }
+  #app .wn-head h1 { font-size: 38px; }
   #app .rd-next { gap: 12px; grid-template-columns: 38% 1fr; } #app .rd-next h3 { font-size: 18px; }
   #app .wn-meters { gap: 10px; } #app .wn-row { grid-template-columns: 62px 12px 1fr auto; gap: 0 10px; } #app .wn-row:not(:last-child)::after { left: 77px; }
   #app .wn-add button { flex-direction: column; gap: 2px; font-size: 13px; }

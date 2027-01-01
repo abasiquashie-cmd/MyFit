@@ -11,6 +11,8 @@
   var fmt = function (n) { return Math.round(n).toLocaleString(); };
   var nice = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); };
   var ICON = {
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
     camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     hand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM13 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', // 7.28.0
     barcode: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 8v8M11 8v8M13 8v8M16 8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -358,7 +360,7 @@
     if (it) return '<div class="rd-head wn-head wn-big wn-band">' + topLine('Next: ' + (it.slot === 'Snack' ? 'your snack' : it.slot.toLowerCase()), it.at) + '</div>' +
       '<div class="rd-next">' + (it.photo ? '<img src="' + E(it.photo) + '" alt="">' : '') + '<div class="wn-tx"><h3>' + E(it.name) + '</h3><p class="rd-sub">' + E(fmt(it.k) + ' kcal \u00b7 ' + it.p + '\u00a0g\u00a0protein') + '</p>' + (it.side ? '<p class="rd-sub wn-side">' + E(it.side) + '</p>' : '') +
       '<div class="rd-next-btns"><button onclick="plannedEat(\'' + it.slot + '\')">I ate this</button><button class="alt" onclick="swap630.open(\'' + it.slot + '\')">Swap</button><button class="alt" onclick="redesign596.meal(\'' + it.slot + '\',1)">More</button></div></div></div>';
-    return '<div class="rd-head wn-head wn-big wn-band">' + topLine(open ? 'Meals done for today' : 'All done for today') + '</div><div class="wn-end"><p>' + (open ? 'Your workout isn\u2019t logged yet. It\u2019s below if you did it or still have time.' : 'That\u2019s everything planned for today.') + '</p>' + (tomorrow() ? '<p class="rd-sub">' + E(tomorrow()) + '</p>' : '') + '<button class="rd-secondary" onclick="redesign596.seeTomorrow()">See tomorrow</button></div>';
+    return '<div class="rd-head wn-head wn-big wn-band">' + topLine(open ? 'Meals done for today' : 'All done for today') + '</div><div class="wn-end"><p>' + (open ? 'Your workout isn\u2019t logged yet. It\u2019s just below if you did it or still have time.' : 'That\u2019s everything planned for today.') + '</p>' + (tomorrow() ? '<p class="rd-sub">' + E(tomorrow()) + '</p>' : '') + '<button class="rd-secondary" onclick="redesign596.seeTomorrow()">See tomorrow</button></div>';
   }
   function nextDay() { return safe(function () { return addDays518(today(), 1); }, ''); }
   function tomorrow() {
@@ -367,27 +369,55 @@
       return 'Tomorrow: ' + (w === 'rest' ? 'a rest day.' : (x && x.title || names[w] || w) + (w === 'mobility' && !x ? '' : ' at ' + clock(rhythm().commit[k] || rhythm().work)) + '.');
     }, '');
   }
+  function tomorrowName() { return safe(function () { var k = nextDay(), w = schedule()[(new Date(k + 'T12:00:00').getDay() + 6) % 7], x = w === 'rest' ? null : fitfix579.mix(k, w); return w === 'rest' ? '' : (x && x.title) || names[w] || ''; }, ''); }
   function seeTomorrow() { var k = nextDay(); tab = 'Planner'; render(); safe(function () { selectPlanDate(k); }); window.scrollTo(0, 0); }
-  function row(it, d, busy) {
+  function row(it) {
     var mark = '<span class="wn-t">' + E(it.kind === 'rest' ? 'All day' : when(it.at)) + '</span><i class="wn-dot' + (it.done ? ' on' : '') + '"></i>';
-    if (it.kind === 'meal') {
-      var note = it.done ? { logged: 'Logged', skipped: 'Skipped', other: 'You logged something else' }[it.how] : fmt(it.k) + ' kcal' + (it.v < now58() && it.i < nextIdxNow() ? ' \u00b7 not logged' : '');
-      return '<button class="wn-row' + (it.done ? ' wn-done' : '') + '" onclick="redesign596.meal(\'' + it.slot + '\')">' + mark + '<span class="wn-b"><b>' + E(it.name) + '</b><small>' + E(it.slot + ' \u00b7 ' + note) + (it.side && !it.done ? '<br>' + E(it.side) : '') + '</small></span><span class="wn-go" aria-hidden="true">\u203a</span></button>';
-    }
-    if (it.done) return '<div class="wn-wo wn-row wn-done">' + mark + '<div class="rd-today-in wn-b"><b>' + E(it.name) + '</b><small class="rd-meta">' + E((d.lift ? it.m.done + ' of ' + it.m.plan + ' sets' : it.m.done + ' min') + ' \u00b7 done') + '</small><div class="rd-actions"><button class="rd-secondary" onclick="tab=\'Workout\';render();scrollTo(0,0)">See workout</button></div></div></div>';
-    return '<div class="wn-wo wn-row">' + mark + '<div class="rd-today-in wn-b"><b>' + E(it.name) + '</b><small class="rd-meta">' + E(it.kind === 'rest' ? 'No workout today' : woSub(d, it) + (it.v + 150 < now58() ? ' \u00b7 not done yet' : '')) + '</small>' + (d.line ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') + woButtons(d, it, busy) + '</div></div>';
+    var note = it.done ? { logged: 'Logged', skipped: 'Skipped', other: 'You logged something else' }[it.how] : fmt(it.k) + ' kcal' + (it.v < now58() && it.i < nextIdxNow() ? ' \u00b7 not logged' : '');
+    return '<button class="wn-row' + (it.done ? ' wn-done' : '') + '" onclick="redesign596.meal(\'' + it.slot + '\')">' + mark + '<span class="wn-b"><b>' + E(it.name) + '</b><small>' + E(it.slot + ' \u00b7 ' + note) + (it.side && !it.done ? '<br>' + E(it.side) : '') + '</small></span><span class="wn-go" aria-hidden="true">\u203a</span></button>';
   }
+  /* 7.58.0 The other half of the day, one line under what's next: today's training while a meal is on top, the next meal while the
+     workout is. The training is drawn once on the page, here or at the top, never in the list; 20 minutes, the exercises and the
+     schedule are behind a tap on it. */
+  function other(items, top) {
+    if (top && top.kind === 'work') return items.filter(function (x) { return x.kind === 'meal' && !early(x); })[0] || null;
+    return items.filter(function (x) { return x.kind !== 'meal'; })[0] || null;
+  }
+  function pairOf(it, d) {
+    if (!it) return '';
+    var txt = function (small, b, more) { var at = small.split(' \u00b7 '); return '<small>' + (at[1] ? '<em>' + E(at[0]) + ' \u00b7 </em>' + E(at[1]) : E(small)) + '</small><b>' + E(b) + (more ? ' <span>\u00b7 ' + E(more) + '</span>' : '') + '</b>'; };
+    if (it.kind === 'meal') return '<button class="td-pair td-meal" onclick="redesign596.meal(\'' + it.slot + '\')"><span class="td-ico">' + (it.photo ? '<img src="' + E(it.photo) + '" alt="">' : ICON.plate) + '</span><span class="td-open">' + txt('Next meal \u00b7 ' + when(it.at), it.name) + '</span><span class="wn-go" aria-hidden="true">\u203a</span></button>';
+    var rest = it.kind === 'rest', late = !rest && !it.done && it.v + 150 < now58();
+    var tell = it.done ? txt('Today\u2019s training \u00b7 done', it.name, d.lift ? it.m.done + ' of ' + it.m.plan + ' sets' : it.m.done + ' min') :
+      rest ? txt('Today\u2019s training', it.name) : txt('Today\u2019s training \u00b7 ' + (it.part ? 'started' : late ? 'not done yet' : when(it.at)), it.name, it.part ? it.m.done + ' of ' + it.m.plan + (d.lift ? ' sets' : ' min') : d.tot ? d.tot + ' min' : '');
+    return '<div class="wn-wo td-pair' + (it.done ? ' wn-done' : '') + '"><div class="rd-today-in"><span class="td-ico" aria-hidden="true">' + (it.done ? ICON.check : rest ? ICON.moon : ICON.lift) + '</span><button class="td-open" onclick="redesign596.workMore()">' + tell + '</button>' +
+      '<div class="rd-actions">' + (it.done ? '<button class="rd-secondary" onclick="tab=\'Workout\';render();scrollTo(0,0)">See</button>' : rest ? '' : '<button class="rd-primary" aria-label="' + (d.lift ? it.part ? 'Carry on' : 'Start workout' : 'Start') + '" onclick="redesign596.homeStart()">' + (it.part ? 'Carry on' : 'Start') + '</button>') + '</div>' + (d.line && !it.done ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') + '</div></div>';
+  }
+  function face() { return (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || ''; }
+  /* One sentence from the coach. Something that needs an answer (nudge.js) takes its place, so there is never more than one. */
+  function coachLine(items, top, d, w, wg) {
+    var t = tomorrowName(), s = safe(function () { return todayCoach758.line({ top: top, work: items.filter(function (x) { return x.kind === 'work'; })[0] || null, items: items, now: now58(), lift: d.lift, tomorrow: t, water: w, waterGoal: wg, clock: function (at) { return clock(at).replace(':00', ''); } }); }, '');
+    if (!s) return '';
+    var f = face(), name = safe(function () { return character58()[0].split(' ')[0]; }, 'Coach');
+    return '<button class="td-say" onclick="openMainTab(\'Coach\')">' + (f ? '<img src="' + E(f) + '" alt="">' : '') + '<span><b>' + E(name) + ':</b> ' + E(s) + '</span></button>';
+  }
+  /* This week's workouts and how far along the goal is. On a rest day the meter below already counts the week. */
+  function weekLine(kind) {
+    var w = weekWorkouts(), g = safe(function () { return goalStatus518().g; }, null), name = g ? safe(function () { return dirInfo518(g.dir)[2]; }, '') : '', n = g && g.startDate ? Math.max(1, Math.floor(dayDiff518(today(), g.startDate) / 7) + 1) : 0, ticks = '';
+    for (var i = 0; i < w.plan && w.plan <= 7; i++) ticks += '<u' + (i < w.done ? ' class="on"' : '') + '></u>';
+    var left = kind === 'rest' || !w.plan ? '<span>' + E(name || 'Your goal') + '</span>' : '<span><i aria-hidden="true">' + ticks + '</i>' + w.done + ' of ' + w.plan + ' this week</span>';
+    return '<button class="td-week" aria-label="' + E((w.plan ? w.done + ' of ' + w.plan + ' workouts this week. ' : '') + (name ? name + '. ' : '') + 'See your goal') + '" onclick="redesign596.goal()">' + left + '<small>' + (g && +g.weeks && n ? 'Week ' + Math.min(n, +g.weeks) + ' of ' + g.weeks : 'Your goal') + ' \u203a</small></button>';
+  }
+  function goal() { openMainTab('Goals'); window.scrollTo(0, 0); }
   function nextIdxNow() { var i = nextIdx(); return i < 0 ? 9 : i; }
   /* The rest of the day, in order. Meals already logged, and earlier ones that weren't, are one tap away. */
   function early(x) { return x.kind === 'meal' && (x.done || x.i < nextIdxNow()) || x.kind === 'work' && x.done; }
   function rest(items, top, d, busy) {
-    var all = items.filter(function (x) { return x !== top; }), old = all.filter(early), ahead = all.filter(function (x) { return !early(x); });
+    var two = other(items, top), all = items.filter(function (x) { return x !== top && x !== two && x.kind === 'meal'; }), old = all.filter(early), ahead = all.filter(function (x) { return !early(x); });
     var done = old.filter(function (x) { return x.done; }).length, left = old.length - done;
     if (!old.length && !ahead.length) return '';
     return '<div class="rd-row-head"><h2 class="rd-h2">' + (ahead.length ? 'Rest of today' : 'Earlier today') + '</h2>' + (old.length ? '<button class="rd-link" id="rdPlanBtn" aria-expanded="' + planOpen + '" onclick="redesign596.fullPlan()">' + (planOpen ? 'Hide earlier' : left ? left + ' not logged \u203a' : done + ' done \u203a') + '</button>' : '') + '</div>' +
-      '<div id="rdPlan" class="wn-list">' + (planOpen ? old : []).concat(ahead).map(function (x) { return row(x, d, busy); }).join('') +
-      // a finished workout stays in the page, out of sight, for the layers that look for it
-      (!planOpen && old.some(function (x) { return x.kind === 'work'; }) ? '<div hidden>' + row(old.filter(function (x) { return x.kind === 'work'; })[0], d, busy) + '</div>' : '') + '</div>';
+      '<div id="rdPlan" class="wn-list">' + (planOpen ? old : []).concat(ahead).map(row).join('') + '</div>';
   }
   function meter(key, val, label, frac, act) {
     return '<button class="rd-ring wn-meter" data-ring="' + key + '" onclick="' + act + '"><b>' + E(val) + '</b><small>' + E(label) + '</small><i><em style="width:' + Math.round(100 * Math.max(0, Math.min(1, frac || 0))) + '%"></em></i></button>';
@@ -398,6 +428,7 @@
     var w = safe(function () { return waterToday(); }, 0), wg = safe(function () { return waterGoal(); }, 2000), moved = dayMeter(d);
     var items = dayItems(d), top = nextItem(items), min = moved.kind === 'cardio' || moved.kind === 'easy';
     var h = '<div id="rdNext" class="wn-next">' + topOf(top, d, busy, items.some(function (x) { return x.kind === 'work' && !x.done; })) + '</div>' +
+      '<div id="rdPair">' + pairOf(other(items, top), d) + '</div><div id="rdCoach" class="td-coach">' + coachLine(items, top, d, w, wg) + '</div>' + weekLine(moved.kind) +
       (safe(function () { return themes738.progress({ kind: moved.kind, done: moved.done, plan: moved.plan, left: left, goal: tg[0], eaten: eaten, water: w, waterGoal: wg }); }, '') || '<div class="rd-rings wn-meters">' +
       meter('cal', fmt(Math.abs(left)), left >= 0 ? 'Calories left' : 'Calories over', eaten / Math.max(1, tg[0]), "tab='Food';render()") +
       meter('sets', moved.done + '/' + moved.plan, d.lift ? 'Sets today' : min ? 'Minutes today' : 'Workouts this week', moved.plan ? moved.done / moved.plan : 0, "tab='Workout';render()") +
@@ -429,7 +460,8 @@
   }
   function workMore() {
     var d = woData(), b = function (act, title, say) { return '<button onclick="closeSheet517();' + act + '"><span>' + title + '<small>' + say + '</small></span>\u203a</button>'; };
-    sheet517('<div class="wn-sheet"><h2>' + E(d.title) + '</h2><div class="wn-links">' + b("tab='Workout';render();scrollTo(0,0)", d.lift ? 'See the exercises' : 'See the plan', 'Warm-up, main part and cool-down') +
+    var it = dayItems(d).filter(function (x) { return x.kind !== 'meal'; })[0] || {}, onTop = !!document.querySelector('#rdNext .wn-work'), quick = d.lift && !onTop && !it.done && !it.part && !safe(function () { return busy522.on && busy522.on(); }, false), swap = !onTop && safe(function () { return restday620.canSwap(); }, false);
+    sheet517('<div class="wn-sheet"><h2>' + E(d.title) + '</h2><div class="wn-links">' + (quick ? b('shortday728.start()', '20-min option', 'The moves that matter most, in less time') : '') + (swap ? b('restday620.open()', d.mx || d.w === 'mobility' ? 'Lift instead' : 'Train today instead', 'Make up a workout or pick one') : '') + b("tab='Workout';render();scrollTo(0,0)", d.lift ? 'See the exercises' : 'See the plan', 'Warm-up, main part and cool-down') +
       (d.lift ? b("redesign596.tool('warm')", 'Start with the warm-up', 'A few guided moves') : '') + b('openWorkoutSchedule()', 'This week\u2019s schedule', 'Every day, and what moves where') + b('myday5924.open()', 'Change my days or times', 'When you train, sleep and eat') + '</div></div>');
   }
   function note(msg, undo) { if (window.trust740 && trust740.slim) trust740.slim(msg, undo); }
@@ -734,6 +766,6 @@
   function adopt() { [adoptFood, woTimes, adoptHome, adoptCoach, adoptPlanner, adoptProfile].forEach(function (f) { safe(f); }); }
   window.redesign596 = {
     adopt: adopt,
-    did: did, week: weekTotals, nextSlot: nextSlot, budget: budget, moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    did: did, week: weekTotals, nextSlot: nextSlot, budget: budget, moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, goal: goal, face: face, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   if (!window.opening754) try { apply(); } catch (e) { } // 7.57.0 while the app opens, quicker754.js draws once at the end: this drew the whole of Today a first time, for nobody
 })();

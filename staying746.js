@@ -53,9 +53,8 @@
     return n >= 5 ? n : 0;
   }
   function welcomeHtml(n) {
-    var h = '<h3>Welcome back</h3><p>It has been ' + n + ' days. Nothing is lost: your plan, your history and your weights are all here.</p>' +
-      '<p>' + E(coach()) + ' says: today is a fresh start. ' + (n >= 8 ? 'Your first workout is about 10% lighter so your body can settle back in.' : 'Start with whatever feels doable, even a short session.') + '</p>' +
-      '<div class="s746-b"><button class="wide" onclick="staying746.wb()">Thanks, let\u2019s go</button></div>';
+    var h = '<h3>Welcome back</h3><p>It has been ' + n + ' days, and nothing is lost. ' + (n >= 8 ? 'Your first workout is about 10% lighter so your body can settle back in.' : 'Start with whatever feels doable, even a short session.') + '</p>' +
+      '<div class="s746-b"><button class="wide" onclick="staying746.wb()">Got it</button></div>';
     return h;
   }
 

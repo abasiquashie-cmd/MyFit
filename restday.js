@@ -129,9 +129,10 @@
     cards.forEach(function (c) {
       if (!c) return;
       var card = c.closest('.rd-today-wo, .wn-wo, section'), acts = card && card.querySelector('.rd-actions');
-      if (acts && sw && !acts.querySelector('.rs620-btn')) {
+      if (acts && sw && !acts.querySelector('.rs620-btn') && !(card.classList.contains('td-pair') && acts.firstChild)) { // next to Start it is behind a tap on the line (redesign.js, workMore)
         var b = document.createElement('button'); b.className = 'rd-secondary rs620-btn'; b.type = 'button';
         b.textContent = baseToday() === 'mobility' ? 'Lift instead' : 'Train today instead';
+        if (card.classList.contains('td-pair')) { b.setAttribute('aria-label', b.textContent); b.textContent = b.textContent.replace(' today', ''); }
         b.onclick = open; acts.appendChild(b);
       }
       if (n && !c.querySelector('.rs620-note')) {
@@ -180,5 +181,5 @@
     '#app .rs620-undo{background:none;border:0;padding:0;color:var(--k-a5ef91,#a5ef91);font-weight:800;text-decoration:underline;font-size:15px}';
   document.head.appendChild(css);
 
-  window.restday620 = { open: open, pick: pick, undo: undo, missed: missed, streak: streak, gap: gap, light: light, welcome: welcome, current: current };
+  window.restday620 = { canSwap: canSwap, open: open, pick: pick, undo: undo, missed: missed, streak: streak, gap: gap, light: light, welcome: welcome, current: current };
 })();

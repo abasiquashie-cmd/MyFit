@@ -65,8 +65,8 @@
 .pic738 #app .wn-band .rd-date { color: var(--rd-text); }
 /* square photos are too small to fill the width: a block beside the title */
 .split738 #app :is(.rd-today-wo, .wn-band) { background-image: none !important; }
-.split738 #app .rd-today-wo::before { inset: 12px var(--wn-in) auto; height: 178px; background: var(--th-pic) center / cover; border-radius: calc(var(--th-r, 18px) * .6); }
-.split738 #app .wn-work .rd-today-in { padding-top: 202px; }
+.split738 #app .rd-today-wo::before { inset: 12px var(--wn-in) auto; height: 126px; background: var(--th-pic) center / cover; border-radius: calc(var(--th-r, 18px) * .6); }
+.split738 #app .wn-work .rd-today-in { padding-top: 148px; }
 .split738 #app .wn-band::before { inset: 12px var(--wn-in) 12px auto; width: 34%; background: var(--th-pic) center / cover; border-radius: calc(var(--th-r, 18px) * .6); }
 .split738 #app .wn-band > * { max-width: 60%; }
 /* today's card in light looks that keep it light */

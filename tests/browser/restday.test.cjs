@@ -13,7 +13,7 @@ run('restday', async (t) => {
   const before = await lifts();
 
   // 1. Train today instead: make up a missed session
-  await card.locator('button', { hasText: 'Train today instead' }).click();
+  await card.locator('button', { hasText: 'Train instead' }).click();
   const sheet = page.locator('#sheet517 .rs620');
   await sheet.waitFor();
   const st = await sheet.innerText();
@@ -21,7 +21,7 @@ run('restday', async (t) => {
   await sheet.locator('.rs620-opt', { hasText: 'Missed Thursday' }).click();
   await page.waitForTimeout(400);
   const wo = await page.locator(':is(.rd-today-wo, .wn-wo)').innerText();
-  assert(/Back & biceps/.test(wo) && /Start workout/.test(wo), 'today becomes Back & biceps: ' + wo.slice(0, 120));
+  assert(/Back & biceps/.test(wo) && /Start/.test(wo), 'today becomes Back & biceps: ' + wo.slice(0, 120));
   assert(/Making up Thursday/.test(wo), 'note says it makes up Thursday');
   // 4. It counts toward the week rather than as an extra
   const sch = await page.evaluate(() => schedule());
@@ -39,7 +39,7 @@ run('restday', async (t) => {
   assert.strictEqual(await page.evaluate(() => schedule()[3]), 'pull', 'Thursday restored');
 
   // Picking a workout with no missed day adds one
-  await page.locator(':is(.rd-today-wo, .wn-wo) button', { hasText: 'Train today instead' }).click();
+  await page.locator(':is(.rd-today-wo, .wn-wo) button', { hasText: 'Train instead' }).click();
   await page.locator('#sheet517 .rs620-grid .rs620-opt', { hasText: 'Full body' }).click();
   await page.waitForTimeout(400);
   assert(/Full body/.test(await page.locator(':is(.rd-today-wo, .wn-wo)').innerText()), 'pick Full body');

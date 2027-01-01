@@ -74,6 +74,8 @@ run('nudge', async (t) => {
   await t.at('2026-12-22T13:30:00');
   await page.evaluate(seed);
   await page.evaluate(() => { openCheckin514 = { key: 'meal2', kind: 'meal-check-in' }; });
+  assert(!/Log meal/.test(await home()), '7.58.0 lunch is what is next, with its own I ate this: no second question about it');
+  await page.evaluate(() => { openCheckin514 = { key: 'meal0', kind: 'meal-check-in' }; });
   assert(/Log meal/.test(await home()) && await cards.count() === 1 && await cards.first().isVisible(), 'check-in first');
   await page.evaluate(() => { S.meals[today()] = [{ type: 'Lunch', time: new Date().toISOString(), rhythmSlot: 2, name: 'Lunch', items: [] }]; save(); });
   assert(/keep getting missed/.test(await home()), 'logging the meal answers the check-in');
