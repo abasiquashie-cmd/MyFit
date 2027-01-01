@@ -591,7 +591,7 @@
       '<small class="g744">About ' + money(cost) + (bud > 0 ? ' of your ' + money(bud) : ' \u00b7 no budget set yet') + (over ? ' \u00b7 over' : '') + '</small>' +
       (bud > 0 ? '<i class="rd-bbar"><em style="width:' + pc + '%' + (over ? ';background:var(--k-f0b66e,#f0b66e)' : '') + '"></em></i>' : '') +
       (shop > cost + 5 ? '<small class="rd-shop g744">' + money(shop) + ' at the till on your first shop \u00b7 oil, spices and staples last past this week</small>' : '') +
-      safe(function () { return window.groceries744 ? groceries744.extra(week, cost, bud) : ''; }, '') + note + '</details>' +
+      (over || budOpen ? budMore(week, cost, bud) : '<div id="budMore"></div>') + note + '</details>' +
       (window.mealstyle620 ? safe(function () { return mealstyle620.card(cost, bud); }, '') : '') +
       moreTop('Planner', 'Days and times, settings, diet') + '<div class="rd-more-list" id="rdPlMore">' +
       (window.myday5924 ? '<button onclick="week751.myDay()"><span>Days and times<small>When you train, eat and sleep</small></span>›</button>' : '') +
@@ -600,7 +600,14 @@
     var box = document.createElement('div'); box.className = 'rd rd-planner'; box.innerHTML = h;
     app.insertBefore(box, app.firstChild); safe(function () { week751.fit(box); });
     adoptPlanner(); setTimeout(adoptPlanner, 60); setTimeout(adoptPlanner, 400);
+    /* 7.56.0 What is folded away under Food budget (a fair amount to start with) means planning and pricing next week, and the page
+       waited for it. It is filled in once the page is on the screen and nobody is touching it, or at once when someone opens it. */
+    var more = document.getElementById('budMore');
+    budFill = more && function () { if (!more.isConnected) return; more.outerHTML = budMore(week, cost, bud); budFill = null; };
+    if (more) { var mine = budFill; (window.instant756 ? instant756.later : setTimeout)(function () { if (budFill === mine) mine(); }, 700); }
   }
+  var budFill = null;
+  function budMore(week, cost, bud) { return safe(function () { return window.groceries744 ? groceries744.extra(week, cost, bud) : ''; }, ''); }
   function adoptPlanner() {
     var box = document.querySelector('#app > .rd-planner'); if (!box) return;
     var app = document.getElementById('app');
@@ -619,7 +626,7 @@
   }
   function plMonthSet(v) { plMonth = v === undefined ? !plMonth : !!v; var b = document.getElementById('rdMonth'), c = document.querySelector('.rd-range'); if (b) b.hidden = !plMonth; if (c) c.setAttribute('aria-expanded', plMonth); }
   var budOpen = false;
-  function budget(show) { var el = document.querySelector('#app .wk-bud'); if (!el) return; if (!show) { budOpen = !el.open; return; } el.open = budOpen = true; el.scrollIntoView({ block: 'center' }); }
+  function budget(show) { var el = document.querySelector('#app .wk-bud'); if (!el) return; if (budFill) budFill(); if (!show) { budOpen = !el.open; return; } el.open = budOpen = true; el.scrollIntoView({ block: 'center' }); }
   function plannerSub(app) {
     if (app.querySelector(':scope > .rd-plsub')) return;
     [].forEach.call(app.querySelectorAll(':scope > h2.lu-banner, :scope > .seg517, :scope > p.cr61'), function (n) { n.classList.add('rd-hide'); });

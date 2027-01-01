@@ -21,7 +21,17 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.55.1**.
+Current version: **7.56.0**.
+
+7.56.0 (**buttons answer at once, and a tap no longer plans everything again**; test `instant`): the owner's targets are tabs under 200 ms, buttons at once, opening within 2 s, no visible rebuilding, smooth scrolling. This is the first of five steps (buttons; then Planner, Coach and Food; pages that appear finished; opening; keeping whole screens only if still needed).
+- `instant756.js` (just before `quicker754.js`, which stays last). Scoring all recipes for a meal (`ranked5928` in `app.js`) was nearly all of the wait, and a first glass of water, a ticked meal, a photo or a coach's swap note made it start again. `NOT` lists the parts of `S` that scoring doesn't read. **Add a key there only after checking**: the test watches what scoring reads and fails if a listed key is used.
+- `recipeItems(r, slot, true)` is remembered while a page is drawn or a week is planned (`steady`, `draw`), never while a budget is tried out (`quicker754.fresh`). `window.check754` compares these too.
+- `quicker754.js`: water isn't part of what's compared, and `waterChange` forgets nothing. `once()` makes I ate this, Recipe and Recipes draw once instead of two or three times. `during(f)` keeps answers for one action, as for a draw.
+- **Planner took over 2 s after a meal was logged.** The folded Food budget suggests an amount, and for that it planned and priced next week before the page showed. It is now filled in after the page is up (`instant756.later`, when nobody is touching the screen) or when opened. Don't put work for something folded in the way of a page.
+- A moment after opening, recipes are scored and this week's meals looked up in small pieces (`ready()`), not during a workout or setup.
+- Press: `.press756`, a grey shade and 3% smaller, 40 ms after the finger lands, in every look.
+- Same meals, portions, workouts, groceries and targets as 7.55.1 for 6 people over two weeks, before and after logging, swapping and setting a budget.
+- Measure as a returning user (every tab seen, app reopened): a new profile has one-time work that hides the rest. And measure Planner after logging a meal.
 
 7.55.1 (**setup's equipment list says what is ticked; every weekly total agrees**; test `firstweek`):
 - Setup's My Gym step: choosing where you train ticked the usual pieces without redrawing, so the heading kept saying "none ticked yet" and the list stayed open. `gear()` in `setuplite.js` counts as boxes change and keeps the list folded; it opens by itself only when a place has nothing ticked. The step went from 3.7 to 2.7 phone screens.

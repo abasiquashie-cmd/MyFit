@@ -10,7 +10,7 @@
       the others back). The first screen is the real plan: a new last file must keep this draw at its very end. */
 (function () {
   'use strict';
-  var kept = null, depth = 0, inside = 0, hits = 0, asked = 0;
+  var kept = null, depth = 0, inside = 0, light = 0, hold = 0, wanted = false, hits = 0, asked = 0;
   function safe(f, d) { try { return f(); } catch (e) { return d; } }
   /* All of S, except that a long history counts by its size and its last 2 weeks: a year of meals and sets is a megabyte, and
      comparing all of it on every tap cost as much as it saved. Changing something older always goes through a save, and a save forgets. */
@@ -22,7 +22,7 @@
   var cut = '', cutOn = '';
   function text() {
     var t = today(), o = {}, k; if (cutOn !== t) { var d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() - 14); cut = dateKey(d); cutOn = t; }
-    for (k in S) o[k] = short(k, S[k]);
+    for (k in S) if (k !== 'hydration') o[k] = short(k, S[k]); // 7.56.0 water has no part in meals or workouts
     return JSON.stringify(o);
   }
   function sig() { return safe(function () { return text() + '|' + today() + '|' + Math.floor(Date.now() / 60000) + '|' + recipes.length + '|' + foods.length; }, null); }
@@ -38,13 +38,13 @@
   function moment() {
     return day() + '|' + activeCoach() + '|' + coachMethod730.style() + '|' + shortday728.at() + '|' + (S.profile || {}).sessionMinutes516 + '|' + JSON.stringify(S.busy522 || 0);
   }
-  function forget() { if (kept) kept = depth ? empty(null) : null; } // every save calls this
+  function forget() { if (light) return; if (kept) kept = depth ? empty(null) : null; } // every save calls this
   /* For code that tries things out in the middle of a draw and only saves the last try: weekfit.js and app.js change meals to fit
      the budget and price each try. Nothing is remembered meanwhile, and what was known before is forgotten if the plan changed. */
   function plans() { return safe(function () { return JSON.stringify([S.weekPlans, S.coachPlans, S.pin682, S.habit710]); }, ''); }
   function fresh(f, me, a) {
-    var was = plans(); inside++;
-    try { return f.apply(me, a); } finally { inside--; if (plans() !== was) forget(); }
+    var was = plans(), i = window.instant756; inside++; if (i) i.trying(1);
+    try { return f.apply(me, a); } finally { inside--; if (i) i.trying(-1); if (plans() !== was) forget(); }
   }
   /* Only questions from outside: while an answer is being worked out, the layers ask each other with their own settings. */
   function ask(name, box, id, work, copy) {
@@ -75,11 +75,12 @@
     };
     if (typeof fitWeekToBudget516 === 'function') { var fit0 = fitWeekToBudget516; window.fitWeekToBudget516 = fitWeekToBudget516 = function () { return fresh(fit0, this, arguments); }; }
     window.save = save = function () { forget(); return save0.apply(this, arguments); };
-    window.render = render = function () {
-      if (depth) return render0.apply(this, arguments);
+    /* One question asked many times over: the answers hold from start to end, as long as nothing was saved or changed. */
+    var during = function (f, me, a) {
+      if (depth) return f.apply(me, a);
       var s = sig(), out; if (!kept || s == null || kept.sig !== s) kept = empty(s);
       depth = 1;
-      try { out = render0.apply(this, arguments); }
+      try { out = window.instant756 ? instant756.draw(f, me, a) : f.apply(me, a); }
       finally {
         depth = 0;
         if (kept && (kept.sig == null || kept.sig !== sig())) kept = null; // it saved or changed something: ask again next time
@@ -87,6 +88,26 @@
       }
       return out;
     };
+    api.during = function (f) { return during(f); };
+    /* 7.56.0 One tap, one draw: some buttons drew the page two or three times, and only the last one was ever seen. */
+    var once = function (f) {
+      return function () {
+        if (hold) return f.apply(this, arguments);
+        hold = 1; wanted = false;
+        try { return f.apply(this, arguments); } finally { hold = 0; if (wanted) { wanted = false; window.render(); } }
+      };
+    };
+    /* for a tap that saves only something the plan doesn't use: what is known stays known */
+    var plainSave = function (f) { return function () { light++; try { return f.apply(this, arguments); } finally { light--; } }; };
+    var reading = function (f) { return function () { return during(f, this, arguments); }; };
+    window.render = render = function () {
+      if (hold) { wanted = true; return; }
+      return depth ? render0.apply(this, arguments) : during(render0, this, arguments);
+    };
+    if (typeof waterChange === 'function') window.waterChange = waterChange = plainSave(waterChange);
+    if (typeof plannedEat === 'function') window.plannedEat = plannedEat = once(plannedEat);
+    if (window.redesign596) { redesign596.recipes = once(redesign596.recipes); redesign596.recipe = once(redesign596.recipe); }
+    if (window.swap630) swap630.open = reading(window.instant756 ? instant756.steadily(swap630.open) : swap630.open);
   }
 
   safe(function () { window.tidy5929(); }); // food.js: once per profile, a dish planned twice for one day
