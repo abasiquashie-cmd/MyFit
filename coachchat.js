@@ -32,11 +32,15 @@
   function put(s, v) { return s.replace(/\{(\w)\}/g, function (a, x) { return v[x]; }).replace(/(^|[.!?] )([a-z])/g, function (a, x, y) { return x + y.toUpperCase(); }); }
   function mine(k, v) { return put(SAY[k][style()], v || {}); }
   var WORDS = [[/bench/, /bench/i], [/squat/, /squat/i], [/deadlift|\brdl\b/, /deadlift|\brdl\b/i], [/\brows?\b/, /\brow\b/i], [/overhead|shoulder press|military/, /shoulder press|overhead press/i], [/leg press/, /leg press/i], [/pull.?downs?/, /pulldown/i], [/\bcurls?\b/, /curl/i], [/lunges?/, /lunge/i], [/hip thrusts?/, /hip thrust/i]];
+  /* today's workout, as Today has it. One logged set is a start, not a finished workout */
+  function work() { return safe(function () { return redesign596.work(); }, null); }
+  function finished() { var w = work(); return w ? !!w.done : !!K.facts().trained; }
+  function state() { var w = work(); return !w ? '' : w.done ? 'done today' : w.part ? 'started, ' + w.m.done + ' of ' + w.m.plan + (w.m.kind === 'sets' || !w.m.kind ? ' sets' : ' min') + ' done so far' : 'planned, not done yet'; }
   /* the same target the workout page shows */
   function heavier(q) {
     var f = K.facts(), t = today(), c = f.check || {};
     if (c.ache === 'Pain' || safe(function () { return recoveryAdvice(S.recovery[t]); }, '') === 'stop') return K.pain();
-    if (f.trained) return mine('done');
+    if (finished()) return mine('done');
     if (f.today !== 'lift') return mine('off');
     var asked = WORDS.filter(function (w) { return w[0].test(q); })[0], note = '', x = null;
     if (asked) {
@@ -114,7 +118,7 @@
       if (f.week) o.push(f.week.done + ' of ' + f.week.plan + ' workouts done last week.');
       if (f.gain) o.push(lc(K.nice(f.gain.n)) + ': ' + f.gain.a.load + ' to ' + f.gain.b.load + ' lb since ' + K.month(f.gain.a.date) + '.');
       if (f.missed) o.push('Missed this week: ' + (names[f.missed.type] || 'a workout') + '.');
-      if (f.trained) o.push('Today\u2019s workout is logged.');
+      if (finished()) o.push('Today\u2019s workout is done.');
       else if (f.today === 'lift') { var x = f.names.map(K.next).filter(Boolean)[0]; if (x) o.push('Today: ' + K.nice(x.n) + ' at ' + x.next + ' lb' + (x.kind === 'up' ? ', up from ' + x.W : ', same as last time') + '.'); }
     } else if (k === 'food') {
       if (p) o.push('Protein on target ' + p.hit + ' of ' + p.n + ' logged days.');
@@ -146,7 +150,7 @@
     var any = PARTS.filter(function (x) { return draft[x[0]]; });
     chatShell522('<div class="ask760"><h3>Exactly what\u2019s sent</h3><p>' + (any.length ? 'With a message sent now, ' + E(first()) + ' would get this and nothing more about your logs:' : 'Every switch is off, so nothing from your logs would be sent.') + '</p>' +
       (any.length ? '<div class="ask760-box">' + any.map(function (x) { return '<div><span><b>' + x[1] + '</b><small>' + E(safe(function () { return text(x[0]); }, '') || (x[0] === 'check' ? 'Nothing: you haven\u2019t checked in today.' : 'Nothing yet: not enough is logged.')) + '</small></span></div>'; }).join('') + '</div>' : '') +
-      '<p>Sent with every smart chat message: your first name, goal, coach, injuries, allergies, foods you avoid, today\u2019s workout, calories and protein left, your last few messages, and a random number that counts your messages.</p><button type="button" class="ask760-no" onclick="coachChat760.open()">Back</button></div>');
+      '<p>Sent with every smart chat message: your first name, goal, coach, injuries, allergies, foods you avoid, today\u2019s workout and whether it\u2019s done, calories and protein left, your last few messages, and a random number that counts your messages.</p><button type="button" class="ask760-no" onclick="coachChat760.open()">Back</button></div>');
     hide();
   }
   function hide() { var c = document.querySelector('#sheet517 .chatin527'); if (c) c.style.display = 'none'; }
@@ -162,5 +166,5 @@
     '.ask760-box{border:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33));border-radius:16px;margin:14px 0;overflow:hidden}#sheet517 .ask760-box>*{display:flex;gap:12px;align-items:center;width:100%;min-height:58px;margin:0;padding:12px 14px;border:0;border-radius:0;background:transparent;color:inherit;text-align:left;box-shadow:none}#sheet517 .ask760-box>*+*{border-top:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33))}' +
     '.ask760-box span{flex:1}.ask760-box b{display:block;font-size:17px}.ask760-box small{display:block;font-size:15px;line-height:1.35;font-weight:400;color:var(--rd-muted,var(--k-c5d6c9,#c5d6c9))}.ask760-box i{flex:none;width:50px;height:30px;border-radius:15px;position:relative;background:var(--k-304238,#304238);border:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33))}.ask760-box i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--k-c5d6c9,#c5d6c9)}.ask760-box i.on{background:var(--k-a5ef91,#a5ef91)}.ask760-box i.on:after{left:23px;background:var(--k-142019,#142019)}' +
     '#sheet517 .ask760-see{background:transparent;border:0;box-shadow:none;padding:0;margin:4px 0;min-height:44px;width:auto;font-size:16px;font-weight:700;color:var(--rd-accent,var(--k-a5ef91,#a5ef91))}#sheet517 .ask760-yes,#sheet517 .ask760-no{display:block;width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:700;margin:8px 0 0}#sheet517 .ask760-yes{background:var(--k-a5ef91,#a5ef91);color:var(--k-142019,#142019);border:0}#sheet517 .ask760-no{background:transparent;border:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33));color:inherit}</style>');
-  window.coachChat760 = { answer: answer, topic: topic, own: own, ask: ask, toSend: toSend, about: about, text: text, must: must, open: open, flip: flip, see: see, share: share, chip: chip, SAY: SAY };
+  window.coachChat760 = { state: state, answer: answer, topic: topic, own: own, ask: ask, toSend: toSend, about: about, text: text, must: must, open: open, flip: flip, see: see, share: share, chip: chip, SAY: SAY };
 })();

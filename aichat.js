@@ -10,7 +10,7 @@
     var c = {};
     try { c.name = firstName520() || ''; } catch (e) {}
     try { c.goal = (S.profile || {}).goal || ''; } catch (e) {}
-    try { var w = workout(), mx = window.fitfix579 && fitfix579.mix && fitfix579.mix(today(), w); c.today = w === 'rest' && !mx ? 'recovery day' : ((mx && mx.title) || names[w] || w) + ', about ' + ((window.fuller539 && fuller539.minutes && fuller539.minutes(w)) || sessionMinutes516() || 45) + ' min'; } catch (e) {}
+    try { var w = workout(), mx = window.fitfix579 && fitfix579.mix && fitfix579.mix(today(), w); c.today = w === 'rest' && !mx ? 'recovery day' : ((mx && mx.title) || names[w] || w) + ', about ' + ((window.fuller539 && fuller539.minutes && fuller539.minutes(w)) || sessionMinutes516() || 45) + ' min'; var how = window.coachChat760 && coachChat760.state(); if (how) c.today += ': ' + how; } catch (e) {} // 7.60.1
     try { c.food = status527(); } catch (e) {}
     try { c.allergies = allergyList516().concat(avoidList516()).join(', '); } catch (e) {}
     try { c.limits = Object.entries(S.limits65 || {}).filter(function (p) { return p[1] && p[1] !== 'ok'; }).map(function (p) { return p[0] + ':' + p[1]; }).join(', '); } catch (e) {}
@@ -29,7 +29,7 @@
   window.aiShow81 = function () { show(); };
   function optIn(text) {
     pending = text;
-    chatShell522('<div class="ask760"><h3>Turn on smart chat?</h3><p>Your coach answers in their own words, up to 10 times a day.</p><p><b>Sent with each question:</b> your first name, goal, coach, injuries, allergies, foods you avoid, today\'s workout, calories and protein left, and your last few messages.</p><p><b>Not sent:</b> your logs. Your coach asks before using a short summary. Your body weight and photos are never sent.</p><p>It goes through our server to Anthropic, the company whose AI writes the answers. Our server doesn\'t save your chats.</p><p>Your coach is a character, not a doctor. For pain or health problems, see a professional.</p><button type="button" class="ask760-yes" onclick="aiChoose81(true)">Turn on smart chat</button><button type="button" class="ask760-no" onclick="aiChoose81(false)">Not now (keep simple answers)</button></div>');
+    chatShell522('<div class="ask760"><h3>Turn on smart chat?</h3><p>Your coach answers in their own words, up to 10 times a day.</p><p><b>Sent with each question:</b> your first name, goal, coach, injuries, allergies, foods you avoid, today\'s workout and whether it\'s done, calories and protein left, and your last few messages.</p><p><b>Not sent:</b> your logs. Your coach asks before using a short summary. Your body weight and photos are never sent.</p><p>It goes through our server to Anthropic, the company whose AI writes the answers. Our server doesn\'t save your chats.</p><p>Your coach is a character, not a doctor. For pain or health problems, see a professional.</p><button type="button" class="ask760-yes" onclick="aiChoose81(true)">Turn on smart chat</button><button type="button" class="ask760-no" onclick="aiChoose81(false)">Not now (keep simple answers)</button></div>');
     var c = document.querySelector('#sheet517 .chatin527'); if (c) c.style.display = 'none';
   }
   window.aiChoose81 = function (on) {

@@ -55,6 +55,10 @@ run('coachchat', async (t) => {
   assert(/^4 of 4 workouts done last week\./.test(b.ctx.about.work)); const kg = await ev(() => String(S.profile.weight)); assert(!JSON.stringify(b).includes(kg), 'body weight is never sent');
   x = await page.locator('#sheet517').innerText(); assert(/Change what Marcus sees/.test(x), x); assert(/Smart chat: On/.test(x));
   await say('How am I doing?'); assert.strictEqual(sent.length, 5, 'smart chat may know this now');
+  /* 7.60.1 today's workout: planned, started, done, as Today has it */
+  const told = async (n) => { await ev((n) => { const k = today(); for (const x of Object.keys(S.work)) if (x.startsWith(k)) { delete S.work[x]; delete S.setDetails[x]; } exerciseList(workout()).slice(0, n).forEach((r) => { const [e, x] = r.split('|'); S.work[k + '|' + e] = { sets: +x }; S.setDetails[k + '|' + e] = Array.from({ length: +x }, () => ({ load: 60, reps: 8, effort: 7 })); }); save(); }, n); await say('ok then'); return sent.pop().ctx; };
+  let c = await told(0); assert(/min: planned, not done yet$/.test(c.today), c.today); c = await told(1); assert(/: started, \d+ of \d+ sets done so far$/.test(c.today) && !/workout is done/.test(c.about.work), JSON.stringify(c)); assert(!/already trained/.test(await A('Should I go heavier today?')), 'one exercise is a start');
+  c = await told(99); assert(/: done today$/.test(c.today) && /Today\u2019s workout is done\./.test(c.about.work), JSON.stringify(c)); assert(/already trained today/.test(await A('Should I go heavier today?'))); await told(0);
   /* change your mind */
   await page.locator('#sheet517 button', { hasText: 'what Marcus sees' }).click(); await page.locator('#sheet517 button', { hasText: 'Don\u2019t share' }).click(); await wait(150);
   await say('hi again'); b = sent[5]; assert.deepStrictEqual(b.ctx.about, {}); assert.deepStrictEqual(b.msgs.map((m) => m.t), ['hi again'], 'earlier answers could repeat it, so they stay behind');

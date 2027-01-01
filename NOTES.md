@@ -21,7 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.60.0**.
+Current version: **7.60.1**.
+
+7.60.1 (**the chat knows whether today's workout is done**): smart chat was told only "Upper body, about 61 min", and sometimes said it was finished.
+The app now adds planned, started (sets so far) or done, from the same place Today uses (`redesign596.work()`), and the phone answers no longer
+say "already trained" after one set. `ai/worker.js`: a rule that the plan isn't done unless it says so, a voice for each of the seven styles
+(`VOICE`), and `max_tokens` 1500 with low effort (with 220, the model's thinking used it all up and some answers came back empty).
 
 7.60.0 (**The coach chat knows you**; tests `coachchat`, `worker-chat`): new layer `coachchat.js`, after `coachknows.js`. (1) Common questions
 about someone's own logs (`TOPICS`: heavier, missed, stronger, protein, how am I doing) are answered **on the phone** in the coach's style, with
