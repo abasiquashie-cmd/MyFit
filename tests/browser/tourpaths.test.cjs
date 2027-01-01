@@ -19,7 +19,7 @@ run('tourpaths', async (t) => {
   await page.locator('#mt-menu').click(); await page.locator('#mt-chapters').click();
   await choose(/3 · Workout/);
   await lit('workout');
-  for (const k of ['short', 'start', 'warm', 'how', 'exercise', 'effort', 'weight', 'reps']) { await page.locator('#mt-forward').click(); await lit(k); }
+  for (const k of ['short', 'start', 'warm', 'light', 'how', 'exercise', 'effort', 'weight', 'reps']) { await page.locator('#mt-forward').click(); await lit(k); }
   // shown, not tapped: Maya taps the reps herself
   await page.waitForFunction(() => mayaTour732.state().after);
   assert(await page.evaluate(() => (S.setDetails[today() + '|' + entryExercise] || []).length === 1), 'one practice set is logged');
@@ -31,6 +31,26 @@ run('tourpaths', async (t) => {
   await choose(/Carry on/);
   await lit('reps');
   await page.locator('#mt-close').click();
+
+  /* "I ate this" logs on the practice copy only, and leaves no Undo behind that would take away a real meal */
+  await page.evaluate(() => { plannedEat('Breakfast'); save(); document.getElementById('trust740')?.remove(); });
+  const eaten = await page.evaluate(() => JSON.stringify(S.meals));
+  await page.evaluate(() => mayaTour732.start()); await choose(/Show me everything/);
+  for (const k of ['next', 'swap', 'ate']) { await page.locator('#mt-forward').click(); await lit(k); }
+  const left = await page.evaluate(() => document.querySelector('.rd-ring[data-ring="cal"]').textContent);
+  await page.waitForFunction(() => mayaTour732.state().after); await page.waitForTimeout(200);
+  assert(await page.evaluate(() => document.querySelector('.rd-ring[data-ring="cal"]').textContent) !== left, 'the calories left follow the meal');
+  assert(await page.evaluate(() => !document.getElementById('trust740')), 'no message over Maya’s words');
+  await page.locator('#mt-close').click(); await page.waitForTimeout(200);
+  assert(await page.evaluate(() => JSON.stringify(S.meals) + !!document.getElementById('trust740')) === eaten + 'false', 'the real meals are as they were');
+
+  /* the light is on the whole warm-up card, and the hand on its Done button */
+  await page.evaluate(() => mayaTour732.start()); await choose(/Let me try it/);
+  await page.locator('#mt-menu').click(); await page.locator('#mt-chapters').click(); await choose(/3 · Workout/);
+  for (let i = 0; i < 9 && (await page.evaluate(() => mayaTour732.state().key)) !== 'light'; i++) { if (await page.evaluate(() => mayaTour732.state().waiting)) { await page.locator('#mt-spot').click({ position: { x: 8, y: 8 } }); await page.waitForFunction(() => mayaTour732.state().after); } await page.locator('#mt-forward').click(); await page.waitForTimeout(150); }
+  await lit('light'); await page.waitForTimeout(700);
+  assert(await page.evaluate(() => { const h = document.querySelector('#mt-spot span').getBoundingClientRect(), b = document.querySelector('#entryPanel [data-wu="done"]').getBoundingClientRect(), x = h.left + h.width / 2, y = h.top + h.height / 2; return x > b.left && x < b.right && y > b.top && y < b.bottom; }), 'the hand is on Done');
+  await page.locator('#mt-close').click(); await page.waitForTimeout(200);
 
   /* the quick look visits every tab */
   await page.evaluate(() => { Object.keys(localStorage).filter((k) => k.startsWith('myfit.maya.')).forEach((k) => localStorage.removeItem(k)); mayaTour732.start(); });

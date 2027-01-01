@@ -64,11 +64,12 @@ run('checklist7521', async (t) => {
   await page.locator('#rdNext button', { hasText: 'I ate this' }).click(); await wait(300);
   const before = await ev(() => JSON.stringify(S)); await begin();
   assert(/logged today is safe/.test(await page.locator('#mt-note').innerText()), 'the practice day is explained');
-  for (const key of ['water', 'ate', 'swap']) {
+  for (const key of ['swap', 'ate', 'water']) {
     for (let i = 0; i < 20 && (await ev(() => mayaTour732.state().key)) !== key; i++) { await page.locator('#mt-forward').click(); await wait(40); }
     await page.waitForFunction(() => !document.getElementById('mt-spot').hidden && document.getElementById('mt-spot').dataset.box);
     const b = await page.locator('#mt-spot').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await wait(200);
     assert(await ev(() => mayaTour732.state().after), key + ': the tap works at once, not two seconds later');
+    if (key === 'ate') { const n = await ev(() => S.meals[today()].length); await wait(2100); assert.strictEqual(await ev(() => S.meals[today()].length), n, 'one tap is one meal'); }
   }
   assert.strictEqual(await page.locator('#mt-note').isVisible(), false, 'said once');
   const water = await ev(() => waterToday()); await wait(2100); assert.strictEqual(await ev(() => waterToday()), water, 'and the tour does not tap it again');

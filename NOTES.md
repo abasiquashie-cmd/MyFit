@@ -21,8 +21,9 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.55.1**.
+Current version: **7.55.2**.
 
+7.55.2 (Maya's tour, brought up to date for recording; features are frozen for now, owner's decision): (1) **Two new lines in Workout**, 79 in all: `light` (the warm-up sets, which the owner nearly skipped in a real workout) and `move` (the time to wipe down and move). Each has its own stage in `spotlight.js`. (2) **Order:** Today goes down the page (what's next, swap, I ate this, calories, sets, water, the rest, More), and so does Groceries (dates, cost, first list, an item, tick, My kitchen). (3) **"I ate this" really logs the meal on the practice copy**, so the calories and protein after it are right. `eat()` removes the "logged · Undo" line: it covered Maya's words, and its Undo would have worked on the person's real meals after the tour closed. (4) New words for typing a food, checking portions, weekends, and setup's gym and food steps (allergies first, like the page). The food step is now in `unrecorded` too: its old recording says the old words. (5) **Live bug:** the second warm-up set has three small buttons, and they ran past the edge of their card on most phones; at 320 and 360 px wide the whole page became up to 10 px too wide (`warmstep.js`, measured from 320 to 431 px).
 7.55.1 (**setup's equipment list says what is ticked; every weekly total agrees**; test `firstweek`):
 - Setup's My Gym step: choosing where you train ticked the usual pieces without redrawing, so the heading kept saying "none ticked yet" and the list stayed open. `gear()` in `setuplite.js` counts as boxes change and keeps the list folded; it opens by itself only when a place has nothing ticked. The step went from 3.7 to 2.7 phone screens.
 - `redesign596.week()` is the one weekly count (`{ done, plan, food }`, Monday to Sunday; days before someone joined or changed their days count only if they trained). Front Desk, Coach's "This week" bars, and the goal line and weekly balance on Today all read it. Use it for any new weekly total. Coach used to show the last seven finished days under "This week", and in the first week counted days before the person joined.
@@ -152,7 +153,7 @@ See `tests/README.md`. In short:
 
 ## Maya's tour (7.32.0, own plan 7.33.0)
 
-- `spotlight.js` holds the whole script: seven chapters, 77 lines: the six tabs in bar order, with "Your own plan" after Coach (going without a coach and building a schedule), each with the page it stands on, what it lights up and what a tap does. The wording is the owner's tour script doc: change both together.
+- `spotlight.js` holds the whole script: seven chapters, 79 lines: the six tabs in bar order, with "Your own plan" after Coach (going without a coach and building a schedule), each with the page it stands on, what it lights up and what a tap does. The wording is the owner's tour script doc: change both together.
 - Body focus is explained in setup only, never in the tour (owner's decision). People who set up earlier get one card on Today for one day (`focus:map` in `nudge.js`).
 - Filling in the kitchen is explained in setup too; the tour only shows where My kitchen is (7.34.0).
 - **It runs on a copy of `S`** (`practice()` / `handBack()`), and nothing is written to the phone or sent to a trainer while `#mt-root` is on the page. So the lines can use real buttons. A new global that a tour step changes must be added to `kept`.

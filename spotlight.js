@@ -57,6 +57,8 @@
     workout: () => openPage('Workout'),
     warm: () => { live(); gymflow695.start(gymflow695.warmId()); let left = 5; const tick = setInterval(() => { if (!run || stage !== 'warm' || --left < 0) { clearInterval(tick); if (run && stage === 'warm') safe(() => c537.spause()); } }, 1000); },
     live,
+    light: () => { live(); S.warm754 = null; delete (S.warmup693 || {})[today() + '|' + entryExercise]; warmstep754.fold(false); render(); },
+    move: () => { live(); const nx = safe(() => livePlan(), []).map(r => r[0]).find(n => n !== entryExercise && !/back-off sets$/i.test(n)); if (!nx) return; entryExercise = nx; restUntil = Date.now() + changeover754.mins() * 60000; render(); },
     coach: () => openPage('Coach'),
     meals: () => { $('date').value = today(); safe(() => selectPlanDate(today())); planner('Meals'); },
     schedule: () => planner('Workouts'),
@@ -109,6 +111,13 @@
     const card = one('#rdNext .rd-next'), b = card && say(re, card); if (b) return b;
     return say(re, example(one('#rdNext'), '<h3>Your next meal</h3><div class="mt-pair"><button>I ate this</button><button class="alt">Swap</button></div>'));
   };
+  /* on the practice copy the meal is really logged, so the calories and protein after it are right */
+  function eat(el) {
+    if (el.closest('.mt-example')) { el.textContent = '✓ Logged'; el.classList.add('mt-done'); return; }
+    el.click();
+    $('trust740')?.remove(); // its Undo would work on the person's own meals once the tour closes
+  }
+  const lightCard = () => one('#entryPanel .lq-wstep:not([hidden])');
   const session = (sel, re) => one(sel) || say(re, example(one('.rd-workout .rd-session') || one('.rd-workout'), '<h3>A training day</h3><div class="mt-pair"><button>Start workout</button><button class="alt">20-min option</button></div>'));
   const slot = b => ((b.getAttribute('onclick') || '').match(/open\('(\w+)'/) || [])[1];
   function logSet() {
@@ -127,13 +136,13 @@
       act: what the tap does, then: what to point at afterwards, q: part of the quick look (or a test for it)}] */
   const chapters = [
     ['Today', 'Home', [
-      ['home', 'Your day at a glance', 'Here we are! We’ll go through Rep Your World one tab at a time, starting with Today. When you’ve only got a minute, it shows you how your day’s going. Follow the light.', { on: 'today', at: () => navTo('Home'), q: 1 }],
+      ['home', 'Your day at a glance', 'Here we are! We’ll go through Rep Your World one tab at a time, starting with Today. Follow the light.', { on: 'today', at: () => navTo('Home'), q: 1 }],
       ['next', 'What’s next', 'The top of the page shows what’s next, like a meal or your workout. It changes as your day goes on.', { on: 'today', at: () => $('rdNext'), q: 1 }],
+      ['swap', 'Swap a meal', 'Not feeling your next meal? Tap Swap. You’ll get three good matches, and one tap changes it. We’re only practising, so nothing gets saved.', { on: 'today', at: () => mealBtn(/^swap/i), tap: 'Tap Swap', act: el => swap630.open(slot(el) || 'Dinner'), then: () => panel() && all('.sw715-row', panel()), q: 1 }],
+      ['ate', 'Your next meal', 'Had what your coach suggested? Tap I ate this. No need to enter each ingredient.', { on: 'today', at: () => mealBtn(/^i ate this/i), tap: 'Tap I ate this', act: eat, then: () => one('.mt-done') || one('.rd-ring[data-ring="cal"]'), q: 1 }],
       ['cal', 'Calories left', 'These are the calories you’ve got left for today.', { on: 'today', at: () => one('.rd-ring[data-ring="cal"]'), q: 1 }],
       ['sets', 'Sets today', 'This one’s your training: the sets you’ve planned, and how many you’ve done.', { on: 'today', at: () => one('.rd-ring[data-ring="sets"]') }],
-      ['water', 'Add water', 'Down here you can add things quickly. Just finished a glass of water? Tap Water. We’re only practising, so nothing gets saved.', { on: 'today', at: () => one('.rd-quick [onclick^="waterChange"]'), tap: 'Tap Water', act: () => waterChange(250), then: () => one('.rd-ring[data-ring="water"]'), q: 1 }],
-      ['ate', 'Your next meal', 'Here’s your next meal. Had what your coach suggested? Tap I ate this. No need to enter each ingredient.', { on: 'today', at: () => mealBtn(/^i ate this/i), tap: 'Tap I ate this', act: el => { el.textContent = '✓ Logged'; el.classList.add('mt-done'); }, then: () => one('.mt-done'), q: 1 }],
-      ['swap', 'Swap a meal', 'Not feeling that meal? Tap Swap. You’ll get three good matches, and one tap changes it.', { on: 'today', at: () => mealBtn(/^swap/i), tap: 'Tap Swap', act: el => swap630.open(slot(el) || 'Dinner'), then: () => panel() && all('.sw715-row', panel()), q: 1 }],
+      ['water', 'Add water', 'Down here you can add things quickly. Just finished a glass of water? Tap Water.', { on: 'today', at: () => one('.rd-quick [onclick^="waterChange"]'), tap: 'Tap Water', act: () => waterChange(250), then: () => one('.rd-ring[data-ring="water"]'), q: 1 }],
       ['plan', 'The rest of your day', 'Here’s the rest of your day, in order. If you forgot to log something earlier, you can still open it here.', { on: 'today', at: () => $('rdRest') || $('rdNext') }],
       ['more', 'More', 'Everything else is tucked under More. You’ll find a More on most tabs.', { on: 'today', at: () => more('Home'), tap: 'Tap More', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="Home"]'), q: 1 }]
     ]],
@@ -141,11 +150,11 @@
       ['food', 'Track what you eat', 'Next is Food. This is where you keep track of what you eat.', { on: 'food', at: () => navTo('Food'), q: 1 }],
       ['macros', 'Protein, carbs and fat', 'Wondering how much protein you’ve had? It’s right here, alongside your carbs and fat.', { on: 'food', at: () => one('.rd-macros') || one('.rd-kcal') }],
       ['addfood', 'Add food', 'Had something to eat? Tap Add food.', { on: 'food', at: () => one('.rd-addfood .rd-primary'), tap: 'Tap Add food', act: () => stand('add'), then: () => $('flTitle'), q: 1 }],
-      ['type', 'Type it or say it', 'Just type what you had, or tap the microphone and say it.', { on: 'add', at: () => one('.fl-box') || $('mealtext')?.parentElement, q: 1 }],
+      ['type', 'Type it or say it', 'Just type what you had, like “two steak tacos”. Or tap the microphone and say it.', { on: 'add', at: () => one('.fl-box') || $('mealtext')?.parentElement, q: 1 }],
       ['photo', 'Photo', 'You can also take a picture of your plate, or use one you already have.', { on: 'add', at: () => say(/^photo/i, $('flWays')) }],
       ['hand', 'By hand', 'Eating something packaged? Tap By hand and copy the numbers from the label. You can scan the barcode too.', { on: 'add', at: () => say(/^by hand/i, $('flWays')), tap: 'Tap By hand', act: () => foodlog716.way('hand'), then: () => one('#flWays .fl-opts'), q: 1 }],
       ['before', 'Eaten before', 'Have the same breakfast most days? Find it under Eaten before.', { on: 'add', at: () => say(/^eaten before/i) }],
-      ['portion', 'Check the portions', 'Give the foods a quick look and adjust the portions before you save. You know how much you actually ate.', { on: 'review', at: () => $('draft')?.firstElementChild || $('flReview'), q: 1 }],
+      ['portion', 'Check the portions', 'Give the foods a quick look and adjust the portions before you save. Wrong food? Tap Change it.', { on: 'review', at: () => $('draft')?.firstElementChild || $('flReview'), q: 1 }],
       ['hungry', 'I’m hungry', 'And on those days when you open the fridge and nothing comes to mind, open More and tap I’m hungry. You’ll get ideas that fit your preferences.', { on: 'food', at: () => inMore('Food', /i.m hungry/i) }]
     ]],
     ['Workout', 'Workout', [
@@ -153,6 +162,7 @@
       ['short', '20-minute option', 'Short on time? There’s a twenty-minute option, and we’ll tell you what it means for your goal.', { on: 'workout', at: () => session('.rd-workout [onclick^="shortday728"]', /^20-min/i) }],
       ['start', 'Start workout', 'Tap Start workout. We’ll practise together so you know what to do when you get to the gym.', { on: 'workout', at: () => session('.rd-workout [onclick="redesign596.start()"]', /^start workout/i), tap: 'Tap Start workout', act: () => {}, q: 1 }],
       ['warm', 'Warm up', 'You’ll warm up first. A countdown gives you time to get into position for each move.', { on: 'warm', at: () => [panel()?.querySelector('.top726'), ...(panel()?.querySelectorAll('.top726 ~ .bar537') || [])].filter(Boolean) }],
+      ['light', 'Warm-up sets', 'On bigger lifts, you’ll start with a light set or two. Do the weight and reps you see here, then tap Done.', { on: 'light', at: () => lightCard() || example(one('#entryPanel .lq-sets') || one('#entryPanel'), '<h3>Warm-up 1 of 2</h3><p>45 lb × 10</p><div class="mt-pair"><button>Done</button></div>'), tap: 'Tap Done', hand: () => one('#entryPanel [data-wu="done"]'), act: () => one('#entryPanel [data-wu="done"]')?.click(), then: () => lightCard() || one('.mt-example') || one('#entryPanel .lq-sets'), q: 1 }],
       ['how', 'How to do it', 'Is this movement new to you? Tap the picture for a few pointers on form.', { on: 'live', at: () => one('#entryPanel .lq-demo') || one('#entryPanel .lq-hero'), tap: 'Tap the picture', act: () => liveQuick725.more(true, true), then: () => one('#entryPanel .lq-how') || one('#entryPanel .lq-list') }],
       ['exercise', 'Swap', 'Someone using the machine you need? Tap Swap instead of waiting around.', { on: 'live', at: () => one('#entryPanel .lq-bar [aria-controls="liveSwapPanel"]') }],
       ['effort', 'How hard to push', 'Your coach suggests how hard each set should feel, based on how you’ve been doing.', { on: 'live', at: () => { const c = one('#entryPanel .lq-coach'); if (c?.textContent) return c; safe(() => liveQuick725.more(true)); return $('entryEffort')?.closest('label'); } }],
@@ -160,7 +170,8 @@
       ['reps', 'Tap your reps', 'Do your set, then tap how many reps you did. That’s it, it’s logged.', { on: 'live', at: () => one('#entryPanel .lq-chips'), tap: 'Tap how many reps you did', act: logSet, then: () => one('#entryPanel .lq-after') || one('#entryPanel .lq-chips'), q: 1 }],
       ['spotter', 'Get a spotter', 'Going really heavy with free weights? Get a spotter. We’ll ask you to confirm before you log that set.', { on: 'live', at: () => example(one('#entryPanel .lq-coach') || one('#entryPanel .wo-sethead') || one('#entryPanel'), '<label class="mt-check"><i>✓</i> I have a spotter for this set</label>') }],
       ['rest', 'Rest timer', 'Now you can catch your breath. The rest timer keeps an eye on the clock, and beeps when it’s time for your next set.', { on: 'live', go: () => { if (!hasSet()) logSet(); else if (!(restUntil > Date.now() + 5000)) restUntil = Date.now() + 90000; }, at: () => $('entryRest'), q: 1 }],
-      ['finish', 'Finish or leave', 'When you’re done, tap Finish, up here at the top. If you have to stop early, tap Leave. Your sets are saved.', { on: 'live', at: () => one('#entryPanel .lq-top') }],
+      ['move', 'On to the next one', 'Finished an exercise? You get a few minutes to wipe down and set up the next one.', { on: 'move', at: () => one('#entryPanel .lq-move:not([hidden])') || example(one('#entryPanel .lq-sets') || one('#entryPanel'), '<h3>3:00</h3><p>to wipe down and move</p><div class="mt-pair"><button class="alt">+1 min</button><button>I’m ready</button></div>') }],
+      ['finish', 'Finish or leave', 'When you’re done, tap Finish, up here at the top. If you have to stop early, tap Leave. Your sets are saved.', { on: 'move', at: () => one('#entryPanel .lq-top') }],
       ['past', 'Log a past workout', 'And if you left your phone at home, add it later. Open More, then Log a past workout.', { on: 'workout', at: () => one('[data-more="Workout"] [onclick="entryStart(\'past\')"]') || more('Workout') }]
     ]],
     ['Coach', 'Coach', [
@@ -196,12 +207,12 @@
       ['style', 'How you like to eat', 'Do you like variety, or cooking once for the whole week? Tell us in How you like to eat.', { on: 'meals', at: () => one('details.ms620 > summary'), tap: 'Tap How you like to eat', act: el => { el.parentElement.open = true; }, then: () => one('details.ms620') }],
       ['schedule', 'Workouts', 'Next door, Workouts shows your training and recovery days, so you can plan the rest of your week around them.', { on: 'schedule', at: () => seg('Workouts') }],
       ['groceries', 'Groceries', 'Here’s a little time saver. Switch to Groceries, and your meals become your shopping list.', { on: 'groceries', at: () => seg('Groceries'), q: 1 }],
-      ['long', 'Your first list', 'Your first list may look long, because it covers everything your meals need. You probably have some of it already.', { on: 'groceries', at: () => one('.aisle541 > summary') || one('.gl-drop > summary') }],
-      ['kitchen', 'My kitchen', 'Whatever is in My kitchen stays off the list. Open it here any time to add what you have.', { on: 'groceries', at: () => say(/^my kitchen/i), q: 1 }],
       ['dates', 'Your shopping dates', 'Tap the dates to choose which days you’re shopping for.', { on: 'groceries', at: () => one('.gl-drop > summary'), tap: 'Tap the dates', act: el => { el.parentElement.open = true; }, then: () => one('.gl-drop') }],
       ['cost', 'What you’ll pay', 'Here’s about what you’ll pay, next to your food budget. Prices at the store can vary.', { on: 'groceries', at: () => all('.gl-drop > summary').find(e => /at the till|budget|\$/.test(e.textContent)) || one('.gl-drop > summary'), q: 1 }],
-      ['tick', 'Tick things off', 'Tick something off and it goes into My kitchen. Eat a planned meal, and it comes back out.', { on: 'groceries', at: () => one('.aisle541[open] .item517') || one('.aisle541 > summary'), tap: 'Tick the first item', act: el => { const c = el.querySelector('input'); if (c) c.checked = true; }, q: 1 }],
+      ['long', 'Your first list', 'Your first list may look long, because it covers everything your meals need. You probably have some of it already.', { on: 'groceries', at: () => one('.aisle541 > summary') || one('.gl-drop > summary') }],
       ['item', 'What it’s for', 'Wondering what the carrots are for? Tap an item to see its meals, or to put in your store’s price.', { on: 'groceries', at: () => all('.aisle541[open] .name517').find(e => /carrot/i.test(e.textContent)) || one('.aisle541[open] .name517') || one('.aisle541 > summary'), tap: 'Tap the item', act: el => el.click(), then: () => panel() }],
+      ['tick', 'Tick things off', 'Tick something off and it goes into My kitchen. Eat a planned meal, and it comes back out.', { on: 'groceries', at: () => one('.aisle541[open] .item517') || one('.aisle541 > summary'), tap: 'Tick the first item', act: el => { const c = el.querySelector('input'); if (c) c.checked = true; }, q: 1 }],
+      ['kitchen', 'My kitchen', 'Whatever is in My kitchen stays off the list. Open it here any time to add what you have.', { on: 'groceries', at: () => say(/^my kitchen/i), q: 1 }],
       ['recipes', 'Recipes', 'And when you want something new, browse Recipes.', { on: 'recipes', at: () => seg('Recipes'), q: 1 }]
     ]],
     ['Front Desk', 'Profile', [
@@ -209,7 +220,7 @@
       ['progress', 'My progress', 'It can be hard to see a change from one day to the next. My progress shows your weight, strength, measurements and photos over time.', { on: 'profile', at: () => more('ProfileProgress'), tap: 'Tap My progress', act: el => { el.parentElement.open = true; }, then: () => one('[data-more="ProfileProgress"]'), q: 1 }],
       ['report', 'Progress report', 'You can print a report or share it. You choose what goes in.', { on: 'profile', at: () => inMore('ProfileProgress', /report/i) || more('ProfileProgress') }],
       ['gym', 'My Gym', 'Now open My plan. Switched gyms? Update My Gym so your workouts match the equipment you have.', { on: 'profile', at: () => inMore('ProfilePlan', /my gym/i) || more('ProfilePlan'), q: 1 }],
-      ['day', 'My day', 'My day is where you change the days you train and your meal times. Different hours at the weekend? Set those here too.', { on: 'profile', at: () => $('row5924') || more('ProfilePlan'), q: 1 }],
+      ['day', 'My day', 'My day is where you change the days you train and your meal times. Different hours on weekends? Set those here too.', { on: 'profile', at: () => $('row5924') || more('ProfilePlan'), q: 1 }],
       ['switch', 'Profiles', 'Sharing a device? Everyone can have their own profile.', { on: 'profile', at: () => one('.rd-switch') }],
       ['backup', 'Data & backup', 'Getting a new phone? Back up first, so you can take your history with you.', { on: 'profile', at: () => inMore('ProfileApp', /data & backup/i) || more('ProfileApp'), q: 1 }],
       ['settings', 'Settings', 'Reminders and the Safety guide are in Settings, up here at the top.', { on: 'profile', at: () => $('set711') }],
@@ -289,6 +300,8 @@
     const left = Math.max(4, b.left - pad);
     const rect = [left, top, Math.min(innerWidth - 4 - left, b.right - b.left + 2 * pad), Math.max(0, Math.min(floor, b.bottom + pad) - top)].map(Math.round);
     if (spot.dataset.box !== rect.join(',')) { spot.dataset.box = rect.join(','); ['left', 'top', 'width', 'height'].forEach((v, i) => { spot.style[v] = rect[i] + 'px'; }); }
+    const on = !run.after && step().hand ? safe(() => step().hand(), null) : null, h = on && on.getBoundingClientRect(), hand = spot.firstElementChild.style; // the hand goes on the button to tap, when the light is on a whole card
+    hand.right = h ? Math.round(rect[0] + rect[2] - h.right + 14) + 'px' : ''; hand.bottom = h ? Math.round(rect[1] + rect[3] - h.bottom - 4) + 'px' : '';
     raf = requestAnimationFrame(follow);
   }
   function scroller(el) {
