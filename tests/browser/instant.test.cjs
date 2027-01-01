@@ -59,6 +59,18 @@ run('instant', async (t) => {
   await nav(0); await page.reload(); await t.open(); await nav(4);
   await page.waitForFunction(() => /is a fair start/.test(document.querySelector('.wk-bud').textContent), null, { timeout: 8000 });
 
+  /* a page appears finished: what its first frame shows is what is there 1.2 seconds later, in the same place */
+  await t.reset(); await t.at('2026-12-30T12:30:00'); await t.user({ coach: 16 }); await ev(() => { S.nudge714 = { focus: 1, tour: 1, kitchen: 1, days: 1, look: 1 }; save(); });
+  for (const i of [0, 1, 2, 3, 4, 5]) await nav(i);
+  for (const i of [2, 3, 5, 0, 1, 4, 3, 2, 5]) {
+    const [first, last] = await ev(async (i) => {
+      const see = () => [...document.querySelectorAll('header *, #app .rd *, #app .ph524 *')].filter((e) => e.checkVisibility() && ![...e.children].some((c) => c.checkVisibility()) && e.textContent.trim()).map((e) => { const b = e.getBoundingClientRect(); return e.textContent.trim().slice(0, 30) + ' ' + Math.round(b.left) + ',' + Math.round(b.top + scrollY); }).sort();
+      document.querySelectorAll('#nav button')[i].click(); await new Promise(requestAnimationFrame);
+      const a = see(); await new Promise((ok) => setTimeout(ok, 1200)); return [a, see()];
+    }, i);
+    assert(first.length > 10); assert.deepStrictEqual(first, last, 'tab ' + i + ' changed after it was shown');
+  }
+
   /* starting a workout: the first thing on the screen is the real workout page, never the older one underneath */
   await nav(0); const seen = await ev(async () => {
     const out = []; restday620.pick('push'); entryStart('live');
@@ -76,7 +88,7 @@ run('instant', async (t) => {
 
   /* the finger: it shows while held, in the same place, and goes again; a disabled button stays as it is */
   await nav(1); const add = page.locator('#app button:visible', { hasText: '+ Add food' }).first(), at = await add.boundingBox();
-  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await page.mouse.down(); await wait(90);
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await page.mouse.down(); await page.waitForFunction(() => document.querySelector('.press756'), null, { timeout: 3000 }).catch(() => {}); await wait(50);
   assert(await add.evaluate((e) => e.classList.contains('press756') && getComputedStyle(e).boxShadow.includes('inset')), 'it answers');
   const held = await add.boundingBox(); assert(Math.abs(held.x + held.width / 2 - at.x - at.width / 2) < 1 && Math.abs(held.y + held.height / 2 - at.y - at.height / 2) < 1, 'same place');
   await page.mouse.move(5, 300); await page.mouse.up(); await wait(250);

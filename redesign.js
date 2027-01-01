@@ -731,7 +731,9 @@
     try { apply(); } catch (e) { console.warn('redesign596', e); }
     return out;
   };
+  function adopt() { [adoptFood, woTimes, adoptHome, adoptCoach, adoptPlanner, adoptProfile].forEach(function (f) { safe(f); }); }
   window.redesign596 = {
+    adopt: adopt,
     did: did, week: weekTotals, nextSlot: nextSlot, budget: budget, moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

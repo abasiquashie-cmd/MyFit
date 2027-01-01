@@ -103,16 +103,28 @@
   document.head.insertAdjacentHTML('beforeend', '<style>.press756{box-shadow:inset 0 0 0 200px var(--k-8080804d,rgba(128,128,128,.3))!important;scale:.97}summary.press756{scale:.985}' +
     '@media(prefers-reduced-motion:reduce){.press756{scale:none}}</style>');
 
-  /* 6. Starting a workout showed the old workout page for a moment: each layer rearranged it a frame after the one before. Both are
+  /* 6. A page appears finished. Several parts of the app add their piece a frame, 60, 80, 400 or 500 ms after a page is drawn, so Front
+     Desk showed its old list first, the coach's briefing came without its title and pushed the page down, and the Workout button
+     changed its words half a second later. They are all asked in turn here, after the draw and before the screen shows it. They
+     still come back later for what wasn't there yet, and change nothing when all is in place. */
+  var due = false;
+  function finish() {
+    due = false;
+    [window.fuller539 && fuller539.now, window.workoutUi && workoutUi.apply, window.fitfix579 && fitfix579.decorate, window.layoutUi && layoutUi.apply, window.design590 && design590.run, window.visuals756, window.polish756, window.redesign596 && redesign596.adopt].forEach(function (f) { try { f && f(); } catch (e) { } });
+    document.body.classList.toggle('lu-coach-tab', !!document.querySelector('#app > section.head538')); // as layout-ui.js sets it once that card has found its place: the coach's photo at the top went and came back
+  }
+
+  /* 7. Starting a workout showed the old workout page for a moment: each layer rearranged it a frame after the one before. Both are
      asked at once now, so the first thing on the screen is the real one. */
   var render0 = render;
   window.render = render = function () {
     var out = render0.apply(this, arguments);
     if (entryMode === 'live' && document.getElementById('entryPanel') && window.workoutUi && window.liveQuick725) try { workoutUi.apply(); liveQuick725.sync(); } catch (e) { }
+    else if (!due) { due = true; Promise.resolve().then(finish); }
     return out;
   };
 
-  /* 7. The glow round the coach's photo (something to say) made the phone paint the top of the page again 60 times a second for as
+  /* 8. The glow round the coach's photo (something to say) made the phone paint the top of the page again 60 times a second for as
      long as it was there. The same glow, as two rings that fade in and out, which costs next to nothing. */
   document.head.insertAdjacentHTML('beforeend', '<style>#ask517.nudge522{animation:none!important;will-change:transform}' +
     '#ask517.nudge522::before,#ask517.nudge522::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 5px var(--k-ffb84d4d,rgba(255,184,77,.3));animation:ring756 1.6s ease-in-out infinite}' +

@@ -44,7 +44,7 @@
   function plans() { return safe(function () { return JSON.stringify([S.weekPlans, S.coachPlans, S.pin682, S.habit710]); }, ''); }
   function fresh(f, me, a) {
     var was = plans(), i = window.instant756; inside++; if (i) i.trying(1);
-    try { return f.apply(me, a); } finally { inside--; if (i) i.trying(-1); if (plans() !== was) forget(); }
+    try { return f.apply(me, a); } finally { inside--; if (i) i.trying(-1); if (plans() !== was) { forget(); if (window.foodHabits7100) foodHabits7100.clear(); } } // 7.56.0 the coach's weeks too: after a new weight with a budget set, Today showed a meal from before the fit, and Planner another
   }
   /* Only questions from outside: while an answer is being worked out, the layers ask each other with their own settings. */
   function ask(name, box, id, work, copy) {
@@ -78,7 +78,11 @@
     /* One question asked many times over: the answers hold from start to end, as long as nothing was saved or changed. */
     var during = function (f, me, a) {
       if (depth) return f.apply(me, a);
-      var s = sig(), out; if (!kept || s == null || kept.sig !== s) kept = empty(s);
+      var s = sig(), out;
+      if (!kept || s == null || kept.sig !== s) {
+        kept = empty(s);
+        if (f !== render0 && window.foodHabits7100) foodHabits7100.clear(); // a draw starts its weeks again by itself (foodhabits.js); anything else must not go on with weeks from before the change
+      }
       depth = 1;
       try { out = window.instant756 ? instant756.draw(f, me, a) : f.apply(me, a); }
       finally {
