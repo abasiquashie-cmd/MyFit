@@ -232,7 +232,8 @@
   window.__treat559 = { HEAVY: HEAVY, isTreatSlot: isTreatSlot };
 
   // Detailed steps for the new recipes (shown when "detailed steps" is on).
-  var S = window.recipeSteps548 = window.recipeSteps548 || {};
+  // Not called S: that hid the saved data from the whole file, so userChose() above never saw a pick and heavy dishes people chose were swapped (7.54.2).
+  var DETAIL = window.recipeSteps548 = window.recipeSteps548 || {};
   var STEPS = {
     'Big breakfast plate': ['Dice the potatoes into 2 cm cubes. Heat a little oil in a large pan over medium heat and cook them 15 to 18 minutes, turning every few minutes, until golden. Season with salt and pepper.', 'Meanwhile cook the bacon in a second pan over medium heat, 3 to 4 minutes a side, then drain on paper towel.', 'Beat the eggs with a pinch of salt. Cook over low heat in a little butter, stirring slowly, until just set, about 2 to 3 minutes.', 'Toast the bread and cut the tomato into wedges. Season the tomato with black pepper.', 'Plate everything and eat while hot.'],
     'Lighter big breakfast': ['Heat the oven to 220°C / 425°F. Toss the potato cubes with the oil, salt and pepper and roast 20 to 25 minutes, turning once.', 'Pan-sear the peameal bacon slices 2 to 3 minutes a side in a dry non-stick pan until golden and hot through.', 'Scramble the eggs over low heat in the same pan.', 'Serve with one slice of toast and plenty of tomato.'],
@@ -248,7 +249,7 @@
     'Meatloaf, mashed potatoes and corn': ['Mix ground beef, breadcrumbs, egg, onion and seasoning. Shape into a loaf.', 'Bake at 180°C / 350°F about 1 hour until 71°C / 160°F inside.', 'Serve sliced with mashed potatoes and corn.'],
     'Calgary ginger beef with rice': ['Cook the rice.', 'Reheat the crispy ginger beef in a hot oven or air fryer 5 to 8 minutes so it stays crisp.', 'Steam the broccoli 4 minutes and serve everything together.']
   };
-  Object.keys(STEPS).forEach(function (n) { if (!S[n]) S[n] = { m: STEPS[n], z: [['Salt', 0.25], ['Black pepper', 0.125]] }; });
+  Object.keys(STEPS).forEach(function (n) { if (!DETAIL[n]) DETAIL[n] = { m: STEPS[n], z: [['Salt', 0.25], ['Black pepper', 0.125]] }; });
 
   window.__canada559 = { foods: NEW_FOODS.length, recipes: NEW_RECIPES.length, LIGHTER: LIGHTER };
 })();

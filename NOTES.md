@@ -21,7 +21,11 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.54.1**.
+Current version: **7.54.2**.
+
+7.54.2 (**a picked meal stays**; test `ownpicks`): 15 heavier dishes (`HEAVY` in `canada.js`: burger, donair, poutine, club sandwich and so on) turned into a lighter dish on every day but the coach's treat slot, even when someone had picked them, in Planner, Today and Groceries. The rule to leave picks alone (`userChose`) was there, but a `var S` for the detailed steps lower in the same function hid the saved data from it; it is now `DETAIL`. Never name anything `S` in a file. 2,876 picks (every dish, four people) now come out as picked.
+- The coach's own plan has at most one heavy dish a week again: `choose()` in `foodhabits.js` (swaps for repeats and for the coach's rules) didn't check `HEAVY`, so a week could have up to 4. Four people over four weeks: heavy dishes at most 1 a week, repeats within 7 days 29 of 448 meals (28 before), calories within 15 kcal a day. A swap already remembered in `S.habit710` stays.
+- Known, not changed: about 15 recipes have a finished dish as an ingredient (meatloaf, cheeseburger, pho, mashed potatoes, pancake), so the recipe and Groceries name the dish instead of what goes into it.
 
 7.54.1 (**quicker, with nothing looking or working differently**; test `quicker754`): opening the app and changing tabs took too long, because the same questions were asked many times.
 - Opening: the app was drawn twelve times while its files loaded. `reopen752.js` now sets `window.opening754`, which holds those draws back (`app.js`, `bread.js`, `cycle.js`, `basket.js`), and `quicker754.js`, the new last file, draws once. If that file doesn't load, `reopen752.js` draws instead.
