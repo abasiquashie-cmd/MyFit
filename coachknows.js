@@ -95,6 +95,14 @@
   function lb(x) { return Math.round(x * 10) / 10; }
   var kept = null, stamp = 0, s1 = save;
   window.save = save = function () { stamp++; return s1.apply(this, arguments); };
+  /* what the workout page suggests for a lift today: last time's weight, today's, and whether that is a step up */
+  function next(name) {
+    if (/box|sled|assist/i.test(name)) return null;
+    var t = today(), l = safe(function () { return lasttime555._t.lastSession(name, t); }, null); if (!l) return null;
+    var row = safe(function () { return exerciseList(workout()).filter(function (r) { return r.split('|')[0] === name; })[0]; }, '') || '';
+    var g = safe(function () { return lasttime555._t.target(name, l, lasttime555._t.range(row.split('|')[2]), recovery(name, safe(function () { return recoveryAdvice(S.recovery[t]); }, 'baseline'))); }, null);
+    return g && g.W > 0 ? { n: name, W: lb(g.W), next: lb(g.load), kind: g.kind } : null;
+  }
   function facts() {
     var t = today(), id = t + '|' + stamp + '|' + Math.floor(Date.now() / 6e5) + '|' + safe(function () { return activeProfileId; }, '') + '|' + style();
     if (kept && kept.id === id && kept.S === S) return kept.f;
@@ -117,7 +125,6 @@
     for (var i = 0; i < names.length && !f.up; i++) {
       var l = safe(function () { return lasttime555._t.lastSession(names[i], t); }, null); if (!l) continue;
       var tg = safe(function () { return lasttime555._t.target(names[i], l, lasttime555._t.range(list[i].split('|')[2]), recovery(names[i], safe(function () { return recoveryAdvice(S.recovery[t]); }, 'baseline'))); }, null);
-      if (tg && tg.W > 0) f.main = f.main || { n: names[i], W: tg.W, next: tg.load, kind: tg.kind };
       if (tg && tg.kind === 'up' && tg.W > 0 && !/box|sled|assist/i.test(names[i])) f.up = { n: names[i], W: tg.W, next: tg.load, reps: Math.min.apply(null, l.a.map(function (s) { return +s.reps; })), day: (dayDiff518(t, l.date) >= 6 ? 'last ' : '') + dow(l.date) };
     }
     /* today's session against everything before it */
@@ -270,5 +277,5 @@
     var f = facts(), k = pick(), text = say(k, f), two = second(k, f); if (two && k !== 'first') saidToo(two);
     return { when: ['This morning', 'This afternoon', 'This evening'][part()], hello: hello(), text: [text, two && k !== 'first' ? say(two, f) : ''].filter(Boolean).join(' '), rows: rows(), head: CALL[style()], call: call(moment) };
   }
-  window.coachKnows759 = { facts: facts, pick: pick, say: say, open: open, greet: greet, card: card, pain: pain, SAY: SAY, DO: DO, FIRST: FIRST, HELLO: HELLO };
+  window.coachKnows759 = { facts: facts, next: next, nice: nice, month: month, put: function (k, v) { return cap(DO[k][style()].replace(/\{(\w)\}/g, function (a, x) { return v[x]; })); }, pick: pick, say: say, open: open, greet: greet, card: card, pain: pain, SAY: SAY, DO: DO, FIRST: FIRST, HELLO: HELLO };
 })();

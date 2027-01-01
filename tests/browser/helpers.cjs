@@ -39,7 +39,7 @@ async function run(name, body) {
   const browser = await pw.chromium.launch();
   const context = await browser.newContext({ ...pw.devices['iPhone 13'], serviceWorkers: 'block' });
   // Terms already accepted, and no network beyond this server (food search is answered by fixtures).
-  await context.addInitScript(() => { try { localStorage.getItem('myfit-legal-v1') || localStorage.setItem('myfit-legal-v1', JSON.stringify({ v: 2, date: '2026-12-17' })); } catch (e) { } });
+  await context.addInitScript(() => { try { localStorage.getItem('myfit-legal-v1') || localStorage.setItem('myfit-legal-v1', JSON.stringify({ v: 3, date: '2027-01-01' })); } catch (e) { } });
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const page = await context.newPage();
   const errors = [];

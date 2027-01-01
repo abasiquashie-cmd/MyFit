@@ -26,9 +26,11 @@
     chatShell522((note || '') + chatBody527(chatLog527, a, false));
     setTimeout(function () { var i = document.querySelector('#sheet517 .chatin527 input'); if (i) i.focus(); }, 50);
   }
+  window.aiShow81 = function () { show(); };
   function optIn(text) {
     pending = text;
-    chatShell522('<div class="chat522"><div class="msg522"><b style="font-size:21px">Turn on smart chat?</b><br>Your coach answers in their own words, about your day and your plan.<br><br><b>Sent with each question:</b> your first name, goal, coach, injuries and allergies, today\'s workout and calories left, and your last few messages.<br><b>Never sent:</b> photos, weight history, anything else.<br>Chats are not saved on our server. About 2 KB per message, up to 10 a day.<br><br>Your coach is a character, not a doctor. For pain or health problems, see a professional.</div></div><div class="chips522"><button class="alt" style="font-size:18px;padding:14px" onclick="aiChoose81(true)">Turn on smart chat</button><button class="alt" style="font-size:18px;padding:14px" onclick="aiChoose81(false)">Not now (keep simple answers)</button></div>');
+    chatShell522('<div class="ask760"><h3>Turn on smart chat?</h3><p>Your coach answers in their own words, up to 10 times a day.</p><p><b>Sent with each question:</b> your first name, goal, coach, injuries, allergies, foods you avoid, today\'s workout, calories and protein left, and your last few messages.</p><p><b>Not sent:</b> your logs. Your coach asks before using a short summary. Your body weight and photos are never sent.</p><p>It goes through our server to Anthropic, the company whose AI writes the answers. Our server doesn\'t save your chats.</p><p>Your coach is a character, not a doctor. For pain or health problems, see a professional.</p><button type="button" class="ask760-yes" onclick="aiChoose81(true)">Turn on smart chat</button><button type="button" class="ask760-no" onclick="aiChoose81(false)">Not now (keep simple answers)</button></div>');
+    var c = document.querySelector('#sheet517 .chatin527'); if (c) c.style.display = 'none';
   }
   window.aiChoose81 = function (on) {
     st().on = !!on; save();
@@ -43,12 +45,13 @@
     chatLog527.push([1, t]); while (chatLog527.length > 6) chatLog527.shift();
     show(banner('Thinking…'));
     var s = st(); if (!s.id) { s.id = 'i' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); save(); }
-    var msgs = chatLog527.map(function (m) { return { r: m[0] ? 'u' : 'a', t: m[1] }; });
+    var know = window.coachChat760, msgs = (know ? know.toSend(chatLog527) : chatLog527).map(function (m) { return { r: m[0] ? 'u' : 'a', t: m[1] }; });
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 22000);
-    fetch(cfg().server.replace(/\/$/, '') + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: s.id, coach: coachInfo(), ctx: ctx(), msgs: msgs }), signal: ctl.signal })
+    fetch(cfg().server.replace(/\/$/, '') + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: s.id, coach: coachInfo(), ctx: know && +s.v >= 2 ? Object.assign(ctx(), { about: know.about() }) : ctx(), msgs: msgs }), signal: ctl.signal })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearTimeout(to);
+        if (d && (d.text || d.limit)) s.v = +d.v || 1; // 2: the server can use the summary, so the coach may ask for it
         if (d && d.text) { chatLog527.push([0, d.text]); while (chatLog527.length > 6) chatLog527.shift(); if (typeof d.left === 'number') { s.left = d.left; s.day = today(); save(); } show(d.left === 0 ? banner('That was your last smart answer for today. Simple answers still work.') : ''); }
         else if (d && d.limit) fallback(t, d.limit === 'user' ? 'That is 10 smart answers for today. They reset tomorrow. Here is a simple answer:' : 'Smart chat is busy today. Here is a simple answer:');
         else fallback(t, 'Smart chat could not answer. Here is a simple answer:');
@@ -60,9 +63,11 @@
     if (!enabled() || typeof orig !== 'function') return orig(f);
     var t = String(f.q.value || '').trim(); if (!t) return false;
     f.q.value = '';
-    var s = st();
+    var s = st(), know = window.coachChat760;
+    if (know && know.own(t)) { orig({ q: { value: t } }); return false; } // 7.60.0 about their own logs: answered on the phone
     if (s.on === undefined) { optIn(t); return false; }
     if (!s.on || !navigator.onLine) return orig({ q: { value: t } }) , false;
+    if (know && know.must()) { know.open(function () { send(t); }); return false; }
     send(t); return false;
   };
   var ob = window.chatBody527;
@@ -70,7 +75,7 @@
     var h = ob(e, t, a);
     if (enabled() && st().on !== undefined) {
       var left = (st().day === today() && typeof st().left === 'number') ? ' (' + st().left + ' left today)' : '';
-      h += '<div class="chips522"><button class="alt" style="font-size:16px" onclick="aiToggle81()">Smart chat: ' + (st().on ? 'On' + left : 'Off') + ' · tap to switch</button></div>';
+      h += '<div class="chips522"><button class="alt" style="font-size:16px" onclick="aiToggle81()">Smart chat: ' + (st().on ? 'On' + left : 'Off') + ' · tap to switch</button>' + (window.coachChat760 ? coachChat760.chip() : '') + '</div>';
     }
     return h;
   };
