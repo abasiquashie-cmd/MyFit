@@ -25,6 +25,7 @@ Current version: **7.57.0**.
 
 7.57.0 (**opening**, step 4; tests `quickopen`, `slowline`):
 - `redesign.js` drew the whole of Today once as it loaded, behind the logo, and `quicker754.js` drew it again at the end. Now only the last draw happens (`window.opening754`).
+- That early draw also came before prices and portions were final, and `tagsOf521` and `satRatio521` work out once which recipes are cheap or dear and how fatty they are, and keep it. So recipes were scored on slightly wrong values until the app was closed. Now they are right. Of 8 people updating from 7.56.0, none had a meal change this week; 1 had 9 changes next week. Nothing may ask for recipes or meals while the files load.
 - The recipe scores are kept on the phone for the next opening (`ryw-scores-v1`, numbers only, not part of a backup). Used only when the version, the recipes, the day and everything `scoredBy()` looks at are the same. `ranked5928` in `app.js` remembered nothing while the page was loading, and the first draw comes just then.
 - `coachPhilosophy()[2]` (sets) no longer counts in `scoredBy()`: it is set a moment after opening and made everything score again.
 - `sw.js`: an opening waits at most half a second for the page from the internet, then uses the phone's copy; the answer is kept for next time. So on a slow line a new version can show one opening later. `?v=` (Check for updates) always waits.

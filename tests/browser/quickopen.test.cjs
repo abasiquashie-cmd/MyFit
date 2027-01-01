@@ -15,6 +15,11 @@ run('quickopen', async (t) => {
   assert.strictEqual(await ev(() => __first), 0, 'nothing is scored again'); assert.strictEqual(await ev(() => __homes), 1, 'Today is built once');
   assert.deepStrictEqual(await ranks(), before, 'the same scores'); assert.deepStrictEqual(await week(), plan, 'the same meals');
 
+  /* what the app works out once and keeps (which recipes are cheap or dear, how fatty they are) comes from the whole app, not from
+     half of it: the early draw of Today did that before prices and portions were final */
+  const tags = () => ev(() => recipes.map((r) => { const x = tagsOf521(r); return x.cost + x.lean; }).join());
+  const kept = await tags(); await ev(() => { delete costCuts521.low; satRatioCache521.clear ? satRatioCache521.clear() : 0; }); assert.strictEqual(await tags(), kept, 'worked out after everything was loaded');
+
   // another weight, another diet, another day, a damaged copy: worked out fresh, the same as without a kept copy
   const fresh = async (what, f) => {
     await settle(); await ev(f); await ev(() => save()); const kept = await ev(() => localStorage.getItem('ryw-scores-v1')); assert(kept, 'there is a copy');

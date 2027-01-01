@@ -24,7 +24,7 @@ run('nudge', async (t) => {
   await t.at('2026-12-22T13:30:00');
   await t.user(U);
   await page.evaluate(() => writeProfilePreference('myfit-tour', 'done')); // the reminder to take the tour has its own test: frontdesk
-  await page.evaluate(() => { dueCheckin514 = () => null; }); // the app's own timer would open a check-in mid-test
+  await page.evaluate(() => { dueCheckin514 = () => null; openCheckin514 = null; render(); }); // the app's own timer would open a check-in mid-test, or has already: it opens sooner since 7.57.0
   await page.evaluate(seed);
   assert.deepStrictEqual(await page.evaluate(() => nudge714.suggestions().map((x) => x.key.split(':')[0])), ['missed', 'level', 'time'], 'three things to suggest');
 
