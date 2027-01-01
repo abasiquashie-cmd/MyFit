@@ -18,8 +18,9 @@ run('redesign-coach', async (t) => {
   const order = await box.evaluate((b) => [...b.children].map((x) => x.dataset.more || (x.className.match(/rd-(coach-hero|brief|checkin)/) || [])[1]).filter(Boolean));
   assert.deepStrictEqual(order, ['coach-hero', 'brief', 'checkin', 'CoachPlan', 'CoachWeek', 'Coach']);
   assert.strictEqual(await box.locator('.rd-more[open]').count(), 0, 'pull-downs start shut');
-  const fits = await page.evaluate(() => document.querySelector('.rd-checkin').getBoundingClientRect().bottom <= document.querySelector('nav').getBoundingClientRect().top);
-  assert(fits, 'the check-in shows without scrolling');
+  // 7.59.0 the briefing says more, so the check-in is also a button in its corner until today's is done
+  const quick = box.locator('.ck-in'); assert(await quick.evaluate((b) => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().bottom <= document.querySelector('nav').getBoundingClientRect().top), 'a check-in button shows without scrolling');
+  await quick.click(); assert(await page.locator('#sheet517', { hasText: 'Daily check-in' }).isVisible(), 'and opens the check-in'); await page.evaluate(() => closeSheet517());
   const pull = (k) => box.locator('[data-more="' + k + '"] > summary');
   assert(/Balanced all-round/.test(await pull('CoachPlan').innerText()), 'the plan pull-down names the approach');
   assert(/Workouts \d+ \/ \d+ · Food logs \d+ \/ 7/.test(await pull('CoachWeek').innerText()), 'this week shows its numbers while shut');

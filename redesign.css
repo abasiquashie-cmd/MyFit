@@ -490,3 +490,4 @@ header h1.brand b, .entry-bar strong.ryw731 b { font: inherit; color: var(--k-b9
 #app .mc-strip button{flex:none;width:auto;min-height:44px;margin:0;padding:8px 12px}
 #app .orientation-shell .roster5171>button[aria-pressed=true]::after{position:static;order:-1;margin:0 auto 6px;padding:3px 12px;background:var(--k-a5ef91,#a5ef91);color:var(--k-0d1a11,#0d1a11);font-size:14px}
 #app .orientation-shell .roster5171.mc-none>button[aria-pressed=true]::after{display:none}#app .orientation-shell .roster5171.mc-none>button[aria-pressed=true]:not(.cr750-rec){border-color:var(--k-3f6b49,#3f6b49);box-shadow:none}
+#app .ck-brief .ck-in { float: right; width: auto; min-height: 44px; margin: 0 0 4px 10px; padding: 0 16px; font-size: 15px; } /* until today's check-in is done: the card itself is further down */

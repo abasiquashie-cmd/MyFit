@@ -32,7 +32,7 @@ run('today758', async (t) => {
   /* the day, moment by moment */
   let s;
   await day('2026-12-31T07:20:00'); s = await see(); good(s, 'morning');
-  assert.strictEqual(s.now, 'Next: breakfast'); assert(/^Today.s training . 5:00 PM Back & biceps . \d+ min Start$/.test(s.pair), s.pair); assert(/^Carlos: Get your \d+ g of protein in now\. You train at 5 PM\.$/.test(s.coach), s.coach); assert(/^2 of 5 this week Week 4 of 16/.test(s.week), s.week);
+  assert.strictEqual(s.now, 'Next: breakfast'); assert(/^Today.s training . 5:00 PM Back & biceps . \d+ min Start$/.test(s.pair), s.pair); assert.strictEqual(s.coach, 'Carlos: Good morning, Test. You did all 5 workouts last week. Great consistency.'); // 7.59.0 the morning starts with something from the logs assert(/^2 of 5 this week Week 4 of 16/.test(s.week), s.week);
   await day('2026-12-31T12:20:00', ['Breakfast']); s = await see(); good(s, 'lunch'); assert(/Eat your 3:30 PM snack too\. It fuels Back & biceps at 5 PM\./.test(s.coach), s.coach);
   await day('2026-12-31T17:05:00', ['Breakfast', 'Lunch', 'Snack']); s = await see(); good(s, 'workout time'); assert.strictEqual(s.now, 'Next: Back & biceps'); assert(/^Next meal . 7:00 PM /.test(s.pair), s.pair);
   assert(s.coach.endsWith(await ev(() => coachMethod730.effort()) + '.'), 'the coach\u2019s own effort rule, word for word: ' + s.coach);
