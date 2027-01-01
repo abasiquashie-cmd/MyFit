@@ -19,7 +19,7 @@ run('tourpaths', async (t) => {
   await page.locator('#mt-menu').click(); await page.locator('#mt-chapters').click();
   await choose(/3 · Workout/);
   await lit('workout');
-  for (const k of ['short', 'start', 'warm', 'light', 'how', 'exercise', 'effort', 'weight', 'reps']) { await page.locator('#mt-forward').click(); await lit(k); }
+  for (const k of ['start', 'short', 'warm', 'finish', 'how', 'light', 'effort', 'spotter', 'weight', 'reps']) { await page.locator('#mt-forward').click(); await lit(k); }
   // shown, not tapped: Maya taps the reps herself
   await page.waitForFunction(() => mayaTour732.state().after);
   assert(await page.evaluate(() => (S.setDetails[today() + '|' + entryExercise] || []).length === 1), 'one practice set is logged');
@@ -36,7 +36,7 @@ run('tourpaths', async (t) => {
   await page.evaluate(() => { plannedEat('Breakfast'); save(); document.getElementById('trust740')?.remove(); });
   const eaten = await page.evaluate(() => JSON.stringify(S.meals));
   await page.evaluate(() => mayaTour732.start()); await choose(/Show me everything/);
-  for (const k of ['next', 'swap', 'ate']) { await page.locator('#mt-forward').click(); await lit(k); }
+  for (const k of ['next', 'ate']) { await page.locator('#mt-forward').click(); await lit(k); }
   const left = await page.evaluate(() => document.querySelector('.rd-ring[data-ring="cal"]').textContent);
   await page.waitForFunction(() => mayaTour732.state().after); await page.waitForTimeout(200);
   assert(await page.evaluate(() => document.querySelector('.rd-ring[data-ring="cal"]').textContent) !== left, 'the calories left follow the meal');

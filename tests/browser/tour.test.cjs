@@ -14,7 +14,8 @@ run('tour', async (t) => {
   const lit = (key) => page.waitForFunction((k) => { const s = mayaTour732.state(), b = document.getElementById('mt-spot'); return s && s.key === k && !b.hidden && b.dataset.box && +b.dataset.box.split(',')[3] > 18; }, key);
   const look = () => page.evaluate(() => {
     const b = document.getElementById('mt-spot').getBoundingClientRect(), w = document.getElementById('mt-words'), sh = document.getElementById('sheet517'), bar = document.getElementById('mt-bar').getBoundingClientRect();
-    return Object.assign(mayaTour732.state(), { cut: w.scrollHeight > w.clientHeight + 2, sheet: !!sh && !sh.hidden, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, top: b.top, bottom: b.bottom, bar: bar.top, barLow: bar.bottom });
+    const pop = sh && !sh.hidden && sh.querySelector('.panel517');
+    return Object.assign(mayaTour732.state(), { y: b.top + (pop ? pop.scrollTop : window.scrollY), cut: w.scrollHeight > w.clientHeight + 2, sheet: !!sh && !sh.hidden, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, top: b.top, bottom: b.bottom, bar: bar.top, barLow: bar.bottom });
   });
 
   for (const c of CASES) {
@@ -29,8 +30,9 @@ run('tour', async (t) => {
     // Let me try it: tap every highlighted button
     await page.evaluate(() => mayaTour732.start());
     await choose(/Let me try it/);
-    const lines = await page.evaluate(() => mayaTour732.chapters.flatMap((ch, i) => ch[2].map((l, j) => ({ key: l[0], c: i, t: j, tap: l[3].tap || '', popup: ['warm', 'level', 'alone', 'month', 'build', 'days'].includes(l[3].on) }))));
+    const lines = await page.evaluate(() => mayaTour732.chapters.flatMap((ch, i) => ch[2].map((l, j) => ({ key: l[0], c: i, t: j, on: l[3].on, tap: l[3].tap || '', popup: ['warm', 'level', 'alone', 'month', 'build', 'days'].includes(l[3].on) }))));
     assert(lines.length === 79, 'the script has 79 lines, found ' + lines.length);
+    let was = null; // where the light was on the same page, a moment ago
     for (const l of lines) {
       await lit(l.key).catch(async () => { throw new Error(c.name + ': ' + l.key + ' never lit up. ' + JSON.stringify(await state())); });
       const s = await look(), at = c.name + ' · ' + (l.c + 1) + '.' + (l.t + 1) + ' ' + l.key;
@@ -39,6 +41,9 @@ run('tour', async (t) => {
       assert(!s.cut, at + ' shows all its words');
       assert(s.wide <= 1, at + ' fits the width of the phone, it is ' + s.wide + ' too wide');
       assert(!s.sheet || l.popup, at + ' has no pop-up left open from the line before');
+      // she goes down the page. A new page starts again from its top, and so do these two: logging a set puts the rest timer above it, and "Read your plan" opens a page of its own
+      if (was && was.real && l.t > 1 && was.on === l.on && !['rest', 'week'].includes(l.key)) assert(s.y >= was.y - 20, at + ' jumps back up the page from ' + was.key + ', from ' + Math.round(was.y) + ' to ' + Math.round(s.y));
+      was = { on: l.on, y: s.y, key: l.key, real: s.real }; // an example card is gone by the next line, and the page closes up
       assert(s.top >= 0 && (s.bottom <= s.bar + 2 || s.top >= s.barLow - 2), at + ' is not under Maya’s card');
       if (l.tap) {
         assert(s.waiting, at + ' waits for a tap');
