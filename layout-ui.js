@@ -500,4 +500,5 @@
     frame = requestAnimationFrame(() => { frame = 0; apply(); });
   }).observe(document.body, { childList: true, subtree: true });
   apply();
+  window.layoutUi = { apply };
 })();

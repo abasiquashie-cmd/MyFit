@@ -259,4 +259,5 @@
     frame = requestAnimationFrame(() => { frame = 0; apply(); });
   }).observe(app, { childList: true, subtree: true });
   apply();
+  window.workoutUi = { apply };
 })();

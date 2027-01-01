@@ -138,7 +138,7 @@
   function schedule() { if (!queued) { queued = true; requestAnimationFrame(run); } }
   var obs = new MutationObserver(schedule);
   function watch() { obs.observe(document.body, { childList: true, subtree: true }); }
-  watch(); run();
+  watch(); run(); window.polish756 = run;
 
   /* 8. The floating coach bubble fades while scrolling so it never hides text. */
   var st;

@@ -71,7 +71,7 @@
       if (reg && reg.waiting) { updateReady = true; schedule(); }
     }).catch(function () {});
   }
-  window.design590 = { setUpdateReady: function () { updateReady = true; schedule(); } };
+  window.design590 = { run: function () { run(); }, setUpdateReady: function () { updateReady = true; schedule(); } };
 
   function run() {
     queued = false; if (busy) return; busy = true; obs.disconnect();

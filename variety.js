@@ -172,7 +172,7 @@
     var copy = {}; SLOTS.forEach(function (s) { copy[s] = {}; Object.keys(uses[s]).forEach(function (k) { copy[s][k] = uses[s][k].slice(); }); });
     busy = true;
     var out;
-    try { out = plan(start, copy); } finally { busy = false; }
+    try { out = window.instant756 ? instant756.steady(function () { return plan(start, copy); }) : plan(start, copy); } finally { busy = false; }
     if (memo.size > 24) memo = new Map();
     memo.set(mk, { out: out, uses: copy });
     return out;

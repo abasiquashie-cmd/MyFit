@@ -1114,6 +1114,7 @@
     });
   });
   observer.observe(app, { childList: true, subtree: true });
+  window.visuals756 = refresh;
   app.addEventListener('change', event => {
     if (event.target.id === 'liveSwapChoice') refreshMovementPhotos();
   });

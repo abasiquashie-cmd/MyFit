@@ -57,11 +57,15 @@
       (wk.indexOf(today()) < 0 ? '<button type="button" class="rd-link wk-now" onclick="week751.go(0)">Back to this week</button>' : '');
   }
   /* The title and the dates share a line: with a long date ("Dec 28–Jan 3") or wide lettering the title gets a little smaller. */
+  var fits = {}; // 7.56.0 a size once found is used again, for the same words on the same screen: measuring made the page lay out 7 times
   function fit(box) {
     var go1 = function () {
-      var h = box.querySelector('.wk-head h1'), w = box.querySelector('.wk-when'); if (!h || !w) return; h.style.fontSize = '';
+      var h = box.querySelector('.wk-head h1'), w = box.querySelector('.wk-when'); if (!h || !w) return;
+      var id = [h.textContent, w.textContent, innerWidth, document.documentElement.dataset.look || '', document.documentElement.style.fontSize, document.fonts ? document.fonts.status : ''].join('|'); if (id in fits) { h.style.fontSize = fits[id]; return; }
+      h.style.fontSize = '';
       var z = parseFloat(getComputedStyle(h).fontSize); for (var n = z; n > z * .66 && (w.offsetTop > h.offsetTop + h.offsetHeight / 2 || h.offsetHeight > n * 1.5); n -= 2) h.style.fontSize = n + 'px';
       if (w.offsetTop > h.offsetTop + h.offsetHeight / 2) h.style.fontSize = '';
+      if (!document.fonts || document.fonts.status === 'loaded') fits[id] = h.style.fontSize;
     };
     go1(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(function () { if (box.isConnected) go1(); });
   }
