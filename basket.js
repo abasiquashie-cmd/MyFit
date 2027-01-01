@@ -431,5 +431,5 @@
     '.ka583{border-top:1px solid var(--k-2c3d34,#2c3d34);margin-top:8px;padding-top:6px}.ka583 textarea{width:100%;box-sizing:border-box;background:var(--k-101714,#101714);color:var(--k-eef5ef,#eef5ef);border:1px solid var(--k-3d5a49,#3d5a49);border-radius:12px;padding:10px;font-size:16.5px}' +
     '.kgo583{display:block;width:100%;background:var(--k-a5ef91,#a5ef91)!important;color:var(--k-0e1a12,#0e1a12)!important;font-weight:800;font-size:17px!important;border:0;border-radius:14px!important;padding:13px!important;margin-top:10px}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  try { render(); } catch (x) { }
+  try { if (!window.opening754) render(); } catch (x) { }
 })();

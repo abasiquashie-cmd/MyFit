@@ -11,7 +11,8 @@
   var LEFT = svg('<path d="m15 5-7 7 7 7"/>'), RIGHT = svg('<path d="m9 5 7 7-7 7"/>');
   var ui = { d: '', slot: '', past: false, pastWeek: '' };
   function date(d) { return new Date(d + 'T12:00:00'); }
-  function say(d, o) { return date(d).toLocaleDateString(undefined, o); }
+  var fmt = {}; // making a date formatter is slow, using one isn't
+  function say(d, o) { var k = JSON.stringify(o); return (fmt[k] = fmt[k] || new Intl.DateTimeFormat(undefined, o)).format(date(d)); }
   function plus(d, n) { var x = date(d); x.setDate(x.getDate() + n); return dateKey(x); }
   function week(d) { return safe(function () { return plannerPeriod(d, 'Week'); }, []); }
   function longDay(d) { return d === today() ? 'Today' : say(d, { weekday: 'long' }); }

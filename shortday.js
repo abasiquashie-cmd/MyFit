@@ -109,7 +109,8 @@
     }
     var top = out.map(function (r) { return Math.max(3, Math.min(4, +cell(r)[1])); });
     out = out.map(function (r) { return sets(r, 2); }); if (bal) { out.push(sets(bal, 2)); top.push(3); }
-    while (out.length > 2 && est(out) > room + 2) { j = out.length - (bal ? 2 : 1); out.splice(j, 1); top.splice(j, 1); }
+    /* 7.54.1 half an hour keeps its third move when that is only a minute or so more */
+    while (out.length > 2 && est(out) > room + (out.length === 3 && room >= 20 ? 3.4 : 2)) { j = out.length - (bal ? 2 : 1); out.splice(j, 1); top.splice(j, 1); }
     /* the time that's left: another set, the main lift first; when rests are quicker, the others first, as before */
     var order = out.map(function (r, q) { return q; }); if (hard() && !keep) order.push(order.shift());
     for (var s = 3; s <= 4; s++) order.forEach(function (q) { if (top[q] < s) return; x = out.slice(); x[q] = sets(x[q], s); if (est(x) <= room + 1) out = x; });
@@ -152,6 +153,11 @@
       if (j > 0) { out[j] = sets(out[j], +cell(out[j])[1] - 1); continue; }
       if (m0(3)) continue;
       for (j = out.length - 1; j > 0; j--) if (!/balance/i.test(out[j])) break; // balance work (planned at 60+) stays
+      if (out.length === 3 && room >= 20) { // 7.54.1 half an hour keeps its third move when that is only a minute or so more
+        if (est(out) <= room + 3.4) break;
+        var less = plain(out[0]) && +cell(out[0])[1] === 3 ? [sets(out[0], 2)].concat(out.slice(1)) : null;
+        if (less && est(less) <= room + 3.4) { out = less; break; }
+      }
       if (out.length > 2 && j > 0) { out.splice(j, 1); continue; }
       if (!m0(2)) break;
     }
@@ -173,13 +179,13 @@
   var ROW = /\brow\b/i, REAR = /face pull|rear delt|pull-apart|t-raise|reverse (fly|pec)/i;
   var POWER = /box jump|swing|clean|snatch|slam|sled|jump squat/i, SMALL = /calf|extension|raise|fly|pec deck|kickback|abduction|adduction|shrug|curl|pushdown|triceps|pull-apart|face pull|rear delt|crossover/i;
   function fitLong(k, rows, room, lim, more) {
-    var out = rows.slice(), guard = 0, j;
+    var out = rows.slice(), guard = 0, j, gone = [];
     var name = function (i) { return cell(out[i])[0]; }, n = function (i) { return +cell(out[i])[1]; }, off = function (i) { return /back-off/i.test(name(i)); };
     var main = Math.max(0, out.findIndex(function (r) { return !POWER.test(cell(r)[0]); }));
     var style = safe(function () { return coachMethod730.style(); }, -1);
     var focus = safe(function () { return bodyFocus700.isFocus; }, null) || function () { return false; };
     var heavy = goal() === 'strong' || style === 0 || focus(name(main));
-    var extra = function (i) { return safe(function () { return S.adapt780.vol[name(i)].d > 0; }, false); };
+    var extra = function (i) { return safe(function () { var v = S.adapt780 && S.adapt780.vol && S.adapt780.vol[name(i)]; return !!v && v.d > 0; }, false); };
     var stays = function (i) {
       if (i <= main || !plain(out[i]) || part(out[i]) === 'core' || /carry|walk|dead bug|bird dog|woodchop|pallof|breathing|heel slide|pelvic/i.test(name(i)) || focus(name(i)) ) return true;
       if (lim >= 50 && ((style === 1 && i === out.length - 1 && FINISH.test(name(i))) || (style === 0 && k === 'pull' && /shrug/i.test(name(i))))) return true;
@@ -195,7 +201,7 @@
     var drop = function (least) { // the last small move, or the last move of any kind
       if (out.length <= least) return false; var b = -1;
       for (j = out.length - 1; j > main; j--) if (!stays(j) && !off(j) && !extra(j)) { if (SMALL.test(name(j))) { b = j; break; } if (b < 0) b = j; }
-      if (b < 0) return false; out.splice(b, 1); return true;
+      if (b < 0) return false; gone.push([out.splice(b, 1)[0], b]); return true;
     };
     /* a day is at least three lifts, and a full or upper-body day has each of its parts, like the shorter sessions */
     var lifts = function () { return out.filter(function (r) { return !/back-off/i.test(r) && part(r) !== 'core'; }); }, has = function (p) { return out.some(function (r) { return part(r) === p; }); };
@@ -233,6 +239,7 @@
       if (cut(3, free) || cut(3, off) || drop(7) || cut(2, function (j) { return free(j) && SMALL.test(name(j)); }) ||
         (!heavy && top(4)) || cut(2, off) || drop(lim < 50 ? 4 : 5) || cut(2, free) || top(heavy ? 4 : 3) || drop(4) || cut(3, function () { return true; }) || drop(3) || spare() || core() || cut(2, function () { return true; }) || top(3)) continue;
       if (main > 0 && plain(out[0]) && n(0) > 2) { out[0] = sets(out[0], n(0) - 1); continue; }
+      if (top(2)) continue; // 7.54.1 nothing else is left, and the time chosen counts
       break;
     }
     /* taking out a whole move can leave a few minutes: they go back to the lifts that lost a set */
@@ -240,6 +247,8 @@
       var was = rows.find(function (r) { return cell(r)[0] === name(j); });
       if (plain(out[j]) && n(j) < 3 && n(j) < +cell(was)[1]) { var y = out.slice(); y[j] = sets(y[j], n(j) + 1); if (est(y) <= room + 2) out = y; }
     }
+    /* 7.54.1 still more than 6 minutes short: the last move that went comes back, with 2 sets */
+    if (est(out) < room - 6) gone.reverse().some(function (g) { var y = out.slice(); y.splice(Math.min(g[1], y.length), 0, sets(g[0], Math.min(2, +cell(g[0])[1]))); if (est(y) > room + 3) return false; out = y; return true; });
     return out;
   }
   var base0 = exerciseList, building = false;
@@ -403,5 +412,5 @@
     '#app .sd729-line{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 0 0;background:none;border:0;text-align:left;color:var(--k-a5ef91,#a5ef91);font:600 15px/1.35 system-ui}' +
     '.sd729-note{display:block;margin-top:6px;color:var(--k-ffd58a,#ffd58a);font-size:15px;line-height:1.35}.sd729-note:empty{display:none}';
   document.head.appendChild(css);
-  window.shortday728 = { on: on, turns: function () { return always() && days().length > 1; }, area: area, fitLong: fitLong, small60: function () { return hard() || dense(); }, fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
+  window.shortday728 = { on: on, at: function () { return at; }, turns: function () { return always() && days().length > 1; }, area: area, fitLong: fitLong, small60: function () { return hard() || dense(); }, fit: fit, part: part, quick: quick, hard: hard, start: start, go: go, full: full, why: why, line: line, note: note };
 })();

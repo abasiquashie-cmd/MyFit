@@ -220,8 +220,12 @@
   function p00() { under++; try { return pIn.apply(this, arguments); } finally { under--; } }
   /* the plan underneath, asked once per meal per draw */
   function p0(d, slot) { var k = d + '|' + slot; return k in pcache ? pcache[k] : (pcache[k] = p00(d, slot)); }
-  window.planned = planned = function (d, slot) {
-    if (under) return pIn.apply(this, arguments);
+  /* 7.54.1 The week comes out the same whichever page asks first. The grocery list (and the coach's snack ideas) ask from
+     inside a step that only offers everyday dishes, so the coach's swaps were then chosen from a shorter list: Groceries could
+     shop for other meals than Today and Planner showed. That limit is for making a new week, not for looking one up. */
+  function plain(f) { return function () { var was = poolMode521; poolMode521 = 0; try { return f.apply(this, arguments); } finally { poolMode521 = was; } }; }
+  window.planned = planned = function () { return (under ? pIn : look).apply(this, arguments); };
+  var look = plain(function (d, slot) {
     var x = p00.apply(this, arguments);
     try {
       if (!x || !x.r || selfFood() || !d || !slot) return x;
@@ -239,11 +243,15 @@
       if (!(y && y.r && y.habit) || own(d, slot, x) || (was(y) != null && was(y) !== x.i)) return x; // untouched meals, and meals picked or logged since, come fresh from the plan
       return y;
     } catch (e) { return x; }
-  };
+  });
   /* picks follow the person's data, so the weeks are worked out again after each change */
   var r0 = render;
-  window.render = render = function () { wcache = {}; memo = new Map(); pcache = {}; return r0.apply(this, arguments); };
+  window.render = render = function () {
+    var k = window.quicker754 && quicker754.food(); // 7.54.1 nothing saved has changed since the last draw: the same weeks
+    wcache = k ? Object.assign({}, k.w) : {}; memo = new Map(); pcache = k ? Object.assign({}, k.p) : {};
+    return r0.apply(this, arguments);
+  };
 
   function habit(d, slot) { var x = safe(function () { return planned(d, slot); }, null); return x && x.habit || ''; }
-  window.foodHabits7100 = { hooks: hooks, inner: function (d, s) { return p0(d, s); }, ok: ok, habit: habit, liftOn: liftOn, RED: RED, clear: function () { wcache = {}; memo = new Map(); pcache = {}; } };
+  window.foodHabits7100 = { kept: function () { return { w: Object.assign({}, wcache), p: Object.assign({}, pcache) }; }, hooks: hooks, inner: plain(function (d, s) { return p0(d, s); }), ok: ok, habit: habit, liftOn: liftOn, RED: RED, clear: function () { wcache = {}; memo = new Map(); pcache = {}; } };
 })();

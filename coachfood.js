@@ -135,6 +135,9 @@
   }
   function check() {
     if (!S.profile || selfFood()) return;
+    /* 7.54.1 not before setup is finished: the coach a new user started with was noted while they were still choosing, so their
+       own choice looked like a switch and their first week was planned a second time */
+    if (!safe(function () { return setup596().completed; }, false)) return;
     var k = coachKey(); if (!k) return;
     var m = S.coachfood790 = S.coachfood790 || {};
     if (!m.coach) { m.coach = k; safe(function () { save(); }); return; }

@@ -88,7 +88,8 @@
   /* ---------- the fitter ---------- */
   function fit(ws) {
     var mine = !PC; if (mine) { PC = {}; C = {}; } // portions, prices and likes can change between fits
-    try { return fit1(ws); } finally { if (mine) PC = null; }
+    // 7.54.1 the week is changed and priced several times before it's saved: every answer is worked out anew
+    try { return window.quicker754 ? quicker754.fresh(fit1, null, [ws]) : fit1(ws); } finally { if (mine) PC = null; }
   }
   function fit1(ws) {
     var days = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return addD(ws, i); }).filter(function (d) { return d >= today(); });

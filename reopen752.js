@@ -43,6 +43,14 @@
     });
   }
 
+  /* 7.54.1 The app is drawn once, when every file is in, instead of again after each part (twelve times). While this is on,
+     the files that used to draw as they loaded don't; quicker754.js, the last file, turns it off and draws. If that file
+     didn't come, the listener below does it. */
+  window.opening754 = true;
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.opening754) { window.opening754 = false; if (typeof render === 'function') safe(function () { render(); }); }
+  });
+
   var api = window.reopen752 = { on: workout, done: done };
   root.classList.add('opening');
   document.head.insertAdjacentHTML('beforeend', '<style>' +

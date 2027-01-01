@@ -87,7 +87,7 @@
   function level() { return safe(function () { var t = S.train537 || {}; return t.level || 'beginner'; }, 'beginner'); }
   function careful() {
     if (safe(function () { return +S.profile.age >= 65; }, false)) return true;
-    if (safe(function () { return (S.health680.yes || []).some(function (k) { return k && k !== 'none'; }); }, false)) return true;
+    if (safe(function () { return ((S.health680 || {}).yes || []).some(function (k) { return k && k !== 'none'; }); }, false)) return true;
     if (safe(function () { return !!(S.care686 && S.care686.preg); }, false)) return true;
     return safe(function () { return !!(window.bodyFocus700 && bodyFocus700.postpartum()); }, false);
   }

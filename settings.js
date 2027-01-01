@@ -127,8 +127,9 @@
       b = document.createElement('button'); b.id = 'set711'; b.type = 'button'; b.setAttribute('aria-label', 'Settings');
       b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.5 8.8a.5.5 0 0 0 .1.6l2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>';
       b.onclick = function () { settings711.open(); };
-      var ask = document.getElementById('ask517');
-      if (ask && ask.parentNode === h) h.insertBefore(b, ask); else h.appendChild(b);
+      // left of the coach's button, which goes in before the profile button, whichever of the two comes first (design590.js)
+      var ask = document.getElementById('ask517'), chip = document.getElementById('activeProfileButton');
+      h.insertBefore(b, ask && ask.parentNode === h ? ask : chip && chip.parentNode === h ? chip : null);
     }
     b.classList.toggle('on', tab === 'Settings');
     b.setAttribute('aria-current', tab === 'Settings' ? 'page' : 'false');

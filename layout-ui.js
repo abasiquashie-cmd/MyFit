@@ -351,6 +351,7 @@
   // Cardio: Abasi's drawn icons replace the emoji in front of each cardio activity name.
   const CARDIO = {"Brisk walk": "img/cardio-walk.29aa68573b.webp", "Run or jog": "img/cardio-jog.def66609c1.webp", "Hike": "img/cardio-trail.d9b4e24f12.webp", "Stair climbing": "img/cardio-stairs.a389353fbd.webp", "Walk with kids or dog": "img/cardio-dogwalk.94beb17ed3.webp", "Walk with poles": "img/cardio-nordic.fa17fb81b0.webp", "March in place": "img/cardio-march.ee6c6ad3f1.webp", "Low-impact HIIT": "img/cardio-lowhiit.0f4270b1d7.webp", "HIIT circuit": "img/cardio-hiit.f7c55528d4.webp", "Jumping jacks": "img/cardio-jacks.3f17d04b88.webp", "Mountain climbers": "img/cardio-mtn.fa57ba258b.webp", "Skipping": "img/cardio-skip.d1dc262355.webp", "Shadow boxing": "img/cardio-shadow.4b935dc798.webp", "Dance": "img/cardio-dance.001eaa2126.webp", "Step-ups": "img/cardio-stepups.aa64fd7da8.webp", "Kettlebell swings": "img/cardio-kbswing.2ee9887447.webp", "Heavy bag": "img/cardio-bag.8e787e5e46.webp", "Treadmill": "img/cardio-tread.e9efe37cd6.webp", "Bike (stationary)": "img/cardio-bike.c3368d2192.webp", "Spin class": "img/cardio-spin.ee02642d29.webp", "Rowing machine": "img/cardio-rower.3f4b76132f.webp", "Elliptical": "img/cardio-ellip.3850fbb161.webp", "Ski erg": "img/cardio-skierg.2ff1409f22.webp", "Stair machine": "img/cardio-stairm.f731e7e68e.webp", "Cycling outdoors": "img/cardio-cyc.608f8961f5.webp", "Swimming": "img/cardio-swim.7a949f8202.webp", "Water walking or aqua jog": "img/cardio-aqua.5e27deadb6.webp", "Kayak or paddle": "img/cardio-kayak.324a016729.webp", "Stand-up paddle": "img/cardio-sup.a9210c4c5b.webp", "Skating": "img/cardio-skate.bef08b3587.webp", "Roller skating": "img/cardio-rollers.01c477a0a4.webp", "Cross-country ski": "img/cardio-xcski.3347926dfa.webp", "Snowshoeing": "img/cardio-snow.5cad6ecebc.webp", "Soccer": "img/cardio-soccer.e385d681bc.webp", "Basketball": "img/cardio-basket.27b1fde609.webp", "Tennis": "img/cardio-tennis.93f6ae2836.webp", "Pickleball": "img/cardio-pickle.be11d19ef8.webp", "Badminton": "img/cardio-badm.58c0283ea7.webp", "Hockey": "img/cardio-hockey.2ca3d5027f.webp", "Volleyball": "img/cardio-volley.e92a84421b.webp", "Ultimate or frisbee": "img/cardio-ultimate.f5e5a8e50c.webp", "Martial arts": "img/cardio-mart.339dd63260.webp", "Climbing": "img/cardio-climb.7eb2c5e754.webp"};
   const NAMES = Object.keys(CARDIO).sort((a, b) => b.length - a.length);
+  const PICTURE = /[\u00a9\u00ae\u200d-\uffff]/;
   const EMOJI = /^\s*((?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|\u25A5)(?:\uFE0F|\uFE0E|\u200D|\p{Extended_Pictographic})*)\s*/u;
   // App icons (5.46.3): Abasi's drawn set replaces the app's emoji. Some emoji mean
   // different things in different places, so the words beside them pick the icon.
@@ -392,7 +393,7 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const hits = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const m = n.data.match(EMOJI);
+      const m = PICTURE.test(n.data) && n.data.match(EMOJI); // most words have nothing like it: skip the slow search
       if (!m || n.parentElement?.closest('.lu-ci, lu-i, script, style, option, select, textarea, title')) continue;
       let rest = n.data.slice(m[0].length);
       if (!rest.trim()) rest = n.nextSibling?.textContent || '';

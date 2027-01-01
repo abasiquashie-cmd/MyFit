@@ -5,6 +5,9 @@
   if (!app) return;
   var busy = false, queued = false, updateReady = false;
   function txt(e) { return ((e && e.innerText) || '').replace(/\s+/g, ' ').trim(); }
+  /* Reading the words as they show makes the browser lay the page out there and then, up to 25 times a tap. So look first
+     whether the words are there at all, which costs nothing (7.54.1). */
+  function has(e, words) { return !!e && (e.textContent || '').replace(/\s+/g, '').toLowerCase().indexOf(words) >= 0; }
   function version() { var s = document.querySelector('header small'); var m = s && /(\d+\.\d+\.\d+)/.exec(s.textContent); return m ? m[1] : ''; }
 
   /* 1. The coach button lives in the header, so it never floats over content. */
@@ -23,13 +26,13 @@
     var h3s = [].slice.call(app.querySelectorAll('h3'));
     h3s.forEach(function (h) {
       if (h.dataset.d590) return;
-      if (/^Planning settings$/.test(txt(h))) { h.dataset.d590 = 1; h.textContent = 'Eating style and week'; }
+      if (has(h, 'planningsettings') && /^Planning settings$/.test(txt(h))) { h.dataset.d590 = 1; h.textContent = 'Eating style and week'; }
     });
     [].slice.call(app.querySelectorAll('details > summary')).forEach(function (s) {
       if (s.dataset.d590) return;
-      if (/^Planning settings$/.test(txt(s))) { s.dataset.d590 = 1; s.textContent = 'Diet, allergies, budget and store'; }
+      if (has(s, 'planningsettings') && /^Planning settings$/.test(txt(s))) { s.dataset.d590 = 1; s.textContent = 'Diet, allergies, budget and store'; }
     });
-    var foodBtn = [].slice.call(app.querySelectorAll('button')).filter(function (b) { return /^Edit nutrition goals$/.test(txt(b)); })[0];
+    var foodBtn = [].slice.call(app.querySelectorAll('button')).filter(function (b) { return has(b, 'editnutritiongoals') && /^Edit nutrition goals$/.test(txt(b)); })[0];
     if (foodBtn && !app.querySelector('.link590')) {
       var box = foodBtn.parentNode, row = document.createElement('div');
       row.className = 'link590';
