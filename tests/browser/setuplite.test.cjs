@@ -24,7 +24,9 @@ run('setuplite', async (t) => {
   // My Gym step: equipment and limits fold with a count, the health check stays open.
   await go(5); await page.waitForTimeout(300);
   txt = await t.text();
-  assert(/Equipment\s+\d+ ticked|Equipment\s+none ticked/.test(txt), 'equipment summary with a count');
+  assert(/Equipment\s+choose where you train first/.test(txt), 'equipment waits for a place'); // 7.55.1
+  await page.selectOption('#trainingLocation', 'home');
+  assert(/Equipment\s+2 ticked/.test(await t.text()), 'equipment summary with a count');
   assert(/Movement limits\s+optional/.test(txt), 'limits folded');
   assert(!/Avoid overhead movements/.test(txt), 'limit boxes hidden');
   assert(/Do any of these apply to you\?[\s\S]*heart condition or high blood pressure/.test(txt), 'health check asks first, with the list in short');

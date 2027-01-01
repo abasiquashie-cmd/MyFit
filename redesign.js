@@ -299,6 +299,12 @@
     var lift = function (d) { var x = sch[(new Date(d + 'T12:00:00').getDay() + 6) % 7]; return !!x && !/^(rest|mobility|cardio|walk|bike|swim|run|stretch)/i.test(x); };
     return { done: week.filter(did).length, plan: week.filter(function (d) { return d < from ? did(d) : lift(d); }).length };
   }
+  /* 7.55.1 The one weekly count: Front Desk, Coach and Today all read it, so they can't disagree. */
+  function weekTotals() {
+    var t = today(), w = weekWorkouts();
+    w.food = safe(function () { return plannerPeriod(t, 'Week').filter(function (d) { return d <= t && (S.meals[d] || []).length > 0; }).length; }, 0);
+    return w;
+  }
   /* 7.49.0 What's next. The top of Today is the one thing to do now: the meal or the workout that is due, with its own
      buttons. Under it: today's numbers, then the rest of the day in order, then More. Adding food, water or activity
      stays in a bar at the bottom of the screen.
@@ -635,12 +641,9 @@
     adoptProfile(); setTimeout(adoptProfile, 60); setTimeout(adoptProfile, 400);
   }
   function profileStats() {
-    var week = safe(function () { return plannerPeriod(today(), 'Week'); }, []), t = today();
-    var past = week.filter(function (d) { return d <= t; });
-    var wo = weekWorkouts();
-    var food = past.filter(function (d) { return safe(function () { return (S.meals[d] || []).length > 0; }, false); }).length;
+    var wo = weekTotals();
     var w = safe(function () { return latestWeight518(); }, 0);
-    return [[w ? (Math.round(w * 10) / 10) + ' lb' : '\u2013', 'Latest weight'], [wo.done + ' / ' + wo.plan, 'Workouts'], [food + ' / 7', 'Food logs']];
+    return [[w ? (Math.round(w * 10) / 10) + ' lb' : '\u2013', 'Latest weight'], [wo.done + ' / ' + wo.plan, 'Workouts'], [wo.food + ' / 7', 'Food logs']];
   }
   /* 7.23.0 One page: the You card, weight and goals, then pull-downs. layout-ui.js marks what each block is part of and
      calls this again whenever something is added, so it must change nothing when all is in place. */
@@ -722,6 +725,6 @@
     return out;
   };
   window.redesign596 = {
-    did: did, nextSlot: nextSlot, budget: budget, moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
+    did: did, week: weekTotals, nextSlot: nextSlot, budget: budget, moreSet: moreSet, foldHint: foldHint, foldProfile: foldProfile, allLift: function () { try { c537.set('mix', 'strength'); } catch (e) { } try { closeSheet517(); } catch (e) { } render(); }, apply: apply, backToToday: backToToday, recipe: recipe, start: start, homeStart: homeStart, fullPlan: fullPlan, meal: meal, skip: skip, unskip: unskip, workMore: workMore, seeTomorrow: seeTomorrow, wet: wet, cpanel: cpanel, recipes: recipes, plMonth: plMonthSet, tool: tool, proxy: proxy, music: music, allEx: allEx };
   try { apply(); } catch (e) { }
 })();

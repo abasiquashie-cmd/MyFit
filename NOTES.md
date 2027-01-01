@@ -21,7 +21,12 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.55.0**.
+Current version: **7.55.1**.
+
+7.55.1 (**setup's equipment list says what is ticked; every weekly total agrees**; test `firstweek`):
+- Setup's My Gym step: choosing where you train ticked the usual pieces without redrawing, so the heading kept saying "none ticked yet" and the list stayed open. `gear()` in `setuplite.js` counts as boxes change and keeps the list folded; it opens by itself only when a place has nothing ticked. The step went from 3.7 to 2.7 phone screens.
+- `redesign596.week()` is the one weekly count (`{ done, plan, food }`, Monday to Sunday; days before someone joined or changed their days count only if they trained). Front Desk, Coach's "This week" bars, and the goal line and weekly balance on Today all read it. Use it for any new weekly total. Coach used to show the last seven finished days under "This week", and in the first week counted days before the person joined.
+- Days before someone joined (`kitchen734.joined()`) no longer count against them in "Last seven completed days", the Sunday recap or the own-plan "My week so far" card. That card also counts any logged sets now, like the rest.
 
 7.55.0 (**typed food is matched as a whole dish, with a fair amount**; tests `foodmatch`, `cnf`): "steak tacos" was logged as 150 g of steak. The old matcher looked for any food it knew inside the text and ignored the rest without saying so.
 - `foodmatch755.js` (right after `cnf.js`, outermost `parse`) reads the text itself and looks in this order: the dish list (`foods-dishes.1.json`, chosen by hand), the everyday list in `cnf.js`, the app's own foods when no word is left over, a careful search of both official lists, several foods together. If a word isn't counted the review page says so; if nothing official fits it asks the person. It never uses one ingredient in place of a dish.

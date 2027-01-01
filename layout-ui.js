@@ -221,8 +221,10 @@
     if (review && !review.querySelector('.lu-week')) {
       // 7.22.0 from the whole fold: polish.js may already have renamed its summary, which showed 0 / 0
       const s = clean(document.querySelector('#app details[data-k538="seven"]')?.textContent);
-      const w = s.match(/(\d+)\/(\d+) currently scheduled/) || [0, 0, 0];
-      const f = s.match(/(\d+)\/(\d+) days with food/) || [0, 0, 7];
+      // 7.55.1 the same Monday-to-Sunday count as Front Desk and Today; it used to be the last seven finished days
+      const wk = window.redesign596 && redesign596.week ? redesign596.week() : null;
+      const w = wk ? [0, wk.done, wk.plan] : s.match(/(\d+)\/(\d+) planned strength/) || [0, 0, 0];
+      const f = wk ? [0, wk.food, 7] : s.match(/(\d+)\/(\d+) days with food/) || [0, 0, 7];
       const bar = (icon, name, a, b) => {
         const r = el('div', 'lu-wrow');
         r.innerHTML = '<img class="lu-ci lu-ui" alt="" src="' + ICON[icon] + '"><span>' + name + '</span><b>' + a + '/' + b + '</b><i><em style="width:' + (b ? Math.min(100, Math.round(100 * a / b)) : 0) + '%"></em></i>';

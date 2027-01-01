@@ -74,7 +74,8 @@
     const end=addDays518(today(),-new Date(today()+'T12:00:00').getDay());
     const dates=Array.from({length:7},(_,i)=>addDays518(end,i-6));
     const typeOn=d=>window.traindays735?traindays735.typeOn(d):schedule()[dates.indexOf(d)]; // 7.35.0 last week as it was planned
-    const planned=dates.filter(d=>!['rest','mobility'].includes(typeOn(d)));
+    const from=window.kitchen734?kitchen734.joined():''; // 7.55.1 days before they joined only count if they trained
+    const planned=dates.filter(d=>!['rest','mobility'].includes(typeOn(d))&&(d>=from||Object.keys(S.work).some(k=>k.startsWith(d+'|')&&+S.work[k].sets>0)));
     const completed=planned.filter((d)=>{
       const type=typeOn(d);
       return trainingStatus(S,d,window.shortday728?shortday728.on(d,()=>exerciseList(type)):exerciseList(type)).kind==='complete';
@@ -656,8 +657,8 @@
   function pilotControls(area) {
     const pref=coachPrefs(), week=summary();
     const block=document.createElement('div');
-    block.innerHTML='<h3>Sunday recap · '+esc(week.end)+'</h3><p>'+week.completed+' of '+week.total+
-      ' strength days complete against your current schedule · '+week.food+' days with food logged</p>'+
+    block.innerHTML='<h3>Sunday recap · '+esc(week.end)+'</h3><p>'+(week.total?week.completed+' of '+week.total+' strength days complete against your current schedule':'No strength days were planned that week')+
+      ' · '+week.food+' days with food logged</p>'+
       '<label>Workout voice frequency<select><option value="essential">Essential</option><option value="regular">Regular</option><option value="full">Full</option></select></label>';
     const select=block.querySelector('select');
     select.value=pref.frequency||'regular';
