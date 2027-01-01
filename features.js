@@ -3604,6 +3604,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   }
   /* the target for a session that follows `last` */
   function target(name, last, rng, recovery) {
+    if (window.sore759) recovery = sore759.recovery(name, recovery); // 7.59.0 sore in one place holds only the lifts that use it
     if (isBox(name)) return jump(name, last, rng, recovery);
     if (isHelp(name) || isSled(name)) return helpOrSled(name, last, rng, recovery);
     var a = last.a, W = topLoad(a), top = rng ? rng.hi : Math.max.apply(null, a.map(function (s) { return +s.reps; }));
@@ -3612,7 +3613,7 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     var allTop = atW.length && atW.every(function (s) { return +s.reps >= top; }) && a.length >= Math.min(2, a.length);
     var unit = rng && rng.side ? ' a side' : '';
     var t = { W: W, kind: 'more', inc: 0, reps: rng ? (rng.lo === rng.hi ? rng.hi + '' : rng.lo + '–' + rng.hi) : top + '' };
-    if (recovery === 'stop' || recovery === 'recover') { t.kind = 'hold'; t.why = 'Your check-in says recover today. Keep ' + (W ? W + ' lb' : 'it easy') + ' and stop well short of failure.'; }
+    if (recovery === 'stop' || recovery === 'recover') { t.kind = 'hold'; t.why = (window.sore759 && sore759.why(name, W)) || 'Your check-in says recover today. Keep ' + (W ? W + ' lb' : 'it easy') + ' and stop well short of failure.'; }
     else if (maxEff >= 9) { t.kind = 'hold'; t.why = 'Last time was a grind (effort ' + maxEff + '). Same weight, cleaner reps.'; }
     else if (allTop) {
       if (W > 0) { t.inc = inc594(name, W); t.kind = 'up'; t.why = '+' + t.inc + ' lb. You owned ' + W + ' lb last time: every set hit ' + top + ' reps' + unit + '.'; }

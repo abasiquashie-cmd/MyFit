@@ -14,7 +14,7 @@
   function summary() {
     var c = today_(); if (!c) return '';
     return [c.sleep != null ? c.sleep + ' h sleep' : '', ENERGY[c.energy - 1] ? ENERGY[c.energy - 1].toLowerCase() + ' energy' : '',
-      c.mood ? c.mood.toLowerCase() + ' mood' : '', c.ache === 'Pain' ? 'pain' : c.ache === 'Sore' ? 'sore' : c.ache === 'No' ? 'no aches' : '']
+      c.mood ? c.mood.toLowerCase() + ' mood' : '', c.ache === 'Pain' || c.ache === 'Sore' ? (c.ache === 'Pain' ? 'pain' : 'sore') + (c.where && c.where.length && window.sore759 ? ' (' + sore759.words(c.where) + ')' : '') : c.ache === 'No' ? 'no aches' : '']
       .filter(Boolean).join(' \u00b7 ');
   }
   function open() { if (typeof checkSheet518 === 'function') checkSheet518(); }

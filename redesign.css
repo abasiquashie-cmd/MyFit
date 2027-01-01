@@ -275,6 +275,13 @@ body.rd-on-coach #app > :not(.rd) { display: none !important; }
 #app .rd-coach .rd-fold { margin: 0; }
 #app .rd-coach .rd-fold .rd-tilebtn { width: 100%; min-height: 50px; margin-top: 12px; background: var(--rd-tile); font-size: 16px; }
 #app .rd-coach .rd-brief { padding-bottom: 8px; }
+/* 7.59.0 the briefing about them */
+#app .ck-brief .ck-hi { margin: 4px 0 4px; font-size: 21px; } #app .ck-say { margin: 0; font-size: 17px; line-height: 1.42; color: var(--rd-text); }
+#app .ck-rows { display: grid; gap: 9px; margin: 13px 0; padding: 12px 0; border: solid var(--rd-line); border-width: 1px 0; }
+#app .ck-rows > div { display: grid; grid-template-columns: minmax(84px, 34%) 1fr; gap: 10px; font-size: 15.5px; line-height: 1.35; } #app .ck-rows span { color: var(--rd-muted); font-weight: 600; } #app .ck-rows b { font-weight: 600; color: var(--rd-text); }
+#app .ck-call { margin-bottom: 12px; } #app .ck-call > b { display: block; margin-bottom: 2px; font-size: 15px; color: var(--rd-accent); }
+#app .ck-brief .ck-say:not(.ck-call) + .ck-call { margin-top: 12px; } #app .ck-brief .rd-brief-top { padding-top: 11px; border-top: 1px solid var(--rd-line); }
+#app .ck-brief #rdBriefWhat { margin: 0 0 2px; font-size: 16px; }
 #app .rd-coach .rd-brief .rd-link { margin-top: 0; }
 #app .rd-coach #cp740-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 #app .rd-coach-top img[hidden] { display: none; }

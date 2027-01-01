@@ -394,9 +394,10 @@
       '<div class="rd-actions">' + (it.done ? '<button class="rd-secondary" onclick="tab=\'Workout\';render();scrollTo(0,0)">See</button>' : rest ? '' : '<button class="rd-primary" aria-label="' + (d.lift ? it.part ? 'Carry on' : 'Start workout' : 'Start') + '" onclick="redesign596.homeStart()">' + (it.part ? 'Carry on' : 'Start') + '</button>') + '</div>' + (d.line && !it.done ? '<p class="rd-sub rd-easy">' + E(d.line) + '</p>' : '') + '</div></div>';
   }
   function face() { return (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || ''; }
+  function ctx(items, top, d, w, wg, plain) { return { top: top, work: items.filter(function (x) { return x.kind === 'work'; })[0] || null, items: items, now: now58(), lift: d.lift, tomorrow: tomorrowName(), water: w, waterGoal: wg, plain: plain, clock: function (at) { return clock(at).replace(':00', ''); } }; }
   /* One sentence from the coach. Something that needs an answer (nudge.js) takes its place, so there is never more than one. */
   function coachLine(items, top, d, w, wg) {
-    var t = tomorrowName(), s = safe(function () { return todayCoach758.line({ top: top, work: items.filter(function (x) { return x.kind === 'work'; })[0] || null, items: items, now: now58(), lift: d.lift, tomorrow: t, water: w, waterGoal: wg, clock: function (at) { return clock(at).replace(':00', ''); } }); }, '');
+    var s = safe(function () { return todayCoach758.line(ctx(items, top, d, w, wg)); }, '');
     if (!s) return '';
     var f = face(), name = safe(function () { return character58()[0].split(' ')[0]; }, 'Coach');
     return '<button class="td-say" onclick="openMainTab(\'Coach\')">' + (f ? '<img src="' + E(f) + '" alt="">' : '') + '<span><b>' + E(name) + ':</b> ' + E(s) + '</span></button>';
@@ -501,6 +502,11 @@
   var coachOpen = {};
   var STYLES = ['The Beast', 'The Drill Sergeant', 'The Athlete', 'The Scientist', 'The Personal Trainer', 'The Cheerleader', 'The Zen Coach'];
   function oldC(sel) { return document.querySelector('#app > :not(.rd) ' + sel) || document.querySelector('#app > ' + sel); }
+  /* what Today's sentence would be about right now, without the greeting */
+  function moment() {
+    var d = woData(), items = dayItems(d), top = nextItem(items);
+    return safe(function () { return todayCoach758.line(ctx(items, top, d, waterToday(), waterGoal(), true)); }, '');
+  }
   function coachTab(app) {
     var d = woData();
     // 7.31.2 The old coach card is built a moment later, so the name and photo come from the app itself: no "Talk to Your" first
@@ -508,13 +514,17 @@
     var first = name.split(' ')[0];
     var photo = safe(function () { return oldC('.hrow538 img').getAttribute('src'); }, '') || (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || '';
     var style = STYLES[safe(function () { return activeCoach(); }, 4)] || 'Your coach';
+    /* 7.59.0 the briefing is about them: a greeting, what the coach noticed, three facts and what to do today (coachknows.js) */
+    var k = safe(function () { return coachKnows759.card(moment()); }, null);
     var h = head('Coach') +
       '<section class="rd-card rd-coach-hero"><div class="rd-coach-top"><img id="rdCPhoto" alt=""' + (photo ? ' src="' + E(photo) + '"' : ' hidden') + '>' +
       '<div><small class="rd-eyebrow">' + E(style) + '</small><h3 id="rdCName">' + E(name) + '</h3></div></div>' +
       '<div class="rd-actions"><button class="rd-primary" id="rdCTalk" onclick="redesign596.proxy(\'.lu-talk\')">Talk to ' + E(name === 'Your coach' ? 'your coach' : first) + '</button>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'manage\')">Manage coach</button></div>' +
       '<div class="rd-cpanel" id="rdCP-manage" hidden>' + (window.coachLevel630 ? '<button class="rd-secondary rd-coaching" onclick="coachLevel630.sheet()"><span>How much coaching<small>' + E(coachLevel630.label()) + '</small></span><i>\u203a</i></button>' : '') + '</div></section>' +
-      '<section class="rd-card rd-brief"><div class="rd-brief-top"><div><small class="rd-eyebrow">Daily briefing</small><h3 id="rdBriefWhat"></h3>' +
+      '<section class="rd-card rd-brief' + (k ? ' ck-brief' : '') + '">' + (k ? '<small class="rd-eyebrow">' + k.when + '</small><h3 class="ck-hi">' + E(k.hello) + '</h3>' + (k.text ? '<p class="ck-say">' + E(k.text) + '</p>' : '') +
+        (k.rows.length ? '<div class="ck-rows">' + k.rows.map(function (r) { return '<div><span>' + E(r[0]) + '</span><b>' + E(r[1]) + '</b></div>'; }).join('') + '</div>' : '') + (k.call ? '<p class="ck-say ck-call"><b>' + E(k.head) + '</b>' + E(k.call) + '</p>' : '') : '') +
+      '<div class="rd-brief-top"><div>' + (k ? '' : '<small class="rd-eyebrow">Daily briefing</small>') + '<h3 id="rdBriefWhat"></h3>' +
       (d.lift || d.mx ? '<p class="rd-meta">You\u2019re set for ' + E(d.at) + '.</p>' : '') + '</div>' +
       '<button class="rd-listen" id="rdListen" onclick="redesign596.proxy(\'.lu-listen\')" hidden>' + ICON.speaker + '<span>Listen</span></button></div>' +
       '<small class="rd-listen-status" id="rdListenStatus"></small>' +
