@@ -59,6 +59,21 @@ run('instant', async (t) => {
   await nav(0); await page.reload(); await t.open(); await nav(4);
   await page.waitForFunction(() => /is a fair start/.test(document.querySelector('.wk-bud').textContent), null, { timeout: 8000 });
 
+  /* starting a workout: the first thing on the screen is the real workout page, never the older one underneath */
+  await nav(0); const seen = await ev(async () => {
+    const out = []; restday620.pick('push'); entryStart('live');
+    for (let i = 0; i < 40; i++) {
+      const p = document.getElementById('entryPanel'); if (p && p.checkVisibility()) out.push(p.classList.contains('lqf'));
+      const b = [...document.querySelectorAll('button')].find((x) => x.checkVisibility() && /I understand and accept/.test(x.textContent)); if (b) { b.click(); i = 0; }
+      await new Promise(requestAnimationFrame);
+    }
+    return out;
+  });
+  assert(seen.length > 5 && seen.every(Boolean), 'the old workout page showed: ' + seen.slice(0, 8)); await ev(() => { closeSheet517(); entryMode = ''; render(); });
+
+  /* the glow round the coach's photo fades two rings; painting a shadow again 60 times a second is what it replaced */
+  assert.deepStrictEqual(await ev(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getTiming().iterations === Infinity && a.effect.getKeyframes().some((k) => 'boxShadow' in k)).length), 0);
+
   /* the finger: it shows while held, in the same place, and goes again; a disabled button stays as it is */
   await nav(1); const add = page.locator('#app button:visible', { hasText: '+ Add food' }).first(), at = await add.boundingBox();
   await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await page.mouse.down(); await wait(90);

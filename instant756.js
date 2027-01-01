@@ -103,5 +103,22 @@
   document.head.insertAdjacentHTML('beforeend', '<style>.press756{box-shadow:inset 0 0 0 200px var(--k-8080804d,rgba(128,128,128,.3))!important;scale:.97}summary.press756{scale:.985}' +
     '@media(prefers-reduced-motion:reduce){.press756{scale:none}}</style>');
 
+  /* 6. Starting a workout showed the old workout page for a moment: each layer rearranged it a frame after the one before. Both are
+     asked at once now, so the first thing on the screen is the real one. */
+  var render0 = render;
+  window.render = render = function () {
+    var out = render0.apply(this, arguments);
+    if (entryMode === 'live' && document.getElementById('entryPanel') && window.workoutUi && window.liveQuick725) try { workoutUi.apply(); liveQuick725.sync(); } catch (e) { }
+    return out;
+  };
+
+  /* 7. The glow round the coach's photo (something to say) made the phone paint the top of the page again 60 times a second for as
+     long as it was there. The same glow, as two rings that fade in and out, which costs next to nothing. */
+  document.head.insertAdjacentHTML('beforeend', '<style>#ask517.nudge522{animation:none!important;will-change:transform}' +
+    '#ask517.nudge522::before,#ask517.nudge522::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 5px var(--k-ffb84d4d,rgba(255,184,77,.3));animation:ring756 1.6s ease-in-out infinite}' +
+    '#ask517.nudge522::after{box-shadow:0 0 0 12px var(--k-ffb84d1f,rgba(255,184,77,.12));animation-delay:-.8s}' +
+    '@keyframes ring756{0%,100%{opacity:1}50%{opacity:0}}' +
+    '@media(prefers-reduced-motion:reduce){#ask517.nudge522::before,#ask517.nudge522::after{animation:none}#ask517.nudge522::after{display:none}}</style>');
+
   window.instant756 = { not: Object.keys(NOT), key: scoredBy, steady: steady, draw: draw, trying: function (n) { trying += n; look = true; }, steadily: function (f) { return function () { var me = this, a = arguments; return steady(function () { return f.apply(me, a); }); }; }, later: later };
 })();

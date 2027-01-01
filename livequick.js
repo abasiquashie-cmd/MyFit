@@ -623,6 +623,6 @@
     '@media (max-width: 350px) { #app #entryPanel.lqf .lq-felt { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app #entryPanel.lqf .lq-felt p { grid-column: 1 / -1; width: auto; } #app #entryPanel.lqf .lq-felt button { padding: 0 2px; font-size: 14px; } #app #entryPanel.lqf .lq-bar { gap: 5px; padding-left: 8px; padding-right: 8px; } #app #entryPanel.lqf .lq-bar button { font-size: 15px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 28px; } }'
   ].join('\n');
   document.head.append(css);
-  window.liveQuick725 = { aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, gear: gear, hands: hands, body: body, weightWord: weightWord, guess: guess, paint: paint, plain: plain, leave: leave, finish: finish, more: setMore };
+  window.liveQuick725 = { sync: function () { sync(); }, aim: aim, warm: warm, free: free, bar: bar, needsWeight: needsWeight, gear: gear, hands: hands, body: body, weightWord: weightWord, guess: guess, paint: paint, plain: plain, leave: leave, finish: finish, more: setMore };
   sync();
 })();

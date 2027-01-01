@@ -80,8 +80,10 @@ run('restday', async (t) => {
   const accept = page.locator('button:visible').filter({ hasText: 'I understand and accept' });
   if (await accept.count()) await accept.last().click();
   await page.locator('#entryPanel').waitFor();
-  await page.locator('#entryPanel .t560[data-rs620]').waitFor({ timeout: 5000 });
-  const tgt = await page.locator('#entryPanel .t560').innerText();
+  /* 7.56.0 the target is under More in the live workout. This used to wait for it to be seen, which only worked while the old
+     workout page flashed up before the real one (now fixed: instant.test.cjs). */
+  await page.locator('#entryPanel .t560[data-rs620]').waitFor({ state: 'attached', timeout: 5000 });
+  const tgt = await page.locator('#entryPanel .t560').textContent();
   assert(/First session in 10 days/.test(tgt), 'target explains the lighter start: ' + tgt);
   const lbs = +(tgt.match(/([\d.]+) lb ×/) || [])[1];
   assert(lbs > 0 && lbs < 100, 'target is lighter than last time (100 lb): ' + lbs);
