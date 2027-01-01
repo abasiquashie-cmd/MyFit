@@ -21,7 +21,17 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.60.1**.
+Current version: **7.61.0**.
+
+7.61.0 (**then and now, one of everything on Coach, and the language setting works**; test `coachtongue`): (1) **Language** (`coachtongue.js`, before
+`coachknows.js`): "Allow mild profanity" and "Beast language" only reached a few recorded clips, and could disagree. `coachTongue761.level()` is the
+one answer (1 clean, 2 mild, 3 strong; only The Beast goes strong; Drill Sergeant, Scientist, Zen and Simone never swear, as in the recordings).
+The written lines on Today, Coach and in the chat go through `line(table, kind, style, clean)`; smart chat gets the level as `coach.talk`. Settings >
+Coach > **Coach language**; the old controls stay and agree. Nothing about pain, soreness, bad sleep or missed workouts ever swears. Clean is the
+start for everyone. (2) **Then and now** remarks (`came`, `ate`, `began` in `coachknows.js`): an early short week against 3 or more full ones since,
+protein in the first two weeks against the last two (from 6 weeks), a lift's start from 8 weeks on; each at most every 28 days. (3) Each
+question in the chat has its own answer when nothing is logged yet. (4) **Coach page**: one check-in, above the message; the workout named once; the
+meal named (`NAMED` in `todaycoach.js`); the header photo is hidden there.
 
 7.60.1 (**the chat knows whether today's workout is done**): smart chat was told only "Upper body, about 61 min", and sometimes said it was finished.
 The app now adds planned, started (sets so far) or done, from the same place Today uses (`redesign596.work()`), and the phone answers no longer

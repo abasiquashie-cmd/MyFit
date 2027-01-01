@@ -33,6 +33,13 @@
     nightRest: ['Done. Tomorrow you rest and grow.', 'Day complete. Tomorrow is a rest day.', 'Good day. Tomorrow is for recovery.', 'Everything is logged. Tomorrow is a rest day.', 'Nice day. Tomorrow you get to rest.', 'What a day! Tomorrow you get to rest!', 'The day is complete. Tomorrow, rest.'],
     recover: ['You checked in worn out. Go lighter today. That\u2019s the smart move.', 'You checked in worn out. Lighter session or rest. Your call.', 'You checked in tired. Go lighter today, or rest.', 'Your check-in points to low recovery. A lighter day makes sense.', 'You checked in tired, so take it easier today or rest.', 'You checked in tired. Be kind to yourself and take it easier today.', 'You checked in tired. Let today be softer, or rest.']
   };
+  /* 7.61.0 the Coach page has no meal above the sentence, so there it is named */
+  var NAMED = {
+    fuel: ['Your {m} is fuel for {n} at {t}. Eat all of it.', 'Eat your {m} now. {n} is at {t}.', 'Your {m} powers {n} at {t}. Eat it in time for it to settle.', 'Your {m} gives you energy for {n} at {t}.', 'Your {m} is your energy for {n} at {t}.', 'Your {m} is good energy for {n} at {t}!', 'Eat your {m} slowly. It carries you to {n} at {t}.'],
+    snack: ['Eat your {st} snack. You\u2019ll need it for {n} at {t}.', 'Next orders: snack at {st}, {n} at {t}.', 'Top up with your {st} snack. {n} is at {t}.', 'Your {st} snack tops up your energy for {n} at {t}.', 'Eat your {st} snack. It fuels {n} at {t}.', 'Save room for your {st} snack. It helps at {n} later!', 'A snack at {st} will keep you steady for {n} at {t}.']
+  };
+  function named(s) { return s.replace(/\bThis \{m\}/g, 'Your {m}').replace(/\bthis \{m\}/g, 'your {m}').replace(/with this meal|with this\b/g, 'with your {m}'); }
+  function low(s) { return String(s).charAt(0).toLowerCase() + String(s).slice(1); }
   var STOP = 'You reported pain. Stop anything that hurts, and see a doctor or physio if it stays.';
   function style() { return Math.max(0, Math.min(6, +safe(function () { return coachMethod730.style(); }, 4) || 0)); }
   function off() { return safe(function () { return coachLevel630.level(); }, 'full') === 'own'; }
@@ -67,7 +74,9 @@
     if (!SAY[kind]) return '';
     if (/^(work|cardio)$/.test(kind) && safe(function () { return coachMethod730.careful(); }, false)) st = 4; // no pushing for anyone who needs care
     var n = function (x) { return Math.round(x).toLocaleString(); }, slot = top && top.slot ? top.slot.toLowerCase() : 'meal';
-    var s = fill(SAY[kind][st], { n: w ? w.name : '', t: w ? c.clock(w.at) : '', p: top ? top.p : '', m: slot, st: k[1] ? c.clock(k[1].at) : '', w: n(c.water), wg: n(c.waterGoal), l: w && w.m ? Math.max(0, w.m.plan - w.m.done) : '', tm: c.tomorrow || '' });
+    var raw = (c.plain && NAMED[kind] || SAY[kind])[st]; if (window.coachTongue761) raw = coachTongue761.line('now', kind, st, raw); if (c.plain) raw = named(raw);
+    var s = fill(raw, { n: w ? c.plain ? low(w.name) : w.name : '', t: w ? c.clock(w.at) : '', p: top ? top.p : '', m: slot, st: k[1] ? c.clock(k[1].at) : '', w: n(c.water), wg: n(c.waterGoal), l: w && w.m ? Math.max(0, w.m.plan - w.m.done) : '', tm: c.plain && c.tomorrow ? low(c.tomorrow) : c.tomorrow || '' });
+    if (c.plain) s = s.replace(/(^|[.!?] )([a-z])/g, function (a, x, y) { return x + y.toUpperCase(); });
     if (/^1 sets/.test(s) || / 1 sets/.test(s)) s = s.replace('1 sets', '1 set');
     if (kind === 'work') { var e = safe(function () { return coachMethod730.effort(); }, ''); if (e) s += ' ' + e + '.'; }
     return !c.plain && window.coachKnows759 && /^(morning|snack|fuel|easy|cardio|rest)$/.test(kind) ? safe(function () { return coachKnows759.greet(c, s); }, s) : s;

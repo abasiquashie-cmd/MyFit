@@ -33,7 +33,8 @@ run('coachchat', async (t) => {
   await seed({ check: { sleep: 7.5, energy: 3, mood: 'Fine', ache: 'Pain', where: ['knee'] } }); a = await A('should i go heavier today'); assert(/pain in your knee. Stop/.test(a), a);
   await seed({ check: { sleep: 5.5, energy: 3, mood: 'Fine', ache: 'No' } }); a = await A('should i go heavier today'); assert(/slept 5.5 hours/.test(a), a);
   await seed({ short: 3 }); a = await A('should i go heavier today'); assert(/Own every rep first/.test(a), a);
-  await seed({ empty: 1 }); for (const q of ['Should I go heavier today?', 'How am I doing?', 'Am I getting stronger?', 'Am I getting enough protein?']) { a = await A(q); assert(/need numbers first/.test(a), q + ': ' + a); }
+  await seed({ empty: 1 }); const firsts = []; for (const q of ['Should I go heavier today?', 'How am I doing?', 'Am I getting stronger?', 'Am I getting enough protein?']) firsts.push(await A(q)); // 7.61.0
+  assert(/Nothing to beat yet/.test(firsts[0]) && /just getting started/.test(firsts[1]) && /prove it/.test(firsts[2]) && /No food logged/.test(firsts[3]), firsts.join('\n'));
   const words = await ev(() => Object.keys(coachChat760.SAY).filter((k) => coachChat760.SAY[k].length !== 7 || new Set(coachChat760.SAY[k]).size !== 7)); assert.deepStrictEqual(words, []);
 
   /* ---------- in the chat: no server, no question, and it says so ---------- */

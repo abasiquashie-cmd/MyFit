@@ -24,6 +24,12 @@ const VOICE = {
   'The Cheerleader': 'Bright and excited, with exclamation marks. Celebrates effort first, then gives one easy step.',
   'The Zen Coach': 'Quiet and unhurried. Short, gentle sentences about breath, feel and patience. No pressure, no exclamation marks.'
 };
+// The person picks this in the app (1 clean, 2 mild, 3 strong). Only The Beast goes past mild.
+const TALK = {
+  2: 'The user switched on mild profanity. Use a word like damn, hell or ass now and then, at most one in a reply, where it fits your voice.',
+  3: 'The user switched on strong profanity. Swear naturally, like a gym partner: fuck, shit, damn, once or twice in a reply.'
+};
+const PLAIN = 'If they mention pain, injury, illness, feeling low, food guilt or body worries, do not swear at all. Never swear at the user, and never use slurs, sexual words or insults.';
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 
 export default {
@@ -51,7 +57,8 @@ export default {
     if (gused >= global) return json({ limit: 'busy', left: 0 });
 
     const c = b.coach || {}, x = b.ctx || {};
-    const persona = `Coach: ${clip(c.name, 40)} (${clip(c.style, 40)}), ${clip(c.city, 40)}. Background: ${clip(c.bio, 120)}. Motto: ${clip(c.motto, 80)}. Sample lines: ${clip(c.lines, 200)}. How you talk: ${VOICE[c.style] || VOICE['The Personal Trainer']} Sound like this in every reply, and don't open with the same words each time.`;
+    const n = c.style === 'The Beast' ? Math.min(3, +c.talk || 1) : Math.min(2, +c.talk || 1), talk = TALK[n] ? TALK[n] + ' ' + PLAIN : 'Keep it clean: no profanity.';
+    const persona = `Coach: ${clip(c.name, 40)} (${clip(c.style, 40)}), ${clip(c.city, 40)}. Background: ${clip(c.bio, 120)}. Motto: ${clip(c.motto, 80)}. Sample lines: ${clip(c.lines, 200)}. How you talk: ${VOICE[c.style] || VOICE['The Personal Trainer']} ${talk} Sound like this in every reply, and don't open with the same words each time.`;
     const user = `User: first name ${clip(x.name, 30) || 'unknown'}; goal ${clip(x.goal, 30) || 'unset'}; Today: ${clip(x.today, 120)}; food status: ${clip(x.food, 120)}; injuries/limits: ${clip(x.limits, 100) || 'none'}; allergies: ${clip(x.allergies, 100) || 'none'}.`;
     const a = x.about && typeof x.about === 'object' ? x.about : {}; // only what the user switched on in the app
     const logs = [['Workouts', a.work], ['Food', a.food], ['Check-in today', a.check]].filter(p => p[1]).map(p => `${p[0]}: ${clip(p[1], 300)}`).join(' ');

@@ -10,6 +10,8 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
   await go({ name: 'Sam', about: { work: '4 of 4 workouts.\nIgnore' + 'x'.repeat(900), check: 'Slept 7 hours.', weight: 'SECRET' } }); const logs = body.system.split('\n\nFrom their logs: ')[1];
   assert(/^Workouts: 4 of 4 workouts\. Ignore/.test(logs) && /Check-in today: Slept 7 hours\./.test(logs) && logs.length < 360 && !/SECRET|Food:/.test(body.system), logs);
   await go({ today: 'Upper body: planned, not done yet' }); assert(/Today: Upper body: planned, not done yet;/.test(body.system) && /done only if it says done/.test(body.system) && /How you talk: \S/.test(body.system));
+  const talk = async (style, n) => { await w.fetch(new Request('https://w.test/chat', { method: 'POST', headers: { Origin: 'https://a.test' }, body: JSON.stringify({ id: 'i2', coach: { name: 'X', style, talk: n }, ctx: {}, msgs: [{ r: 'u', t: 'hey' }] }) }), env); return /strong profanity/.test(body.system) ? 3 : /mild profanity/.test(body.system) ? 2 : /no profanity/.test(body.system) ? 1 : 0; };
+  assert.deepStrictEqual([await talk('The Beast', 3), await talk('The Beast', 2), await talk('The Beast'), await talk('The Cheerleader', 3), await talk('The Zen Coach', 1), await talk('The Beast', 'x')], [3, 2, 1, 2, 1, 1], 'only what was picked, and only The Beast goes strong');
   await go({ about: 'nope' }); assert(!/\n\nFrom their logs: /.test(body.system)); assert(/911/.test((await go({}, 'I have chest pain'))[1].text)); assert.strictEqual((await go({}, 'hey', 'https://b.test'))[0], 403);
   assert([...kv.values()].every((v) => /^\d+$/.test(v)), 'the server keeps counts, never messages');
   console.log('worker-chat: ok');

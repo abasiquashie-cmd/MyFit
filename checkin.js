@@ -47,7 +47,8 @@
   function coachCard() {
     var card = document.querySelector('#app .rd-checkin'); if (!card) return;
     var meta = card.querySelector('.rd-meta'), btn = card.querySelector('button.rd-secondary'), s = summary();
-    if (meta) meta.textContent = s ? 'Today: ' + s : 'Sleep, energy, mood and aches';
+    var h3 = card.querySelector('h3'); if (h3) h3.textContent = s ? 'Today\u2019s check-in' : 'How do you feel?'; // 7.61.0
+    if (meta) meta.textContent = s || 'Sleep, energy, mood and aches';
     if (btn) { btn.setAttribute('onclick', 'checkin693.open()'); btn.textContent = s ? 'Update' : 'Check in'; }
   }
   if (typeof render === 'function') {

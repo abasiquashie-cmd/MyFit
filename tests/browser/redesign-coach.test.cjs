@@ -12,15 +12,16 @@ run('redesign-coach', async (t) => {
   const hero = await box.locator('.rd-coach-hero').innerText();
   assert(/Carlos/.test(hero) && /Talk to Carlos/.test(hero) && /Manage coach/.test(hero), 'coach card: ' + hero);
   assert(await page.locator('#rdCPhoto').isVisible(), 'coach photo shows');
-  assert(/Back & biceps today\./.test(await box.locator('.rd-brief').innerText()), 'briefing names today\'s workout');
+  assert.strictEqual((await box.locator('.rd-brief').innerText()).match(/back & biceps/gi).length, 1, 'briefing names today\'s workout, once');
   assert(await page.locator('#rdListen').isVisible(), 'Listen button shows');
   // 7.22.0 the briefing and check-in come first; the plan, this week and More are pull-downs, shut to start with
   const order = await box.evaluate((b) => [...b.children].map((x) => x.dataset.more || (x.className.match(/rd-(coach-hero|brief|checkin)/) || [])[1]).filter(Boolean));
-  assert.deepStrictEqual(order, ['coach-hero', 'brief', 'checkin', 'CoachPlan', 'CoachWeek', 'Coach']);
+  assert.deepStrictEqual(order, ['coach-hero', 'checkin', 'brief', 'CoachPlan', 'CoachWeek', 'Coach']);
   assert.strictEqual(await box.locator('.rd-more[open]').count(), 0, 'pull-downs start shut');
-  // 7.59.0 the briefing says more, so the check-in is also a button in its corner until today's is done
-  const quick = box.locator('.ck-in'); assert(await quick.evaluate((b) => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().bottom <= document.querySelector('nav').getBoundingClientRect().top), 'a check-in button shows without scrolling');
-  await quick.click(); assert(await page.locator('#sheet517', { hasText: 'Daily check-in' }).isVisible(), 'and opens the check-in'); await page.evaluate(() => closeSheet517());
+  // 7.61.0 one check-in, above the message it shapes; one photo; the workout named once
+  const fits = await page.evaluate(() => document.querySelector('.rd-checkin').getBoundingClientRect().bottom <= document.querySelector('nav').getBoundingClientRect().top); assert(fits, 'the check-in shows without scrolling');
+  assert.strictEqual(await box.locator('button:visible', { hasText: /^Check in$/ }).count(), 1, 'one check-in button');
+  assert.strictEqual(await page.evaluate(() => [...document.querySelectorAll('#ask517, #rdCPhoto')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length), 1, 'one photo of the coach');
   const pull = (k) => box.locator('[data-more="' + k + '"] > summary');
   assert(/Balanced all-round/.test(await pull('CoachPlan').innerText()), 'the plan pull-down names the approach');
   assert(/Workouts \d+ \/ \d+ · Food logs \d+ \/ 7/.test(await pull('CoachWeek').innerText()), 'this week shows its numbers while shut');
