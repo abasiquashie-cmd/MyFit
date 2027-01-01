@@ -16,7 +16,7 @@ run('today758', async (t) => {
       }
       for (const m of meals) { const x = planned(end, m); (S.meals[end] = S.meals[end] || []).push({ items: recipeItems(x.r, m, true), planSlot: end + '|' + m, rx: x.r[1], time: new Date(at).toISOString() }); S.mealSlots[end + '|' + m] = 'completed'; }
       if (o.sets) exerciseList(workout()).slice(0, o.sets).forEach((r) => { const [n, s] = r.split('|'); S.work[end + '|' + n] = { sets: +s }; });
-      if (o.rec) S.recovery[end] = o.rec; S.hydration = { [end]: o.water === undefined ? 1500 : o.water };
+      if (o.rec) S.recovery[end] = o.rec; S.coachDelivered = Object.fromEntries(['morning', 'meal', 'workout', 'evening'].map((k) => [end + '|' + k, true])); S.hydration = { [end]: o.water === undefined ? 1500 : o.water };
       S.measure = [{ date: end, v: ['185', '', '', '', ''] }]; S.checkin514 = { date: end, done: Object.fromEntries(['workout', 'meal0', 'meal2', 'meal4'].map((k) => [k, true])) }; save();
     }, [at, meals, o]);
     await t.tab('Home'); await wait(120);
@@ -48,7 +48,7 @@ run('today758', async (t) => {
 
   /* pain comes before everything; a reminder takes the coach's place, and gives it back */
   await day('2026-12-31T12:20:00', ['Breakfast'], { rec: { sleep: 7, energy: 4, soreness: 2, pain: true } }); s = await see(); assert(/Stop anything that hurts/.test(s.coach), s.coach);
-  await day('2026-12-31T12:20:00', ['Breakfast']); await ev(() => { nudge714.remind('meal', 'No meals recorded yet. Did you eat?'); render(); }); await wait(100); s = await see(); good(s, 'a reminder'); assert(/Meal reminder/.test(s.coach) && !/snack/.test(s.coach), s.coach);
+  await day('2026-12-31T12:20:00', ['Breakfast']); await ev(() => { nudge714.remind('meal', 'No meals recorded yet. Did you eat?'); render(); }); await wait(100); s = await see(); good(s, 'a reminder'); assert(!/kcal/.test(s.coach), 'no numbers that are on the page already'); assert(/Meal reminder/.test(s.coach) && !/snack/.test(s.coach), s.coach);
   await page.locator('#rdCoach button', { hasText: 'Got it' }).click(); await wait(200); assert(/snack/.test((await see()).coach), 'the coach is back');
   await page.locator('.td-say').click(); assert.strictEqual(await ev(() => tab), 'Coach'); await t.tab('Home');
   await page.locator('.td-week').click(); assert.strictEqual(await ev(() => tab), 'Goals'); assert(/goal/i.test(await page.locator('#app').innerText()));
@@ -70,6 +70,7 @@ run('today758', async (t) => {
     for (const id of ids) {
       await page.setViewportSize({ width: 412, height: 810 }); await ev((id) => { looks738.pick(id); tab = 'Home'; render(); scrollTo(0, 0); }, id); await wait(40); s = await see();
       assert.deepStrictEqual(s.here, [], id + ' ' + at + ' ' + JSON.stringify(s)); assert.strictEqual(s.lines, 1, id);
+      await ev(() => { nudge714.remind('workout', 'Let\u2019s get a practical plan. Back & biceps today. 1719 kcal and 103 g protein logged today.'); render(); scrollTo(0, 0); }); await wait(30); s = await see(); assert.deepStrictEqual(s.here, [], id + ' with a reminder ' + JSON.stringify(s)); await ev(() => nudge714.gotIt());
       await page.setViewportSize({ width: 320, height: 640 }); await wait(20); assert((await see()).wide <= 0, id + ' fits a narrow phone');
     }
   }

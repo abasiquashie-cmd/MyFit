@@ -191,6 +191,9 @@ body.rd-on-home #app > :not(.rd) { display: none !important; }
 #app .td-coach > .nd714 :is(p, h3, b) { margin: 0; font-size: 16px; line-height: 1.38; } #app .td-coach > .nd714 > .rd-eyebrow { font-size: 13px; }
 #app .td-coach > .nd714 :is(.rd-actions, .grid, .p745-b, .s746-b) { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
 #app .td-coach > .nd714 > button { justify-self: start; }
+#app .td-coach > .nd714:has(h3) > .rd-eyebrow { display: none; }
+#app .td-coach > :is([data-key="remind"], .s746-wb) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+#app .td-coach > :is([data-key="remind"], .s746-wb) > :is(.rd-actions, .s746-b) { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
 /* the cards lower down keep their size, without a second bright button */
 #app .rd-home .nd714 :is(.rd-primary, button:not(.alt):not(.rd-secondary):not(.p745-u)) { background: var(--btn2-fill) !important; border: 1.5px solid var(--btn2-line) !important; color: var(--btn2-ink) !important; }
 #app .td-coach > .nd714 button:not(.p745-u) { flex: 0 1 auto; width: auto; min-height: 46px; margin: 0; padding: 0 15px; border-radius: 12px; font-size: 15.5px; background: var(--btn2-fill) !important; border: 1.5px solid var(--btn2-line) !important; color: var(--btn2-ink) !important; }

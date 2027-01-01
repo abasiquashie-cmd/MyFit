@@ -196,9 +196,11 @@
     return r;
   }
   function gotIt() { delete store().remind; save(); render(); }
+  /* 7.58.0 what has been logged is in the numbers just below */
+  function words(m) { return m.replace(/\s*[\d.,]+ kcal and [\d.,]+ g protein logged today\./, '').trim() || m; }
   function remindCard(r) {
     var s = document.createElement('section'); s.className = 'rd-card nd714'; s.setAttribute('data-key', 'remind'); s.setAttribute('role', 'status');
-    s.innerHTML = '<small class="rd-eyebrow">From your coach</small><h3>' + (REMIND[r.k] || 'Reminder') + '</h3><p>' + E(r.m) + '</p><div class="rd-actions"><button class="rd-primary" onclick="nudge714.gotIt()">Got it</button></div>';
+    s.innerHTML = '<small class="rd-eyebrow">From your coach</small><h3>' + (REMIND[r.k] || 'Reminder') + '</h3><p>' + E(words(r.m)) + '</p><div class="rd-actions"><button class="rd-primary" onclick="nudge714.gotIt()">Got it</button></div>';
     return s;
   }
   function card(cls, h) { var s = document.createElement('section'); s.className = 'rd-card nd714 ' + cls; s.innerHTML = '<small class="rd-eyebrow">From your coach</small>' + h; return s; }
