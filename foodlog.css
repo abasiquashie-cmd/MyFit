@@ -105,3 +105,19 @@ body.fl716-on #app > :not(.fl716), body.fl716-on #recordDate, body.fl716-on .lu-
 #app .rd-idea:has(.fl-3) > div:first-child { flex: 1 1 50%; }
 #app .rd-idea .rd-idea-btns.fl-3 { flex: 1 0 100%; display: grid; margin: 0; }
 @media (max-width: 370px) { #app .fl-when button, #app .fl-when label { font-size: 13px; } #app .fl-when .fl-4 { gap: 6px; } }
+
+/* 7.55.0 How many, and "Not right? Change it" */
+#app .fl-match { padding: 0 0 12px; }
+#app .fl-many p { margin: 0 0 8px; font: 600 15px system-ui; color: var(--rd-text); }
+#app .fl-many > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+#app .fl-many button { min-height: 46px; padding: 0; border-radius: 12px; border: 1px solid var(--rd-line); background: var(--rd-tile); color: var(--rd-text); font: 700 18px system-ui; }
+#app .fl-many button.on { background: var(--rd-accent); border-color: var(--rd-accent); color: var(--rd-ink); }
+#app .fl-plus { min-height: 46px; padding: 0 16px; margin: 0 8px 8px 0; border-radius: 12px; border: 1px solid var(--k-3f8f4e,#3f8f4e); background: transparent; color: var(--rd-accent); font: 700 15px system-ui; }
+#app .fl-fix { border: 0; padding: 0; margin: 0; background: transparent; }
+#app .fl-fix summary { min-height: 44px; display: flex; align-items: center; color: var(--rd-accent); font: 600 15px system-ui; padding: 0; }
+#app .fl-fix p { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: var(--k-c5d6c9,#c5d6c9); overflow-wrap: anywhere; }
+#app .fl-alts button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; text-align: left; min-height: 50px; margin: 0 0 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--rd-line); background: var(--rd-tile); color: var(--rd-text); }
+#app .fl-alts b { font: 600 16px system-ui; overflow-wrap: anywhere; }
+#app .fl-alts small { flex: none; color: var(--rd-muted); font-size: 14px; }
+#app .fl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#app .fl-two button { min-height: 46px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--rd-line); background: transparent; color: var(--rd-text); font: 600 15px system-ui; }

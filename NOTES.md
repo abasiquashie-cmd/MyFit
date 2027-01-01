@@ -21,7 +21,17 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.54.2**.
+Current version: **7.55.0**.
+
+7.55.0 (**typed food is matched as a whole dish, with a fair amount**; tests `foodmatch`, `cnf`): "steak tacos" was logged as 150 g of steak. The old matcher looked for any food it knew inside the text and ignored the rest without saying so.
+- `foodmatch755.js` (right after `cnf.js`, outermost `parse`) reads the text itself and looks in this order: the dish list (`foods-dishes.1.json`, chosen by hand), the everyday list in `cnf.js`, the app's own foods when no word is left over, a careful search of both official lists, several foods together. If a word isn't counted the review page says so; if nothing official fits it asks the person. It never uses one ingredient in place of a dish.
+- Health Canada first, USDA only where Health Canada has nothing. Usual amounts come from Health Canada's Table of Reference Amounts for Food and the serving sizes in both files. `OWN` in `foodmatch755.js` sets them for the app's own foods when typed; `foods` itself, recipes and Groceries don't change.
+- It hands the result to the older `parse` layers as temporary foods (`zqfood…`), so oil for frying, raw weights, fibre and voice and photo entry work as before. Without the lists (first visit offline) the old way runs.
+- Review page (`dress()`): "How many did you have?" when more than one piece was assumed, "Add …" for a food not counted, and **Not right? Change it** with the official name, close alternatives, search again and by hand.
+- `foods-world.2.json` replaces `foods-world.1.json` (made by `tools/world-foods.py`): also has each food's cup and piece weight.
+- Checked against lists with expected ranges written first. 385 foods used while building: right food and fair amount 264 before, 361 after. 247 foods not used for building, first try: 165 before, 225 after; most of the 22 misses were then added. No official values: pelau, egusi soup, beef wellington, "doubles", Singapore noodles, callaloo soup.
+- To add a dish: one line in `foods-dishes.1.json`, `names|code|usual g|one piece g|name shown|note` (`h` + Health Canada number, `u` + USDA name, `local:` + own food, or `blank` to ask). Look every code up; ones typed from memory were wrong.
+- `cnf.test.cjs` now expects Health Canada's own amounts (250 ml of cooked rice 167 g, a slice of bread 35 g) and "bananas" as 2.
 
 7.54.2 (**a picked meal stays**; test `ownpicks`): 15 heavier dishes (`HEAVY` in `canada.js`: burger, donair, poutine, club sandwich and so on) turned into a lighter dish on every day but the coach's treat slot, even when someone had picked them, in Planner, Today and Groceries. The rule to leave picks alone (`userChose`) was there, but a `var S` for the detailed steps lower in the same function hid the saved data from it; it is now `DETAIL`. Never name anything `S` in a file. 2,876 picks (every dish, four people) now come out as picked.
 - The coach's own plan has at most one heavy dish a week again: `choose()` in `foodhabits.js` (swaps for repeats and for the coach's rules) didn't check `HEAVY`, so a week could have up to 4. Four people over four weeks: heavy dishes at most 1 a week, repeats within 7 days 29 of 448 meals (28 before), calories within 15 kcal a day. A swap already remembered in `S.habit710` stays.
@@ -129,7 +139,7 @@ See `tests/README.md`. In short:
 ## Food values
 
 - `cnf.js` (loaded last) + `cnf.1.json`: Health Canada's Canadian Nutrient File (2015), 5,690 foods with calories, protein, carbs, fat, fibre and servings, as published. Kept on the phone with the app (170 KB compressed), so search works offline. It answers the app's own `cnf()`; if the file is missing the app goes online as before. A new file needs a new number in its name.
-- Typed foods: `LIST` in `cnf.js` says which Health Canada food a name means. Choose each match by hand: automatic matching is what made "duck" find duck sauce. Foods not in `LIST` use MyFit's own list, then USDA (`foods-world.1.json`), which is mostly dishes.
+- Typed foods: `LIST` in `cnf.js` says which Health Canada food a name means. Choose each match by hand: automatic matching is what made "duck" find duck sauce. Since 7.55.0 `foods-dishes.1.json` comes first and `foodmatch755.js` decides; see 7.55.0.
 - `amounts()` rewrites "150g", "250 ml", "1 lb", "2 apples" and "7 almonds" before `parse()` reads them.
 - `foodvalues.js` (loaded after `plant.js`) sets 241 of MyFit's own 302 foods to Health Canada values, by code. The other 61 keep their estimate: mostly home dishes the file does not have (jerk chicken, perogies, pho), plus firm tofu (the file only has soft raw tofu, half the protein) and salt beef (the published fat does not add up). A new food added by a later file is not covered: add it here with its code.
 - Meal prep (7.20.0, `foodhabits.js`): when the coach swaps a batch's dish, the whole batch gets the same replacement. Before, each day got its own.

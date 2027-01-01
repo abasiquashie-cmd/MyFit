@@ -27,25 +27,27 @@ run('cnf', async (t) => {
     await worldLoad528(); await cnf719.load();
     let b = $('mealtext'); if (!b) { b = document.createElement('textarea'); b.id = 'mealtext'; document.body.append(b); }
     b.value = text; draft = []; const was = foods.length; await parse();
-    return { items: draft.map((d) => ({ n: d.name, g: d.g, k: d.k, s: d.source || '' })), text: b.value, clean: foods.length === was };
+    return { items: draft.map((d) => ({ n: d.match755 || d.name, // 7.55.0 the page shows the typed name, match755 keeps the official one
+       g: d.g, k: d.k, s: d.source || '' })), text: b.value, clean: foods.length === was };
   }, text);
   for (const [q, name, g] of [['watermelon', /^Watermelon, raw/, 280], ['duck', /^Duck, domesticated/, 75], ['cherries', /^Cherry, sweet, raw/, 140], ['grapes', /^Grape/, 80], ['10 grapes', /^Grape/, 50], ['goat cheese', /^Cheese, goat/, 30],
-    ['rye bread', /^Bread, rye/, 35], ['2% milk', /2% M\.F\./, 258], ['1 cup 1% milk', /1% M\.F\./, 258], ['a glass of red wine', /red/, 142], ['200g grilled tilapia', /^Fish, tilapia/, 200], ['500 ml beer', /beer, regular/, 502], ['2 brownies', /brownie/, 112]]) {
+    ['rye bread', /^Bread, rye/, 35], ['2% milk', /2% M\.F\./, 258], ['1 cup 1% milk', /1% M\.F\./, 258], ['a glass of red wine', /red/, 149.7], ['200g grilled tilapia', /^Fish, tilapia/, 200], ['500 ml beer', /beer, regular/, 502], ['2 brownies', /brownie/, 112]]) {
     const r = await read(q);
-    assert(r.items.length === 1 && name.test(r.items[0].n) && r.items[0].g === g && r.items[0].s === 'Health Canada CNF', q + ' => ' + JSON.stringify(r.items));
+    assert(r.items.length === 1 && name.test(r.items[0].n) && Math.abs(r.items[0].g - g) < 0.5 && r.items[0].s === 'Health Canada CNF', q + ' => ' + JSON.stringify(r.items));
     assert(r.text === q && r.clean, 'the typed text and food list are left alone');
   }
   // Every entry names a real food and is what you get
   const bad = await page.evaluate(async () => {
     const out = [];
-    for (const l of cnf719.list) { const [n, c, g] = l.split('|'); for (const x of n.split(',')) { $('mealtext').value = x; draft = []; await parse(); if (!cnf719.row(c) || draft.length !== 1 || draft[0].name !== cnf719.row(c)[1] || draft[0].g !== +g || draft[0].k !== cnf719.row(c)[2]) out.push(x); } }
+    const dishes = new Set((await (await fetch('./foods-dishes.1.json')).json()).flatMap((l) => l.split('|')[0].split(','))); // 7.55.0 the newer, fuller list wins where both have a name
+    for (const l of cnf719.list) { const [n, c, g] = l.split('|'); for (const x of n.split(',')) { if (dishes.has(x)) continue; $('mealtext').value = x; draft = []; await parse(); if (!cnf719.row(c) || draft.length !== 1 || draft[0].match755 !== cnf719.row(c)[1] || draft[0].g !== +g || draft[0].k !== cnf719.row(c)[2]) out.push(x); } }
     return out;
   });
   assert.deepStrictEqual(bad, [], 'list entries');
 
   // Amounts for MyFit's own foods
-  for (const [q, g] of [['150g chicken breast', 150], ['150 g chicken breast', 150], ['200g rice', 200], ['4oz steak', 113.4], ['250 ml milk', 244], ['250 ml rice', 158], ['355 ml cola', 355], ['1 lb chicken breast', 453.6], ['1/2 cup rice', 79],
-    ['half a cup of rice', 79], ['one and a half cups rice', 237], ['2 apples', 364], ['bananas', 118], ['two bananas', 236], ['3 eggs', 150], ['2 slices of bread', 60], ['7 almonds', 8.4], ['almonds', 28], ['10 shrimp', 60], ['2 tbsp peanut butter', 32]]) {
+  for (const [q, g] of [['150g chicken breast', 150], ['150 g chicken breast', 150], ['200g rice', 200], ['4oz steak', 113.4], ['250 ml milk', 257.8], ['250 ml rice', 167], ['355 ml cola', 370.2], ['1 lb chicken breast', 453.6], ['1/2 cup rice', 83.5],
+    ['half a cup of rice', 83.5], ['one and a half cups rice', 250.5], ['2 apples', 364], ['banana', 118], ['bananas', 236], ['two bananas', 236], ['3 eggs', 150], ['2 slices of bread', 70], ['7 almonds', 8.4], ['almonds', 30], ['10 shrimp', 60], ['2 tbsp peanut butter', 32.8]]) {
     const r = await read(q); assert(r.items.length === 1 && r.items[0].g === g && r.items[0].k > 0, q + ' => ' + JSON.stringify(r.items));
   }
   // Other foods keep working as before, with an honest source

@@ -21,7 +21,7 @@
   };
   var TITLE = { add: 'Add food', photo: 'Photo', barcode: 'Barcode', label: 'Nutrition label', review: 'Check and log', done: '' };
   var st = { step: 'add', text: '', way: '', list: 'usual', when: false, fold: false, live: false, more: false, done: null };
-  var fromText = new WeakSet(), rowOf = new WeakMap(), rows = [], hits = null, hitsFor = '', busy = {}, editing = false, logging = false, toReview = false;
+  var fromText = new WeakSet(), rowOf = new WeakMap(), rows = [], guess = '', guessFor = '', hits = null, hitsFor = '', busy = {}, editing = false, logging = false, toReview = false;
   var onLog = function () { return tab === 'Food' && foodPage === 'Log'; };
 
   /* ---------- which meal and day ---------- */
@@ -93,6 +93,7 @@
   function look() {
     var q = st.text.trim();
     if (q.length < 2 || digits()) { hits = null; return list(); }
+    if (window.foodmatch755) foodmatch755.load().then(function (ok) { if (!ok || st.text.trim() !== q) return; guess = foodmatch755.guess(q) || ''; guessFor = q; list(); });
     // "2 slices bread" looks for bread
     var words = q.toLowerCase().replace(/^[\d\s./]*(cups?|g|grams?|kg|oz|ounces?|tbsp|tsp|ml|slices?|pieces?|small|medium|large)?\s*(of\s+)?/, '').trim() || q;
     hitsFor = q;
@@ -113,11 +114,11 @@
     if (q) {
       if (digits()) h = '<button class="fl-est" onclick="foodlog716.digits()"><b>Look up this barcode</b><span>' + E(st.text.trim()) + '</span></button>';
       else {
-        h = '<button class="fl-est" onclick="foodlog716.estimate()"><b>Estimate this as a meal</b><span>“' + E(st.text.trim()) + '”</span></button>';
+        h = '<button class="fl-est" onclick="foodlog716.estimate()"><b>Estimate this as a meal</b><span>“' + E(st.text.trim()) + '”' + (guess && guessFor === st.text.trim() ? '<br>' + E(guess) : '') + '</span></button>';
         var ids = {}, mine = saved().concat(eaten()).map(named).filter(function (r) { var k = key(r.items); if (ids[k] || r.name.toLowerCase().indexOf(q) < 0) return false; return ids[k] = 1; }).slice(0, 3);
         if (mine.length) h += '<h2 class="fl-h">Yours</h2>' + card(mine);
         if (hits === 'offline') h += '<p class="fl-note">The Health Canada food list needs internet the first time. You can still estimate this as a meal.</p>';
-        else if (hits) h += hits.length ? '<h2 class="fl-h">Health Canada foods</h2>' + card(st.more ? hits : hits.slice(0, 8)) + (!st.more && hits.length > 8 ? '<button class="rd-link" onclick="foodlog716.more()">Show more foods ›</button>' : '') : '<p class="fl-note">No single food matches. Estimate it as a meal instead.</p>';
+        else if (hits) h += hits.length ? '<h2 class="fl-h">Health Canada foods</h2>' + card(st.more ? hits : hits.slice(0, 8)) + (!st.more && hits.length > 8 ? '<button class="rd-link" onclick="foodlog716.more()">Show more foods ›</button>' : '') : (guess && guessFor === st.text.trim() ? '<p class="fl-note">Tap the button above to check the amount and log it.</p>' : '<p class="fl-note">No single food matches. Estimate it as a meal instead.</p>');
         else if (q.length > 1) h += '<p class="fl-note">Searching Health Canada foods…</p>';
       }
     } else {
@@ -182,7 +183,7 @@
     mt.addEventListener('input', function () { if (st.step !== 'add') return; st.text = mt.value; st.more = false; grow(); hits = null; hitsFor = ''; if ($('lookupResults')) $('lookupResults').textContent = ''; list(); clearTimeout(t); t = setTimeout(look, 220); });
     mt.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); digits() ? byDigits() : estimate(); } });
     $('flPanel').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && /Review nutrition/.test(b.textContent)) { toReview = true; setTimeout(function () { toReview = false; }, 8000); } }, true);
-    ways(); $('flPlan').innerHTML = plannedCard();
+    ways(); $('flPlan').innerHTML = plannedCard(); if (window.foodmatch755) setTimeout(foodmatch755.load, 300);
     paint(); tidy(); grow();
     if (st.step === 'add' && st.text) look();
   }
@@ -243,12 +244,13 @@
         var ok = d.querySelector('button[onclick^="logMeal("]'); if (ok) ok.hidden = true; // the bar below does this
       }
     }
+    if (window.foodmatch755) foodmatch755.dress(d); // 7.55.0 how many, and "not right?"
     bar(); if (st.step === 'add') list();
   }
   // One usual portion if the amount is already in portions, otherwise a sensible round step.
   function qty(i, dir) {
     var x = draft[i]; if (!x) return;
-    var f = foods.filter(function (y) { return y[0] === x.name; })[0], p = f && f[6] > 0 && Math.abs(x.g / f[6] - Math.round(x.g / f[6])) < 0.01 ? f[6] : x.g <= 30 ? 5 : x.g <= 100 ? 10 : x.g <= 300 ? 25 : 50;
+    var f = foods.filter(function (y) { return y[0] === x.name; })[0], one = window.foodmatch755 ? foodmatch755.each(x) : 0, p = one >= 11 && Math.abs(x.g / one - Math.round(x.g / one)) < 0.02 ? one : f && f[6] > 0 && Math.abs(x.g / f[6] - Math.round(x.g / f[6])) < 0.01 ? f[6] : x.g <= 30 ? 5 : x.g <= 100 ? 10 : x.g <= 300 ? 25 : 50;
     var g = Math.round((x.g + dir * p) * 10) / 10; if (g <= 0) return;
     x.g = g; drawDraft();
   }
