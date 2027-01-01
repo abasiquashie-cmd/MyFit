@@ -46,7 +46,8 @@
       if (!rank5928.k || rank5928.k !== sig5928() || document.getElementById('mt-root')) return;
       var o = { k: stamp(rank5928.k), m: {} }, n = 0;
       rank5928.m.forEach(function (v, name) { if (/\|All cuisines$/.test(name) && v.every(function (x) { return Object.keys(x).join() === 'r,i,rank' && isFinite(x.rank); })) { o.m[name] = v.map(function (x) { return [x.i, x.rank]; }); n++; } });
-      if (n && wrote !== o.k + '|' + n) { localStorage.setItem(KEPT, JSON.stringify(o)); wrote = o.k + '|' + n; }
+      if (!mealTypes.every(function (s) { return o.m[s + '|All cuisines']; })) return; // something changed half-way: all four meals or nothing
+      if (wrote !== o.k + '|' + n) { localStorage.setItem(KEPT, JSON.stringify(o)); wrote = o.k + '|' + n; }
     } catch (e) { }
   }
   if (typeof ranked5928 === 'function') {
@@ -110,7 +111,7 @@
     var jobs = mealTypes.map(function (s) { return function () { picks(s); }; });
     var left = 6 - (new Date(today() + 'T12:00:00').getDay() + 6) % 7; // to Sunday
     for (var n = 0; n <= left; n++) (function (n) { jobs.push(function () { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + n); mealTypes.forEach(function (s) { planned(dateKey(d), s); }); }); })(n);
-    jobs.splice(mealTypes.length, 0, keepScores);
+    jobs.splice(mealTypes.length, 0, function () { mealTypes.forEach(function (s) { picks(s); }); keepScores(); });
     (function next() {
       if (!jobs.length) return;
       later(function () {
