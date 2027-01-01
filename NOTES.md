@@ -21,7 +21,18 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.58.0**.
+Current version: **7.59.0**.
+
+7.59.0 (**The coaches know you**; tests `coachknows`, `coachweeks`): new layer `coachknows.js`, before `instant756.js`. `facts()` reads the logs (last
+week's workouts, missed day, lift gains, next weight, new bests, milestones, protein days, weight pace, favourites, check-in) through what
+growth.js, restday.js, foodlearn.js and the goal already work out. Each of the 7 styles has its own words (`SAY`, `DO`) and its own order of
+what matters (`FIRST`, `ROWS`). Nothing is said unless the logs show it, and the same kind of remark waits 7 days (memory in profile
+preference `ryw-said`, not in `S`). Today: the greeting with a remark until the first meal is logged or noon; after training, a new best or a
+milestone. Coach page: greeting, remarks, three facts and one call, in the first paint. Nothing leaves the phone; the coach chat doesn't get any of it.
+The check-in asks **Where?** after Sore or Pain (`S.checkin518[day].where`). Sore in a named place holds the weight only on lifts that use it
+(`sore759.uses`, `AREA`); the rest go on as planned unless sleep is under 5 hours, energy is low or an easier session is on. No place named:
+every lift holds, as before. Pain still stops everything.
+
 
 7.58.0 (**Today answers five questions before anyone scrolls**; test `today758`): what to do now, what I train today, what I eat next, how I'm doing, what my coach says. The owner approved pictures first. Order: `#rdNext` (as before), `#rdPair`, `#rdCoach`, `.td-week`, the meter, the list, More.
 - `pairOf()` in `redesign.js` is the other half of the day: the training while a meal is on top, the next meal while the workout is. **The training is on the page once**, as `.rd-today-wo` at the top or `.wn-wo.td-pair` in the line, never in the list, which is meals only. Layers that add notes to it (rest day, health, care, a lighter day) still find it; their notes go full width under it. 20 minutes, Lift instead, the exercises and the schedule are behind a tap on the line (`workMore`).

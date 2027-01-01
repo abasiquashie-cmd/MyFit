@@ -41,7 +41,8 @@
   function pick(c) {
     var rec = safe(function () { return recoveryAdvice(S.recovery && S.recovery[today()]); }, 'baseline'), top = c.top, w = c.work, todo = w && !w.done;
     if (rec === 'stop') return ['stop'];
-    if (rec === 'recover' && todo) return ['recover'];
+    var c5 = safe(function () { return S.checkin518[today()]; }, null), worn = rec === 'recover' && !(c5 && c5.ache === 'Sore' && c5.sleep >= 5 && c5.energy > 2); // sore in one place isn't worn out: coachknows.js says where
+    if (worn && todo) return ['recover'];
     if (top && top.kind === 'work') return [top.part ? 'part' : c.lift ? 'work' : w.m.kind === 'easy' ? 'easy' : 'cardio'];
     var thirsty = c.now >= 900 && c.waterGoal > 0 && c.water < c.waterGoal * .35;
     if (!top) return [todo ? 'open' : c.tomorrow ? 'night' : 'nightRest'];
@@ -60,7 +61,8 @@
   function line(c) {
     if (off()) return '';
     var k = pick(c), st = style(), kind = k[0], top = c.top, w = c.work;
-    if (kind === 'stop') return STOP;
+    if (kind === 'stop') return window.coachKnows759 ? coachKnows759.pain() : STOP;
+    if (!c.plain && kind !== 'recover' && window.coachKnows759) { var own = safe(function () { return coachKnows759.open(c); }, ''); if (own) return own; }
     if (kind === 'easyLater') kind = w.m.kind === 'easy' ? 'easy' : 'cardio';
     if (!SAY[kind]) return '';
     if (/^(work|cardio)$/.test(kind) && safe(function () { return coachMethod730.careful(); }, false)) st = 4; // no pushing for anyone who needs care
@@ -68,7 +70,7 @@
     var s = fill(SAY[kind][st], { n: w ? w.name : '', t: w ? c.clock(w.at) : '', p: top ? top.p : '', m: slot, st: k[1] ? c.clock(k[1].at) : '', w: n(c.water), wg: n(c.waterGoal), l: w && w.m ? Math.max(0, w.m.plan - w.m.done) : '', tm: c.tomorrow || '' });
     if (/^1 sets/.test(s) || / 1 sets/.test(s)) s = s.replace('1 sets', '1 set');
     if (kind === 'work') { var e = safe(function () { return coachMethod730.effort(); }, ''); if (e) s += ' ' + e + '.'; }
-    return s;
+    return !c.plain && window.coachKnows759 && /^(morning|snack|fuel|easy|cardio|rest)$/.test(kind) ? safe(function () { return coachKnows759.greet(c, s); }, s) : s;
   }
   window.todayCoach758 = { line: line, pick: pick, SAY: SAY, STOP: STOP };
 })();

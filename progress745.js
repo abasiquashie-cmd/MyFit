@@ -173,6 +173,8 @@
     var t = tdy(), c = safe(function () { return S.checkin518 && S.checkin518[t]; }, null), r = safe(function () { return S.recovery && S.recovery[t]; }, null);
     if (r && r.pain) return '';
     if (c && Number(c.energy) <= 2) return Number(c.energy) === 1 ? 'drained' : 'low on energy';
+    /* 7.59.0 sore in one place: the lifts that use it keep their weight (coachknows.js), so the whole session needn't get easier */
+    if (c && c.ache === 'Sore' && Array.isArray(c.where) && c.where.length && c.where[0] !== 'all') return '';
     if (c && c.ache === 'Sore') return 'sore';
     if (r && (r.energy <= 2 || r.soreness >= 4)) return r.soreness >= 4 ? 'sore' : 'low on energy';
     return '';
