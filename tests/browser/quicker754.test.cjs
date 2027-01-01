@@ -18,6 +18,7 @@ run('quicker754', async (t) => {
     /* the coach a new user starts with isn't noted before setup is done, so their own choice isn't taken for a switch */
     assert.strictEqual(await page.evaluate(() => (S.coachfood790 || {}).replanned || ''), '', 'the first week is not planned a second time');
     /* the gear sits where it always did */
+    await page.waitForFunction(() => document.querySelector('header > #ask517'), null, { timeout: 8000 }); // the coach's button moves in with the next frame, later on a busy computer
     const head = await page.evaluate(() => [...document.querySelectorAll('header [id]')].map((e) => e.id).filter((i) => /set711|ask517|activeProfileButton/.test(i)));
     assert.deepStrictEqual(head, ['set711', 'ask517', 'activeProfileButton'], 'gear, coach, profile in the header');
     /* warm-up sets for lifts never done before are in the time shown (they counted as 0 when the app asked before it had loaded) */

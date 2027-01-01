@@ -13,7 +13,7 @@ run('setupvoice', async (t) => {
   assert(/lose weight, tone up/.test(welcome), 'Maya’s welcome is on screen in the new words');
   assert(await page.evaluate(() => window.__played.length === 0), 'the old welcome is not played');
 
-  const steps = [[3, false, /At the Front Desk, My activity/], [2, false, /body map/], [5, false, /when you like to eat/], [4, true, /favourite cuisines/], [0, false, /how much coaching you want/]];
+  const steps = [[3, false, /At the Front Desk, My activity/], [2, false, /body map/], [5, false, /tell us where you train/], [4, false, /First, tell us about any allergies/], [0, false, /how much coaching you want/]];
   for (const [step, recorded, words] of steps) {
     await page.evaluate((s) => {
       document.querySelector('.arrival')?.remove(); window.__played = []; window.__spoke = 0;

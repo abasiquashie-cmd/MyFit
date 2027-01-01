@@ -92,10 +92,11 @@
   function play(from) {
     if (!now) return;
     if (from === undefined && now.going) { now.going = false; now.held = true; try { player513.pause(); } catch (e) {} return paint(); }
+    if (from === undefined && now.held && now.cut && now.turn === voiceTurn513) { now.going = true; now.held = now.cut = false; try { player513.src = silent513; player513.play().catch(function () {}); } catch (e) {} return paint(); } // 7.55.2 the part below starts again
     if (from === undefined && now.held && now.turn === voiceTurn513) { now.going = true; now.held = false; var her = now; player513.play().catch(function (e) { if (now !== her || (e && e.name === 'AbortError')) return; now.going = false; now.held = true; paint(); }); return paint(); } // 7.37.0 AbortError only means the next recording took over: holding there left the introduction stuck
     safe(function () { cancelSecretaryAudio(); });
     stopVoice513();
-    var me = now, turn = me.turn = voiceTurn513; me.going = true; me.held = false; me.at = from || 0; paint();
+    var me = now, turn = me.turn = voiceTurn513; me.going = true; me.held = me.cut = false; me.at = from || 0; paint();
     try { player513.src = silent513; player513.play().catch(function () {}); } catch (e) {} // keeps the tap's permission while the clip loads
     (async function () {
       try {
@@ -103,7 +104,14 @@
           var b = await clipBlob514(url(i)); if (turn !== voiceTurn513 || now !== me) return;
           while (me.held) { await new Promise(function (r) { setTimeout(r, 200); }); if (turn !== voiceTurn513 || now !== me) return; }
           me.at = i; paint(); show(i);
-          await playClip513(b, turn, null); if (turn !== voiceTurn513 || now !== me) return;
+          for (;;) {
+            try { await playClip513(b, turn, null); break; } catch (e) {
+              // 7.55.2 Pause tapped just as a recording starts: wait for Carry on, don't give up on the introduction
+              if (!(e && e.name === 'AbortError' && me.held && turn === voiceTurn513 && now === me)) throw e;
+              me.cut = true; while (me.held) { await new Promise(function (r) { setTimeout(r, 100); }); if (turn !== voiceTurn513 || now !== me) return; }
+            }
+          }
+          if (turn !== voiceTurn513 || now !== me) return;
         }
         me.going = false; me.at = -1; paint();
       } catch (e) {

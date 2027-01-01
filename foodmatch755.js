@@ -385,7 +385,11 @@
   // ---------- into the food log ----------
   var info = new WeakMap(), before = parse, busy = false;
   window.parse = parse = async function () {
-    var box = $id('mealtext'), typed = box ? box.value : ''; if (!typed.trim() || busy || !await load()) return before.apply(this, arguments);
+    var box = $id('mealtext'), typed = box ? box.value : ''; if (!typed.trim() || busy) return before.apply(this, arguments);
+    var ok = await load(), now = $id('mealtext');
+    if (!now) return; // they left the page while the lists were loading
+    if (now !== box) { box = now; box.value = typed; } // a coach's check-in can redraw the page in that moment, with a new, empty box
+    if (!ok) return before.apply(this, arguments);
     var got; try { got = plan(typed); } catch (e) { got = []; } if (!got.length) return before.apply(this, arguments);
     var had = new Set(draft), temp = [], out;
     got.forEach(function (r, i) {

@@ -35,7 +35,11 @@ run('meetcoach', async (t) => {
   assert.strictEqual(await win.locator('[data-part].on b').innerText(), 'Who they are');
   await btn.click(); assert.deepStrictEqual(await st(), { at: 0, going: false, held: true, playing: false }); assert(/Carry on/.test(await btn.innerText()));
   await btn.click(); await until((s) => s.playing && s.at === 0, 'and carries on');
-  await skip(); await until((s) => s.playing && s.at === 1, 'then training');
+  // 7.55.2 Paused just as a recording starts: it used to drop the introduction
+  await ev(() => { const p0 = playClip513; window.playClip513 = playClip513 = function () { playClip513 = p0; const v = p0.apply(this, arguments); document.querySelector('.mc-play').click(); return v; }; });
+  await win.locator('[data-part="0"]').click(); await until((s) => s.held && !s.playing && s.at === 0, 'held'); await wait(400); assert.deepStrictEqual(await st(), { at: 0, going: false, held: true, playing: false });
+  await btn.click(); await until((s) => s.playing && s.going && s.at === 0, 'and starts that part again'); await until(() => true, '');
+  await wait(400); await skip(); await until((s) => s.playing && s.at === 1, 'then training');
   assert.strictEqual(await win.locator('[data-part].on b').innerText(), 'How they train');
   await skip(); await until((s) => s.playing && s.at === 2, 'then food');
   await skip(); await until((s) => !s.going && s.at === -1, 'then stops'); assert(/Hear Simone.s approach/.test(await btn.innerText()));
