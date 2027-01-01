@@ -13,8 +13,12 @@ run('whatsnext', async (t) => {
   // The day in order: breakfast now, then the rest by the clock with the workout in its place.
   assert.strictEqual(await title(), 'Next: breakfast');
   let r = await rows();
-  assert.deepStrictEqual(r.map((x) => x.match(/^[0-9:]+ [AP]M/)[0]), ['9:45 AM', '12:00 PM', '5:00 PM', '7:00 PM'], r.join(' | '));
-  assert(/Quads & calves .*Start workout 20-min option/.test(r[2]), 'the workout can start from the list at any time: ' + r[2]);
+  assert.deepStrictEqual(r.map((x) => x.match(/^[0-9:]+ [AP]M/)[0]), ['9:45 AM', '12:00 PM', '7:00 PM'], r.join(' | '));
+  // 7.58.0 the training has its own line under what's next; it can start at any time, and the rest is a tap away
+  const pair = () => page.locator('#rdPair').innerText().then((x) => x.replace(/\s+/g, ' '));
+  assert(/Today.s training . 5:00 PM Quads & calves . \d+ min Start/.test(await pair()), await pair());
+  await page.locator('#rdPair .td-open').click(); for (const b of ['20-min option', 'See the exercises', 'This week\u2019s schedule']) assert((await page.locator('#sheet517').innerText()).includes(b), b);
+  await ev(() => closeSheet517());
 
   // Logging it moves the page on, with Undo in a slim line that covers no buttons.
   await page.locator('#rdNext button', { hasText: 'I ate this' }).click(); await page.waitForTimeout(400);
@@ -47,7 +51,7 @@ run('whatsnext', async (t) => {
   for (const b of ['See the exercises', 'Start with the warm-up', 'This week’s schedule', 'Change my days or times']) assert((await sheet.innerText()).includes(b), b);
   await ev(() => { closeSheet517(); const p = livePlan()[0][0]; S.setDetails = S.setDetails || {}; S.detailUnified = S.detailUnified || {}; S.setDetails[today() + '|' + p] = [{ load: 50, reps: 10, effort: 7 }]; S.detailUnified[today() + '|' + p] = true; S.work[today() + '|' + p] = { sets: 1, weight: 50, reps: 10 }; save(); render(); }); await page.waitForTimeout(300);
   assert.strictEqual(await title(), 'Finish: Quads & calves'); assert.strictEqual(await page.locator('#rdNext .rd-primary').innerText(), 'Carry on');
-  await at('18:50:00'); assert.strictEqual(await title(), 'Next: dinner'); assert(/Carry on/.test((await rows()).join()), 'still in the list');
+  await at('18:50:00'); assert.strictEqual(await title(), 'Next: dinner'); assert(/started.*Carry on/.test(await pair()), 'still there to carry on');
 
   // Finishing early counts as finished; the evening says so.
   await ev(() => { S.finish749 = today(); save(); }); await at('21:30:00');

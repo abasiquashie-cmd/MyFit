@@ -21,7 +21,15 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.57.0**.
+Current version: **7.58.0**.
+
+7.58.0 (**Today answers five questions before anyone scrolls**; test `today758`): what to do now, what I train today, what I eat next, how I'm doing, what my coach says. The owner approved pictures first. Order: `#rdNext` (as before), `#rdPair`, `#rdCoach`, `.td-week`, the meter, the list, More.
+- `pairOf()` in `redesign.js` is the other half of the day: the training while a meal is on top, the next meal while the workout is. **The training is on the page once**, as `.rd-today-wo` at the top or `.wn-wo.td-pair` in the line, never in the list, which is meals only. Layers that add notes to it (rest day, health, care, a lighter day) still find it; their notes go full width under it. 20 minutes, Lift instead, the exercises and the schedule are behind a tap on the line (`workMore`).
+- `todaycoach.js`: one sentence, chosen by `pick()` from the moment, in the words of the seven styles (`SAY`). How hard to work is always `coachMethod730.effort()`, word for word. Pain and a worn-out check-in come first. People who need care never get the pushing lines. Nothing shows on "On my own".
+- Something that needs an answer (thaw, check-in, reminder, easier session, welcome back) takes the coach's place in `#rdCoach` (`nudge.js`); weekly weigh-in, Sunday note and suggestions stay after the list. **One bright button on Today**: buttons in `.nd714` cards are outlined.
+- A meal check-in isn't shown when that meal is on top with its own "I ate this", or was logged at another time than planned. It now says which meal it means.
+- `weekLine()`: workouts this week and the goal's week; it opens Goals. On a rest day the meter already counts the week, so it names the goal.
+- The workout photo is shorter (52 px above the words; 126 px in the looks with a framed photo), so all of this fits on 412 x 810 in all 34 looks.
 
 7.57.0 (**opening**, step 4; tests `quickopen`, `slowline`):
 - `redesign.js` drew the whole of Today once as it loaded, behind the logo, and `quicker754.js` drew it again at the end. Now only the last draw happens (`window.opening754`).

@@ -23,7 +23,7 @@ run('staying746', async (t) => {
   assert.deepStrictEqual(await ev(() => staying746.cards().map((x) => x[0])), ['wb', 'wi'], 'two are due');
   assert.strictEqual(await page.locator('#app .nd714').count(), 1, 'one shows'); assert.strictEqual(await page.locator('.s746-wb').count(), 1, 'the most important');
   assert(await ev(() => document.querySelector('#rdNext .rd-next').getBoundingClientRect().bottom + scrollY < 400), 'what is next stays above it'); // 7.49.0
-  await page.click('.s746-wb >> text=let'); await page.waitForTimeout(300);
+  await page.click('.s746-wb >> text=Got it'); await page.waitForTimeout(300);
   assert.strictEqual(await page.locator('#app .nd714').count(), 0, 'and that is all for today');
   await fresh(); await t.tab('Home');
   assert(/Weekly weigh-in/.test(await page.locator('.s746-wi').innerText()), 'weigh-in is due');
@@ -71,7 +71,7 @@ run('staying746', async (t) => {
   await t.at('2027-01-02T10:00:00'); await t.open(); await fresh(); await t.tab('Home');
   const wb = await page.locator('.s746-wb').innerText();
   assert(/Welcome back/.test(wb) && /6 days/.test(wb), 'welcome back after 6 days: ' + wb);
-  await page.click('.s746-wb >> text=let');
+  await page.click('.s746-wb >> text=Got it');
   await page.waitForTimeout(300);
   assert.strictEqual(await page.locator('.s746-wb').count(), 0, 'dismissed for today');
 

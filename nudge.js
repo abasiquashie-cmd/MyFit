@@ -158,6 +158,10 @@
     var meals = safe(function () { return (S.meals[today()] || []).filter(function (x) { return !x.drink5326; }).length; }, 0), id = today() + c.key + safe(function () { return activeProfileId; }, '');
     if (!seen || seen.id !== id) seen = { id: id, meals: meals };
     if (c.kind === 'meal-check-in' ? meals > seen.meals : safe(function () { return workDone522(today()); }, false)) { openCheckin514 = null; seen = null; return false; }
+    /* 7.58.0 the meal it asks about has been logged since (at another time than planned), or is what's next, with its own "I ate this" */
+    var slot = { meal0: 'Breakfast', meal2: 'Lunch', meal4: 'Dinner' }[c.key];
+    if (slot && safe(function () { return (S.meals[today()] || []).some(function (x) { return x.planSlot === today() + '|' + slot; }); }, false)) { openCheckin514 = null; seen = null; return false; }
+    if (slot && document.querySelector('#rdNext .rd-next [onclick="plannedEat(\'' + slot + '\')"]')) return false;
     return true;
   }
 
@@ -217,7 +221,8 @@
       // The old Reschedule button opened a panel that is folded away in this layout.
       var rs = ci.querySelector('[onclick*="reschedule"]'); if (rs) rs.setAttribute('onclick', 'closeCheckin514();openWorkoutSchedule()');
       if (/^(meal|workout)$/.test((store().remind || {}).k)) delete store().remind; // the check-in already asks
-      return adopt(ci, 'Check-in');
+      var of = { meal0: 'Breakfast', meal2: 'Lunch', meal4: 'Dinner' }[openCheckin514.key]; // the recorded words don't say which meal
+      return adopt(ci, (of || 'Workout') + ' check-in');
     }
     var rm = reminder(); if (rm) return remindCard(rm);
     if (warn || document.readyState === 'loading') return null;
@@ -238,7 +243,11 @@
     if (box.querySelector('.nd714')) return;
     // 7.49.0 what can't wait (tonight's thaw, a check-in, a reminder, an easier session, welcome back) goes under what's next; the rest after today's list
     var c = homeCard(app), now = c && (c.matches('.th582, .checkin514, .p745, .s746-wb') || c.getAttribute('data-key') === 'remind');
-    if (c) (now ? top : document.getElementById('rdRest') || top).after(c);
+    if (!c) return;
+    // 7.58.0 in the coach's place, so there is one thing from the coach at a time; the rest, as before, after today's list
+    var say = document.getElementById('rdCoach');
+    if (now && say) { var f = say.querySelector('img'), src = f ? f.src : redesign596.face(); say.textContent = ''; if (src) say.style.setProperty('--td-face', 'url("' + src + '")'); say.appendChild(c); }
+    else (now ? top : document.getElementById('rdRest') || top).after(c);
   }
   /* Coach: one suggestion open, any others one tap away, so nothing is out of reach. */
   function coach(app) {
