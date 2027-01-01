@@ -8,7 +8,7 @@
      existing safety note, which now offers: save my answers and finish later, skip setup, or go back.
    - Profile step: work week, weekly activities and body measurements fold into one optional section.
    - My Gym step: the equipment list and the movement limits fold, with a count of what's ticked.
-     The equipment opens on its own while nothing is ticked; limits open when any are ticked.
+     Limits open when any are ticked. The equipment opens on its own only when a place has nothing ticked (7.55.1).
      The health check stays open.
    - Food step: Breakfast, Lunch, Dinner and Snacks choices fold into one optional section. */
 (function () {
@@ -67,6 +67,22 @@
     });
   }
 
+  /* 7.55.1 The equipment list. Choosing where you train ticks the usual pieces for that place, so the list stays folded
+     and its heading says how many, as they change. It used to keep saying "none ticked yet" and stay open. It opens by
+     itself only when a place was chosen and nothing is ticked. */
+  function gear(grid, d) {
+    if (!d) return;
+    var place = document.getElementById('trainingLocation'), say = d.querySelector('.sl684-n');
+    function count() {
+      var n = ticked([grid]), at = place ? place.value : '';
+      say.textContent = n ? n + ' ticked \u00b7 tap to change' : !at ? 'choose where you train first' : at === 'none' ? 'none needed' : 'none ticked yet';
+      return !n && !!at && at !== 'none';
+    }
+    var empty = count(); if (empty && !('equipment' in open)) d.open = true;
+    grid.addEventListener('change', count);
+    if (place) place.addEventListener('change', function () { d.open = count(); });
+  }
+
   function steps(shell) {
     var step = safe(function () { return setup596().step; }, -1);
     if (step === 3) { // profile
@@ -79,8 +95,7 @@
     if (step === 5) { // My Gym
       var eqP = find(shell, 'p', /Check only the equipment/), grid = eqP && eqP.nextElementSibling;
       if (eqP && grid && grid.classList.contains('grid')) {
-        var n = ticked([grid]), loc = safe(function () { return setup596().draft.equipment; }, '');
-        fold('equipment', 'Equipment <span class="sl684-n">' + (n ? n + ' ticked' : 'none ticked yet') + '</span>', [eqP, grid], !n && loc !== 'none');
+        gear(grid, fold('equipment', 'Equipment <span class="sl684-n"></span>', [eqP, grid], false));
       }
       var lim = find(shell, 'h3', /Movement limits/), dur = find(shell, 'label', /Session duration/);
       if (dur) safe(function () { shortday728.note(dur); });

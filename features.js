@@ -852,10 +852,11 @@ function bedHr5925(){try{return Math.max(17,Math.floor(v5925(hm5925(rhythm().bed
 function balanceBlock(){
  var ws=wkStart(TD()),st=weekStats(ws),wp=weekPlan(),tg=wp.tg;
  if(tg.off)return"";
- var fs=Math.min(1,st.strength/Math.max(1,tg.strength)),fc=Math.min(1,st.cardio/tg.cardio),fm=Math.min(1,st.stretchDays/tg.stretchDays);
+ var ls=tg.strength;try{ls=Math.min(ls,Math.max(1,redesign596.week().plan))}catch(e){} /* 7.55.1 a first, part week asks for the lifts that are left in it */
+ var fs=Math.min(1,st.strength/Math.max(1,ls)),fc=Math.min(1,st.cardio/tg.cardio),fm=Math.min(1,st.stretchDays/tg.stretchDays);
  var low=[["Strength",fs],["Cardio",fc],["Stretch",fm]].sort(function(a,b){return a[1]-b[1]})[0],all=fs>=1&&fc>=1&&fm>=1;
  var line=all?say("done","This week is balanced. Strength, cardio and stretch are all on target."):low[0]==="Cardio"?say("push",(tg.cardio-st.cardio)+" more minutes of cardio will balance the week. A walk works."):low[0]==="Stretch"?say("push","a short stretch tonight keeps your stretch days on track."):say("push","your next lift keeps strength on track this week.");
- return{html:'<div class="r"><div>'+ring(fs,fc,fm)+'</div><div style="flex:1"><b>Weekly balance</b><br><small>'+tag("S")+st.strength+' of '+tg.strength+' lifts</small><br><small>'+tag("C")+st.cardio+' of '+tg.cardio+' min</small><br><small>'+tag("M")+st.stretchDays+' of '+tg.stretchDays+' days</small></div></div><p><small>'+E(line)+'</small></p>',tg:tg,st:st}}
+ return{html:'<div class="r"><div>'+ring(fs,fc,fm)+'</div><div style="flex:1"><b>Weekly balance</b><br><small>'+tag("S")+st.strength+' of '+ls+' lifts</small><br><small>'+tag("C")+st.cardio+' of '+tg.cardio+' min</small><br><small>'+tag("M")+st.stretchDays+' of '+tg.stretchDays+' days</small></div></div><p><small>'+E(line)+'</small></p>',tg:tg,st:st}}
 function quickRow(){
  var h=hrs(),bh=bedHr5925(),st=h>=5&&h<11?["am","Morning wake-up"]:h>=bh||h<5?["bed","Bedtime wind-down"]:["cool_full",routineMin(SRM.cool_full)+" min stretch"];
  return'<div class="row537"><button class="b537 alt" onclick="c537.quick(\'walk\',20)">🚶 Walk 20 min</button><button class="b537" onclick="c537.cardio()">🏃 Cardio</button></div><div class="row537"><button class="b537 alt" onclick="c537.stretch(\''+st[0]+'\')">🧘 '+E(st[1])+'</button><button class="b537 alt" onclick="c537.library()">Stretch library</button></div>'}
@@ -2951,15 +2952,15 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
   function addD(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
   function week() { var d = today(), x = new Date(d + 'T12:00:00'), k = (x.getDay() + 6) % 7, s = addD(d, -k), o = []; for (var i = 0; i < 7; i++) o.push(addD(s, i)); return o; }
   function coach() { try { var e = activeCoach(), t = avatarChoice(coachPrefs(), e); return String(character58(e, t)[0] || 'Coach').split(' ')[0]; } catch (x) { return 'Coach'; } }
-  function trainedDates() { var o = {}; Object.keys(S.setDetails || {}).forEach(function (k) { var p = k.split('|'), d = /^\d{4}-\d{2}-\d{2}$/.test(p[0]) ? p[0] : p[1]; if ((S.setDetails[k] || []).length) o[d] = 1; }); return o; }
+  function trainedDates() { var o = {}; Object.keys(S.setDetails || {}).forEach(function (k) { var p = k.split('|'), d = /^\d{4}-\d{2}-\d{2}$/.test(p[0]) ? p[0] : p[1]; if ((S.setDetails[k] || []).length) o[d] = 1; }); Object.keys(S.work || {}).forEach(function (k) { if (+S.work[k].sets > 0) o[k.split('|')[0]] = 1; }); return o; } // 7.55.1 any logged sets, like every other total
   function cardioDates() { var o = {}; try { ((S.activity5324 && S.activity5324.log) || []).forEach(function (x) { if (x && x.date) o[x.date] = 1; else if (x && x.d) o[x.d] = 1; }); } catch (e) { } return o; }
   function protein(d) { try { var it = []; (S.meals[d] || []).forEach(function (m) { if (!m.drink5326) it = it.concat(m.items || []); }); return totals(it)[1]; } catch (e) { return 0; } }
 
   function stats() {
     var w = week(), td = today(), ti = w.indexOf(td), tr = trainedDates(), ca = cardioDates(), s = { plan: 0, done: 0, prot: 0, days: 0, mealsPlan: 0, mealsAte: 0 };
-    var pt = 0; try { pt = targets()[1]; } catch (e) { }
+    var pt = 0, from = ''; try { pt = targets()[1]; } catch (e) { } try { from = kitchen734.joined(); } catch (e) { }
     w.forEach(function (d, i) {
-      if (i > ti) return;
+      if (i > ti || (d < from && !tr[d] && !ca[d] && !(S.meals[d] || []).length)) return; // 7.55.1 not the days before they joined
       s.days++;
       if (wk()) { var x = S.self543.days[i]; if (x && x.t === 'S' && x.m.length) { s.plan++; if (tr[d]) s.done++; } else if (x && x.t === 'C') { s.plan++; if (ca[d] || tr[d]) s.done++; } }
       if (pt && protein(d) >= pt * .9) s.prot++;
