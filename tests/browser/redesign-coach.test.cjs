@@ -59,6 +59,6 @@ run('redesign-coach', async (t) => {
   assert(await page.locator('#rdCoachMore [data-rd="voice"] > :not(summary)').first().isVisible(), 'the settings link shows the voice options');
   // Talk opens the ask sheet
   await page.locator('#rdCTalk').click(); await page.waitForTimeout(300);
-  assert(await page.locator('#ask517, .sheet, dialog, [role=dialog]').first().isVisible().catch(() => false), 'Talk opens a chat sheet');
+  assert(await page.locator('#sheet517 [role=dialog]').isVisible(), 'Talk opens a chat sheet');
   assert.deepStrictEqual(t.errors, [], 'no page errors');
 });
