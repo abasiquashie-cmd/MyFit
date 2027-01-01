@@ -109,6 +109,7 @@
   var wcache = {}, building = {}, SL = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   function variety() { return safe(function () { return prefs().style === 'Variety'; }, false); }
   /* also: one more test a dish must pass; also.free: it does its own cost check (food that's already at home costs nothing) */
+  function rich(r) { return safe(function () { return __treat559.HEAVY.has(r[1]); }, false); }
   function choose(s, d, slot, x, final, inner, wide, also) {
     var cost = costOf(x.r, slot), kc = tot(x.r, slot)[0], used = {}, prot = {};
     var ws = weekStart(d), pws = add(ws, -7), prev = pws >= weekStart(safe(function () { return today(); }, pws)) ? weekMap(s, pws) : null;
@@ -140,6 +141,7 @@
     });
     var list = safe(function () { return picks(slot); }, []).filter(function (c) {
       if (used[c.r[1]] || (month[c.r[1]] || 0) >= 2 || !ok(s, c.r, d, slot) || (also && !also(c.r))) return false;
+      if (rich(c.r) && !rich(x.r)) return false; // 7.54.2 the heavy classics are for the one treat a week, not for swaps
       if (eggDay && safe(function () { return egg(c.r); }, false)) return false;
       if (main && prot[safe(function () { return protein516(c.r); }, 'other')]) return false;
       if (strict && !safe(function () { return styleOk(c.r, slot); }, true)) return false;
