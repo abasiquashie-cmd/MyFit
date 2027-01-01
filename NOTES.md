@@ -21,7 +21,18 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.61.0**.
+Current version: **7.62.0**.
+
+7.62.0 (**the workout screen: everything for a set without scrolling, and Swap at any point**; tests `workoutscreen`, `livequick`, `betweenlifts`): the
+owner approved pictures first. In `livequick.js`: (1) last time's weight and reps under every set (`tops`, `was`), kept after set 1; (2) the
+weight and reps sit at the bottom, and `fit()` adds f1 to f6 until the reps are above the bar: what matters least gives way first, the plates fold
+behind **Plates**, and only the smallest phones scroll (with the spotter box open); (3) a big rest clock with a bar, **+30 s** and **Skip** (`clock`, `longer`). `#entryRest`
+stays in place, see-through: screen readers and Maya's tour use it; (4) **Use 145 lb** does what the coach says after a hard or easy set (`suggest`): a
+step, or about a tenth when the goal was missed by 3 reps or more; (5) "Up 5 lb: you hit every rep last time."
+New layer `midswap.js`, before `livequick.js`: 53 of the coaches' 72 exercises had nothing to swap to, and Swap refused once a set was logged. Options are now
+matched by movement (`PATTERN`), gym, limits and sore areas. Sets done are kept (`S.split762`, read by `applyWorkoutSwaps`, so plan, counts and recap agree).
+"Do it later" goes on and comes back. A workout that runs past midnight stays on the day it
+started (`logicalDay5925` wrapped while live, until 4:00 or 4 hours; `liveDay762` lets `features.js` reopen it); before, the plan changed halfway. Exercise demonstrations inside the app are a separate project (they need new photos or clips).
 
 7.61.0 (**then and now, one of everything on Coach, and the language setting works**; test `coachtongue`): (1) **Language** (`coachtongue.js`, before
 `coachknows.js`): "Allow mild profanity" and "Beast language" only reached a few recorded clips, and could disagree. `coachTongue761.level()` is the

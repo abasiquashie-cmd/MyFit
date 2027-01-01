@@ -14,7 +14,7 @@ run('betweenlifts', async (t) => {
 
   // The first lift opens on its warm-up: what to lift, one button, and the reps wait
   assert(/^Warm-up 1 of \d Empty bar × 10 No plates A light set to get you ready for \d+ lb\. Done Skip warm-up Change weight$/.test(await txt('.lq-wstep')), await txt('.lq-wstep'));
-  assert.strictEqual(await txt('.lq-sets'), 'Warm-up Set 1 Set 2 Set 3'); assert.strictEqual(await txt('.lq-sets .now'), 'Warm-up');
+  assert.strictEqual(await txt('.lq-sets'), 'Warm-up Set 1 185×8 Set 2 – Set 3 –'); assert.strictEqual(await txt('.lq-sets .now'), 'Warm-up');
   assert(!(await txt('.lq-chips')) && !(await txt('.lq-weight')), 'one thing to do'); assert(/Effort 2$/.test(await txt('.lq-coach')), 'the coach talks about the warm-up');
   const n = +(await txt('.lq-wstep .t')).slice(-1), aim = await ev(() => +document.getElementById('entryLoad').value);
   // the real weight can still be changed, and the warm-up follows it
@@ -22,10 +22,10 @@ run('betweenlifts', async (t) => {
   assert((await txt('.lq-wstep')).includes('for ' + (aim + 5) + ' lb'), await txt('.lq-wstep')); await page.locator('.lq-step').first().click(); await page.locator('[data-wu="weight"]').click(); assert(!(await txt('.lq-weight')));
   // a double tap is one warm-up; a short rest starts; the last one can be taken back
   await page.locator('[data-wu="done"]').dblclick(); await page.waitForTimeout(800);
-  assert.strictEqual(await txt('.lq-wstep .t'), 'Warm-up 2 of ' + n); assert(/^Rest [01]:\d\d Skip$/.test(await txt('.lq-after')), await txt('.lq-after')); assert((await sec()) <= 60); assert(!(await txt('.lq-move')), 'a warm-up is not a change of exercise');
+  assert.strictEqual(await txt('.lq-wstep .t'), 'Warm-up 2 of ' + n); assert(/^Rest ([01]:\d\d) \1 \+30 s Skip$/.test(await txt('.lq-after')), await txt('.lq-after')); assert((await sec()) <= 60); assert(!(await txt('.lq-move')), 'a warm-up is not a change of exercise');
   await page.locator('[data-wu="undo"]').click(); await page.waitForTimeout(800); assert.strictEqual(await txt('.lq-wstep .t'), 'Warm-up 1 of ' + n); assert((await sec()) <= 0);
   for (let i = 0; i < n; i++) { if (i === n - 1) assert((await txt('.lq-wstep')).includes('One light set, then Set 1 at ' + aim + ' lb.'), await txt('.lq-wstep')); await page.locator('[data-wu="done"]').click(); await page.waitForTimeout(800); }
-  assert(!(await txt('.lq-wstep'))); assert.strictEqual(await txt('.lq-sets'), '✓ Warm-up Set 1 Set 2 Set 3'); assert.strictEqual(await txt('.lq-sets .now'), 'Set 1'); assert(await txt('.lq-chips'), 'now the reps'); assert.strictEqual(await txt('.lq-warm summary'), 'Warm-up sets ' + n + ' done');
+  assert(!(await txt('.lq-wstep'))); assert.strictEqual(await txt('.lq-sets'), '✓ Warm-up Set 1 185×8 Set 2 – Set 3 –'); assert.strictEqual(await txt('.lq-sets .now'), 'Set 1 185×8'); assert(await txt('.lq-chips'), 'now the reps'); assert.strictEqual(await txt('.lq-warm summary'), 'Warm-up sets ' + n + ' done');
   assert.deepStrictEqual(await ev((n) => [S.warmup693[today() + '|Barbell bench press'].length === n, (S.setDetails[today() + '|Barbell bench press'] || []).length], n), [true, 0], 'kept apart from the real sets');
 
   // Between sets: the normal rest. After the last set, back-off sets on the same bar keep it too.

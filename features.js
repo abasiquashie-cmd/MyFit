@@ -3466,7 +3466,8 @@ var _cs=closeSheet517;closeSheet517=function(){clearInterval(iv);if(sr)stWake(fa
     if (restored) return; restored = true;
     try {
       var s = saved;
-      if (!s || live() || s.d !== today() || Date.now() - s.t > 4 * 3600e3 || blocked()) { note(); uncover(); return; }
+      var late = !!s && !live() && !!window.liveDay762 && liveDay762(s); // 7.62.0 started before midnight
+      if (!s || live() || (!late && s.d !== today()) || Date.now() - s.t > 4 * 3600e3 || blocked()) { note(); uncover(); return; }
       if (typeof tab !== 'undefined' && !/^(Home|Workout)$/.test(tab)) { note(); uncover(); return; }
       tab = 'Home'; entryMode = 'live'; entryNotice = ''; entryWorkout = s.w || ''; entryExercise = s.x || '';
       if (s.r && s.r > Date.now()) restUntil = s.r;

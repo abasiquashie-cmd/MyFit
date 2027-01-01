@@ -9,7 +9,7 @@
   'use strict';
   var NOT = {};
   ('hydration photos523 mealSlots habit710 nudge714 checkin514 checkin518 push527 stores517 kitchen582 kit734 kitWeeks734 weekPlans ' +
-    'manualPlan pin682 warmup693 warm754 change754 cycle582 tidy630 tidy5929 look738 joined734 ai81').split(' ').forEach(function (k) { NOT[k] = 1; });
+    'manualPlan pin682 warmup693 warm754 change754 cycle582 tidy630 tidy5929 look738 joined734 ai81 split762').split(' ').forEach(function (k) { NOT[k] = 1; });
   function dated(o) { for (var k in o) if (/^\d{4}-\d\d-\d\d/.test(k)) return true; return false; }
   function empty(o) { for (var k in o) return false; return true; }
   function part(k, v) { // as app.js has it: a history by date doesn't count, a long list counts by its length
