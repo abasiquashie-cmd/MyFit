@@ -85,7 +85,7 @@
   function toSend(log) { return log.filter(function (m, i) { return i === log.length - 1 || !m[2]; }); }
   function forget() { chatLog527.forEach(function (m) { m[2] = m[2] || 'old'; }); }
   var ASK = ['How am I doing?', 'Should I go heavier today?', 'What did I miss?'];
-  function chips() { return '<div class="chips522 own760">' + ASK.map(function (q) { return '<button class="alt" onclick="coachChat760.ask(\'' + q + '\')">' + q + '</button>'; }).join('') + '</div>'; }
+  function chips() { return '<p class="own760-or">Or ask about your own numbers</p><div class="chips522 own760">' + ASK.map(function (q) { return '<button class="alt" onclick="coachChat760.ask(\'' + q + '\')">' + q + '</button>'; }).join('') + '</div>'; }
   if (typeof chatBody527 === 'function') {
     var body0 = chatBody527;
     window.chatBody527 = chatBody527 = function (log, acts, more) {
@@ -157,8 +157,8 @@
     draft = wait = null; save();
     if (typeof go === 'function') go(); else window.aiShow81 ? aiShow81() : closeSheet517();
   }
-  function chip() { if (!st().on || !ready() || !st().share) return ''; var l = PARTS.filter(function (x) { return on(x[0]); }).map(function (x) { return x[1].toLowerCase(); }); return '<button class="alt" style="font-size:16px" onclick="coachChat760.open(null)">' + E(first()) + ' sees: ' + (l.length ? l.join(', ') : 'nothing from your logs') + ' \u00b7 Change</button>'; }
-  document.head.insertAdjacentHTML('beforeend', '<style>.own760-tag{font-size:14.5px;margin:2px 4px 12px;color:var(--rd-muted,var(--k-c5d6c9,#c5d6c9))}.ask760 h3{font-size:23px;line-height:1.2;margin:8px 0 4px}.ask760 p{font-size:16px;line-height:1.42;margin:8px 0}' +
+  function chip() { return st().on && ready() && st().share ? '<button class="alt" style="font-size:16px" onclick="coachChat760.open(null)">Change what ' + E(first()) + ' sees</button>' : ''; }
+  document.head.insertAdjacentHTML('beforeend', '<style>.own760-or{font-size:16px;font-weight:700;margin:18px 2px 8px}.own760-tag{font-size:14.5px;margin:2px 4px 12px;color:var(--rd-muted,var(--k-c5d6c9,#c5d6c9))}.ask760 h3{font-size:23px;line-height:1.2;margin:8px 0 4px}.ask760 p{font-size:16px;line-height:1.42;margin:8px 0}' +
     '.ask760-box{border:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33));border-radius:16px;margin:14px 0;overflow:hidden}#sheet517 .ask760-box>*{display:flex;gap:12px;align-items:center;width:100%;min-height:58px;margin:0;padding:12px 14px;border:0;border-radius:0;background:transparent;color:inherit;text-align:left;box-shadow:none}#sheet517 .ask760-box>*+*{border-top:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33))}' +
     '.ask760-box span{flex:1}.ask760-box b{display:block;font-size:17px}.ask760-box small{display:block;font-size:15px;line-height:1.35;font-weight:400;color:var(--rd-muted,var(--k-c5d6c9,#c5d6c9))}.ask760-box i{flex:none;width:50px;height:30px;border-radius:15px;position:relative;background:var(--k-304238,#304238);border:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33))}.ask760-box i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--k-c5d6c9,#c5d6c9)}.ask760-box i.on{background:var(--k-a5ef91,#a5ef91)}.ask760-box i.on:after{left:23px;background:var(--k-142019,#142019)}' +
     '#sheet517 .ask760-see{background:transparent;border:0;box-shadow:none;padding:0;margin:4px 0;min-height:44px;width:auto;font-size:16px;font-weight:700;color:var(--rd-accent,var(--k-a5ef91,#a5ef91))}#sheet517 .ask760-yes,#sheet517 .ask760-no{display:block;width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:700;margin:8px 0 0}#sheet517 .ask760-yes{background:var(--k-a5ef91,#a5ef91);color:var(--k-142019,#142019);border:0}#sheet517 .ask760-no{background:transparent;border:1px solid var(--rd-line,var(--k-2d3d33,#2d3d33));color:inherit}</style>');

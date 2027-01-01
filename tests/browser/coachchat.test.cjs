@@ -40,7 +40,7 @@ run('coachchat', async (t) => {
   await seed(); await t.tab('Coach'); await open(); let x = await say('Should I go heavier today?'); assert(/Answered on your phone\. Nothing was sent\./.test(x), x); assert(!/Turn on smart chat/.test(x)); assert.strictEqual(sent.length, 0);
 
   /* ---------- smart chat, first time; the server is still the old one ---------- */
-  x = await say('tell me a joke'); assert(/Turn on smart chat\?/.test(x) && /Anthropic/.test(x), x); await page.locator('#sheet517 button', { hasText: 'Turn on smart chat' }).click(); await wait(300);
+  x = await say('tell me a joke'); assert(/Turn on smart chat\?/.test(x) && /Anthropic/.test(x), x); assert(await page.locator('#sheet517 button', { hasText: 'Not now' }).evaluate((b) => b.getBoundingClientRect().bottom <= innerHeight), 'both choices show without scrolling'); await page.locator('#sheet517 button', { hasText: 'Turn on smart chat' }).click(); await wait(300);
   assert.strictEqual(sent.length, 1); let b = sent[0]; assert(!('about' in b.ctx)); assert.deepStrictEqual(b.msgs.map((m) => m.t), ['tell me a joke'], 'what was answered on the phone stays there'); assert(!/lb|2 of 7/.test(JSON.stringify(b)), JSON.stringify(b));
   await say('another one'); assert.strictEqual(sent.length, 2); assert(!('about' in sent[1].ctx), 'an old server is never sent the summary'); assert(!/see how you/.test(await page.locator('#sheet517').innerText()), 'and nobody is asked yet');
   x = await say('How am I doing?'); assert(/4 for 4/.test(x)); assert.strictEqual(sent.length, 2, 'smart chat can\u2019t know this, so the phone answers');
@@ -53,10 +53,10 @@ run('coachchat', async (t) => {
   await page.locator('#sheet517 button', { hasText: 'Share these' }).click(); await wait(300); b = sent[3];
   assert.strictEqual(b.msgs[b.msgs.length - 1].t, 'And what now?', 'the message that was waiting goes out'); assert(!b.msgs.some((m) => /4 for 4|How am I doing/.test(m.t))); assert.deepStrictEqual(Object.keys(b.ctx.about), ['work']); assert(shown.includes(b.ctx.about.work), 'the very text that was shown: ' + b.ctx.about.work);
   assert(/^4 of 4 workouts done last week\./.test(b.ctx.about.work)); const kg = await ev(() => String(S.profile.weight)); assert(!JSON.stringify(b).includes(kg), 'body weight is never sent');
-  x = await page.locator('#sheet517').innerText(); assert(/Marcus sees: workouts, check-in · Change/.test(x), x); assert(/Smart chat: On/.test(x));
+  x = await page.locator('#sheet517').innerText(); assert(/Change what Marcus sees/.test(x), x); assert(/Smart chat: On/.test(x));
   await say('How am I doing?'); assert.strictEqual(sent.length, 5, 'smart chat may know this now');
   /* change your mind */
-  await page.locator('#sheet517 button', { hasText: 'Marcus sees' }).click(); await page.locator('#sheet517 button', { hasText: 'Don\u2019t share' }).click(); await wait(150);
+  await page.locator('#sheet517 button', { hasText: 'what Marcus sees' }).click(); await page.locator('#sheet517 button', { hasText: 'Don\u2019t share' }).click(); await wait(150);
   await say('hi again'); b = sent[5]; assert.deepStrictEqual(b.ctx.about, {}); assert.deepStrictEqual(b.msgs.map((m) => m.t), ['hi again'], 'earlier answers could repeat it, so they stay behind');
   await t.open(); assert.deepStrictEqual(await ev(() => S.ai81.share), { work: 0, food: 0, check: 0 }, 'kept, and not asked again');
 

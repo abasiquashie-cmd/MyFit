@@ -21,7 +21,17 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.59.0**.
+Current version: **7.60.0**.
+
+7.60.0 (**The coach chat knows you**; tests `coachchat`, `worker-chat`): new layer `coachchat.js`, after `coachknows.js`. (1) Common questions
+about someone's own logs (`TOPICS`: heavier, missed, stronger, protein, how am I doing) are answered **on the phone** in the coach's style, with
+"Answered on your phone. Nothing was sent." under them. `reply527` is wrapped; pain and the scale are left to the old answers. The weight is the
+one the workout page shows (`coachKnows759.next`). These answers and their questions are marked in `chatLog527` (third value) and never go out
+with a later smart chat message (`toSend`). (2) **Smart chat** can get a short summary, only after a yes: switches for workouts, food and check-in
+(`S.ai81.share`), "See exactly what's sent" shows the same text (`text()`), never body weight, photos or full logs. The app asks only once the
+chat server answers with `v: 2`; an older server never gets it, and questions smart chat can't know are answered on the phone. **The owner has to
+paste the new `ai/worker.js` into Cloudflare** for this part. (3) Privacy Policy, Terms and the first notice now cover smart chat (version 3, so
+everyone sees the notice once more, as the policy promises). Not reviewed by a lawyer.
 
 7.59.0 (**The coaches know you**; tests `coachknows`, `coachweeks`): new layer `coachknows.js`, before `instant756.js`. `facts()` reads the logs (last
 week's workouts, missed day, lift gains, next weight, new bests, milestones, protein days, weight pace, favourites, check-in) through what
@@ -319,7 +329,7 @@ People choose how the app looks: Original, or one of 33 looks with their own pho
 - **Name (7.31.0): the app is "Rep Your World", short name "RYW" under the phone icon.** The owner chose it over Duora and did the name check. Emblem without letters for icons (`icon-ryw-*.png`, `brand-mark.webp`), full name everywhere else, the app's own colours. Kept on purpose: the web address, the repo name, the `myfit-` storage and backup keys and the manifest `id` (changing any of these loses people's saved data), and "MyFit" in code comments and the `MyFit Title` font name. Still open:
   - Recordings that say "MyFit" (Maya's welcome, and the unused clips in `voice/Maya-Secretary` and `voice/tour3`): none is played since 7.32.0.
   - Exercise photos (7.31.1): "MyFit" is off 31 photos and shoe logos are off 33, 55 files in all. A changed photo always gets a new file name (its content code), because phones keep the old one. The 55 old files stay in `img/` for people still on 7.31.0 or older; nothing points to them now, so a later release can delete them. New exercise photos must have no names or brand logos on them.
-  - `ai/worker.js` has the new name, but the live chat Worker only changes when the owner redeploys it.
+  - `ai/worker.js` has the new name and, since 7.60.0, the summary from the logs, but the live chat Worker only changes when the owner redeploys it (`ai/SETUP.md`, Updating).
   - iPhones may keep the old icon and name until the app is removed and added again. Back up first: removing it can erase saved data.
   - A transparent and a vector logo, before any printing.
 - **French**, later. Canada is the focus.

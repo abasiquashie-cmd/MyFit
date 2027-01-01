@@ -20,7 +20,7 @@
   /* ---------- where it hurts ---------- */
   var AREA = {
     neck: ['Neck', 'neck', 0, /overhead|shoulder press|shrug|upright|back squat|pull-?up|chin-?up|crunch|sit-?up/i],
-    shoulder: ['Shoulder', 'shoulder', 0, /bench|press(?!.*leg)|push-?up|dip|fly|flye|raise(?!.*(calf|leg|knee))|row|pull-?down|pull-?up|chin-?up|pull-?over|face pull|upright|clean|snatch|thruster|landmine|swing|slam|plank|handstand|pull-?apart|pec deck|woodchop/i],
+    shoulder: ['Shoulder', 'shoulder', 0, /bench|press(?!.*leg)|push-?up|dip|fly|flye|raise(?!.*(calf|leg|knee))|row|pull-?down|pull-?up|chin-?up|pull-?over|face pull|upright|clean|snatch|thruster|landmine|swing|slam|plank|handstand|overhead|skull|pull-?apart|pec deck|woodchop/i],
     chest: ['Chest', 'chest', 0, /bench|chest press|floor press|incline.*press|decline.*press|push-?up|dip|fly|flye|^pec|machine pec|pull-?over|crossover/i],
     arm: ['Arm, elbow or wrist', 'arm', 0, /curl(?!.*(leg|hamstring|nordic))|triceps|pushdown|press(?!.*leg)|bench|row|pull|push-?up|dip|chin-?up|deadlift|carry|clean|snatch|swing|plank|kickback/i],
     back: ['Lower back', 'lower back', 0, /deadlift|squat|good morning|romanian|\brdl\b|row|swing|woodchop|twist|clean|snatch|carry|hyperextension|back extension|hip thrust|lunge|rollout|sit-?up|sled/i],
