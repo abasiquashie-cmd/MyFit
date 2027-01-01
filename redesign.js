@@ -515,24 +515,28 @@
     var photo = safe(function () { return oldC('.hrow538 img').getAttribute('src'); }, '') || (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || '';
     var style = STYLES[safe(function () { return activeCoach(); }, 4)] || 'Your coach';
     /* 7.59.0 the briefing is about them: a greeting, what the coach noticed, three facts and what to do today (coachknows.js) */
-    var k = safe(function () { return coachKnows759.card(moment()); }, null);
+    var k = safe(function () { return coachKnows759.card(moment()); }, null), wk = d.lift || d.mx ? dayItems(d).filter(function (x) { return x.kind === 'work'; })[0] : null;
+    // today's workout is named once: in the call if it's there, else with the facts
+    if (k && wk && (k.call + ' ' + k.text).toLowerCase().indexOf(String(wk.name).toLowerCase()) < 0) k.rows = [['Today', wk.name + (wk.done ? ', done' : wk.part ? ', started' : ', ' + clock(wk.at).replace(':00', ''))]].concat(k.rows).slice(0, 3);
+    var ci = safe(function () { return checkin693.summary(); }, ''); // 7.61.0 the one check-in, above the message it shapes
+    var checkRow = '<section class="rd-card rd-checkin"><div><h3>' + (ci ? 'Today\u2019s check-in' : 'How do you feel?') + '</h3><p class="rd-meta">' + E(ci || 'Sleep, energy, mood and aches') + '</p></div>' +
+      '<button class="rd-secondary" onclick="checkin693.open()">' + (ci ? 'Update' : 'Check in') + '</button><div class="rd-cpanel" id="rdCP-checkin" hidden></div></section>';
     var h = head('Coach') +
       '<section class="rd-card rd-coach-hero"><div class="rd-coach-top"><img id="rdCPhoto" alt=""' + (photo ? ' src="' + E(photo) + '"' : ' hidden') + '>' +
       '<div><small class="rd-eyebrow">' + E(style) + '</small><h3 id="rdCName">' + E(name) + '</h3></div></div>' +
       '<div class="rd-actions"><button class="rd-primary" id="rdCTalk" onclick="redesign596.proxy(\'.lu-talk\')">Talk to ' + E(name === 'Your coach' ? 'your coach' : first) + '</button>' +
       '<button class="rd-secondary" onclick="redesign596.cpanel(\'manage\')">Manage coach</button></div>' +
       '<div class="rd-cpanel" id="rdCP-manage" hidden>' + (window.coachLevel630 ? '<button class="rd-secondary rd-coaching" onclick="coachLevel630.sheet()"><span>How much coaching<small>' + E(coachLevel630.label()) + '</small></span><i>\u203a</i></button>' : '') + '</div></section>' +
-      '<section class="rd-card rd-brief' + (k ? ' ck-brief' : '') + '">' + (k ? (safe(function () { return S.checkin518[today()]; }, null) ? '' : '<button type="button" class="rd-secondary ck-in" onclick="checkSheet518()">Check in</button>') + '<small class="rd-eyebrow">' + k.when + '</small><h3 class="ck-hi">' + E(k.hello) + '</h3>' + (k.text ? '<p class="ck-say">' + E(k.text) + '</p>' : '') +
+      (k ? checkRow : '') +
+      '<section class="rd-card rd-brief' + (k ? ' ck-brief' : '') + '">' + (k ? '<small class="rd-eyebrow">' + k.when + '</small><h3 class="ck-hi">' + E(k.hello) + '</h3>' + (k.text ? '<p class="ck-say">' + E(k.text) + '</p>' : '') +
         (k.rows.length ? '<div class="ck-rows">' + k.rows.map(function (r) { return '<div><span>' + E(r[0]) + '</span><b>' + E(r[1]) + '</b></div>'; }).join('') + '</div>' : '') + (k.call ? '<p class="ck-say ck-call"><b>' + E(k.head) + '</b>' + E(k.call) + '</p>' : '') : '') +
-      '<div class="rd-brief-top"><div>' + (k ? '' : '<small class="rd-eyebrow">Daily briefing</small>') + '<h3 id="rdBriefWhat"></h3>' +
+      '<div class="rd-brief-top">' + (k ? '<button class="rd-link" onclick="redesign596.cpanel(\'brief\')">See today\u2019s plan \u203a</button>' : '') + '<div' + (k ? ' hidden' : '') + '>' + (k ? '' : '<small class="rd-eyebrow">Daily briefing</small>') + '<h3 id="rdBriefWhat"></h3>' +
       (d.lift || d.mx ? '<p class="rd-meta">You\u2019re set for ' + E(d.at) + '.</p>' : '') + '</div>' +
       '<button class="rd-listen" id="rdListen" onclick="redesign596.proxy(\'.lu-listen\')" hidden>' + ICON.speaker + '<span>Listen</span></button></div>' +
       '<small class="rd-listen-status" id="rdListenStatus"></small>' +
-      '<button class="rd-link" onclick="redesign596.cpanel(\'brief\')">See today\u2019s plan ›</button>' +
+      (k ? '' : '<button class="rd-link" onclick="redesign596.cpanel(\'brief\')">See today\u2019s plan ›</button>') +
       '<div class="rd-cpanel" id="rdCP-brief" hidden></div></section>' +
-      '<section class="rd-card rd-checkin"><div><h3>Daily check-in</h3><p class="rd-meta">How are you feeling today, energy, sleep and food</p></div>' +
-      '<button class="rd-secondary" onclick="redesign596.cpanel(\'checkin\')">Check in</button>' +
-      '<div class="rd-cpanel" id="rdCP-checkin" hidden></div></section>' +
+      (k ? '' : checkRow) +
       foldTop('CoachPlan', 'Your plan', 'How ' + E(first) + ' coaches you') + '<div class="rd-card rd-fold" id="rdCoachPlan">' +
       '<button class="rd-tilebtn" onclick="redesign596.cpanel(\'program\')">Program ›</button><div class="rd-cpanel" id="rdCP-program" hidden></div></div></details>' +
       foldTop('CoachWeek', 'This week', 'Weekly review and progress') + '<div class="rd-card rd-fold rd-cweek"><div id="rdWeekBars"></div>' +

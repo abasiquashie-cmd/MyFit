@@ -43,6 +43,7 @@
     g.push(['Coach', [
       ['Change coach or look', 'Pick your coach and how they look', 'openCoachAppearance()'],
       ['Coaching style', 'Intensity, accountability and detail', 'tidy538.coachStyle()', 'tidy538'],
+      ['Coach language', window.coachTongue761 ? coachTongue761.label() : '', 'coachTongue761.sheet()', 'coachTongue761'],
       ['Coach reminders', 'Morning, meal and workout nudges, quiet hours', 'pushSheet527()'],
       ['Coach voice and Sunday recap', 'Hear your coach and the weekly recap', "settings711.more('Coach','voice')"]
     ]]);

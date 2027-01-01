@@ -19,6 +19,7 @@
   function coachInfo() {
     var o = {};
     try { var a = activeCoach(), ch = character58(); o = { name: ch[0], city: ch[1], bio: ch[2], motto: ch[3], lines: [ch[4], ch[5], ch[6]].join(' | '), style: (coachStyles[a] || [])[0] }; } catch (e) {}
+    try { if (window.coachTongue761) o.talk = coachTongue761.level(); } catch (e) {} // 7.61.0 1 clean, 2 mild, 3 strong
     return o;
   }
   function show(note) {

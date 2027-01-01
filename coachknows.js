@@ -110,6 +110,12 @@
     f.name = safe(function () { return firstName520(); }, '');
     f.week = lastWeek(ws);
     f.streak = 0; while (f.streak < 60) { var w = lastWeek(add(w0, -7 * (f.streak + 1))); if (!w || !w.full) break; f.streak++; }
+    /* then and now: an early week that fell short, against the full weeks since; and protein in the first two weeks against the last two */
+    f.came = null; if (f.streak >= 3) for (var n0 = Math.max(4, f.streak); n0 < 16; n0++) { var w1 = lastWeek(add(w0, -7 * (n0 + 1))); if (w1 && w1.done > 0 && !w1.full && (!f.came || w1.done / w1.plan <= f.came.done / f.came.plan)) f.came = { ago: n0 + 1, done: w1.done, plan: w1.plan }; }
+    f.ate = safe(function () {
+      var from = joined(), days = from ? dayDiff518(t, from) : 0, avg = function (d0) { var c = 0, s = 0; for (var i = 0; i < 14; i++) { var x = totals((S.meals[add(d0, i)] || []).flatMap(function (m) { return m.items || []; })); if (x[0] >= targets()[0] * .4) { c++; s += x[1]; } } return c >= 7 ? Math.round(s / c) : 0; };
+      if (days < 42) return null; var a = avg(from), b = avg(add(t, -14)); return a && b >= a + 15 && b <= targets()[1] * 1.3 ? { a: a, b: b } : null;
+    }, null);
     f.missed = safe(function () { return restday620.missed(); }, [])[0] || null;
     var st = safe(function () { return growth770.stats(); }, { en: [], dates: [], weeks: 0 }); f.count = st.dates.length; f.trained = trained(t); f.last = st.dates.filter(function (d) { return d < t; }).pop() || '';
     /* a lift that has gone up: one of today's if there is one. More weight for at least as many reps, over two weeks or more */
@@ -121,6 +127,7 @@
       return a && b && b.date > add(d0, 13) && b.load > a.load && b.reps >= a.reps ? { n: n, a: a, b: b } : null;
     }).filter(Boolean), rank = function (x) { var i = names.indexOf(x.n); return (i >= 0 ? 0 : 100) + (big(x.n) ? 0 : 50) + (i >= 0 ? i : 0) - Math.min(9, (x.b.load - x.a.load) / 10); };
     f.gain = g.sort(function (x, y) { return rank(x) - rank(y); })[0] || null;
+    f.began = f.gain && dayDiff518(t, f.gain.a.date) >= 56 && f.gain.b.load >= f.gain.a.load * 1.1 ? f.gain : null;
     /* today's first weighted lift, if last time earned more */
     for (var i = 0; i < names.length && !f.up; i++) {
       var l = safe(function () { return lasttime555._t.lastSession(names[i], t); }, null); if (!l) continue;
@@ -162,23 +169,27 @@
     fresh: ['{e} hours of sleep and good energy. No excuses today.', '{e} hours of sleep, good energy. You\u2019re ready.', '{e} hours of sleep and good energy. A good day to perform.', '{e} hours of sleep and good energy: good conditions for a strong session.', 'You slept {e} hours and feel good. Let\u2019s use that.', '{e} hours of sleep and feeling good! Today is your day!', 'You slept {e} hours and feel well. Enjoy how that feels.'],
     sore: ['Your {z} {v} sore. We work around it today.', 'Your {z} {v} sore. Go easy there and do the rest.', 'Your {z} {v} sore, so we\u2019ll manage the load there today.', 'You reported soreness in your {z}. Lifts that work that area keep their weight today.', 'Your {z} {v} sore, so we\u2019ll go easy there today.', 'Aw, your {z} {v} sore. We\u2019ll be gentle there today.', 'Your {z} {v} sore. Listen to that today.'],
     fav: ['{f} is on for {m}. You like that one. Eat all of it.', '{f} for {m}. You chose it before, so no excuses.', '{f} is on for {m}, one you keep coming back to.', 'I put {f} on for {m}, because you\u2019ve picked it before.', 'I put {f} on for {m}. I noticed you like it.', '{f} for {m} today, one of your favourites!', '{f} is on for {m}. You enjoy that one.'],
-    first: ['Today we start building.', 'Day one. Show up and log it.', 'We\u2019re building your base first.', 'Log each set and I can tailor your plan to you.', 'We\u2019ll start simple and build from there.', 'I\u2019m so glad you\u2019re here! Let\u2019s have some fun!', 'We begin gently. There\u2019s no hurry.']
+    came: ['{a} weeks ago you got {o} of {p} workouts in. Now it\u2019s {k} full weeks in a row. You did that.', '{a} weeks ago: {o} of {p} sessions. Since then, {k} full weeks in a row. Outstanding.', '{a} weeks ago you did {o} of {p} sessions. Now it\u2019s {k} full weeks in a row. That\u2019s how you build a base.', '{a} weeks ago you completed {o} of {p} sessions. You\u2019ve now completed every one for {k} weeks.', '{a} weeks ago you got {o} of {p} workouts in. Now you\u2019ve done {k} full weeks in a row. Be proud of that.', '{a} weeks ago you did {o} of {p} workouts. Now it\u2019s {k} full weeks in a row! Look at you go!', '{a} weeks ago you came {o} of {p} times. Now, {k} full weeks. Notice how steady you\u2019ve become.'],
+    ate: ['Your first two weeks: {a} g of protein a day. Now: {b}. That\u2019s how you build size.', 'Protein, first two weeks: {a} g a day. Last two: {b} g. Good discipline.', 'You went from {a} to {b} g of protein a day since you started. That\u2019s recovery sorted.', 'You averaged {a} g of protein a day in your first two weeks. Over the last two, it\u2019s {b} g.', 'When you started, you averaged {a} g of protein a day. Now it\u2019s {b}. That\u2019s a real change.', 'You started at {a} g of protein a day, and now you\u2019re at {b}! Amazing!', 'You began with {a} g of protein a day. Now it\u2019s {b}. Small meals, a big change.'],
+    began: ['In {s} your {l} started at {a} lb. Now it\u2019s {b}. Remember that.', '{l} in {s}: {a} lb. Now: {b} lb. Progress noted.', 'Back in {s} you started the {l} at {a} lb. You\u2019re at {b} now.', 'Your first logged {l}, in {s}, was {a} lb. Your latest is {b} lb.', 'You started the {l} at {a} lb in {s}. Now you\u2019re lifting {b}. Look how far you\u2019ve come.', 'In {s} your {l} started at {a} lb. Now it\u2019s {b}! Just look at that!', 'In {s} the {l} began at {a} lb. Today it is {b}. Patience did that.'],
+    first: ['Today we start building. Log your sets and next time we\u2019ve got something to beat.', 'Day one. Show up, and log every set.', 'We\u2019re building your base first. Log today\u2019s sets so we know where you start.', 'Log each set and I can tailor your plan to you.', 'We\u2019ll start simple and build from there. Log each set as you go.', 'I\u2019m so glad you\u2019re here! Let\u2019s have some fun!', 'We begin gently. There\u2019s no hurry.']
   };
   /* what each of them notices first */
   var FIRST = [
-    ['best', 'mile', 'sore', 'gain', 'up', 'streak', 'full', 'room', 'missed', 'protein', 'weight', 'some', 'fed', 'fav', 'fresh', 'short'],
-    ['room', 'missed', 'best', 'mile', 'sore', 'streak', 'full', 'some', 'protein', 'fed', 'up', 'gain', 'weight', 'short', 'fresh', 'fav'],
-    ['sore', 'best', 'short', 'fresh', 'mile', 'up', 'gain', 'full', 'streak', 'protein', 'fed', 'room', 'missed', 'some', 'weight', 'fav'],
-    ['sore', 'best', 'protein', 'weight', 'gain', 'fed', 'full', 'up', 'mile', 'streak', 'short', 'some', 'room', 'missed', 'fresh', 'fav'],
-    ['sore', 'best', 'mile', 'full', 'room', 'missed', 'up', 'protein', 'fav', 'gain', 'weight', 'streak', 'fed', 'some', 'short', 'fresh'],
-    ['best', 'mile', 'sore', 'streak', 'full', 'fav', 'gain', 'fed', 'weight', 'up', 'fresh', 'some', 'room', 'missed', 'protein', 'short'],
-    ['sore', 'short', 'fresh', 'mile', 'full', 'best', 'fav', 'streak', 'gain', 'some', 'weight', 'fed', 'room', 'missed', 'up', 'protein']
+    ['best', 'mile', 'sore', 'came', 'began', 'ate', 'gain', 'up', 'streak', 'full', 'room', 'missed', 'protein', 'weight', 'some', 'fed', 'fav', 'fresh', 'short'],
+    ['room', 'missed', 'best', 'mile', 'sore', 'came', 'began', 'ate', 'streak', 'full', 'some', 'protein', 'fed', 'up', 'gain', 'weight', 'short', 'fresh', 'fav'],
+    ['sore', 'best', 'short', 'fresh', 'mile', 'came', 'began', 'ate', 'up', 'gain', 'full', 'streak', 'protein', 'fed', 'room', 'missed', 'some', 'weight', 'fav'],
+    ['sore', 'best', 'ate', 'came', 'began', 'protein', 'weight', 'gain', 'fed', 'full', 'up', 'mile', 'streak', 'short', 'some', 'room', 'missed', 'fresh', 'fav'],
+    ['sore', 'best', 'mile', 'came', 'began', 'ate', 'full', 'room', 'missed', 'up', 'protein', 'fav', 'gain', 'weight', 'streak', 'fed', 'some', 'short', 'fresh'],
+    ['best', 'mile', 'sore', 'came', 'began', 'ate', 'streak', 'full', 'fav', 'gain', 'fed', 'weight', 'up', 'fresh', 'some', 'room', 'missed', 'protein', 'short'],
+    ['sore', 'short', 'fresh', 'mile', 'came', 'began', 'ate', 'full', 'best', 'fav', 'streak', 'gain', 'some', 'weight', 'fed', 'room', 'missed', 'up', 'protein']
   ];
   var HELLO = [['Morning', 'Afternoon', 'Evening'], ['Morning', 'Good afternoon', 'Good evening'], ['Morning', 'Hey', 'Evening'], ['Good morning', 'Good afternoon', 'Good evening'], ['Good morning', 'Hi', 'Good evening'], ['Good morning', 'Hi', 'Hey'], ['Good morning', 'Good afternoon', 'Good evening']];
   function part() { var h = new Date().getHours(); return h >= 4 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : 2; }
   function hello() { var n = facts().name; return HELLO[style()][part()] + (n ? ', ' + n : '') + (style() === 5 ? '!' : '.'); }
   function low(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
   function cap(s) { return s.replace(/(^|[.!?] )([a-z])/g, function (a, x, y) { return x + y.toUpperCase(); }); }
+  var WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   /* the values for one remark, or null when it isn't true today */
   function vals(k, f) {
     var c = f.check, p = f.protein;
@@ -199,14 +210,19 @@
       case 'fresh': return c && c.sleep >= 7 && c.energy >= 4 && c.ache === 'No' ? { e: c.sleep } : null;
       case 'sore': return c && c.ache === 'Sore' && c.where.length && c.where[0] !== 'all' ? { z: words(c.where), v: isAre(c.where) } : null;
       case 'fav': return f.fav ? { f: f.fav.name, m: f.fav.m === 'Snack' ? 'your snack' : f.fav.m.toLowerCase() } : null;
+      case 'came': return f.came ? { a: WORD[f.came.ago] || f.came.ago, o: f.came.done, p: f.came.plan, k: f.streak } : null;
+      case 'ate': return f.ate;
+      case 'began': return f.began ? { l: nice(f.began.n), a: lb(f.began.a.load), b: lb(f.began.b.load), s: month(f.began.a.date) } : null;
       case 'first': return f.count < 3 ? {} : null;
     }
     return null;
   }
-  function say(k, f) { var v = vals(k, f || facts()); return v ? cap(SAY[k][style()].replace(/\{(\w)\}/g, function (a, x) { return v[x]; })) : ''; }
+  function tongue(t, k, clean) { return window.coachTongue761 ? coachTongue761.line(t, k, style(), clean) : clean; }
+  function say(k, f) { var v = vals(k, f || facts()); return v ? cap(tongue('know', k, SAY[k][style()]).replace(/\{(\w)\}/g, function (a, x) { return v[x]; })) : ''; }
   var NOW = { best: 1, sore: 1, short: 1, fresh: 1 }; // about today: may come back tomorrow
   function memory() { var m = safe(function () { return JSON.parse(readProfilePreference('ryw-said') || '{}'); }, {}); return m && typeof m === 'object' ? m : {}; }
-  function rested(k, last) { var t = today(); return !last[k] || last[k] === t || last[k] <= add(t, -7); }
+  var LONG = { came: 28, ate: 28, began: 28 }; // looking back is for now and then
+  function rested(k, last) { var t = today(); return !last[k] || last[k] === t || last[k] <= add(t, -(LONG[k] || 7)); }
   function said(k) { if (document.getElementById('mt-root')) return; var m = memory(); m.last = m.last || {}; if (m.last[k] === today()) return; m.last[k] = today(); safe(function () { writeProfilePreference('ryw-said', JSON.stringify(m)); }); }
   /* today's remark: the first thing this coach would notice that is true and hasn't been said this week. It stays all day, unless
      something about today (a check-in, a new best) is more important. */
@@ -233,13 +249,15 @@
   /* nothing new to say: the day's own sentence, still with their name in the morning */
   function greet(c, s) { if (off() || facts().trained || c.now >= 720) return s; var x = hello() + ' ' + s; return x.length <= 122 ? x : s; }
   /* the next true thing of another kind */
-  var KIND = { full: 'w', some: 'w', streak: 'w', missed: 'w', room: 'w', gain: 'l', up: 'l', best: 'l', protein: 'p', fed: 'p', short: 'b', fresh: 'b', sore: 'b' };
-  function second(k, f) { var last = memory().last || {}; return FIRST[style()].filter(function (x) { return x !== k && vals(x, f) && (NOW[x] || rested(x, last)) && (!KIND[x] || KIND[x] !== KIND[k]) && !/^(up|sore)$/.test(x); })[0] || ''; }
+  var KIND = { full: 'w', some: 'w', streak: 'w', missed: 'w', room: 'w', came: 'w', ate: 'p', began: 'l', gain: 'l', up: 'l', best: 'l', protein: 'p', fed: 'p', short: 'b', fresh: 'b', sore: 'b' };
+  function second(k, f) { var last = memory().last || {}; return FIRST[style()].filter(function (x) { return x !== k && vals(x, f) && (NOW[x] || rested(x, last)) && (!KIND[x] || KIND[x] !== KIND[k]) && !(LONG[x] && LONG[k]) && !/^(up|sore)$/.test(x); })[0] || ''; }
 
   /* ---------- the Coach page ---------- */
   var ROWS = [['lift', 'week', 'protein', 'weight'], ['week', 'protein', 'lift', 'weight'], ['body', 'lift', 'week', 'protein'], ['protein', 'weight', 'week', 'lift'], ['week', 'lift', 'protein', 'weight'], ['week', 'lift', 'weight', 'protein'], ['sleep', 'energy', 'body', 'week', 'lift']];
   var ENERGY = ['Drained', 'Low', 'OK', 'Good', 'Great'];
-  function rows() {
+  var TOLD = { gain: 'lift', began: 'lift', full: 'week', some: 'week', protein: 'protein', fed: 'protein', ate: 'protein', weight: 'weight', sore: 'body', short: 'sleep', fresh: 'sleep' }; // 7.61.0 what the message says isn't said again below it
+  function rows(said) {
+    var gone = {}; said.forEach(function (k) { if (TOLD[k]) gone[TOLD[k]] = 1; });
     var f = facts(), c = f.check, p = f.protein, R = {
       lift: f.gain ? [cap(nice(f.gain.n)), lb(f.gain.a.load) + ' to ' + lb(f.gain.b.load) + ' lb since ' + month(f.gain.a.date)] : null,
       week: f.week ? ['Last week', f.week.done + ' of ' + f.week.plan + ' workouts'] : null,
@@ -248,7 +266,7 @@
       sleep: c && c.sleep ? ['Sleep', c.sleep + ' hours'] : null, energy: c && c.energy ? ['Energy', ENERGY[c.energy - 1]] : null,
       body: c ? ['Body', c.ache === 'No' ? 'Nothing sore' : c.where.length ? (c.ache === 'Pain' ? 'Pain: ' : 'Sore: ') + words(c.where) : c.ache === 'Pain' ? 'Pain' : 'Sore'] : null
     };
-    return ROWS[style()].map(function (k) { return R[k]; }).filter(Boolean).slice(0, 3);
+    return ROWS[style()].filter(function (k) { return !gone[k]; }).map(function (k) { return R[k]; }).filter(Boolean).slice(0, 3);
   }
   var CALL = ['Today\u2019s call', 'Your orders', 'Game plan', 'What to do today', 'Today\u2019s focus', 'Let\u2019s do this', 'For today'];
   var DO = {
@@ -257,7 +275,7 @@
     up: ['{l}: {n} lb today. Last time you owned {w}.', '{l}: {n} lb today. Log every set.', '{l} at {n} lb today. Same clean reps as at {w}.', 'Try {n} lb on the {l}. Every set at {w} lb hit its reps last time.', 'Try {n} lb on the {l} today, up from {w}. Go back down if your form slips.', 'Try {n} lb on the {l} today! You\u2019re ready!', 'If it feels right, try {n} lb on the {l} today.']
   };
   function call(moment) {
-    var f = facts(), st = style(), c = f.check, p = f.protein, put = function (k, v) { return cap(DO[k][st].replace(/\{(\w)\}/g, function (a, x) { return v[x]; })); };
+    var f = facts(), st = style(), c = f.check, p = f.protein, put = function (k, v) { return cap(tongue('call', k, DO[k][st]).replace(/\{(\w)\}/g, function (a, x) { return v[x]; })); };
     if (c && c.ache === 'Pain') return pain();
     if (!f.trained && f.today === 'lift') {
       if (c && c.ache === 'Sore' && c.where.length && c.where[0] !== 'all') {
@@ -275,7 +293,7 @@
   function card(moment) {
     if (off()) return null;
     var f = facts(), k = pick(), text = say(k, f), two = second(k, f); if (two && k !== 'first') saidToo(two);
-    return { when: ['This morning', 'This afternoon', 'This evening'][part()], hello: hello(), text: [text, two && k !== 'first' ? say(two, f) : ''].filter(Boolean).join(' '), rows: rows(), head: CALL[style()], call: call(moment) };
+    return { when: ['This morning', 'This afternoon', 'This evening'][part()], hello: hello(), text: [text, two && k !== 'first' ? say(two, f) : ''].filter(Boolean).join(' '), rows: rows([k, two]), head: CALL[style()], call: call(moment) };
   }
-  window.coachKnows759 = { facts: facts, next: next, nice: nice, month: month, put: function (k, v) { return cap(DO[k][style()].replace(/\{(\w)\}/g, function (a, x) { return v[x]; })); }, pick: pick, say: say, open: open, greet: greet, card: card, pain: pain, SAY: SAY, DO: DO, FIRST: FIRST, HELLO: HELLO };
+  window.coachKnows759 = { facts: facts, next: next, nice: nice, month: month, put: function (k, v) { return cap(tongue('call', k, DO[k][style()]).replace(/\{(\w)\}/g, function (a, x) { return v[x]; })); }, pick: pick, say: say, open: open, greet: greet, card: card, pain: pain, SAY: SAY, DO: DO, FIRST: FIRST, HELLO: HELLO };
 })();

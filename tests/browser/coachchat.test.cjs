@@ -33,7 +33,8 @@ run('coachchat', async (t) => {
   await seed({ check: { sleep: 7.5, energy: 3, mood: 'Fine', ache: 'Pain', where: ['knee'] } }); a = await A('should i go heavier today'); assert(/pain in your knee. Stop/.test(a), a);
   await seed({ check: { sleep: 5.5, energy: 3, mood: 'Fine', ache: 'No' } }); a = await A('should i go heavier today'); assert(/slept 5.5 hours/.test(a), a);
   await seed({ short: 3 }); a = await A('should i go heavier today'); assert(/Own every rep first/.test(a), a);
-  await seed({ empty: 1 }); for (const q of ['Should I go heavier today?', 'How am I doing?', 'Am I getting stronger?', 'Am I getting enough protein?']) { a = await A(q); assert(/need numbers first/.test(a), q + ': ' + a); }
+  await seed({ empty: 1 }); const firsts = []; for (const q of ['Should I go heavier today?', 'How am I doing?', 'Am I getting stronger?', 'Am I getting enough protein?']) firsts.push(await A(q)); // 7.61.0
+  assert(/Nothing to beat yet/.test(firsts[0]) && /just getting started/.test(firsts[1]) && /prove it/.test(firsts[2]) && /No food logged/.test(firsts[3]), firsts.join('\n'));
   const words = await ev(() => Object.keys(coachChat760.SAY).filter((k) => coachChat760.SAY[k].length !== 7 || new Set(coachChat760.SAY[k]).size !== 7)); assert.deepStrictEqual(words, []);
 
   /* ---------- in the chat: no server, no question, and it says so ---------- */
@@ -52,7 +53,7 @@ run('coachchat', async (t) => {
   await page.locator('#sheet517 button', { hasText: 'See exactly' }).click(); const shown = await page.locator('#sheet517').innerText(); assert(!/Protein on target/.test(shown)); await page.locator('#sheet517 button', { hasText: 'Back' }).click();
   await page.locator('#sheet517 button', { hasText: 'Share these' }).click(); await wait(300); b = sent[3];
   assert.strictEqual(b.msgs[b.msgs.length - 1].t, 'And what now?', 'the message that was waiting goes out'); assert(!b.msgs.some((m) => /4 for 4|How am I doing/.test(m.t))); assert.deepStrictEqual(Object.keys(b.ctx.about), ['work']); assert(shown.includes(b.ctx.about.work), 'the very text that was shown: ' + b.ctx.about.work);
-  assert(/^4 of 4 workouts done last week\./.test(b.ctx.about.work)); const kg = await ev(() => String(S.profile.weight)); assert(!JSON.stringify(b).includes(kg), 'body weight is never sent');
+  assert(/^4 of 4 workouts done last week\./.test(b.ctx.about.work)); assert(/Planned for today, not lifted yet: .* at \d+ lb \(last time \d+\)\.$/.test(b.ctx.about.work), b.ctx.about.work); const kg = await ev(() => String(S.profile.weight)); assert(!JSON.stringify(b).includes(kg), 'body weight is never sent');
   x = await page.locator('#sheet517').innerText(); assert(/Change what Marcus sees/.test(x), x); assert(/Smart chat: On/.test(x));
   await say('How am I doing?'); assert.strictEqual(sent.length, 5, 'smart chat may know this now');
   /* 7.60.1 today's workout: planned, started, done, as Today has it */

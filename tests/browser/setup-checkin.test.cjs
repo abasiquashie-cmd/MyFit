@@ -60,7 +60,7 @@ run('setup-checkin', async (t) => {
   assert.strictEqual(s.c.mood, 'Stressed');
   assert.strictEqual(s.r.soreness, 4);
   assert(s.m.includes('stressed'), 'mood feeds the voice follow-ups');
-  assert(/^Today: 7\.5 h sleep · ok energy · stressed mood · sore$/.test(s.meta), s.meta);
+  assert(/^7\.5 h sleep · ok energy · stressed mood · sore$/.test(s.meta), s.meta);
   assert.strictEqual(s.b, 'Update');
   // Coach follow-ups moved to More; no mood buttons there.
   const more = await page.evaluate(() => { const d = document.querySelector('#rdCoachMore [data-rd="followup"]'); return { has: !!d, mood: d ? /Unmotivated|Ready to go/.test(d.textContent) : null }; });

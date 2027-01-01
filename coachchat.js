@@ -24,13 +24,18 @@
     ease: ['No. You checked in worn down, so {l} stays at {w} lb.', 'Negative. Your check-in says recover. {l} stays at {w} lb.', 'Not today. You need recovery, so hold {w} lb on the {l}.', 'Your check-in points to low recovery, so keep the {l} at {w} lb today.', 'Not today. You checked in tired or sore, so keep the {l} at {w} lb.', 'Let\u2019s be kind to you today! {l} stays at {w} lb.', 'Not today. Your body asked for rest, so stay at {w} lb on the {l}.'],
     off: ['No lifting today. Recover, then hit it hard next time.', 'No lifting on today\u2019s schedule. Recover as planned.', 'No lifting today. Recovery is what makes the next one good.', 'There\u2019s no lifting planned today. Recovery is part of getting stronger.', 'There\u2019s no lifting planned today, so let your body recover.', 'No lifting today! Enjoy the break, you need it too.', 'Today isn\u2019t a lifting day. Let it be light.'],
     done: ['You already trained today. Work\u2019s done. Eat and sleep.', 'Today\u2019s session is logged. Recover.', 'You\u2019ve trained already today. Save it for the next one.', 'Today\u2019s session is already logged. More today would mostly add fatigue.', 'You\u2019ve already trained today. We\u2019ll look at the weight next time.', 'You already did it today! Save some for next time!', 'You\u2019ve trained today. That is enough.'],
-    none: ['I need numbers first. Log a few workouts and I\u2019ll tell you straight.', 'Not enough logged yet. Log every set, then ask again.', 'I need a few logged workouts to read that properly.', 'There isn\u2019t enough logged yet for a reliable answer. Log a few days first.', 'I don\u2019t have enough logged yet to say. Log a few days and ask me again.', 'We\u2019re just getting started! Log a few days and I\u2019ll have so much to tell you.', 'It\u2019s early. Log a few days, and we\u2019ll look together.'],
+    /* not enough logged yet: an answer to the question that was asked */
+    noHeavier: ['Nothing to beat yet. Log today\u2019s working sets and next time I\u2019ll give you a number.', 'No baseline on file. Log today\u2019s sets first. Then we add weight.', 'Let\u2019s find your starting point first. Log today\u2019s sets and we\u2019ll build from there.', 'I don\u2019t have a last set to compare with yet. Log today\u2019s, and I can suggest the next weight.', 'Let\u2019s set your baseline first. Pick a weight that leaves 2 or 3 reps in the tank, and log it.', 'Let\u2019s see what you\u2019ve got today first! Log your sets and we\u2019ll go up from there!', 'First, find a weight that feels steady. Log it, and we\u2019ll know where to go next.'],
+    noDoing: ['You\u2019re just getting started. Get a few workouts in and I\u2019ll tell you straight.', 'Too early to report. Complete your first week, then ask again.', 'We\u2019re still at the start line. A full week of logs will show me how you move.', 'It\u2019s too early to say. About a week of logged meals and workouts gives me something to read.', 'You\u2019ve only just started, and that\u2019s the hardest part. Ask me again after your first week.', 'You showed up, so I\u2019d say you\u2019re doing great! A week of logs and I\u2019ll have so much to tell you!', 'You have begun. That\u2019s enough for now. We\u2019ll look back together after a week.'],
+    noStronger: ['Can\u2019t prove it yet. Log the same lifts for a couple of weeks and the numbers will.', 'No comparison yet. Log your lifts for two weeks.', 'We need two or three sessions of the same lift to see it. Keep logging.', 'I need at least two weeks of the same lifts to measure that.', 'Give it a couple of weeks of logged lifts and we\u2019ll both be able to see it.', 'I bet you are! Log your lifts for two weeks and we\u2019ll prove it!', 'Strength shows itself slowly. Log your lifts, and in a few weeks we\u2019ll see.'],
+    noProtein: ['No food logged, no answer. Log your meals for a few days.', 'Insufficient data. Log every meal for four days.', 'Log your meals for a few days and I\u2019ll tell you if you\u2019re fuelling enough.', 'I need about four days of logged meals to work that out.', 'Log your meals for a few days and I\u2019ll let you know. Eating what\u2019s planned is a good start.', 'Log your yummy meals for a few days and we\u2019ll find out!', 'Log your meals for a few days, without judging them. Then we\u2019ll look.'],
+    noMissed: ['Nothing to miss yet. You just got here. Let\u2019s go.', 'Nothing missed. Your first session is what counts now.', 'Nothing missed. You\u2019re just getting going.', 'Nothing. You\u2019ve only just started, so there\u2019s nothing to catch up on.', 'Nothing at all. You\u2019re just starting, so you\u2019re right on time.', 'Not a thing! You\u2019re right on time!', 'Nothing. You are exactly where you need to be.'],
     clear: ['Nothing missed this week. Keep it that way.', 'No missed sessions this week. Carry on.', 'You haven\u2019t missed a session this week. Right on track.', 'No missed workouts this week, according to your logs.', 'You haven\u2019t missed a workout this week. Nicely done.', 'You haven\u2019t missed a thing this week!', 'Nothing was missed this week. Carry on gently.'],
     some: ['Protein on target {h} of {q} days. Not bad. Not enough.', 'Protein: {h} of {q} days on target. Tighten it up.', 'Protein on target {h} of {q} days. A bit more will help you recover.', 'You reached your protein target on {h} of {q} logged days.', 'Protein was on target {h} of {q} days. You\u2019re more than halfway there.', 'Protein on target {h} of {q} days. So close to a great week!', 'Protein reached its target {h} of {q} days. It\u2019s coming along.'],
     flat: ['No lift is clearly up yet. Keep logging and keep pushing.', 'No clear gain in the logs yet. Stay on the plan.', 'Nothing has clearly moved up yet. Give it a few more weeks.', 'Your logs don\u2019t show a clear increase yet. That can take a few weeks.', 'I don\u2019t see a clear jump in your lifts yet. A few more weeks will tell us more.', 'Not yet, but you\u2019re building up to it! Keep logging!', 'The numbers haven\u2019t moved clearly yet. That\u2019s all right.']
   };
   function put(s, v) { return s.replace(/\{(\w)\}/g, function (a, x) { return v[x]; }).replace(/(^|[.!?] )([a-z])/g, function (a, x, y) { return x + y.toUpperCase(); }); }
-  function mine(k, v) { return put(SAY[k][style()], v || {}); }
+  function mine(k, v) { var s = SAY[k][style()]; return put(window.coachTongue761 ? coachTongue761.line('chat', k, style(), s) : s, v || {}); }
   var WORDS = [[/bench/, /bench/i], [/squat/, /squat/i], [/deadlift|\brdl\b/, /deadlift|\brdl\b/i], [/\brows?\b/, /\brow\b/i], [/overhead|shoulder press|military/, /shoulder press|overhead press/i], [/leg press/, /leg press/i], [/pull.?downs?/, /pulldown/i], [/\bcurls?\b/, /curl/i], [/lunges?/, /lunge/i], [/hip thrusts?/, /hip thrust/i]];
   /* today's workout, as Today has it. One logged set is a start, not a finished workout */
   function work() { return safe(function () { return redesign596.work(); }, null); }
@@ -48,7 +53,7 @@
       if (!x && !f.names.some(function (n) { return asked[1].test(n); })) note = 'That one isn\u2019t in today\u2019s workout. ';
     }
     if (!x && !asked || note) x = f.names.map(K.next).filter(Boolean).filter(function (y) { return y.kind === 'up'; })[0] || K.next(f.names[0]) || f.names.map(K.next).filter(Boolean)[0] || null;
-    if (!x) return note + mine('none');
+    if (!x) return note + mine('noHeavier');
     var v = { l: K.nice(x.n), w: x.W, n: x.next }, sore = c.ache === 'Sore' && c.where && c.where.length && c.where[0] !== 'all';
     if (sore) { // what is sore comes first, then what can still go up
       var held = f.names.filter(function (n) { return sore759.uses(n, c.where); }).map(K.next).filter(Boolean)[0];
@@ -64,15 +69,15 @@
   function some(list) { var f = K.facts(); return list.map(function (k) { return K.say(k, f); }).filter(Boolean); }
   function protein() { var f = K.facts(), p = f.protein; if (!p) return ''; return some(['protein', 'fed'])[0] || mine('some', { h: p.hit, q: p.n }); }
   function doing() {
-    var f = K.facts(), o = some(['streak']); if (!o.length) o = some(['full', 'some']);
+    var f = K.facts(), o = some(['came']); if (!o.length) o = some(['streak']); if (!o.length) o = some(['full', 'some']);
     o = o.concat(some(['gain']), protein() || []); if (o.length < 3) o = o.concat(some(['weight']));
-    return o.length ? o.slice(0, 3).join(' ') : mine('none');
+    return o.length ? o.slice(0, 3).join(' ') : mine('noDoing');
   }
   var TOPICS = [
     ['heavier', 'work', /\b(go|going|lift|lifting|try|use|train)\b.{0,25}\bheavier\b|\bheavier\b.{0,15}\b(today|tonight|on|weights?)\b|\b(add|increase|up|raise) (the |more |some )?(weight|load)\b|\bmore weight (on|today)\b|\bwhat weight should i\b|\bhow (much|heavy) (should|do|can) i (lift|go|use|bench|squat|deadlift|press|row)\b/, heavier],
-    ['missed', 'work', /\b(what|which|did|have|how many)\b.{0,25}\b(i|workouts?|sessions?|days?)\b.{0,12}\bmiss(ed)?\b/, function () { var f = K.facts(); if (f.missed) return some(['room', 'missed'])[0] || mine('clear'); return f.count ? mine('clear') : mine('none'); }],
-    ['stronger', 'work', /\b(am i|have i|did i)\b.{0,15}\bstronger\b|\bmy (lifts?|strength)\b.{0,15}\b(going|up|improv|progress)/, function () { return some(['best', 'gain'])[0] || mine(K.facts().count >= 3 ? 'flat' : 'none'); }],
-    ['protein', 'food', /\b(am i|have i|did i|how.?s my|how is my)\b.{0,30}\bprotein\b|\bmy protein (this|last) week\b/, function () { return protein() || mine('none'); }],
+    ['missed', 'work', /\b(what|which|did|have|how many)\b.{0,25}\b(i|workouts?|sessions?|days?)\b.{0,12}\bmiss(ed)?\b/, function () { var f = K.facts(); if (f.missed) return some(['room', 'missed'])[0] || mine('clear'); return f.count ? mine('clear') : mine('noMissed'); }],
+    ['stronger', 'work', /\b(am i|have i|did i)\b.{0,15}\bstronger\b|\bmy (lifts?|strength)\b.{0,15}\b(going|up|improv|progress)/, function () { return some(['best', 'began', 'gain'])[0] || mine(K.facts().count >= 6 ? 'flat' : 'noStronger'); }],
+    ['protein', 'food', /\b(am i|have i|did i|how.?s my|how is my)\b.{0,30}\bprotein\b|\bmy protein (this|last) week\b/, function () { return some(['ate'])[0] || protein() || mine('noProtein'); }],
     ['doing', 'work', /\bhow (am|have) i (doing|been doing|done)\b|\bhow.?s my progress\b|\bhow is my progress\b|\bam i (on track|making progress|progressing|improving)\b|\bhow (was|did) (my|i).{0,12}\bweek\b/, doing]
   ];
   var HURT = /\b(pain|painful|hurts?|hurting|injur\w*|dizzy|faint\w*|numb|breathe?)\b/, SCALE = /\bscale\b|\bbody ?weight\b|\bweigh\b|\blose\b|\bgain weight\b/;
@@ -119,7 +124,7 @@
       if (f.gain) o.push(lc(K.nice(f.gain.n)) + ': ' + f.gain.a.load + ' to ' + f.gain.b.load + ' lb since ' + K.month(f.gain.a.date) + '.');
       if (f.missed) o.push('Missed this week: ' + (names[f.missed.type] || 'a workout') + '.');
       if (finished()) o.push('Today\u2019s workout is done.');
-      else if (f.today === 'lift') { var x = f.names.map(K.next).filter(Boolean)[0]; if (x) o.push('Today: ' + K.nice(x.n) + ' at ' + x.next + ' lb' + (x.kind === 'up' ? ', up from ' + x.W : ', same as last time') + '.'); }
+      else if (f.today === 'lift') { var x = f.names.map(K.next).filter(Boolean)[0]; if (x) o.push('Planned for today, not lifted yet: ' + K.nice(x.n) + ' at ' + x.next + ' lb' + (x.kind === 'up' ? ' (last time ' + x.W + ')' : ', same as last time') + '.'); }
     } else if (k === 'food') {
       if (p) o.push('Protein on target ' + p.hit + ' of ' + p.n + ' logged days.');
       if (f.food.g && p) o.push(f.food.g >= p.goal * .95 ? 'Today\u2019s planned meals cover the protein target.' : 'Today\u2019s planned meals are short of the protein target.');

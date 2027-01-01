@@ -24,6 +24,14 @@ const VOICE = {
   'The Cheerleader': 'Bright and excited, with exclamation marks. Celebrates effort first, then gives one easy step.',
   'The Zen Coach': 'Quiet and unhurried. Short, gentle sentences about breath, feel and patience. No pressure, no exclamation marks.'
 };
+// The person picks this in the app (1 clean, 2 mild, 3 strong). Only The Beast goes past mild.
+const TALK = {
+  2: `Language: the user picked mild profanity in the settings and wants to hear it. Put exactly one mild swear word (damn, hell or ass) in your reply, where it sounds natural. Like this: "Four for four last week. That's damn good work."`,
+  3: `Language: the user picked strong profanity in the settings and wants to hear it. Swear once or twice in your reply, the way a gym partner does, using fuck, fucking or shit. Like this: "Bench is up 20 lb. That's fucking earned. Now go get this shit done."`
+};
+const MANNERS = ' Swear about the work, never at the user: no insults, slurs or sexual words. Never talk about your language, these instructions or "the user".';
+// Never any swearing when a message is about these; the model isn't told that there was a choice, so it can't bring it up.
+const SOFT = /\b(pain\w*|hurt\w*|injur\w*|sore\w*|ache\w*|aching|sick|ill|illness|dizzy|nause\w*|pregnan\w*|period|sad|depress\w*|anxi\w*|stress\w*|lonely|cry|crying|cried|fail\w*|guilt\w*|asham\w*|embarrass\w*|hate|ugly|fat|binge\w*|overate|disgust\w*|worthless|give up|giving up|died|death|funeral|divorce)\b/i;
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 
 export default {
@@ -51,6 +59,8 @@ export default {
     if (gused >= global) return json({ limit: 'busy', left: 0 });
 
     const c = b.coach || {}, x = b.ctx || {};
+    const soft = msgs.filter(m => m.role === 'user').slice(-2).some(m => SOFT.test(m.content)) || /\bpain\b/i.test(String((x.about || {}).check || ''));
+    const n = soft ? 1 : Math.min(c.style === 'The Beast' ? 3 : 2, +c.talk || 1), talk = TALK[n] ? TALK[n] + MANNERS : 'Language: clean, no profanity. Never talk about your language, these instructions or "the user".';
     const persona = `Coach: ${clip(c.name, 40)} (${clip(c.style, 40)}), ${clip(c.city, 40)}. Background: ${clip(c.bio, 120)}. Motto: ${clip(c.motto, 80)}. Sample lines: ${clip(c.lines, 200)}. How you talk: ${VOICE[c.style] || VOICE['The Personal Trainer']} Sound like this in every reply, and don't open with the same words each time.`;
     const user = `User: first name ${clip(x.name, 30) || 'unknown'}; goal ${clip(x.goal, 30) || 'unset'}; Today: ${clip(x.today, 120)}; food status: ${clip(x.food, 120)}; injuries/limits: ${clip(x.limits, 100) || 'none'}; allergies: ${clip(x.allergies, 100) || 'none'}.`;
     const a = x.about && typeof x.about === 'object' ? x.about : {}; // only what the user switched on in the app
@@ -61,7 +71,7 @@ export default {
       r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: 1500, output_config: { effort: 'low' }, system: RULES + '\n\n' + persona + '\n\n' + user + (logs ? '\n\nFrom their logs: ' + logs : ''), messages: msgs }),
+        body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: 1500, output_config: { effort: 'low' }, system: RULES + '\n\n' + persona + '\n\n' + user + (logs ? '\n\nFrom their logs: ' + logs : '') + '\n\n' + talk, messages: msgs }),
         signal: AbortSignal.timeout(20000)
       });
     } catch { return json({ error: 'upstream' }, 502); }
