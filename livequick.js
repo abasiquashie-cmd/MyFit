@@ -122,6 +122,8 @@
     else if (rough) { a = Math.min(a, 8) - 1; why = 'Last time was tough, so cleaner reps today.'; }
     else if (room && prev.a.filter(function (s) { return felt(s) < 0; }).length * 2 > prev.a.length) { a += 1; why = 'Last time felt easy, so push a little more.'; push = true; }
     else if (room && level(name, prev)) { a += 1; if (!i) { why = PUSH.same[st]; push = true; } }
+    /* 7.62.0 why the weight went up, in plain words, on the first set */
+    if (!i && room && !H) { var u = safe(function () { return lasttime555._t.target(name, prev, range(name), rec); }, null); if (u && u.kind === 'up' && u.inc > 0) { why = 'Up ' + rd(u.inc) + ' lb: you hit every rep last time.'; push = true; } }
     /* 7.29.0 a short session, and nothing says to hold back: make the sets count */
     if (room && !push && safe(function () { return shortday728.hard(); }, false)) { a += 1; why = why || 'Short session, so make each set count.'; }
     if (easyWeek) { a = Math.min(a, 6); why = 'This is your lighter week.'; }
@@ -262,6 +264,24 @@
     s.effort = Math.max(1, Math.min(10, s.aim + (v > 0 ? 1 : v < 0 ? -2 : 0))); delete s.auto; s.felt = v;
     save(); paint();
   }
+  /* 7.62.0 after a hard or an easy set: the weight for the next one, one tap away. Missing the goal by 3 reps or more drops about a tenth.
+     Gone once the weight is changed, and never on boxes, sleds or help, which have their own words. */
+  function suggest(name, l, a, g) {
+    var s = l[l.length - 1]; if (!s || !(s.load > 0) || measure737.kind(name) || num('entryLoad') !== +s.load) return null;
+    var B = bar(name), st = B ? 5 : step(name, s.load), f = felt(s), to = s.load;
+    if (f > 0) to = Math.max(B ? BAR : st, s.load - (s.reps <= g.lo - 3 ? Math.max(st, Math.round(s.load * .1 / st) * st) : st));
+    else if (f < 0 && a.push) to = s.load + st;
+    return rd(to) !== rd(s.load) && to > 0 ? rd(to) : null;
+  }
+  function longer() { if (!resting() || changeover754.on()) return; restUntil += 30000; restAll += 30000; safe(updateEntryRest); clock(); }
+  /* the big clock: what is left, and how far along the rest is. After the app was closed the length comes from the coach's rest */
+  var restEnd = 0, restAll = 0;
+  function clock() {
+    var c = app.querySelector('#entryPanel .lq-clock'); if (!c) return; var y = resting() && !changeover754.on(); if (c.hidden === y) c.hidden = !y; if (!y) return;
+    var ms = restUntil - Date.now(), s = Math.max(0, Math.ceil(ms / 1000)), t = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), b = c.querySelector('b');
+    if (restEnd !== restUntil) { if (!restEnd || restUntil - restEnd !== 30000) restAll = Math.max(ms, safe(function () { return 1000 * coachrules61.rest(row(entryExercise) || []); }, 0) || 0); restEnd = restUntil; }
+    if (b.textContent !== t) b.textContent = t; c.querySelector('i').style.width = Math.max(0, Math.min(100, 100 * ms / (restAll || ms))) + '%';
+  }
   /* the newest set goes with one tap; older ones still ask first (the app's own Remove) */
   function undo(name) {
     var k = key(name), l = sets(name); if (!l.length || !adoptDetail(k)) return;
@@ -310,8 +330,9 @@
     if (heading) hero.append(heading); if (photo && photo.classList.contains('visual-movement-photo')) hero.append(photo);
     var old = box.querySelector('.wo-demo'); if (old) old.remove();
     if (how) { how.classList.add('lq-how'); hero.append(btn('lq-demo', '', function () { setMore(true, true); }, 'How to do it, and the demo')); }
-    p.prepend(topBar, hero, el('div', 'lq-sets'), changeover754.card(paint));
-    if (swap) { swap.addEventListener('click', function () { window.scrollTo(0, 0); }); swap.textContent = 'Swap'; swap.setAttribute('aria-label', 'Swap exercise'); }
+    p.prepend(topBar, hero, el('div', 'lq-sets'), el('p', 'lq-key'), changeover754.card(paint));
+    if (!swap && entryExercise) { swap = btn('alt', 'Swap', function () { midSwap762.open(); }); swap.setAttribute('aria-controls', 'liveSwapPanel'); }
+    if (swap) { swap.textContent = 'Swap'; swap.setAttribute('aria-label', 'Swap exercise'); }
     var skip = row2.querySelector('button[onclick^="restUntil"]'); if (skip) { skip.textContent = 'Skip'; skip.classList.add('lq-skip'); skip.setAttribute('aria-label', 'Skip rest timer'); skip.hidden = true; }
     foot.append(btn('lq-all', '', all)); if (swap) foot.append(swap); foot.append(row2, btn('alt lq-morebtn', 'More', function () { setMore(!moreFor); }));
     more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', 'More for this workout'); more.hidden = shade.hidden = true;
@@ -345,7 +366,7 @@
   function sweep(p, box) {
     var more = p.querySelector('.lq-more'), stay = !entryExercise;
     [].slice.call(p.children).forEach(function (k) {
-      if (k.matches('.lq-top,.lq-hero,.lq-sets,.lq-move,#liveSwapPanel,.wo-live,.lq-bar,.lq-shade,.lq-more') || k.tagName === 'H2') return;
+      if (k.matches('.lq-top,.lq-hero,.lq-sets,.lq-key,.lq-move,#liveSwapPanel,.wo-live,.lq-bar,.lq-shade,.lq-more') || k.tagName === 'H2') return;
       if (k.id === 'tm551' || k.matches('[onclick^="logTimedRound"]') || (stay && /^(DETAILS|P)$/.test(k.tagName))) { if (k.parentNode !== box) box.append(k); if (stay && k.querySelector && k.querySelector('#liveWorkoutType')) k.open = true; return; }
       if (k.getAttribute('role') === 'status') { k.classList.add('lq-sr'); box.append(k); return; }
       if (/exercises complete$/.test(k.textContent.trim())) k.classList.add('lq-sr'); // the list above says the same
@@ -362,13 +383,15 @@
   function tops(p) {
     var name = entryExercise, l = plan(), i = l.findIndex(function (r) { return r[0] === name; }), T = timed(name), n = planned(name), c = T ? count(name) : sets(name).length, h = '', k = Math.max(n, c + (n ? 0 : 1)), word = T ? 'Round' : 'Set', wide = k > 3, W = T ? null : wstep(name), wd = !T && !c && !W && warmstep754.done(name).length;
     var at = p.querySelector('.lq-at'); html(at, !name ? '' : E(i >= 0 ? 'Exercise ' + (i + 1) + ' of ' + l.length : 'Extra exercise') + ' <i aria-hidden="true">\u2304</i>'); at.setAttribute('aria-label', name ? at.textContent.replace('\u2304', '').trim() + '. See all exercises' : 'See all exercises');
+    var pv = T ? [] : safe(function () { return lastTime(name).a; }, null) || [], was = function (j) { return pv[j] ? '<small>' + E(short(pv[j]).replace(' \u00d7 ', '\u00d7')) + '</small>' : pv.length ? '<small>\u2013</small>' : ''; };
     if (W || wd) h = '<span class="wu ' + (W ? 'now" aria-current="step">' : 'done">\u2713 ') + 'Warm-up</span>'; // 7.54.0
     if (name) for (var j = 0; j < k; j++) {
       var s = T ? null : sets(name)[j];
-      h += j < c ? T || !s || (lastLog && lastLog.name === name && j === c - 1) ? '<span class="done">' + (s ? E(wide ? short(s) : show(s)) : '\u2713 ' + word + ' ' + (j + 1)) + '</span>' : '<button type="button" class="done' + (openSet === j ? ' open' : '') + '" data-set="' + j + '" aria-expanded="' + (openSet === j) + '" aria-label="Set ' + (j + 1) + ': ' + E(show(s)) + '. Remove it">' + E(wide ? short(s) : show(s)) + '</button>'
-        : '<span' + (j === c && !W ? ' class="now" aria-current="step"' : '') + '>' + (wide && (T || W || wd) ? '<span class="lq-sr">' + word + ' </span>' : word + ' ') + (j + 1) + '</span>';
+      h += j < c ? T || !s || (lastLog && lastLog.name === name && j === c - 1) ? '<span class="done">' + (s ? E(wide ? short(s) : show(s)) : '\u2713 ' + word + ' ' + (j + 1)) + was(j) + '</span>' : '<button type="button" class="done' + (openSet === j ? ' open' : '') + '" data-set="' + j + '" aria-expanded="' + (openSet === j) + '" aria-label="Set ' + (j + 1) + ': ' + E(show(s)) + '. Remove it">' + E(wide ? short(s) : show(s)) + was(j) + '</button>'
+        : '<span' + (j === c && !W ? ' class="now" aria-current="step"' : '') + '>' + (wide && (T || W || wd) ? '<span class="lq-sr">' + word + ' </span>' : word + ' ') + (j + 1) + was(j) + '</span>';
     }
-    var sb = p.querySelector('.lq-sets'); html(sb, h); sb.style.setProperty('--n', Math.min(k, 6) || 1); sb.classList.toggle('many', wide); sb.classList.toggle('wu', !!(W || wd)); sb.hidden = !name;
+    var sb = p.querySelector('.lq-sets'); html(sb, h); sb.style.setProperty('--n', Math.min(k, 6) || 1); sb.classList.toggle('many', wide); sb.classList.toggle('wu', !!(W || wd)); sb.hidden = !name; sb.classList.toggle('was', !!pv.length);
+    var ky = p.querySelector('.lq-key'), pd = pv.length && lastTime(name); html(ky, pd ? 'Small numbers: last time' + (pd.date ? ', ' + safe(function () { return new Date(pd.date + 'T12:00:00').toLocaleDateString('en-CA', dayDiff518(today(), pd.date) < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' }); }, '') : '') : ''); ky.hidden = !pd || c > 0;
     p.querySelectorAll('.lq-lines .line').forEach(function (x, j) { x.classList.toggle('show', j === openSet); });
     html(p.querySelector('.lq-mh h2'), E(safe(function () { return names[entryWorkout || workout()]; }, '') || 'Workout'));
     var ex = safe(function () { return liveExtras(); }, []).filter(function (x) { return !l.some(function (r) { return r[0] === x; }); });
@@ -412,28 +435,30 @@
     }
     var tall = isBox(name), aid = isHelp(name); pair.prepend(btn('alt lq-step', '\u2212', function () { bump(-1); }, tall ? 'Lower box' : aid ? 'Less help' : 'Less weight')); pair.append(btn('alt lq-step', '+', function () { bump(1); }, tall ? 'Higher box' : aid ? 'More help' : 'More weight'));
     p.classList.toggle('racked', !!rack);
+    if (bar(name)) { var fold = btn('alt lq-pl', 'Plates', function () { var o = p.classList.toggle('plates'); fold.setAttribute('aria-expanded', o); safe(fit); }); fold.setAttribute('aria-expanded', 'false'); fold.setAttribute('aria-label', 'Show the plates to add'); rack.append(fold); }
     var ask = el('p', 'lq-ask'), chips = el('div', 'lq-chips'), msg = el('p', 'lq-msg'), tip = el('p', 'lq-tip', 'Your rest timer starts by itself.'); msg.setAttribute('role', 'status');
     var own = el('div', 'lq-own'); own.append(R, log);
     var lines = el('div', 'lq-lines'); box.querySelectorAll('.line').forEach(function (x) { var b = x.querySelector('button'); if (b) b.textContent = 'Undo'; lines.append(x); });
     var newest = lines.lastElementChild && lines.lastElementChild.querySelector('button'); if (newest) { newest.removeAttribute('onclick'); newest.onclick = null; newest.dataset.undo = name; }
-    var after = el('div', 'lq-after'), skip = p.querySelector('.lq-skip'); after.append(rest); if (skip) after.append(skip); after.append(el('div', 'lq-feel'));
+    var after = el('div', 'lq-after'), skip = p.querySelector('.lq-skip'); after.append(rest); var ck = el('div', 'lq-clock', '<b aria-hidden="true"></b><button type="button" class="alt" data-more30="1" aria-label="Rest 30 seconds longer">+30 s</button><u><i></i></u>'); ck.hidden = true; after.append(ck); if (skip) after.append(skip); after.append(el('div', 'lq-feel'));
     var slot = el('div', 'lq-last'), b560 = p.querySelector('.box560'); if (b560) slot.append(b560);
     if (head) head.remove();
-    box.prepend(lines, after, step1, say, spot, warm, pair, ask, own, chips, msg, tip); if (rack) ask.before(rack);
+    box.prepend(lines, after, el('div', 'lq-felt'), step1, say, spot, warm, pair, ask, own, chips, msg, tip); if (rack) ask.before(rack);
     var list = more.querySelector('.lq-how') || more.querySelector('.lq-list'); list.after(slot, eff);
     $('entryEffort').addEventListener('input', function () { mine = true; spotted = false; paint(); });
     $('entryReps').addEventListener('input', paint); li.addEventListener('input', paint); li.addEventListener('blur', function () { setTimeout(paint, 0); });
   }
   function resting() { return safe(function () { return restUntil; }, 0) > Date.now(); }
   function tick() {
-    var move = changeover754.on(), k = app.querySelector('.lq-skip'), y = resting() && !move; if (k && k.hidden === y) k.hidden = !y;
+    var move = changeover754.on(), k = app.querySelector('.lq-skip'), y = resting() && !move; if (k && k.hidden === y) k.hidden = !y; clock();
     if (move !== !!(app.querySelector('.lq-move:not([hidden])'))) paint(); else moveCard();
   }
   /* the card closing moves the reps up, so a tap in that moment doesn't count */
   function moveCard() { if (changeover754.draw(app.querySelector('.lq-move'))) { hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; }, 700); } }
   function face() { return (safe(function () { return avatarArt(activeCoach(), avatarChoice(coachPrefs(), activeCoach())); }, '').match(/src="([^"]+)"/) || [])[1] || ''; }
   function html(node, h) { if (node && node.__h !== h) { node.innerHTML = h; node.__h = h; } }
-  function paint() {
+  function paint() { drawIt(); if (document.body.classList.contains('lq-live')) safe(fit); }
+  function drawIt() {
     var p = $('entryPanel'), box = p && live() && p.querySelector('.wo-live');
     if (!box || $('entryCount')) return;
     if (!p.dataset.lqf) frame(p, box);
@@ -456,7 +481,9 @@
     html(chips, h + '<button type="button" class="alt lq-other" aria-expanded="' + other + '">Other</button>');
     p.classList.toggle('lq-typing', other);
     html(p.querySelector('.lq-ask'), full ? (n > 1 ? 'All ' + n + ' sets done' : 'Set done') + ' <small>Did an extra one? Tap ' + (sledge ? 'how far.' : 'your reps.') + '</small>' : (sledge ? 'Tap how far you went' : 'Tap the reps you did') + ' <small>goal ' + (sledge ? g.hi + ' m' : (g.lo === g.hi ? g.hi : g.lo + '\u2013' + g.hi) + (g.side ? ' each side' : '')) + '</small>');
-    html(p.querySelector('.lq-coach'), a && !full ? (face() ? '<img src="' + E(face()) + '" alt="' + E(coach()) + '">' : '') + '<p><b>' + keep(name, a) + '</b>' + (a.why ? ' ' + E(a.why) : '') + '</p><small>Effort <b>' + a.n + '</b></small>' : '');
+    var to = a && !full ? suggest(name, l, a, g) : null;
+    html(p.querySelector('.lq-coach'), a && !full ? (face() ? '<img src="' + E(face()) + '" alt="' + E(coach()) + '">' : '') + '<p><b>' + keep(name, a) + '</b>' + (a.why ? ' <span class="why">' + E(to ? a.why.replace(/ (Drop|Add) [\d.]+ lb if .*$/, '') : a.why) + '</span>' : '') + '</p>' + (to ? '<button type="button" class="lq-use" data-use="' + to + '">Use ' + to + ' lb</button>' : '') + '<small>Effort <b>' + a.n + '</b></small>' : '');
+    p.querySelector('.lq-coach').classList.toggle('can', !!to);
     p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
     /* 7.54.0 the warm-up sets come first, one at a time */
     var W = wstep(name), wc = p.querySelector('.lq-wstep'), wa = W && warmstep754.effort(name, W); wc.hidden = !W; p.classList.toggle('lq-wup', !!W); if (!W) p.classList.remove('lq-wchange');
@@ -464,7 +491,7 @@
     /* 7.47.0 the box is required again at effort 9 and up (7.45.0 had made it a tip); below that a heavy set gets the tip */
     var must = !full || mine ? needSpot(name, false) || (wantAll && needSpot(name, true)) : false, sp = p.querySelector('.lq-spot');
     html(sp, must ? '<label><input type="checkbox"> <span>I have a spotter for ' + (wantAll ? 'these sets' : 'this set') + ' <small>required at effort ' + SPOT + ' and up</small></span></label><button type="button" class="alt lq-alone">No spotter? Stay at effort ' + (SPOT - 1) + '</button>'
-      : !full && heavy(name, going(name, c)) ? '<p><b>Heavy set.</b> Have a spotter with you, or set the safety bars, if you can.</p>' : '');
+      : !full && heavy(name, going(name, c)) ? '<p><b>Heavy set.</b> Have a spotter or set the safety bars.</p>' : '');
     sp.classList.toggle('must', must); p.classList.toggle('tight', must && !spotted); sp.classList.toggle('ok', must && spotted); var ck = sp.querySelector('input'); if (ck) ck.checked = spotted;
     p.classList.toggle('lq-locked', needSpot(name, false) && !spotted && !(full && !mine));
     var eb = $('entryEffort'); if (a && !mine && document.activeElement !== eb && +eb.value !== a.n) eb.value = a.n;
@@ -473,17 +500,17 @@
     var rem = n - c, what = w == null || (!w && needsWeight(name)) ? '' : measure737.line(measure737.save(name, [{ load: w, reps: q }])[0]), say = c ? rem === 1 ? 'Last set done' : 'Last ' + rem + ' done' : rem === 1 ? 'Set done' : 'All ' + rem + ' done';
     if (rem > 0) wide(p, say, what, false, say.replace(/ done$/, rem === 1 ? ' done' : ' sets done') + (what ? ': ' + what : '')); else onward(p, name, full);
     /* where the number in the weight box comes from */
-    var pt = lastTime(name), pb = pt && top(pt.a); html(p.querySelector('.lq-was'), c ? '' : pb ? 'last time ' + E(measure737.line(pb)) : p.dataset.light && w === +p.dataset.light ? isHelp(name) ? 'your lighter sets' : 'a light start' : '');
+    var pt = lastTime(name), pb = pt && top(pt.a); html(p.querySelector('.lq-was'), c || pb ? '' : p.dataset.light && w === +p.dataset.light ? isHelp(name) ? 'your lighter sets' : 'a light start' : '');
     /* nothing to rest from before the first set */
     var move = changeover754.on(); $('entryRest').hidden = move || ((!c || full) && !resting()); tick(); p.querySelector('.lq-tip').hidden = !!c || other || resting();
     /* the set just logged, also after the next exercise has opened */
-    var f = p.querySelector('.lq-feel'), t = lastLog && lastLog.date === today() ? sets(lastLog.name) : [], s = t[t.length - 1], fh = '';
+    var f = p.querySelector('.lq-feel'), t = lastLog && lastLog.date === today() ? sets(lastLog.name) : [], s = t[t.length - 1], fh = '', ff = '';
     if (s && (lastLog.name === name || c || !warmstep754.done(name).length)) {
       var best = lastLog.name === name && firstLine(p.querySelector('.pr560'));
       fh += '<div class="line"><span>' + (lastLog.name !== name ? E(lastLog.name) + ' set ' : 'Set ') + t.length + ' \u00b7 ' + show(s) + (best ? ' <b class="up560">' + E(best.split(':')[0]) + '</b>' : '') + (lastLog.best && lastLog.best.endsWith('\u00d7 ' + measure737.count(s)) && t.filter(function (x) { return measure737.count(x) === measure737.count(s) && amt(x) === amt(s); }).length === 1 ? ' <b class="up560">\ud83c\udfc6 ' + E(lastLog.best.split(':')[0]) + '</b>' : '') + '</span><button type="button" class="alt" data-undo="' + E(lastLog.name) + '">Undo</button></div>';
-      if (s.aim) fh += '<div class="lq-felt"><p>How did it feel?</p>' + [[-1, 'Easier'], [0, 'About right'], [1, 'Harder']].map(function (x) { var on = !s.auto && s.felt === x[0]; return '<button type="button" class="' + (on ? 'on' : 'alt') + '" aria-pressed="' + on + '" data-feel="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      if (s.aim) ff = '<p>How did it feel?</p>' + [[-1, 'Easier'], [0, 'About right'], [1, 'Harder']].map(function (x) { var on = !s.auto && s.felt === x[0]; return '<button type="button" class="' + (on ? 'on' : 'alt') + '" aria-pressed="' + on + '" data-feel="' + x[0] + '">' + x[1] + '</button>'; }).join('');
     }
-    html(f, fh); var aft = p.querySelector('.lq-after'); aft.hidden = !fh && (!resting() || move); p.classList.toggle('rested', !aft.hidden || move);
+    html(f, fh); html(p.querySelector('.lq-felt'), ff); clock(); var aft = p.querySelector('.lq-after'); aft.hidden = !fh && (!resting() || move); p.classList.toggle('rested', !aft.hidden || move);
     var wu = p.querySelector('.lq-warm .wu687'), k = wu ? wu.querySelectorAll('button.wu693').length : 0, warm = p.querySelector('.lq-warm');
     warm.hidden = !wu; html(warm.querySelector('summary'), wu && c ? 'Warm-ups logged' : 'Warm-up sets <small>' + (warmstep754.done(name).length ? warmstep754.done(name).length + ' done' : warmstep754.skipped(name) ? 'skipped' : warmstep754.list(name, w, q).length ? k + ' suggested' : 'optional') + '</small>');
   }
@@ -495,6 +522,8 @@
     if (b.dataset.x) { setMore(false); return chooseLiveExercise(b.dataset.x); }
     if (b.classList.contains('lq-other')) { other = !other; paint(); if (other) { var r = $('entryReps'); r.focus(); safe(function () { r.select(); }); } return; }
     if (b.classList.contains('lq-alone')) { alone = entryExercise; mine = spotted = wantAll = false; $('entryEffort').value = SPOT - 1; var mm = app.querySelector('.lq-msg'); if (mm) mm.textContent = ''; return paint(); }
+    if (b.dataset.use) return setLoad(+b.dataset.use);
+    if (b.dataset.more30) return longer();
     if (b.dataset.feel) return feel(+b.dataset.feel);
     if (b.dataset.undo) return undo(b.dataset.undo);
   });
@@ -528,6 +557,16 @@
     if (changed && on) window.scrollTo(0, 0);
     if (on && window.reopen752 && $('entryPanel').dataset.lqf) reopen752.done(150); // 7.52.1 the workout is drawn: show it
   }
+  /* 7.62.0 everything for the set on one screen: what matters least gives way first (f1 to f6, in the styles). Nothing is taken out:
+     the plates fold behind a button, and on a very small phone the page scrolls as before. */
+  var fitted = '';
+  function fit() {
+    var p = $('entryPanel'), bar_ = p && p.querySelector('.lq-bar'); if (!p || !bar_ || p.querySelector('#liveSwapPanel:not([hidden])')) return;
+    if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && p.contains(document.activeElement) && document.activeElement.type !== 'checkbox') return; // the keyboard is open
+    var low = function () { var b = 0; [].forEach.call(p.querySelectorAll('.wo-live > :not([hidden])'), function (x) { var r = x.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); }); return b + window.scrollY - bar_.getBoundingClientRect().top; };
+    for (var i = 0; i <= 6; i++) { for (var j = 1; j <= 6; j++) p.classList.toggle('f' + j, j <= i); if (low() <= -4) break; }
+  }
+  window.addEventListener('resize', function () { if (document.body.classList.contains('lq-live')) safe(fit); });
   var q = 0;
   new MutationObserver(function () { if (q || !($('entryPanel') || document.body.classList.contains('lq-live'))) return; q = requestAnimationFrame(function () { q = 0; sync(); setTimeout(sync, 60); }); }).observe(app, { childList: true, subtree: true });
 
@@ -619,6 +658,25 @@
     '#app #entryPanel.lqf .lq-list { display: grid; margin-bottom: 14px; } #app #entryPanel.lqf .lq-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--k-304238,#304238); border-radius: 0; background: none; box-shadow: none; text-align: left; color: var(--k-eef5ef,#eef5ef); font-size: 17px; } #app #entryPanel.lqf .lq-list b { font-weight: 600; } #app #entryPanel.lqf .lq-list small { flex: none; font-size: 15px; font-weight: 400; color: var(--k-b9cabe,#b9cabe); } #app #entryPanel.lqf .lq-list .on b { font-weight: 800; color: var(--k-a5ef91,#a5ef91); }',
     '@media (max-height: 759px) { #app #entryPanel.lqf, #app #entryPanel.lqf .wo-live { gap: 10px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 32px; } #app #entryPanel.lqf .visual-movement-photo { width: 64px !important; height: 64px !important; } #app #entryPanel.lqf .lq-hero .lq-demo { width: 64px; height: 64px; margin-top: -32px; } #app #entryPanel.lqf .lq-chips button { font-size: 28px; } #app #entryPanel.lqf .lq-weight input { font-size: 36px; min-height: 44px; } #app #entryPanel.lqf .lq-step { width: 56px; height: 56px; } #app #entryPanel.lqf .lq-weight { grid-template-columns: 56px 1fr 56px; } }',
     '@media (max-height: 759px) { #app #entryPanel.lqf.rested { gap: 8px; } #app #entryPanel.lqf.rested .wo-live { gap: 8px; } #app #entryPanel.lqf.rested .lq-top { min-height: 44px; } #app #entryPanel.lqf.rested .visual-movement-photo { width: 44px !important; height: 44px !important; border-radius: 12px !important; } #app #entryPanel.lqf.rested .lq-hero:not(.bare) .lq-demo { width: 44px; height: 44px; margin-top: -22px; } #app #entryPanel.lqf.rested .live-exercise-heading h3 { font-size: 26px; } #app #entryPanel.lqf.rested .lq-sets > * { min-height: 40px; } #app #entryPanel.lqf.rested .lq-after { padding-top: 5px; padding-bottom: 5px; } #app #entryPanel.lqf.rested .lq-felt { margin-top: 3px; } #app #entryPanel.lqf.rested .lq-coach { padding: 5px 12px 5px 8px; } #app #entryPanel.lqf.rested .lq-coach img { width: 38px; height: 38px; } #app #entryPanel.lqf.rested .lq-chips button { min-height: 50px; } #app #entryPanel.lqf.rested .lq-chips { gap: 7px; } #app #entryPanel.lqf.rested .lq-weight input { min-height: 38px; font-size: 32px; } #app #entryPanel.lqf.rested .lq-step { width: 50px; height: 50px; } }',
+    /* 7.62.0 one screen: the clock, last time under each set, and the weight and reps down where a thumb reaches */
+    'body.lq-live main { padding-bottom: 0 !important; margin-bottom: 0 !important; }',
+    '#app #entryPanel.lqf { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; gap: 10px; padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; } #app #entryPanel.lqf .wo-live { flex: 1; gap: 9px; } #app #entryPanel.lqf .lq-weight { margin-top: auto; }',
+    '#app #entryPanel.lqf .live-exercise-heading h3 { font-size: 32px; } #app #entryPanel.lqf .visual-movement-photo { width: 60px !important; height: 60px !important; border-radius: 15px !important; } #app #entryPanel.lqf .lq-hero:not(.bare) .lq-demo { width: 60px; height: 60px; margin-top: -30px; } #app #entryPanel.lqf .lq-hero:not(.bare) .lq-demo::before { width: 30px; height: 30px; } #app #entryPanel.lqf .lq-hero:not(.bare) .lq-demo::after { border-width: 7px 0 7px 11px; }',
+    '#app #entryPanel.lqf .lq-sets.was > * { flex-wrap: wrap; align-content: center; line-height: 1.2; min-height: 52px; } #app #entryPanel.lqf .lq-sets small { flex: 0 0 100%; font-size: 13.5px; font-weight: 500; color: var(--k-b9cabe,#b9cabe); } #app #entryPanel.lqf .lq-key { margin: -4px 2px 0; font-size: 13.5px; color: var(--k-b9cabe,#b9cabe); }',
+    '#app #entryPanel.lqf .lq-after { padding: 9px 10px 8px 14px; } #app #entryPanel.lqf .lq-after:has(.lq-clock:not([hidden])) { border: 2px solid var(--k-a5ef91,#a5ef91); background: none; grid-template-columns: 1fr auto; } #app #entryPanel.lqf .wo-live .lq-after:has(.lq-clock:not([hidden])) #entryRest { grid-column: 1; grid-row: 1; width: 130px; height: 46px; overflow: hidden; opacity: 0; }',
+    '#app #entryPanel.lqf .lq-clock { grid-column: 1; grid-row: 1; display: contents; } #app #entryPanel.lqf .lq-clock > b { grid-column: 1; grid-row: 1; font-size: 46px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--k-a5ef91,#a5ef91); } #app #entryPanel.lqf .lq-clock > button { grid-column: 1; grid-row: 1; justify-self: end; width: auto; min-height: 48px; padding: 0 14px; } #app #entryPanel.lqf .lq-clock > u { grid-column: 1 / -1; grid-row: 2; height: 7px; margin: 7px 0 4px; border-radius: 4px; background: var(--k-304238,#304238); overflow: hidden; } #app #entryPanel.lqf .lq-clock i { display: block; height: 100%; background: var(--k-a5ef91,#a5ef91); transition: width .25s linear; }',
+    '#app #entryPanel.lqf .lq-after:has(.lq-clock:not([hidden])) .lq-skip { grid-column: 2; grid-row: 1; min-height: 48px; } #app #entryPanel.lqf .lq-after:has(.lq-clock:not([hidden])) .line > span { grid-column: 1; grid-row: 3; } #app #entryPanel.lqf .lq-after:has(.lq-clock:not([hidden])) .line button { grid-column: 2; grid-row: 3; min-height: 44px; } #app #entryPanel.lqf .lq-after .up560 { display: inline-block; }',
+    '#app #entryPanel.lqf .lq-felt { grid-template-columns: auto 1fr 1.3fr 1fr; gap: 7px; margin: 0; } #app #entryPanel.lqf .lq-felt:empty { display: none; } #app #entryPanel.lqf .lq-felt p { margin: 0 2px; }',
+    '#app #entryPanel.lqf .lq-coach.can { flex-wrap: nowrap; } #app #entryPanel.lqf .lq-coach.can img { display: none; } #app #entryPanel.lqf .lq-coach.can { padding-left: 14px; } #app #entryPanel.lqf .lq-use { flex: none; width: auto; min-height: 50px; padding: 0 13px; background: var(--k-a5ef91,#a5ef91); color: var(--k-101714,#101714); border: 0; border-radius: 14px; font-size: 16px; font-weight: 800; white-space: nowrap; }',
+    '#app #entryPanel.lqf .lq-chips button, #app #entryPanel.lqf.racked .lq-chips button, #app #entryPanel.lqf.rested .lq-chips button { min-height: clamp(56px, 7.4vh, 92px); } #app #entryPanel.lqf .lq-tip { display: none; } #app #entryPanel.lqf .lq-pl { display: none; }',
+    '#app #entryPanel.lqf .lq-move p b { font-variant-numeric: tabular-nums; }',
+    /* what gives way, in order */
+    '#app #entryPanel.lqf.f1 .lq-key { display: none; } #app #entryPanel.lqf.f1 .lq-coach img { display: none; } #app #entryPanel.lqf.f1 .lq-coach { padding: 7px 12px; } #app #entryPanel.lqf.f1 .lq-coach p, #app #entryPanel.lqf.f1 .lq-coach p b { font-size: 15.5px; } #app #entryPanel.lqf.f1 { gap: 8px; } #app #entryPanel.lqf.f1 .wo-live { gap: 7px; } #app #entryPanel.lqf.f1 .lq-chips { gap: 7px; }',
+    '#app #entryPanel.lqf.f2 .lq-chips button { min-height: 52px; font-size: 28px; } #app #entryPanel.lqf.f2 .lq-chips .lq-other { font-size: 18px; } #app #entryPanel.lqf.f2 .lq-weight input { min-height: 42px; font-size: 38px; } #app #entryPanel.lqf.f2 .lq-step { width: 54px; height: 54px; } #app #entryPanel.lqf.f2 .lq-weight { grid-template-columns: 54px 1fr 54px; } #app #entryPanel.lqf.f2 .lq-spot p { font-size: 15px; line-height: 1.25; } #app #entryPanel.lqf.f2 .lq-ask { font-size: 16px; }',
+    '#app #entryPanel.lqf.f3 .lq-felt p { display: none; } #app #entryPanel.lqf.f3 .lq-felt { grid-template-columns: 1fr 1.3fr 1fr; } #app #entryPanel.lqf.f3 .live-exercise-heading h3 { font-size: 25px; } #app #entryPanel.lqf.f3 .visual-movement-photo { width: 44px !important; height: 44px !important; border-radius: 12px !important; } #app #entryPanel.lqf.f3 .lq-hero:not(.bare) .lq-demo { width: 44px; height: 44px; margin-top: -22px; } #app #entryPanel.lqf.f3 .lq-top { min-height: 44px; } #app #entryPanel.lqf.f3 .lq-top button { min-height: 44px; } #app #entryPanel.lqf.f3 .lq-warm > summary { min-height: 44px; }',
+    '#app #entryPanel.lqf.f4:not(.plates) .lq-rack .lq-plates { display: none; } #app #entryPanel.lqf.f4:not(.plates) .pl691 { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 104px 0 2px; text-align: left; font-size: 15px; } #app #entryPanel.lqf.f4:not(.plates) .pl691 + .lq-rack { margin-top: calc(-44px - var(--g, 7px)); } #app #entryPanel.lqf.f4 .lq-pl { display: block; width: auto; min-height: 44px; margin: 0 0 0 auto !important; padding: 0 14px; font-size: 15px; } #app #entryPanel.lqf.f4.plates .lq-pl { display: none; }',
+    '#app #entryPanel.lqf.f5 { gap: 5px; --g: 5px; } #app #entryPanel.lqf.f5 .wo-live { gap: 5px; } #app #entryPanel.lqf.f5 .lq-use { min-height: 44px; } #app #entryPanel.lqf.f5 .lq-spot label { min-height: 40px; } #app #entryPanel.lqf.f5 .lq-clock > b { font-size: 34px; } #app #entryPanel.lqf.f5 .lq-clock > u { height: 5px; margin: 3px 0 0; } #app #entryPanel.lqf.f5 .lq-after { padding-top: 5px; padding-bottom: 2px; } #app #entryPanel.lqf.f5 .lq-sets.was > *, #app #entryPanel.lqf.f5 .lq-sets > * { min-height: 44px; } #app #entryPanel.lqf.f5 .lq-chips button { min-height: 48px; }',
+    '#app #entryPanel.lqf.f6 .lq-coach.can .why { display: none; } #app #entryPanel.lqf.f6 .lq-coach:not(.can) p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #app #entryPanel.lqf.f6 .lq-coach > small { display: flex; gap: 5px; align-items: baseline; } #app #entryPanel.lqf.f6 .lq-coach > small b { font-size: 17px; } #app #entryPanel.lqf.f6 .lq-coach { padding: 4px 12px; } #app #entryPanel.lqf.f6 .lq-chips { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; } #app #entryPanel.lqf.f6 .lq-chips button { min-height: 54px; font-size: 24px; border-radius: 14px; } #app #entryPanel.lqf.f6 .lq-chips .lq-other { font-size: 14px; } #app #entryPanel.lqf.f6 .lq-chips.far button { font-size: 17px; } #app #entryPanel.lqf.f6 .lq-ask { margin-bottom: -3px; } #app #entryPanel.lqf.f6 .lq-clock > u { display: none; }',
     '@media (max-width: 380px) { #app #entryPanel.lqf .lq-felt { gap: 5px; } #app #entryPanel.lqf .lq-felt p { width: 56px; margin: 0 0 0 6px; } #app #entryPanel.lqf .lq-felt button { padding: 0 6px; } }',
     '@media (max-width: 350px) { #app #entryPanel.lqf .lq-felt { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app #entryPanel.lqf .lq-felt p { grid-column: 1 / -1; width: auto; } #app #entryPanel.lqf .lq-felt button { padding: 0 2px; font-size: 14px; } #app #entryPanel.lqf .lq-bar { gap: 5px; padding-left: 8px; padding-right: 8px; } #app #entryPanel.lqf .lq-bar button { font-size: 15px; } #app #entryPanel.lqf .live-exercise-heading h3 { font-size: 28px; } }'
   ].join('\n');

@@ -42,10 +42,12 @@ run('livequick', async (t) => {
 
   // How it felt changes the next set's advice; well short of the reps reads as hard without asking.
   await page.locator('.lq-felt button', { hasText: 'Harder' }).click(); await page.waitForTimeout(100);
-  assert(/That last set was hard\. Drop 5 lb.*Effort 7/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  const said = () => page.evaluate(() => document.querySelector('.lq-coach').textContent); // the reason is hidden on a short screen
+  const lb0 = +(await page.inputValue('#entryLoad')); assert(new RegExp('That last set was hard\\.Use ' + (lb0 - 5) + ' lbEffort 7').test(await said()), await said());
+  await page.locator('.lq-use').click(); assert.strictEqual(+(await page.inputValue('#entryLoad')), lb0 - 5, '7.62.0 one tap does what the coach says'); assert.strictEqual(await page.locator('.lq-use').count(), 0); await page.evaluate((w) => { const i = document.getElementById('entryLoad'); i.value = w; i.dispatchEvent(new Event('input', { bubbles: true })); }, lb0);
   assert.strictEqual((await sets(first))[0].effort, 9);
   await page.locator('.lq-felt button', { hasText: 'Easier' }).click(); await page.waitForTimeout(100);
-  assert(/You had more in you\. Add 5 lb/.test(await txt('.lq-coach')), await txt('.lq-coach'));
+  assert(new RegExp('You had more in you\\.Use ' + (lb0 + 5) + ' lb').test(await said()), await said());
   assert.strictEqual(await page.evaluate(() => liveQuick725.guess(8, 6, 10, 8)), 10);
   assert.strictEqual(await page.evaluate(() => liveQuick725.guess(8, 9, 10, 8)), 8, 'one rep short is still on target');
 
@@ -156,7 +158,7 @@ run('livequick', async (t) => {
 
   // 7.26.0 Plates load both sides of the bar, and nothing that needs a weight is ever "bodyweight".
   await page.evaluate(() => { S.setDetails = {}; S.work = {}; window.livePlan = livePlan = () => [['Barbell bench press', '5', '6–8'], ['Push-up', '3', '10'], ['Leg press', '3', '8–12']]; entryExercise = 'Barbell bench press'; render(); }); await page.waitForTimeout(400);
-  const plate = async (n) => { await page.locator('.lq-plates button', { hasText: new RegExp('^' + n + '$') }).click(); await page.waitForTimeout(80); return page.inputValue('#entryLoad'); };
+  const plate = async (n) => { if (await page.locator('.lq-pl').isVisible().catch(() => false) && !(await page.locator('.lq-plates button').first().isVisible())) { await page.click('.lq-pl'); await page.waitForTimeout(150); } await page.locator('.lq-plates button', { hasText: new RegExp('^' + n + '$') }).click(); await page.waitForTimeout(80); return page.inputValue('#entryLoad'); };
   assert(+(await page.inputValue('#entryLoad')) >= 45, 'a new lift opens at a light starting weight'); await page.fill('#entryLoad', '');
   assert.strictEqual(await txt('.lq-all'), 'All 5 done');
   await chip(7); assert.strictEqual((await sets('Barbell bench press')).length, 0); assert(/The bar alone is 45 lb/.test(await txt('.lq-msg')));
