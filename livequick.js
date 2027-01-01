@@ -273,6 +273,11 @@
     else if (f < 0 && a.push) to = s.load + st;
     return rd(to) !== rd(s.load) && to > 0 ? rd(to) : null;
   }
+  /* already lighter than the last set: say that, not "drop 5 lb" */
+  function eased(name, why) {
+    var l = sets(name), s = l[l.length - 1], n = num('entryLoad');
+    return s && n > 0 && n < +s.load ? why.replace(/ Drop [\d.]+ lb if .*$/, ' You\u2019re ' + rd(s.load - n) + ' lb lighter now.') : why;
+  }
   function longer() { if (!resting() || changeover754.on()) return; restUntil += 30000; restAll += 30000; safe(updateEntryRest); clock(); }
   /* the big clock: what is left, and how far along the rest is. After the app was closed the length comes from the coach's rest */
   var restEnd = 0, restAll = 0;
@@ -482,7 +487,7 @@
     p.classList.toggle('lq-typing', other);
     html(p.querySelector('.lq-ask'), full ? (n > 1 ? 'All ' + n + ' sets done' : 'Set done') + ' <small>Did an extra one? Tap ' + (sledge ? 'how far.' : 'your reps.') + '</small>' : (sledge ? 'Tap how far you went' : 'Tap the reps you did') + ' <small>goal ' + (sledge ? g.hi + ' m' : (g.lo === g.hi ? g.hi : g.lo + '\u2013' + g.hi) + (g.side ? ' each side' : '')) + '</small>');
     var to = a && !full ? suggest(name, l, a, g) : null;
-    html(p.querySelector('.lq-coach'), a && !full ? (face() ? '<img src="' + E(face()) + '" alt="' + E(coach()) + '">' : '') + '<p><b>' + keep(name, a) + '</b>' + (a.why ? ' <span class="why">' + E(to ? a.why.replace(/ (Drop|Add) [\d.]+ lb if .*$/, '') : a.why) + '</span>' : '') + '</p>' + (to ? '<button type="button" class="lq-use" data-use="' + to + '">Use ' + to + ' lb</button>' : '') + '<small>Effort <b>' + a.n + '</b></small>' : '');
+    html(p.querySelector('.lq-coach'), a && !full ? (face() ? '<img src="' + E(face()) + '" alt="' + E(coach()) + '">' : '') + '<p><b>' + keep(name, a) + '</b>' + (a.why ? ' <span class="why">' + E(to ? a.why.replace(/ (Drop|Add) [\d.]+ lb if .*$/, '') : eased(name, a.why)) + '</span>' : '') + '</p>' + (to ? '<button type="button" class="lq-use" data-use="' + to + '">Use ' + to + ' lb</button>' : '') + '<small>Effort <b>' + a.n + '</b></small>' : '');
     p.querySelector('.lq-coach').classList.toggle('can', !!to);
     p.querySelector('.lq-coach').classList.toggle('push', !!(a && a.push && !full));
     /* 7.54.0 the warm-up sets come first, one at a time */

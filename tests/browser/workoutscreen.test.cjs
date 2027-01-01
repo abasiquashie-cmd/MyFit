@@ -24,7 +24,7 @@ run('workoutscreen', async (t) => {
   /* the coach's weight, one tap: missing the goal by a lot drops more */
   await page.locator('.lq-skip').click(); await wait(200); assert(!(await page.locator('.lq-clock').isVisible())); const w = +(await page.inputValue('#entryLoad')), lo = await ev(() => +livePlan()[0][2].match(/\d+/)[0]);
   await page.locator('.lq-other').click(); await page.locator('#entryReps').fill(String(Math.max(1, lo - 4))); await page.locator('.wo-log').click(); await wait(900); await page.locator('[data-feel="1"]').click(); await wait(150);
-  const use = +(await txt('.lq-use')).match(/[\d.]+/)[0]; assert(use < w - 5 && use >= w * .85, 'about a tenth: ' + use + ' from ' + w); await page.locator('.lq-use').click(); assert.strictEqual(+(await page.inputValue('#entryLoad')), use); await ok('after the change');
+  const use = +(await txt('.lq-use')).match(/[\d.]+/)[0]; assert(use < w - 5 && use >= w * .85, 'about a tenth: ' + use + ' from ' + w); await page.locator('.lq-use').click(); assert.strictEqual(+(await page.inputValue('#entryLoad')), use); const said = await txt('.lq-coach'); assert(/lighter now/.test(said) && !/Drop/.test(said), said); await ok('after the change');
 
   /* ---------- swap with sets done ---------- */
   await page.locator('.lq-bar button', { hasText: 'Swap' }).click(); await wait(200); let s = await page.locator('#sheet517').innerText(); assert(/Your 2 sets are kept/.test(s) && /Do it later/.test(s), s);
