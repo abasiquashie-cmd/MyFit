@@ -132,3 +132,5 @@ body.fl716-on #app > :not(.fl716), body.fl716-on #recordDate, body.fl716-on .lu-
 #app .fl-2 button, #app .fl-size button { flex: 1; min-height: 50px; border-radius: 14px; border: 1px solid var(--k-3f8f4e,#3f8f4e); background: var(--rd-tile); color: var(--rd-text); font: 700 15.5px system-ui; padding: 0 8px; }
 #app .fl-size button.on { background: var(--rd-accent); color: var(--k-101714,#101714); border-color: var(--rd-accent); }
 #app .fl-find { display: block; margin-top: 12px; }
+#app .fl-sug { display: flex; flex-wrap: wrap; gap: 8px; }
+#app .fl-sug button { min-height: 50px; border-radius: 25px; border: 1px solid var(--k-3f8f4e,#3f8f4e); background: var(--rd-card); color: var(--rd-text); font: 700 16px system-ui; padding: 0 18px; }

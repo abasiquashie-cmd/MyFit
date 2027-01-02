@@ -78,7 +78,7 @@
     bread: { butter: 5, avocado: 75, 'peanut butter': 15, 'almond butter': 15, cheese: 21, 'maple syrup': 80, syrup: 80, 'whipped cream': 15 }, salad: { dressing: 30, ranch: 30, 'olive oil': 14, feta: 30, cheese: 30, avocado: 75, chicken: 85, egg: 50, crouton: 10 }, any: { cheese: 30, lettuce: 20, tomato: 20, onion: 15, pickle: 15, mushroom: 30, bacon: 16, sauce: 15, butter: 10, lemon: 8, 'peanut butter': 15, 'almond butter': 15 } };
 
   // ---------- the lists ----------
-  var byOrder = null, bySet = null, world = null, hc = null, vocab = null, names = null, job = null, dishes = null, mine = null, ours = {}, ready = false;
+  var byOrder = null, bySet = null, world = null, hc = null, vocab = null, names = null, job = null, dishes = null, mine = null, ours = {}, said = [], ready = false;
   function load() {
     return job = job || Promise.all([fetch('./foods-dishes.1.json').then(function (r) { if (!r.ok) throw Error('dishes'); return r.json(); }), cnf719.load(), worldLoad528(), fetch('./foods-ours.1.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (a) {
       if (!a[0] || !a[1] || !a[2]) throw Error('lists'); dishes = a[0]; hc = a[1]; world = a[2]; mine = a[3]; return build(); }).then(function () { return true;
@@ -91,13 +91,14 @@
     if (e.from === 'dish' && !bySet[s] && s.split(' ').length === w.length) bySet[s] = e; // "pizza pepperoni", but not "pancakes, syrup" = pancake syrup
   }
   function add(l, from) {
-    var p = l.split('|'), e = { code: p[1], typ: +p[2] || 0, each: +p[3] || 0, label: p[4] || '', note: p[5] || '', from: from };
+    var p = l.split('|'); if (p[1] !== 'blank') p[0].split(',').forEach(function (n) { said.push(n); });
+    var e = { code: p[1], typ: +p[2] || 0, each: +p[3] || 0, label: p[4] || '', note: p[5] || '', from: from };
     p[0].split(',').forEach(function (n) { put(n, e); });
   }
   var ownBy = {};
   // About 14,000 names, a few at a time, so the page never freezes
   function build() {
-    byOrder = {}; bySet = {}; vocab = {}; names = {}; var todo = [];
+    said = []; byOrder = {}; bySet = {}; vocab = {}; names = {}; var todo = [];
     if (mine) own763(todo); // 7.63.0 first, so they win over "blank"
     dishes.forEach(function (l) { todo.push([add, l, 'dish']); }); MORE.forEach(function (l) { todo.push([add, l, 'dish']); });
     cnf719.list.forEach(function (l) { var p = l.split('|'); todo.push([add, [p[0], 'h' + p[1], p[2], p[3] || ''].join('|'), 'list']); });
@@ -125,6 +126,7 @@
     }); });
   }
   function ownFood(f) {
+    said.push(f[0]); String(f[7] || '').split('|').forEach(function (n) { if (n) said.push(n); });
     var e = { code: 'local:' + f[0], typ: 0, each: 0, label: '', note: '', from: 'own' };
     [f[0]].concat(String(f[7] || '').split('|')).forEach(function (n) { if (n) put(n, e); }); ownBy[f[0]] = f;
   }
@@ -514,10 +516,21 @@
     return l.map(function (r) { var f = r.f; return f ? { name: f.name.replace(/^./, function (c) { return c.toUpperCase(); }), g: r.g, n: f.each >= 11 && Math.abs(r.g / f.each - Math.round(r.g / f.each)) < 0.02 && r.g / f.each > 1.5 ? Math.round(r.g / f.each) : 0, k: f.k * r.g / 100, p: f.p * r.g / 100, prep: !!f.prep, est: !!f.parts,
       src: f.chain ? f.chain.split(',')[0] : f.parts ? 'our estimate' : f.cnf || f.own && window.foodValues720 && foodValues720[f.own] ? 'Health Canada' : f.usda ? 'USDA' : 'estimate', say: [f.note, f.say, f.left && f.left.length ? 'Not counted: ' + f.left.join(', ') : ''].filter(Boolean).join('. ') } : { name: r.typed.replace(/^./, function (c) { return c.toUpperCase(); }), blank: 1 }; });
   }
+  /* 7.63.1 The food still being typed ("ri", "chicken and ri"): names that start that way, everyday ones first. [name, the whole box with it filled in] */
+  var DAILY = 'rice,chicken,chicken breast,eggs,bread,toast,cheese,milk,coffee,tea,banana,apple,orange,potato,sweet potato,salad,soup,steak,beef,ground beef,pork,pork chop,ham,bacon,sausage,turkey,turkey sandwich,fish,salmon,tuna,tuna sandwich,shrimp,pasta,spaghetti,noodles,pizza,burger,sandwich,oatmeal,cereal,yogurt,greek yogurt,butter,peanut butter,beans,broccoli,carrots,spinach,tomato,cucumber,avocado,strawberries,blueberries,grapes,almonds,nuts,granola bar,protein shake,protein bar,smoothie,juice,orange juice,water,beer,wine,chocolate,cookie,muffin,bagel,wrap,tacos,burrito,fries,chips,popcorn,roti,curry,stir fry,cheerios,cream cheese,corn,pancakes,waffles,ice cream'.split(',');
+  function starts(t) {
+    var m = String(t).match(/^([\s\S]*(?:,|\n|\+|&|\band\s|\bwith\s)\s*)?([\s\S]*)$/i), head = m[1] || '', num = (m[2].match(/^\s*(?:[\d.\/½¼¾]+\s*(?:(?:g|grams?|oz|ml|cups?|tbsp|tsp|slices?|pieces?)\s+(?:of\s+)?)?|an?\s+|some\s+)/i) || [''])[0], w = text(m[2].slice(num.length)).trim();
+    if (!ready || w.length < 2 || /\d/.test(w)) return [];
+    var got = {}; DAILY.concat(said).forEach(function (n, i) {
+      n = String(n).trim().toLowerCase(); if (n.length < 3 || /myfit|^(fiveguys|kfcpiece|trinidoubles)/.test(n) || n === w) return; var at = n.indexOf(w); if (at !== 0 && n[at - 1] !== ' ') return; if (at < 0) return;
+      var v = (at ? 40 : 0) + n.length + n.split(' ').length * 4 + (ownBy[n] ? -6 : 0); if (i < DAILY.length && !at) v = i - 1000; if (got[n] == null || v < got[n]) got[n] = v;
+    });
+    var seen = {}; return Object.keys(got).sort(function (a, b) { return got[a] - got[b]; }).filter(function (n) { var k = ord(words(n)); return seen[k] ? false : seen[k] = 1; }).slice(0, 6).map(function (n) { return [n.replace(/^./, function (c) { return c.toUpperCase(); }), head + num + n]; });
+  }
   // One line for the search page: what we would add
   function guess(t) {
     if (!ready) return null; var l; try { l = plan(t); } catch (e) { return null; } if (!l.length || l.some(function (r) { return !r.f; })) return null;
     var k = l.reduce(function (a, r) { return a + r.f.k * r.g / 100; }, 0); return l.map(function (r) { return r.f.name.replace(/^./, function (c) { return c.toUpperCase(); }); }).join(' + ') + ' · ' + (l.length === 1 ? Math.round(l[0].g) + ' g · ' : '') + Math.round(k) + ' kcal';
   }
-  window.foodmatch755 = { peek: peek, split: split, load: load, plan: plan, guess: guess, dress: dress, many: many, plus: plus, pick: pick, again: again, hand: hand, each: function (x) { var m = info.get(x); return m ? m.each : 0; }, lookup: lookup, words: words, amount: amount, search: search };
+  window.foodmatch755 = { starts: starts, peek: peek, split: split, load: load, plan: plan, guess: guess, dress: dress, many: many, plus: plus, pick: pick, again: again, hand: hand, each: function (x) { var m = info.get(x); return m ? m.each : 0; }, lookup: lookup, words: words, amount: amount, search: search };
 })();

@@ -45,8 +45,14 @@
 
   /* ---------- foods to pick from ---------- */
   function key(items) { return items.map(function (x) { return x.name; }).sort().join('|'); }
+  // "Cheese sandwich, NFS" -> "Cheese sandwich"; "Tortilla, ready-to-bake / fry, corn" -> "corn tortilla". Only for show.
+  function plain(s) {
+    var a = String(s).replace(/,?\s*\b(?:NFS|NS as to [^,]*)/g, '').split(/,\s*/).filter(function (x, i) { return x && (!i || !/^(ready[- ]to|raw$|cooked$|all types|average|commercial|plain$|regular$)/i.test(x)); });
+    if (a.length === 2 && /^[a-z0-9%.]+$/i.test(a[1]) && !/^(boiled|baked|fried|canned|dried|dry|frozen|roasted|grilled|steamed|whole|ground|sliced|sweetened|unsweetened)$/i.test(a[1])) return a[1] + ' ' + a[0].toLowerCase();
+    return a.join(', ') || s;
+  }
   function title(items) {
-    var a = items.map(function (x) { return x.name; }), s = a.slice(0, 3).join(', ') + (a.length > 3 ? ' and ' + (a.length - 3) + ' more' : '');
+    var a = items.map(function (x, i) { var p = plain(x.name); return i && /^[A-Z][a-z]/.test(p) && p !== x.name ? p.toLowerCase() : p; }), s = a.slice(0, 3).join(', ') + (a.length > 3 ? ' and ' + (a.length - 3) + ' more' : '');
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   // A planned meal is stored as its ingredients; show the recipe's name when the plan for that day still matches.
@@ -94,23 +100,28 @@
   function look() {
     var q = st.text.trim();
     if (q.length < 2 || digits()) { hits = null; return list(); }
-    if (window.foodmatch755) foodmatch755.load().then(function (ok) { if (st.text.trim() !== q) return; seen = ok ? foodmatch755.peek(q) : 'off'; seenFor = q; list(); bar(); });
+    if (window.foodmatch755) foodmatch755.load().then(function (ok) { if (st.text.trim() !== q) return; seen = ok ? foodmatch755.peek(q) : 'off'; seenFor = q; next6 = ok ? foodmatch755.starts(q) : []; list(); bar(); clearTimeout(pause); pause = setTimeout(function () { if (st.text.trim() === q && onLog()) { waited = q; if (!known()) list(); } }, 1100); });
     // "2 slices bread" looks for bread
     var words = q.toLowerCase().replace(/^[\d\s./]*(cups?|g|grams?|kg|oz|ounces?|tbsp|tsp|ml|slices?|pieces?|small|medium|large)?\s*(of\s+)?/, '').trim() || q;
     hitsFor = q;
     Promise.resolve(typeof cnfCatalog !== 'undefined' && cnfCatalog || cnfCatalog5920()).then(function (c) {
       cnfCatalog = c; if (hitsFor !== q) return;
-      hits = cnfRank5921(words, c).slice(0, 20).map(function (x) { return { id: 'c' + x.food_code, code: Number(x.food_code), name: x.food_description }; }); list();
+      // a word has to start the way it was typed: "ri" is not apricot
+      var parts = words.toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean), good = function (x) { var d = ' ' + x.food_description.toLowerCase().replace(/[^a-z0-9%]+/g, ' '); return parts.every(function (w) { return d.indexOf(' ' + w.replace(/s$/, '')) >= 0; }); };
+      var found = cnfRank5921(words, c), near = found.filter(good); hits = (near.length ? near : found).slice(0, 20).map(function (x) { return { id: 'c' + x.food_code, code: Number(x.food_code), name: x.food_description }; }); list();
     }).catch(function () { if (hitsFor === q) { hits = 'offline'; list(); } });
   }
   /* ---------- 7.63.0 typed meals: what it comes to, and Log, on the same page ---------- */
-  var seen = null, seenFor = '', SIZE = [['Smaller', 0.75], ['Usual', 1], ['Bigger', 1.35]];
+  var seen = null, seenFor = '', next6 = [], waited = '', pause = 0, SIZE = [['Smaller', 0.75], ['Usual', 1], ['Bigger', 1.35]];
   function peeked() { var q = st.text.trim(); return st.step === 'add' && q && seenFor === q && seen && seen !== 'off' && seen.length ? seen : null; }
   function known() { var a = st.find ? null : peeked(); return a && // while picking from the lists, the typed words themselves don't count
        a.every(function (x) { return !x.blank; }) ? a : null; }
   function sum(a, k) { return a.reduce(function (t, x) { return t + x[k]; }, 0) * (st.size || 1); }
   function preview(a) {
-    var ok = known(), z = st.size || 1;
+    var ok = known(), z = st.size || 1, last = a[a.length - 1];
+    // still typing: finish the word for them, and don't call half a word unknown
+    if (!ok && last.blank && next6.length) return '<div class="fl-sug" role="group" aria-label="Did you mean">' + next6.map(function (x, i) { return '<button onclick="foodlog716.fill(' + i + ')">' + E(x[0]) + '</button>'; }).join('') + '</div>';
+    if (!ok && waited !== st.text.trim()) return '<p class="fl-note">Keep typing…</p>';
     var h = '<div class="rd-card fl-list fl-seen">' + a.map(function (x) {
       if (x.blank) return '<div class="fl-row"><span><b>' + E(x.name) + '</b><small class="fl-warn">We don’t have this one yet</small></span></div>';
       var amt = x.n && z === 1 ? x.n + ' pieces' : n(x.g * z) + ' g';
@@ -156,6 +167,7 @@
         var ids = {}, mine = saved().concat(eaten()).map(named).filter(function (r) { var k = key(r.items); if (ids[k] || r.name.toLowerCase().indexOf(q) < 0) return false; return ids[k] = 1; }).slice(0, 3);
         if (mine.length) h += '<h2 class="fl-h">Yours</h2>' + card(mine);
         if (good && !st.find) h += '<button class="rd-link fl-find" onclick="foodlog716.find()">Not right? Search the food lists ›</button>';
+        else if (!good && sn && !st.find && (next6.length || waited !== st.text.trim())) h += '';
         else if (hits === 'offline') h += '<p class="fl-note">The Health Canada food list needs internet the first time. You can still log what you typed.</p>';
         else if (hits) h += hits.length ? '<h2 class="fl-h">Health Canada foods</h2>' + card(st.more ? hits : hits.slice(0, 8)) + (!st.more && hits.length > 8 ? '<button class="rd-link" onclick="foodlog716.more()">Show more foods ›</button>' : '') : good ? '<p class="fl-note">Nothing else matches.</p>' : '';
         else if (q.length > 1) h += '<p class="fl-note">Searching Health Canada foods…</p>';
@@ -425,6 +437,7 @@
 
   window.foodlog716 = {
     check: function () { return take(function () { }); }, another: function () { return take(function () { st.text = ''; go('add'); var m = $('mealtext'); if (m) m.focus(); }); }, size: function (z) { st.size = z; list(); bar(); },
+    fill: function (i) { var x = next6[i], m = $('mealtext'); if (!x || !m) return; m.value = x[1]; m.dispatchEvent(new Event('input')); m.focus(); },
     find: function () { st.find = !st.find; list(); bar(); }, multi: function () { st.multi = !st.multi; list(); }, logRow: logRow, checkRow: checkRow,
     open: open, close: close, go: go, next: next, undo: undo, toggle: toggle, qty: qty, estimate: estimate, digits: byDigits, planned: eatPlanned, meal: pickMeal, day: pickDay, eaten: eaten,
     when: function () { st.when = !st.when; paint(); }, show: function (x) { st.list = x; st.more = false; list(); }, more: function () { st.more = true; list(); },
