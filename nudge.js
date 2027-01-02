@@ -37,6 +37,7 @@
     if (kitchenCard()) o.push(kitchenCard());
     if (runsCard()) o.push(runsCard());
     if (lookCard()) o.push(lookCard());
+    if (sceneCard()) o.push(sceneCard());
     if (focusCard()) o.push({ key: FOCUS, open: 'nudge714.focus()', act: 'See body map', title: 'Is there an area you\u2019d like to work on?', text: 'Tap it on the body map and choose build up, tone or slim down. Your coach will build it into your training.' });
     return o;
   }
@@ -91,6 +92,11 @@
     var n = store(), last = (n.last || {})[LOOK], j = safe(function () { return kitchen734.joined(); }, '');
     if (!window.looks738 || n.look || looks738.chosen() || !j || j >= today() || (last && last !== today())) return null;
     return { key: LOOK, open: 'looks738.open()', act: 'Pick a look', title: 'Make the app yours', text: 'Pick a look from sports, music, lifestyle and more. Every button stays where it is.' };
+  }
+  /* 7.64.0 The scenes their workouts have already earned, once (scenes764.js) */
+  function sceneCard() {
+    var last = (store().last || {}).scene; if (!window.scenes764 || last && last !== today()) return null;
+    return safe(function () { return scenes764.card(); }, null);
   }
   /* 7.48.1 Calories, once, for people whose plan was above what they need (leastfood.js) */
   var KCAL = 'kcal';

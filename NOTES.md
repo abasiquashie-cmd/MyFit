@@ -21,7 +21,13 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.63.2**.
+Current version: **7.64.0**.
+
+7.64.0 (**a place that grows**, the pilot of the owner's Smart Skins; test `scenes`): in Original and Trailhead, today's photo changes at 1, 10, 25, 50 and 100 workouts (`scenes764.js/.css`). A
+workout is a day with logged sets; the one in progress counts once finished; earlier ones count. `S.scene764`: `pin` (by look: a scene kept, or `'photo'`), `seen` (the last one told), `on`
+(the recap that told it). Picker at the top of App look (not in setup); one reveal on the recap; one suggestion on Today (`sceneCard` in `nudge.js`) for people who already have workouts. The
+pictures come from the owner's concept sheets (about 300 px each), enlarged 4x with an ESRGAN model (MIT) and re-framed: **the reward has to be in the upper right**, as words and buttons cover
+the rest. Before adding the other looks: some of their sheets show brand marks (a swoosh, three stripes) and famous album art, which can't be used. Light by time of day, movement and sound wait.
 
 7.63.2: "chicken an ri" (a slip for "and", `slips`) and "chicken ri" get suggestions too.
 
