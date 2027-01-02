@@ -21,7 +21,11 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.65.1**.
+Current version: **7.66.0**.
+
+7.66.0 (tests `scenes`, `traindays`): the ten scenes come from the owner's own large pictures (2300 x 1533, one per file), not enlarged sheets; `First plaque` is now `First trophy` and `Achievement wall`
+is `Trophy wall`. Framing: the reward sits about 70% across and 40% down, between the logo and the title; what is missing above it is mirrored and blurred. Their other sheets are only enlarged, so each new
+look needs five single pictures like these. On Today the line that only says the day's hours ("Weekends, up, bed") sits below the week; a shift or a moved workout stays right under what is next.
 
 7.65.1 (test `keepphotos`): an update no longer throws away the photos saved on the phone. `sw.js` keeps them in their own cache, `ryw-photos` (not named `myfit-…`, so no version clears it), and
 moves over what the version before had saved. At most 500; the oldest go first, at an update. Only names with a content code go there, so change a photo by giving it a new name, never in place.

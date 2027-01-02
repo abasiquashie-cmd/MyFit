@@ -482,7 +482,7 @@
     var app = document.getElementById('app'), q = function (sel) { return app.querySelector(':scope > :not(.rd) ' + sel) || app.querySelector(':scope > ' + sel); };
     var under = function (el) { el.classList.add('rd-card', 'rd-shift'); document.getElementById('rdNext').after(el); };
     // Shift or moved-workout note from My day, and the setup reminder for people who skipped it
-    var sh = document.getElementById('shift5925'); if (sh && !box.contains(sh)) under(sh);
+    var sh = document.getElementById('shift5925'); if (sh && !box.contains(sh)) { under(sh); var wk = box.querySelector('.td-week'); if (wk && sh.classList.contains('plain735')) wk.after(sh); } // only the hours: after the coach and the week, which come first
     [].forEach.call(app.querySelectorAll(':scope > section'), function (sec) { if (/Complete your profile|Resume orientation/.test(sec.textContent) && !box.contains(sec)) under(sec); });
     fold('goal', 'Goal', 'Progress toward your goal', q('.gcard518'));
     fold('balance', 'Cardio, stretch and strength', 'This week\u2019s balance', q('section.c537'));
