@@ -345,8 +345,10 @@
   // 7.63.0 Brand names: "five guys" is not five of something, "footlong turkey" is two 6-inch subs, "domino's pepperoni slice" is pizza
   var BRAND = [[/\bfive guys'?s?\b/g, 'fiveguys'], [/\bmary brown'?s?'?s?\b/g, 'mary browns'], [/\ba ?(?:&|and|n) ?w'?s?\b(?= (?:teen|mama|papa|baby|uncle|grandpa|buddy|beyond|chubby|burger|onion|root|fries|chicken))/g, ''], [/\b(?:pizza pizza|pizza hut|domino'?s|little caesars?|papa john'?s?|pizza nova|pizzaville|panago|boston pizza)\b(?:'s)?(?= [a-z])/g, 'brandpizza'],
     [/\b(?:swiss chalet|burger king|dairy queen|osmow'?s|nando'?s|st\.? hubert|chick-?fil-?a|taco bell)\b(?:'s)?(?= (?!crunchwrap)[a-z])/g, ''], [/\bchipotle (?=(?:chicken|steak|carnitas|barbacoa|sofritas|veggie)\b.*\b(?:bowl|burrito|taco|salad))/g, ''], [/\bmeal[ -]?prep(?:ped)?\b/g, ' '], [/\bkfc (\d+|two|three) ?-?(?:piece|pc)s?\b(?: (?:meal|combo|box|dinner))?/g, '$1 kfcpiece'], [/\bdoubles\b(?! (?:burger|cheeseburger))/g, 'trinidoubles']];
+  // 7.63.2 "chicken an rice", "chicken adn rice": a slip for "and". Not "had an apple" or "with an egg".
+  function slips(t) { return String(t).replace(/([a-z]+)(\s+)(an|adn|nad|annd|ans|amd)(?=\s)/gi, function (x, before, gap, w) { return /^(and|with|had|have|ate|eat|eaten|drank|of|half|plus|then|also|for|on|i|just|was|like)$/i.test(before) ? x : before + gap + 'and'; }); }
   function brands(t) {
-    t = text(t); BRAND.forEach(function (b) { t = t.replace(b[0], b[1]); });
+    t = text(slips(t)); BRAND.forEach(function (b) { t = t.replace(b[0], b[1]); });
     t = t.replace(/\bbrandpizza ([^,;]*?)(?=$|[,;]| and | with )/g, function (x, d) { return /pizza/.test(d) || !/slice|cheese|pepperoni|hawaiian|veggie|meat|supreme|deluxe|canadian/.test(d) || /wing|stick|bread|dip/.test(d) ? d : /slice/.test(d) ? d.replace(/slice/, 'pizza slice') : d + ' pizza'; })
       .replace(/\b(pepperoni|hawaiian) slices?\b/g, '$1 pizza slice');
     // a sub named by its length or its shop
@@ -519,7 +521,7 @@
   /* 7.63.1 The food still being typed ("ri", "chicken and ri"): names that start that way, everyday ones first. [name, the whole box with it filled in] */
   var DAILY = 'rice,chicken,chicken breast,eggs,bread,toast,cheese,milk,coffee,tea,banana,apple,orange,potato,sweet potato,salad,soup,steak,beef,ground beef,pork,pork chop,ham,bacon,sausage,turkey,turkey sandwich,fish,salmon,tuna,tuna sandwich,shrimp,pasta,spaghetti,noodles,pizza,burger,sandwich,oatmeal,cereal,yogurt,greek yogurt,butter,peanut butter,beans,broccoli,carrots,spinach,tomato,cucumber,avocado,strawberries,blueberries,grapes,almonds,nuts,granola bar,protein shake,protein bar,smoothie,juice,orange juice,water,beer,wine,chocolate,cookie,muffin,bagel,wrap,tacos,burrito,fries,chips,popcorn,roti,curry,stir fry,cheerios,cream cheese,corn,pancakes,waffles,ice cream'.split(',');
   function starts(t) {
-    var m = String(t).match(/^([\s\S]*(?:,|\n|\+|&|\band\s|\bwith\s)\s*)?([\s\S]*)$/i), head = m[1] || '', num = (m[2].match(/^\s*(?:[\d.\/½¼¾]+\s*(?:(?:g|grams?|oz|ml|cups?|tbsp|tsp|slices?|pieces?)\s+(?:of\s+)?)?|an?\s+|some\s+)/i) || [''])[0], w = text(m[2].slice(num.length)).trim();
+    t = slips(t); var m = String(t).match(/^([\s\S]*(?:,|\n|\+|&|\band\s|\bwith\s)\s*)?([\s\S]*)$/i), head = m[1] || '', num = (m[2].match(/^\s*(?:[\d.\/½¼¾]+\s*(?:(?:g|grams?|oz|ml|cups?|tbsp|tsp|slices?|pieces?)\s+(?:of\s+)?)?|an?\s+|some\s+)/i) || [''])[0], w = text(m[2].slice(num.length)).trim();
     if (!ready || w.length < 2 || /\d/.test(w)) return [];
     var got = {}; DAILY.concat(said).forEach(function (n, i) {
       n = String(n).trim().toLowerCase(); if (n.length < 3 || /myfit|^(fiveguys|kfcpiece|trinidoubles)/.test(n) || n === w) return; var at = n.indexOf(w); if (at !== 0 && n[at - 1] !== ' ') return; if (at < 0) return;
@@ -527,10 +529,16 @@
     });
     var seen = {}; return Object.keys(got).sort(function (a, b) { return got[a] - got[b]; }).filter(function (n) { var k = ord(words(n)); return seen[k] ? false : seen[k] = 1; }).slice(0, 6).map(function (n) { return [n.replace(/^./, function (c) { return c.toUpperCase(); }), head + num + n]; });
   }
+  // "chicken ri": the words before are foods we know, so only the last one is still being typed
+  function startsAny(t) {
+    var got = starts(t), m = ready && !/(\b(?:and|with)|[,+&])\s+\S*$/i.test(slips(t)) && String(t).match(/^([\s\S]*\S)\s+(\S+)$/), had = m && /[a-z]{3}/i.test(m[1]) && peek(m[1]);
+    if (had && had.length && !had[had.length - 1].blank) got = got.slice(0, 3).concat(starts(m[1] + ' and ' + m[2])).slice(0, 6);
+    return got;
+  }
   // One line for the search page: what we would add
   function guess(t) {
     if (!ready) return null; var l; try { l = plan(t); } catch (e) { return null; } if (!l.length || l.some(function (r) { return !r.f; })) return null;
     var k = l.reduce(function (a, r) { return a + r.f.k * r.g / 100; }, 0); return l.map(function (r) { return r.f.name.replace(/^./, function (c) { return c.toUpperCase(); }); }).join(' + ') + ' · ' + (l.length === 1 ? Math.round(l[0].g) + ' g · ' : '') + Math.round(k) + ' kcal';
   }
-  window.foodmatch755 = { starts: starts, peek: peek, split: split, load: load, plan: plan, guess: guess, dress: dress, many: many, plus: plus, pick: pick, again: again, hand: hand, each: function (x) { var m = info.get(x); return m ? m.each : 0; }, lookup: lookup, words: words, amount: amount, search: search };
+  window.foodmatch755 = { starts: startsAny, peek: peek, split: split, load: load, plan: plan, guess: guess, dress: dress, many: many, plus: plus, pick: pick, again: again, hand: hand, each: function (x) { var m = info.get(x); return m ? m.each : 0; }, lookup: lookup, words: words, amount: amount, search: search };
 })();
