@@ -9,7 +9,8 @@ run('quickopen', async (t) => {
   const settle = async () => { await ev(() => { mealTypes.forEach((s) => picks(s)); instant756.keep(); }); };
   const week = () => ev(() => { const o = {}; for (let d = 0; d < 9; d++) { const x = new Date(today() + 'T12:00:00'); x.setDate(x.getDate() + d); mealTypes.forEach((s) => { const p = planned(dateKey(x), s); o[dateKey(x) + s] = p && p.r && p.r[1]; }); } return o; });
   const ranks = () => ev(() => mealTypes.map((s) => picks(s).map((x) => x.i + ':' + x.rank).join()));
-  await t.open(); await settle(); const before = await ranks(), plan = await week();
+  // just after setup the app adds the goal it follows (foodtrend.js) a moment after the first draw; it is part of what the scores depend on, so the test starts once it is there
+  await t.open(); await page.waitForFunction(() => S.foodtrend712 && S.foodtrend712.goal); await settle(); const before = await ranks(), plan = await week();
   // something changed and only one meal was scored since: that is not kept over the full set
   const four = () => ev(() => Object.keys(JSON.parse(localStorage.getItem('ryw-scores-v1')).m).length); assert.strictEqual(await four(), 4);
   await ev(() => { const w = S.profile.weight; S.profile.weight = w + 1; picks('Lunch'); instant756.keep(); S.profile.weight = w; }); assert.strictEqual(await four(), 4, 'all four meals or nothing'); await settle();
