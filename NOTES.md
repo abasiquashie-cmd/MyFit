@@ -21,7 +21,17 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.67.0**.
+Current version: **7.69.0**.
+
+7.69.0 (**Boom Bap grows, and a new look: Death Metal**; tests `scenes`, `daylight`, `themes`): from the owner's pictures (2300 x 1294; several file names didn't match their picture, so look before using). Boom Bap:
+Sampler, Record crate, Gold record, Second pressing, Platinum wall. Death Metal (`metal`): Rehearsal room, Second guitar, Crimson guitar, Tour posters, Full stage; charcoal and crimson, and guitar picks as its
+meter (`th-pick`), the only new meter. No picture is mirrored: a flipped guitar or sampler looks wrong to a musician. Boom Bap keeps its light cards, so `scene: 1` in `LOOKS` (`skins.js`) gives the words that sit on
+a scene the night colours; another light look without `chrome` needs it too.
+
+7.68.0 (**Boxing grows too**; tests `scenes`, `daylight`): Ring corner, Locker, Fight photograph, First belt, Champion wall, each in four lights, from the owner's second set of pictures (2300 x 1294). The start
+and Champion wall use the owner's own day and night pictures; for the others evening and night were made from the daytime one. Windows behind the logo are toned down, as the gold letters were lost on them.
+The framed fight photo stays (the owner's decision; no names on it). `first` in `WORLDS` is the picker's small picture of the first photo, when that isn't the look's own. Also: a title on two lines
+pushed the date up under the scene's label on some phones (360 wide in Original); `.wn-band` now keeps that room free.
 
 7.67.0 (**the light follows the day**; test `daylight`): each Original and Trailhead scene has four lights: morning (the picture it had), afternoon, evening, night. `scenes764.light()` uses the
 person's own day, getting up to going to bed (`myday5925.now()`), so night shifts work: morning is the first third, afternoon to two thirds, evening to nine tenths, then night. Made from the same
