@@ -65,6 +65,15 @@ run('themes', async (t) => {
   }
   await page.setViewportSize({ width: 390, height: 844 });
 
+  // 7.69.0 the open tab's name and icon can be read in every look: they were once the colour of the block behind them
+  for (const id of ids) {
+    await ev((id) => { looks738.pick(id); tab = 'Home'; render(); document.head.insertAdjacentHTML('beforeend', '<style id="still">#nav, #nav * { transition: none !important; }</style>'); }, id);
+    const k = await ev(() => { const b = document.querySelector('#nav button[aria-current="page"]'), c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
+      const p = getComputedStyle(b, '::before'), block = p.content !== 'none' && parseFloat(p.height) > 20 ? rgb(p.backgroundColor) : [0, 0, 0, 0], bg = block[3] > 200 ? block : rgb(getComputedStyle(document.getElementById('nav')).backgroundColor);
+      const l = (x) => { const f = x.slice(0, 3).map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, a = l(rgb(getComputedStyle(b).color)), z = l(bg); document.getElementById('still').remove(); return (Math.max(a, z) + .05) / (Math.min(a, z) + .05); });
+    assert(k >= 4.5, `the open tab can be read: ${id} ${k.toFixed(1)}`);
+  }
+
   // the numbers are live: water goes up, and a tap on the sets opens Workout. Slow Sunday lists them, the others have boxes
   for (const id of ['boxing', 'sunday']) {
     await ev((id) => looks738.pick(id), id); await t.tab('Home'); const was = await ev(() => waterToday());
