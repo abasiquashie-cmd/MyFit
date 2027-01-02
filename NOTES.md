@@ -21,7 +21,10 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.63.0**.
+Current version: **7.63.1**.
+
+7.63.1 (from the owner's phone): half a word ("ri") offers names that start that way (`foodmatch755.starts`), instead of "We don't have this one yet", which now waits for a pause; the Health Canada
+list only shows foods with a word that starts as typed ("ri" showed apricot); official wording such as "NFS" is left out of meal names under Eaten before (`plain`, only for show).
 
 7.63.0 (**food logging in one tap**; tests `effortless`, `addfood`, `foodmatch`): the owner approved pictures first. (1) **Typed meals** (`foodlog.js`): what was
 typed is shown with its amounts (`foodmatch755.peek`), **Smaller / Usual / Bigger** and **Log lunch** on the same page. `take()` still goes through `parse()`; if the
