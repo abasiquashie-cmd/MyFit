@@ -473,8 +473,8 @@ header h1.brand b, .entry-bar strong.ryw731 b { font: inherit; color: var(--k-b9
 .seg735{display:flex;gap:4px;border:1px solid var(--k-2d3d33,#2d3d33);border-radius:16px;padding:4px;margin:10px 0}
 #app .seg735 button{flex:1;min-height:46px;margin:0;padding:6px 4px;border:0;border-radius:12px;background:none;color:var(--k-eef5ef,#eef5ef);font-size:15.5px;font-weight:700}
 #app .seg735 button.on{background:var(--k-a5ef91,#a5ef91);color:var(--k-0d1a11,#0d1a11)}
-#app .shift5925.plain735.plain735{padding:0 2px;margin:-10px 0 4px;min-height:0;border:0;background:none;box-shadow:none;color:var(--k-b3c2b8,#b3c2b8);font-size:15px}
-#app .shift5925.plain735.plain735 button{flex:none;width:auto;min-height:44px;padding:0 4px;border:0;background:none;color:var(--k-a5ef91,#a5ef91);font-size:15px;box-shadow:none}
+#app .shift5925.plain735.plain735{padding:0 2px;margin:4px 0 4px;min-height:0;border:0;background:none;box-shadow:none;color:var(--k-b3c2b8,#b3c2b8);font-size:15px}
+#app .shift5925.plain735.plain735 button{flex:none;width:auto;min-height:44px;padding:0 12px;border:0;background:none;color:var(--k-a5ef91,#a5ef91);font-size:15px;box-shadow:none}
 #sheet517 .edit5925{margin:22px 0 8px}
 /* 7.36.0 Meet your coach */
 .mc736 .mc-card{display:flex;gap:16px;align-items:center;margin:2px 34px 14px 0}.mc736 .mc-card img{flex:none;width:128px;height:148px;object-fit:cover;object-position:50% 15%;border-radius:16px;border:2px solid var(--k-35503c,#35503c)}.mc736 .mc-card.on img{border-color:var(--k-a5ef91,#a5ef91)}

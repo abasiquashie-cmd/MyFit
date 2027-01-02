@@ -17,7 +17,7 @@ run('themes', async (t) => {
   assert(await ev((ids) => ids.every((id) => themes738.has(id) && skins738.find(id).group), ids));
 
   // the same buttons with the same actions, whichever look is on: everything on a training day, and the meter's own on cardio and rest days
-  const list = (box) => ev((box) => [...document.querySelectorAll(box + ' button, ' + box + ' summary')].map((b) => b.getAttribute('onclick') || b.textContent.trim()).sort(), box);
+  const list = (box) => ev((box) => [...document.querySelectorAll(box + ' button, ' + box + ' summary')].filter((b) => !b.matches('.sc-tag')).map((b) => b.getAttribute('onclick') || b.textContent.trim()).sort(), box);
   for (const [day, say, box] of [['2026-12-21', /^Sets today: 0 of \d+$/, '#app .rd-home'], ['2026-12-23', /^Easy day: 0 of \d+ min$/, '#app .rd-rings'], ['2026-12-27', /^Rest day\. This week: 0 of 5 workouts$/, '#app .rd-rings']]) {
     const wait = box === '#app .rd-home' ? 480 : 0; // the More list fills a moment after the tab opens
     await t.at(day + 'T09:00:00'); await ev(() => looks738.pick('')); await t.tab('Home'); await page.waitForTimeout(500); const plain = await list(box); assert(plain.length >= 3);

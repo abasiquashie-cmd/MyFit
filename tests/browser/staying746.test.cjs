@@ -22,7 +22,7 @@ run('staying746', async (t) => {
   await fresh(); await t.tab('Home');
   assert.deepStrictEqual(await ev(() => staying746.cards().map((x) => x[0])), ['wb', 'wi'], 'two are due');
   assert.strictEqual(await page.locator('#app .nd714').count(), 1, 'one shows'); assert.strictEqual(await page.locator('.s746-wb').count(), 1, 'the most important');
-  assert(await ev(() => document.querySelector('#rdNext .rd-next').getBoundingClientRect().bottom + scrollY < 400), 'what is next stays above it'); // 7.49.0
+  const gap = await ev(() => { const q = (x) => document.querySelector(x).getBoundingClientRect(); return [q('#rdNext .rd-next').bottom + scrollY, q('#app .s746-wb').top + scrollY]; }); assert(gap[0] <= gap[1] && gap[0] < 450, 'what is next stays above it ' + gap); // 7.49.0; 7.65.0 the scene above it is taller
   await page.click('.s746-wb >> text=Got it'); await page.waitForTimeout(300);
   assert.strictEqual(await page.locator('#app .nd714').count(), 0, 'and that is all for today');
   await fresh(); await t.tab('Home');

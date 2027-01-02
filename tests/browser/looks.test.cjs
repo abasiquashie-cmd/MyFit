@@ -55,14 +55,14 @@ run('looks', async (t) => {
   }
 
   // Colour alone moves nothing: the same words, places and sizes on every tab, in two looks made up for this test that are only colours
-  await ev(() => { skins738.list.push({ id: 'testdark', name: 'Test', bg: '#1b1519', card: '#2b1c21', acc: '#fe9a9a', hyd: '#a6b6ff' }, { id: 'testlight', name: 'Test', light: 1, bg: '#f5efe3', card: '#fffbf2', acc: '#84283f', hyd: '#2d5f73', night: ['#231318', '#371d25', '#f7c6cf', '#b5dbe6'] }); });
+  await ev(() => { skins738.list.push({ id: 'testgreen', name: 'Test', bg: '#101714', card: '#1b2721', acc: '#a5ef91', hyd: '#7ec8ff' }, { id: 'testdark', name: 'Test', bg: '#1b1519', card: '#2b1c21', acc: '#fe9a9a', hyd: '#a6b6ff' }, { id: 'testlight', name: 'Test', light: 1, bg: '#f5efe3', card: '#fffbf2', acc: '#84283f', hyd: '#2d5f73', night: ['#231318', '#371d25', '#f7c6cf', '#b5dbe6'] }); });
   const measure = () => ev(() => [...document.querySelectorAll('#app *, #nav *, header *')].filter((e) => e.checkVisibility() && !e.closest('#row738')).map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), e.children.length ? '' : e.textContent.trim()].join(' '); }));
   const boxes = async (n) => { // some numbers settle a moment after a tab opens
     await ev((n) => { tab = n; entryMode = ''; render(); window.scrollTo(0, 0); }, n);
     let was = '', same = 0; for (let i = 0; i < 24; i++) { await page.waitForTimeout(200); const now = await measure(); same = JSON.stringify(now) === was ? same + 1 : 0; if (same === 3) return now; was = JSON.stringify(now); } return measure(); // steady for 0.6 s, also on a busy computer
   };
   for (const n of ['Home', 'Food', 'Workout', 'Coach', 'Planner', 'Profile']) {
-    await ev(() => looks738.pick('')); const a = await boxes(n);
+    const first = n === 'Home' ? 'testgreen' : ''; await ev((id) => looks738.pick(id), first); const a = await boxes(n); // 7.65.0 Original has its scene at the top of Today
     for (const id of ['testdark', 'testlight']) { await ev((id) => looks738.pick(id), id); assert.deepStrictEqual(await boxes(n), a, n + ' in ' + id); }
   }
 
