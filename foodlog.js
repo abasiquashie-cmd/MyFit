@@ -21,7 +21,7 @@
   };
   var TITLE = { add: 'Add food', photo: 'Photo', barcode: 'Barcode', label: 'Nutrition label', review: 'Check and log', done: '' };
   var st = { step: 'add', text: '', way: '', list: 'usual', when: false, fold: false, live: false, more: false, done: null };
-  var fromText = new WeakSet(), rowOf = new WeakMap(), rows = [], guess = '', guessFor = '', hits = null, hitsFor = '', busy = {}, editing = false, logging = false, toReview = false;
+  var fromText = new WeakSet(), rowOf = new WeakMap(), rows = [], hits = null, hitsFor = '', busy = {}, editing = false, logging = false, toReview = false;
   var onLog = function () { return tab === 'Food' && foodPage === 'Log'; };
 
   /* ---------- which meal and day ---------- */
@@ -79,6 +79,7 @@
   function toggle(i) {
     var r = rows[i]; if (!r || busy[r.id]) return;
     if (has(r.id)) { draft = draft.filter(function (x) { return rowOf.get(x) !== r.id; }); $('lookupResults').textContent = ''; return drawDraft(); }
+    if (st.text) st.find = true;
     if (r.code) {
       var before = draft.slice(); busy[r.id] = 1; list();
       var mark = function () { draft.forEach(function (x) { if (before.indexOf(x) < 0 && !rowOf.has(x)) rowOf.set(x, r.id); }); };
@@ -93,7 +94,7 @@
   function look() {
     var q = st.text.trim();
     if (q.length < 2 || digits()) { hits = null; return list(); }
-    if (window.foodmatch755) foodmatch755.load().then(function (ok) { if (!ok || st.text.trim() !== q) return; guess = foodmatch755.guess(q) || ''; guessFor = q; list(); });
+    if (window.foodmatch755) foodmatch755.load().then(function (ok) { if (st.text.trim() !== q) return; seen = ok ? foodmatch755.peek(q) : 'off'; seenFor = q; list(); bar(); });
     // "2 slices bread" looks for bread
     var words = q.toLowerCase().replace(/^[\d\s./]*(cups?|g|grams?|kg|oz|ounces?|tbsp|tsp|ml|slices?|pieces?|small|medium|large)?\s*(of\s+)?/, '').trim() || q;
     hitsFor = q;
@@ -102,11 +103,46 @@
       hits = cnfRank5921(words, c).slice(0, 20).map(function (x) { return { id: 'c' + x.food_code, code: Number(x.food_code), name: x.food_description }; }); list();
     }).catch(function () { if (hitsFor === q) { hits = 'offline'; list(); } });
   }
+  /* ---------- 7.63.0 typed meals: what it comes to, and Log, on the same page ---------- */
+  var seen = null, seenFor = '', SIZE = [['Smaller', 0.75], ['Usual', 1], ['Bigger', 1.35]];
+  function peeked() { var q = st.text.trim(); return st.step === 'add' && q && seenFor === q && seen && seen !== 'off' && seen.length ? seen : null; }
+  function known() { var a = st.find ? null : peeked(); return a && // while picking from the lists, the typed words themselves don't count
+       a.every(function (x) { return !x.blank; }) ? a : null; }
+  function sum(a, k) { return a.reduce(function (t, x) { return t + x[k]; }, 0) * (st.size || 1); }
+  function preview(a) {
+    var ok = known(), z = st.size || 1;
+    var h = '<div class="rd-card fl-list fl-seen">' + a.map(function (x) {
+      if (x.blank) return '<div class="fl-row"><span><b>' + E(x.name) + '</b><small class="fl-warn">We don’t have this one yet</small></span></div>';
+      var amt = x.n && z === 1 ? x.n + ' pieces' : n(x.g * z) + ' g';
+      return '<div class="fl-row"><span><b>' + E(x.name) + '</b><small>' + (x.est ? 'about ' : '') + n(x.k * z) + ' kcal · ' + E(x.src) + '</small>' + (x.say ? '<small class="fl-say">' + E(x.say.replace(/^./, function (c) { return c.toUpperCase(); })) + '</small>' : '') + '</span><button class="fl-g" aria-label="Change the amount of ' + E(x.name) + ', now ' + amt + '" onclick="foodlog716.check()">' + amt + '</button></div>';
+    }).join('') + '</div>';
+    if (!ok) return h + '<p class="fl-note">Type what’s in it instead, like “rice, chicken and beans”, or use the numbers from a label or menu.</p><div class="fl-2"><button onclick="foodlog716.check()">Enter the numbers</button></div>';
+    if (a.some(function (x) { return x.est; })) h += '<p class="fl-note fl-est1"><b>Our estimate.</b> Worked out from a typical recipe, because there’s no official value for this dish.</p>';
+    return h + '<div class="fl-3 fl-size" role="group" aria-label="How big was it?">' + SIZE.map(function (s) { return '<button aria-pressed="' + (s[1] === z) + '" class="' + (s[1] === z ? 'on' : '') + '" onclick="foodlog716.size(' + s[1] + ')">' + s[0] + '</button>'; }).join('') + '</div>' +
+      '<div class="fl-2"><button onclick="foodlog716.check()">+ Oil or sauce</button><button onclick="foodlog716.another()">Add another food</button></div>';
+  }
+  // Turns the typed words into foods, at the size chosen, then goes on
+  function take(then) {
+    var had = draft.slice(), z = st.size || 1, a = known(), want = a ? sum(a, 'k') : -1, job = estimate(); if (!job) return;
+    return job.then(function () {
+      var got = draft.filter(function (x) { return had.indexOf(x) < 0; }); if (!got.length) return;
+      if (z !== 1) got.forEach(function (x) { x.g = Math.round(x.g * z * 10) / 10; }); st.size = 1; drawDraft();
+      then(Math.abs(totals(got)[0] - want) <= Math.max(8, want * 0.03));
+    });
+  }
+  function logTyped() { return take(function (same) { if (same && st.step === 'review') next(); }); } // not what they were shown (oil added, a value missing): they check it first
+  // A meal eaten before, in one tap
+  function logRow(i) {
+    var r = rows[i]; if (!r || !r.items || logging || draft.length) return;
+    draft = JSON.parse(JSON.stringify(r.items)); st.step = 'review'; next(); if (st.step === 'review') { drawDraft(); paint(); } else if (st.done) st.done.items = null;
+  }
+  function checkRow(i) { var r = rows[i]; if (!r || !r.items) return; if (!has(r.id)) toggle(i); st.text = ''; go('review'); }
   function list() {
     var box = $('flRows'); if (!box) return;
     var q = st.text.trim().toLowerCase(), h = '', src;
     var row = function (r) {
       var i = rows.push(named(r)) - 1, on = has(r.id);
+      if (r.items && !st.multi && !draft.length) return '<div class="fl-row"><button class="fl-rowtext" aria-label="Check ' + E(r.name) + ' first" onclick="foodlog716.checkRow(' + i + ')"><b>' + E(r.name) + '</b><small>' + E(sub(r)) + '</small></button><button class="fl-log" aria-label="Log ' + E(r.name) + '" onclick="foodlog716.logRow(' + i + ')">Log</button></div>';
       return '<div class="fl-row"><span><b>' + E(r.name) + '</b><small>' + (busy[r.id] ? 'Adding…' : E(sub(r))) + '</small></span><button class="fl-add' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + E(r.name) + '" onclick="foodlog716.toggle(' + i + ')">' + (on ? IC.tick : IC.plus) + '</button></div>';
     };
     rows = [];
@@ -114,17 +150,20 @@
     if (q) {
       if (digits()) h = '<button class="fl-est" onclick="foodlog716.digits()"><b>Look up this barcode</b><span>' + E(st.text.trim()) + '</span></button>';
       else {
-        h = '<button class="fl-est" onclick="foodlog716.estimate()"><b>Estimate this as a meal</b><span>“' + E(st.text.trim()) + '”' + (guess && guessFor === st.text.trim() ? '<br>' + E(guess) : '') + '</span></button>';
+        var sn = peeked(), good = known();
+        h = st.find ? '<button class="rd-link" onclick="foodlog716.find()">‹ Back to our match</button>' : sn ? preview(sn) : seenFor === st.text.trim() && q.length > 1 ? '<button class="fl-est" onclick="foodlog716.estimate()"><b>Estimate this as a meal</b><span>“' + E(st.text.trim()) + '”</span></button>' : // the lists couldn't load
+           '<p class="fl-note">' + (q.length > 1 ? 'Working it out…' : '') + '</p>';
         var ids = {}, mine = saved().concat(eaten()).map(named).filter(function (r) { var k = key(r.items); if (ids[k] || r.name.toLowerCase().indexOf(q) < 0) return false; return ids[k] = 1; }).slice(0, 3);
         if (mine.length) h += '<h2 class="fl-h">Yours</h2>' + card(mine);
-        if (hits === 'offline') h += '<p class="fl-note">The Health Canada food list needs internet the first time. You can still estimate this as a meal.</p>';
-        else if (hits) h += hits.length ? '<h2 class="fl-h">Health Canada foods</h2>' + card(st.more ? hits : hits.slice(0, 8)) + (!st.more && hits.length > 8 ? '<button class="rd-link" onclick="foodlog716.more()">Show more foods ›</button>' : '') : (guess && guessFor === st.text.trim() ? '<p class="fl-note">Tap the button above to check the amount and log it.</p>' : '<p class="fl-note">No single food matches. Estimate it as a meal instead.</p>');
+        if (good && !st.find) h += '<button class="rd-link fl-find" onclick="foodlog716.find()">Not right? Search the food lists ›</button>';
+        else if (hits === 'offline') h += '<p class="fl-note">The Health Canada food list needs internet the first time. You can still log what you typed.</p>';
+        else if (hits) h += hits.length ? '<h2 class="fl-h">Health Canada foods</h2>' + card(st.more ? hits : hits.slice(0, 8)) + (!st.more && hits.length > 8 ? '<button class="rd-link" onclick="foodlog716.more()">Show more foods ›</button>' : '') : good ? '<p class="fl-note">Nothing else matches.</p>' : '';
         else if (q.length > 1) h += '<p class="fl-note">Searching Health Canada foods…</p>';
       }
     } else {
       src = st.list === 'saved' ? saved() : eaten();
       h = '<div class="rd-seg">' + [['usual', 'Eaten before'], ['saved', 'Saved meals']].map(function (x) { return '<button aria-pressed="' + (st.list === x[0]) + '" class="' + (st.list === x[0] ? 'on' : '') + '" onclick="foodlog716.show(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
-        (src.length ? card(st.more ? src.slice(0, 40) : src.slice(0, 6)) + (!st.more && src.length > 6 ? '<button class="rd-link" onclick="foodlog716.more()">Show more ›</button>' : '')
+        (src.length ? card(st.more ? src.slice(0, 40) : src.slice(0, 6)) + (!st.more && src.length > 6 ? '<button class="rd-link" onclick="foodlog716.more()">Show more ›</button>' : '') + (src.length > 1 && !draft.length ? '<button class="rd-link" onclick="foodlog716.multi()">' + (st.multi ? 'Log one at a time ›' : 'Pick more than one ›') + '</button>' : '')
           : '<p class="fl-note">' + (st.list === 'saved' ? 'No saved meals yet. After you add foods, tap “Save this meal for next time”.' : 'Foods you log will show here, ready to add again.') + '</p>');
     }
     box.innerHTML = h;
@@ -180,7 +219,7 @@
     mt.rows = 1; mt.placeholder = 'Search or describe your food'; mt.setAttribute('aria-label', 'Search or describe your food'); mt.setAttribute('enterkeyhint', 'go');
     if (st.step === 'add') mt.value = st.text;
     var t = 0;
-    mt.addEventListener('input', function () { if (st.step !== 'add') return; st.text = mt.value; st.more = false; grow(); hits = null; hitsFor = ''; if ($('lookupResults')) $('lookupResults').textContent = ''; list(); clearTimeout(t); t = setTimeout(look, 220); });
+    mt.addEventListener('input', function () { if (st.step !== 'add') return; st.text = mt.value; st.more = st.find = false; st.size = 1; grow(); hits = null; hitsFor = ''; if ($('lookupResults')) $('lookupResults').textContent = ''; list(); bar(); clearTimeout(t); t = setTimeout(look, 220); });
     mt.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); digits() ? byDigits() : estimate(); } });
     $('flPanel').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && /Review nutrition/.test(b.textContent)) { toReview = true; setTimeout(function () { toReview = false; }, 8000); } }, true);
     ways(); $('flPlan').innerHTML = plannedCard(); if (window.foodmatch755) setTimeout(foodmatch755.load, 300);
@@ -206,12 +245,20 @@
   }
   function bar() {
     var b = $('flBar'); if (!b) return;
-    var t = totals(draft), r = st.step === 'review';
+    var t = totals(draft), r = st.step === 'review', a = known();
+    if (a) { b.hidden = false; $('flKcal').textContent = (a.some(function (x) { return x.est; }) ? 'about ' : '') + n(t[0] + sum(a, 'k')) + ' kcal'; $('flSub').textContent = (draft.length ? 'with the ' + draft.length + ' already added · ' : '') + n(t[1] + sum(a, 'p')) + ' g protein'; $('flNext').textContent = 'Log ' + (slotName() || 'food').toLowerCase(); return place(); }
     b.hidden = !draft.length || st.step === 'done';
     $('flKcal').textContent = n(t[0]) + ' kcal'; $('flSub').textContent = draft.length + (draft.length === 1 ? ' food · ' : ' foods · ') + n(t[1]) + ' g protein';
     $('flNext').textContent = !r ? 'Next' : foodEdit ? 'Save changes' : 'Log ' + (slotName() || 'food').toLowerCase();
-    var nav = $('nav'); b.style.bottom = (nav && getComputedStyle(nav).position === 'fixed' ? nav.offsetHeight : 0) + 'px';
+    place();
   }
+  // Above the tab bar, or above the keyboard while typing
+  function place() {
+    var b = $('flBar'), nav = $('nav'), v = window.visualViewport; if (!b) return;
+    var keys = v ? Math.round(innerHeight - v.height - v.offsetTop) : 0;
+    b.style.bottom = (keys > 120 ? keys : nav && getComputedStyle(nav).position === 'fixed' ? nav.offsetHeight : 0) + 'px';
+  }
+  if (window.visualViewport) ['resize', 'scroll'].forEach(function (e) { visualViewport.addEventListener(e, function () { if (onLog()) place(); }); });
   // Dress the app's own review: amount steppers, extras as chips, the fine print folded.
   function tidy() {
     var d = $('draft'); if (!d || !d.closest('.fl716') || d.dataset.fl === 'busy') return;
@@ -271,7 +318,7 @@
     if (step === 'add' && !leave) { var m = $('mealtext'); if (m) { m.value = st.text; grow(); } }
     scrollTo(0, 0);
   }
-  function fresh() { st.text = ''; st.way = ''; st.when = false; st.more = false; st.done = null; hits = null; fromText = new WeakSet(); }
+  function fresh() { st.size = 1; st.find = st.multi = false; seen = null; seenFor = ''; st.text = ''; st.way = ''; st.when = false; st.more = false; st.done = null; hits = null; fromText = new WeakSet(); }
   function dropEdit() { if (foodEdit) { foodEdit = null; draft = []; } }
   // The Add food button. Foods already picked but not logged are still there, in the bar at the bottom.
   function open() { dropEdit(); fresh(); slot58 = null; st.step = 'add'; tab = 'Food'; foodPage = 'Log'; foodMethod = 'text'; render(); scrollTo(0, 0); }
@@ -279,6 +326,7 @@
   function estimate() { if (st.text.trim() && !busy.est) { busy.est = 1; return Promise.resolve(parse()).catch(function () { }).then(function () { delete busy.est; }); } }
   function byDigits() { $('lookup').value = st.text.trim().replace(/\s/g, ''); barcodeLookup(); }
   function next() {
+    if (known()) return logTyped();
     if (st.step !== 'review') return go('review');
     if (logging) return;
     var ed = foodEdit ? { date: foodEdit.date, i: foodEdit.i, was: JSON.parse(JSON.stringify(S.meals[foodEdit.date][foodEdit.i])) } : null;
@@ -288,7 +336,7 @@
     st.done = { kind: ed ? 'edit' : 'meal', ed: ed, day: d, i: ed ? ed.i : len, slot: slot, items: items, t: t, title: ed ? 'Changes saved' : (name || 'Food') + ' logged' };
     finish();
   }
-  function finish() { st.live = true; st.text = ''; st.step = 'done'; foodPage = 'Log'; foodMethod = 'text'; render(); scrollTo(0, 0); }
+  function finish() { st.live = true; st.multi = st.find = false; st.text = ''; st.step = 'done'; foodPage = 'Log'; foodMethod = 'text'; render(); scrollTo(0, 0); }
   function eatPlanned(slot) {
     var d = day(), len = (S.meals[d] || []).length; plannedEat(slot);
     var m = (S.meals[d] || [])[len]; if (!m) return;
@@ -355,6 +403,20 @@
     return v;
   };
 
+  /* 7.63.0 Left open overnight, Food stayed on yesterday and the next breakfast was saved there. A page on "today" now moves to the new
+     day when the app is looked at again or drawn. A meal half entered stays on its day for two hours; a day picked by hand always stays. */
+  var was = today(), typedAt = 0;
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'mealtext') typedAt = Date.now(); }, true);
+  function rollDay() {
+    var d = $('date'), t = today(); if (t === was) return false; if (!d || d.value !== was) { was = t; return false; }
+    if (onLog() && (draft.length || st.text) && Date.now() - typedAt < 2 * 3600e3) return false;
+    d.value = was = t; slot58 = null; return true;
+  }
+  var rollNow = function () { if (!document.hidden && safe(rollDay, false)) { if (onLog() && !draft.length && !st.text) st.step = 'add'; redraw(); } };
+  ['visibilitychange', 'pageshow', 'focus'].forEach(function (e) { (e === 'visibilitychange' ? document : window).addEventListener(e, rollNow); });
+  setInterval(rollNow, 60000);
+  var rollDraw = render; window.render = render = function () { safe(rollDay); return rollDraw.apply(this, arguments); };
+
   // Tapping Food in the bar while adding food goes back to the Food page.
   if (typeof openMainTab === 'function') {
     var main0 = openMainTab;
@@ -362,6 +424,8 @@
   }
 
   window.foodlog716 = {
+    check: function () { return take(function () { }); }, another: function () { return take(function () { st.text = ''; go('add'); var m = $('mealtext'); if (m) m.focus(); }); }, size: function (z) { st.size = z; list(); bar(); },
+    find: function () { st.find = !st.find; list(); bar(); }, multi: function () { st.multi = !st.multi; list(); }, logRow: logRow, checkRow: checkRow,
     open: open, close: close, go: go, next: next, undo: undo, toggle: toggle, qty: qty, estimate: estimate, digits: byDigits, planned: eatPlanned, meal: pickMeal, day: pickDay, eaten: eaten,
     when: function () { st.when = !st.when; paint(); }, show: function (x) { st.list = x; st.more = false; list(); }, more: function () { st.more = true; list(); },
     hand: function () { $('date').value = today(); open(); st.way = 'hand'; ways(); }, // 7.28.0 the Food tab's pencil

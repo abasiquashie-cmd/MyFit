@@ -39,14 +39,14 @@ run('foodmatch', async (t) => {
   const raw = (await read('150g raw chicken breast')).d[0], grilled = (await read('150g grilled chicken breast')).d[0], pan = (await read('150g pan fried chicken breast')).d[0];
   assert(raw.k < grilled.k && pan.k > grilled.k, 'raw, grilled and fried differ: ' + [raw.k, grilled.k, pan.k]);
   // Nothing official: ask, never use one ingredient in its place
-  for (const q of ['pelau', 'beef wellington', 'chia pudding', 'asdfgh']) { const { d } = await read(q); assert(d.length === 1 && d[0].manual && !d[0].k && /no official values/.test(d[0].r), q + ' => ' + JSON.stringify(d)); }
+  for (const q of ['grilled zorblax', 'beef wellington', 'chia pudding', 'asdfgh']) { const { d } = await read(q); assert(d.length === 1 && d[0].manual && !d[0].k && /no official values/.test(d[0].r), q + ' => ' + JSON.stringify(d)); }
   // Say what was not counted
   assert.strictEqual((await read('keto bread')).d[0].r, 'We used the regular kind, not keto. Check the label if you have it.');
 
   // The page: see it before logging, say how many, change it, log it
   await open(); await page.fill('#mealtext', 'steak tacos');
-  await page.waitForFunction(() => /420 kcal/.test(document.querySelector('.fl-est')?.textContent || ''));
-  await page.click('.fl-est'); await page.waitForSelector('.fl-many');
+  await page.waitForFunction(() => /420 kcal/.test(document.querySelector('#flBar')?.textContent || ''));
+  await page.click('.fl-g'); await page.waitForSelector('.fl-many');
   const line = () => page.evaluate(() => document.querySelector('.fl-items .line').innerText.replace(/\s+/g, ' '));
   assert(/Steak tacos 2 pieces · 420 kcal · Health Canada/.test(await line()), await line());
   await page.click('.fl-many button:text-is("3")'); assert(/3 pieces · 630 kcal/.test(await line()), 'three: ' + await line());
@@ -58,7 +58,7 @@ run('foodmatch', async (t) => {
   const saved = await page.evaluate(() => (S.meals[today()] || []).at(-1).items.map((x) => [x.name, x.g, x.cnf])); assert.deepStrictEqual(saved, [['Beef taco, hard shell', 138, 4609]], 'logged');
 
   // Left over: one tap adds it. By hand starts from what we had.
-  await open(); await page.fill('#mealtext', 'peanut butter and banana sandwich'); await page.waitForTimeout(400); await page.click('.fl-est'); await page.waitForSelector('.fl-plus');
+  await open(); await page.fill('#mealtext', 'peanut butter and banana sandwich'); await page.waitForSelector('.fl-g'); await page.click('.fl-g'); await page.waitForSelector('.fl-plus');
   assert(/Not counted: banana\./.test(await page.textContent('#draft'))); await page.click('.fl-plus');
   assert.strictEqual(await page.evaluate(() => draft.map((x) => x.name).join()), 'Peanut butter sandwich,banana'); assert(!/Not counted/.test(await page.textContent('#draft')));
   await page.click('.fl-fix summary'); await page.click('.fl-two button:text-is("Enter by hand")'); assert(await page.evaluate(() => draft[0].manual && draft[0].k > 0 && draft[0].name === 'Peanut butter and banana sandwich'));
@@ -76,5 +76,6 @@ run('foodmatch', async (t) => {
   await page.route(/foods-dishes/, (r) => r.abort()); await page.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });
   await page.reload(); await page.waitForTimeout(800); await t.tab('Food'); await open(); await page.waitForTimeout(200);
   const off = (await read('150g chicken breast')).d; assert(off.length === 1 && off[0].g === 150 && off[0].k > 200, 'without the lists: ' + JSON.stringify(off));
+  await open(); await page.fill('#mealtext', '150g chicken breast'); await page.click('.fl-est'); await page.waitForSelector('.fl-items'); // and the page still offers it
   t.noErrors();
 });
