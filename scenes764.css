@@ -1,0 +1,22 @@
+/* 7.64.0 a place that grows (scenes764.js). Only today's photo changes. */
+.scene764 #app .rd-today-wo.rd-today-wo { background-image: var(--sc-pic) !important; background-position: right top !important; background-size: cover !important; }
+.scene764.pic738 #app .wn-band.wn-band { background-image: var(--sc-pic); background-position: right top; background-size: cover; }
+#sheet517 .sc-pan { margin: 4px 0 18px; padding: 14px; border: 1px solid var(--k-2d3d33,#2d3d33); border-radius: 18px; background: var(--k-1b2721,#1b2721); }
+#sheet517 .sc-pan h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+#sheet517 .sc-n { margin: 2px 0 10px; font-size: 15px; color: var(--k-a9bcb0,#a9bcb0); }
+.sc-big { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 12px; }
+.sc-big.lock, .sc-b.lock img { filter: grayscale(.75) brightness(.78); }
+#sheet517 .sc-say { margin: 10px 0 12px; font-size: 16px; line-height: 1.4; }
+.sc-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 4px; scroll-snap-type: x proximity; }
+#sheet517 .sc-row .sc-b { flex: 0 0 116px; width: 116px; min-height: 0; margin: 0; padding: 5px 5px 8px; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; border-radius: 13px; border: 2px solid transparent; background: var(--k-22302a,#22302a); color: var(--k-eef5ef,#eef5ef); box-shadow: none; scroll-snap-align: start; }
+#sheet517 .sc-row .sc-b.on { border-color: var(--k-a5ef91,#a5ef91); }
+.sc-b img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 9px; }
+.sc-b b { display: block; margin: 6px 3px 0; font-size: 14.5px; line-height: 1.2; }
+.sc-b small { display: block; margin: 2px 3px 0; font-size: 13.5px; font-weight: 400; color: var(--k-a9bcb0,#a9bcb0); }
+#app section.sc-new.sc-new { padding: 0; overflow: hidden; border-radius: 18px; border: 1px solid var(--k-a5ef91,#a5ef91); background: var(--k-1b2721,#1b2721); }
+#app .sc-new img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+#app .sc-new > div { padding: 12px 16px 16px; }
+#app .sc-new small { font-size: 15px; font-weight: 700; color: var(--k-a5ef91,#a5ef91); }
+#app .sc-new h2 { margin: 2px 0 4px; }
+#app .sc-new p { margin: 0 0 12px; font-size: 16px; line-height: 1.4; }
+#app .sc-new button { min-height: 50px; margin: 0; }

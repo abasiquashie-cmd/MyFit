@@ -15,28 +15,28 @@
         '<span class="lk-mini" aria-hidden="true"><i class="lk-t">Today</i><span class="lk-r"><i></i><i></i><i></i></span><i class="lk-b"></i></span>') +
       '<b>' + (on ? '\u2713 ' : '') + p.name + '</b><small>' + (on ? 'Selected' : p.say) + '</small></button>';
   }
-  function body() {
+  function body(sheet) { // sheet: App look, where 7.64.0 shows the scenes a look has (scenes764.js); setup leaves them for later
     var open = shown || [chosen().group || GROUPS[0]];
     var part = function (t) {
       var all = K.list.filter(function (p) { return p.group === t; });
       return '<details class="lk-group" data-lkg="' + t + '"' + (open.indexOf(t) >= 0 ? ' open' : '') + '><summary><span><b>' + t + '</b><small>' + all.map(function (p) { return p.name; }).join(', ') + '</small></span></summary><div class="lk-grid">' + all.map(card).join('') + '</div></details>';
     };
-    return '<div class="lk" data-lk><div class="lk-grid lk-first">' + K.list.filter(function (p) { return !p.group; }).map(card).join('') + '</div>' + GROUPS.map(part).join('') + '</div>';
+    return '<div class="lk" data-lk>' + (sheet && window.scenes764 ? scenes764.panel() : '') + '<div class="lk-grid lk-first">' + K.list.filter(function (p) { return !p.group; }).map(card).join('') + '</div>' + GROUPS.map(part).join('') + '</div>';
   }
   function pick(id) {
     var p = K.find(id); if (p.id) S.look738 = p.id; else delete S.look738;
-    save(); K.apply(p.id);
+    save(); K.apply(p.id); safe(function () { scenes764.apply(); });
     var at = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.look : null;
     document.querySelectorAll('[data-lk]').forEach(function (b) {
       shown = [].filter.call(b.querySelectorAll('details'), function (d) { return d.open; }).map(function (d) { return d.dataset.lkg; });
-      b.outerHTML = body(); shown = null;
+      b.outerHTML = body(!!b.closest('#sheet517')); shown = null;
     });
     if (at != null) safe(function () { document.querySelector('[data-look="' + at + '"]').focus({ preventScroll: true }); });
     safe(function () { var r = document.querySelector('#row738 span'); if (r) r.textContent = p.name; });
   }
   function open() {
     safe(function () { S.nudge714 = S.nudge714 || {}; S.nudge714.look = 1; save(); });
-    sheet517('<h2>App look</h2><p class="m583">Every button stays where it is.</p>' + body() + '<button class="wide" onclick="closeSheet517();render()">Done</button>');
+    sheet517('<h2>App look</h2><p class="m583">Every button stays where it is.</p>' + body(true) + '<button class="wide" onclick="closeSheet517();render()">Done</button>');
   }
 
   /* Setup: the last thing people choose (7.41.0; it used to come right after Maya's welcome). The Original look is already

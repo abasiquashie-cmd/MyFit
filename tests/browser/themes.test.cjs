@@ -93,9 +93,10 @@ run('themes', async (t) => {
   await t.tab('Profile'); let desk = ''; for (let i = 0; i < 20 && !/\d \/ \d\s*Workouts/.test(desk); i++) { await page.waitForTimeout(200); desk = await page.locator('#app').innerText(); } assert(/1 \/ 3\s*Workouts/.test(desk), desk.slice(0, 300));
 
   // photos and lettering are only fetched by people who picked that look
-  const got = []; page.on('request', (r) => { if (/look-|fonts\//.test(r.url())) got.push(r.url().split('/').pop()); });
-  await ev(() => looks738.pick('')); await t.tab('Home'); await t.open(); await page.waitForTimeout(400); assert.deepStrictEqual(got.filter((u) => !/barlow/.test(u)), [], 'nothing extra for the Original');
-  await ev(() => looks738.pick('trailhead')); await t.tab('Home'); await page.waitForTimeout(400); assert(got.filter((u) => /look-/.test(u)).every((u) => /^look-trailhead\./.test(u)) && got.some((u) => /look-trailhead/.test(u)), got.join());
+  const got = []; page.on('request', (r) => { if (/look-|scene-|fonts\//.test(r.url())) got.push(r.url().split('/').pop()); });
+  await ev(() => looks738.pick('')); await t.tab('Home'); await t.open(); await page.waitForTimeout(400); assert(got.filter((u) => !/barlow/.test(u)).every((u) => /^scene-original-1\./.test(u)), 'nothing extra for the Original, but its scene for one workout (7.64.0): ' + got.join());
+  await ev(() => looks738.pick('trailhead')); await t.tab('Home'); await page.waitForTimeout(400); got.splice(0, got.length, ...got.filter((u) => !/original/.test(u))); assert(got.filter((u) => /look-|scene-/.test(u)).every((u) => /^scene-trailhead-1\./.test(u)) && got.some((u) => /scene-trailhead/.test(u)), 'one picture, the one on show: ' + got.join());
+  await ev(() => looks738.pick('hockey')); await t.tab('Home'); await page.waitForTimeout(400); assert(got.some((u) => /^look-hockey\./.test(u)) && !got.some((u) => /^look-(?!hockey)/.test(u)), got.join());
   assert(/\(js\|css\|woff2\)/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')), 'and kept for offline use');
   t.noErrors && t.noErrors();
 });
