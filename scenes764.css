@@ -3,6 +3,9 @@
 .scene764-on.scene764-on main > header { position: relative; z-index: 2; }
 .scene764-on.chrome738 main > header::before { display: none; }
 .scene764-on #app .wn-big.wn-big { position: relative; z-index: 1; overflow: visible; margin: 0 calc(-1 * var(--wn-in)) 14px; padding: 0 var(--wn-in) 10px; min-height: clamp(136px, 21vh, 190px); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; background: none !important; }
+.scene764-on #app .wn-big.wn-band { padding-top: 50px; } /* 7.68.0 a title on two lines stays clear of the label */
+.chrome738.scene764-on #app .wn-big.wn-band { padding-top: 34px; }
+.scene764-on[data-look="boxing"] #app .wn-big.sc-long h1 { font-size: 44px; }
 .scene764-on #app .wn-big.wn-work { min-height: 0; margin-bottom: 0; padding: 0; }
 .scene764-on #app .wn-work.wn-work > .rd-today-in { padding-top: clamp(44px, 12.6vh, 108px); }
 .scene764-on #app .wn-big.wn-big::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--sc-up, 113px)) 0 0; width: auto; height: auto; transform: none; border: 0; border-radius: 0; box-shadow: none;

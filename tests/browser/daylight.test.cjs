@@ -8,7 +8,7 @@ run('daylight', async (t) => {
   const at = async (d, h) => { await t.at('2027-01-' + d + 'T' + h + ':00'); await ev(() => { tab = 'Home'; render(); }); await wait(200); return url(); };
 
   /* every picture is there, and none is heavy */
-  for (const k of ['original', 'trailhead']) { const f = await ev((k) => Object.entries(scenes764.worlds[k].lit).flatMap(([l, x]) => x.big.map((h, i) => 'img/scene-' + k + '-' + [0, ...scenes764.at][i] + '-' + l + '.' + h + '.webp')), k); assert.strictEqual(f.length, 18); f.forEach((x) => { const s = fs.statSync(__dirname + '/../../' + x).size; assert(s > 5000 && s < 140000, x + ' ' + s); }); assert(await ev((k) => Object.values(scenes764.worlds[k].lit).every((x) => x.tone.length === 6), k)); }
+  for (const k of ['original', 'trailhead', 'boxing']) { const f = await ev((k) => Object.entries(scenes764.worlds[k].lit).flatMap(([l, x]) => x.big.map((h, i) => 'img/scene-' + k + '-' + [0, ...scenes764.at][i] + '-' + l + '.' + h + '.webp')), k); assert.strictEqual(f.length, 18); f.forEach((x) => { const s = fs.statSync(__dirname + '/../../' + x).size; assert(s > 5000 && s < 140000, x + ' ' + s); }); assert(await ev((k) => Object.values(scenes764.worlds[k].lit).every((x) => x.tone.length === 6), k)); }
 
   /* up at 7:00, to bed at 10 PM */
   await done(1); for (const [h, want] of [['06:30', ''], ['07:30', ''], ['11:30', ''], ['13:00', '-day'], ['16:30', '-day'], ['17:30', '-eve'], ['20:00', '-eve'], ['21:00', '-night'], ['23:30', '-night']]) assert.strictEqual(await at('05', h), 'scene-original-1' + want, h);
@@ -44,7 +44,15 @@ run('daylight', async (t) => {
 
   /* the words can be read in the afternoon and at night too (scenes.test.cjs has the morning and the evening) */
   await page.unroute(/scene-original-10-night/);
-  for (const l of ['', 'trailhead']) for (const n of [0, 1, 10, 25, 50, 100]) for (const time of ['13:00', '21:30']) {
+  /* 7.68.0 a title on two lines never covers the date, on any phone */
+  await ev(() => { const d = today(); S.meals[d] = ['Breakfast', 'Lunch', 'Snack', 'Dinner'].map((s, i) => ({ items: [{ name: 'rice', g: 200, k: 285, p: 12, c: 20, f: 5 }], planSlot: d + '|' + s, rhythmSlot: [0, 2, 3, 4][i] })); save(); });
+  let two = 0; for (const w of [320, 340, 360, 375, 390, 412]) for (const l of ['', 'trailhead', 'boxing']) { await page.setViewportSize({ width: w, height: 780 }); await ev((l) => { looks738.pick(l); tab = 'Home'; render(); }, l); await wait(60);
+    const r = await ev(() => { const a = document.querySelector('.sc-tag span').getBoundingClientRect(), b = document.querySelector('.wn-big .rd-date').getBoundingClientRect(), h = document.querySelector('.wn-big h1'); return [b.top - a.bottom, h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).fontSize) > 1.5]; }); assert(r[0] >= 2, 'the date is clear of the label: ' + w + l + ' ' + r[0]); two += r[1]; }
+  assert(two > 1, 'a title on two lines was tried'); await page.setViewportSize({ width: 412, height: 830 });
+  // the longest workout name in Boxing's big letters: two lines at most, and the week is still on the first screen
+  await t.at('2027-01-05T17:20:00'); await done(0); await ev(() => { delete S.finish749; S.meals = {}; S.nudge714 = { focus: 1, tour: 1, kitchen: 1, days: 1, look: 1 }; S.checkin514 = { date: today(), done: { meal0: true, meal1: true, meal2: true, meal3: true, workout: true } }; looks738.pick('boxing'); tab = 'Home'; render(); }); await wait(200);
+  const long = await ev(() => { const h = document.querySelector('.wn-big h1'), w = document.querySelector('.td-week'); return [h.innerText, Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)), w.getBoundingClientRect().bottom, document.querySelector('#app .wn-add').getBoundingClientRect().top]; }); assert(/triceps/i.test(long[0]) && long[1] <= 2 && long[2] <= long[3], 'a long title: ' + long.join());
+  for (const l of ['', 'trailhead', 'boxing']) for (const n of [0, 1, 10, 25, 50, 100]) for (const time of ['13:00', '21:30']) {
     await t.at('2027-01-05T' + time + ':00'); await done(n); await ev((l) => { looks738.pick(l); render(); scrollTo(0, 0); }, l); await wait(250); assert(/-(day|night)$/.test(await url()), await url());
     await ev(() => document.head.insertAdjacentHTML('beforeend', '<style id="hide">.wn-big :is(h1,.rd-date,.rd-meta){color:transparent!important;text-shadow:none!important}</style>')); const shot = (await page.screenshot({ clip: { x: 0, y: 0, width: 412, height: 340 } })).toString('base64');
     const worst = await ev(async (b) => { const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode(); const k = im.width / 412, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const f = (v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };

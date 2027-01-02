@@ -21,7 +21,9 @@
     original: { base: '#101714', id: '', tone: ['#1b291f', '#363523', '#1c1d11', '#383727', '#282519', '#272215'], names: ['Bench', 'Dumbbell pair', 'Full rack', 'First trophy', 'Trophy wall'], big: ['fd0945964c', '118636eebc', 'f8ae0103a4', '72475cf3d8', '3924ad2619', 'c73e3ddef9'], small: ['a063659d1b', '57c0c4d1db', '24a725fd2d', '806d432268', '896f174bc2'],
       lit: { day: { big: ['74639195c6', '69c8c3fe71', '0d52dc4230', '00a5cfb9ce', '5ed961254c', '6145eab200'], tone: ['#1d2b1f', '#3c4032', '#21251a', '#3e4235', '#2d2e24', '#2b2920'] }, eve: { big: ['182825dfe4', '34a778533c', '8a06d38ede', '63c969d5e4', '311a24e1f4', '6c59bb8c32'], tone: ['#141d15', '#141921', '#141510', '#151a22', '#1b1916', '#1e1a14'] }, night: { big: ['dd4a2c423f', 'abbd4623a0', '53b5d7a9da', '4ee61d51e4', 'e90d528bbb', '51c0004ea8'], tone: ['#0c120d', '#090c0f', '#0c0c09', '#090c0f', '#0f0e0c', '#120f0b'] } } },
     trailhead: { base: '#22392e', id: 'trailhead', tone: ['#565655', '#3e3425', '#393228', '#313740', '#5f5148', '#59483f'], names: ['Pine trail', 'Clearing', 'Lakeside camp', 'High ridge', 'Summit flag'], big: ['1522c8a54c', '9f61a9cf98', '93d2dc6303', 'b3c6d793fe', '3dea372333', 'eaaf56050e'], small: ['5079fb21ec', '93dfa35781', '5133eb2db7', '46a7e30188', '73cf744aa4'],
-      lit: { day: { big: ['5b40295440', '9c6be47a8d', 'ccf46da61f', 'b3cc63b4cc', '29d13e5bb5', '733360272b'], tone: ['#445368', '#363c3a', '#393d40', '#374759', '#46586f', '#435064'] }, eve: { big: ['3fa6eeb88f', 'e330971f36', 'e9143be2cc', '94d89e179f', 'ac951d437c', 'a457f91a4c'], tone: ['#362f3e', '#292022', '#251e24', '#23212d', '#3e3340', '#392d39'] }, night: { big: ['5bf6f2bbe3', '8241a8ef35', 'a23e744b3a', 'ac75cae351', 'e4bb525dfa', '7adb769fd2'], tone: ['#151e30', '#171c27', '#0b111d', '#0d1421', '#141f32', '#121b2d'] } } }
+      lit: { day: { big: ['5b40295440', '9c6be47a8d', 'ccf46da61f', 'b3cc63b4cc', '29d13e5bb5', '733360272b'], tone: ['#445368', '#363c3a', '#393d40', '#374759', '#46586f', '#435064'] }, eve: { big: ['3fa6eeb88f', 'e330971f36', 'e9143be2cc', '94d89e179f', 'ac951d437c', 'a457f91a4c'], tone: ['#362f3e', '#292022', '#251e24', '#23212d', '#3e3340', '#392d39'] }, night: { big: ['5bf6f2bbe3', '8241a8ef35', 'a23e744b3a', 'ac75cae351', 'e4bb525dfa', '7adb769fd2'], tone: ['#151e30', '#171c27', '#0b111d', '#0d1421', '#141f32', '#121b2d'] } } },
+    boxing: { base: '#29121a', id: 'boxing', tone: ['#241e18', '#251e18', '#2c271f', '#23201a', '#31291f', '#1f1b16'], names: ['Ring corner', 'Locker', 'Fight photograph', 'First belt', 'Champion wall'], big: ['2470645390', 'cdfc7fcc5c', 'f22ac9b73b', '89aee47639', '80a15469b2', '68b39e26a2'], small: ['17dc9616e2', '5347b9eda1', '31193a5004', '98c03b6ab6', 'c00b0f27e6'], first: 'd6f3c037ee',
+      lit: { day: { big: ['93a2e113a4', '21abb67ef6', '329e0b4412', '3f995e3f4e', '932d69bf16', 'e92e62836a'], tone: ['#190f08', '#25201c', '#2d2925', '#242320', '#302b26', '#201d19'] }, eve: { big: ['958a4fc397', 'cd3a26a576', '7b0ee72815', 'e468aacd4b', '03aa3bf6a6', 'd162f1ac02'], tone: ['#241d16', '#0d0e13', '#121317', '#0f1115', '#171718', '#121111'] }, night: { big: ['93d71c2819', '2c3a08b16d', '147bfda076', '4c1c09a5e3', '220704fcb4', 'f26c15210d'], tone: ['#0a0908', '#050405', '#090808', '#070708', '#0c0b0b', '#090807'] } } }
   };
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   function safe(f, d) { try { var v = f(); return v === undefined ? d : v; } catch (e) { return d; } }
@@ -57,6 +59,7 @@
   function finished() { var d = today(); if (!sets(d)) return; var s = keep(); s.done = d; if (s.open) delete s.open[d]; save(); }
   function left(d) { var p = (store().open || {})[d]; return !!p && sets(d) < p; }
 
+  function first(k) { return k === 'original' ? 'img/workout-banner.bae51ff36e.webp' : WORLDS[k].first ? 'img/scene-' + k + '-0-s.' + WORLDS[k].first + '.webp' : themes738.photo(k); } // the small one of the first photo
   function count() {
     return safe(function () {
       var o = {}, skip = entryMode === 'live' && store().done !== today() ? today() : '';
@@ -87,6 +90,7 @@
     var big = drawn && tab === 'Home' ? document.querySelector('#app .wn-big') : null, home = !!big; if (root.classList.contains('scene764-on') !== home) root.classList.toggle('scene764-on', home);
     // the phone's own bar above takes the colour of the sky, so the picture doesn't start with a stripe
     var m = document.querySelector('meta[name="theme-color"]'), p = skins738.find(safe(function () { return S.look738; }, '')), l = lit(), c = home ? (l ? world().lit[l] : world()).tone[shown() + 1] : p.chrome ? p.night[0] : p.bg; if (m && m.content !== c) m.content = c;
+    if (big) { var h = big.querySelector('h1'); big.classList.toggle('sc-long', !!h && h.textContent.length > 22); } // a long title is set smaller, so the rest of Today stays on the first screen
     if (big) { var up = Math.round(big.getBoundingClientRect().top + scrollY) + 'px'; if (root.style.getPropertyValue('--sc-up') !== up) root.style.setProperty('--sc-up', up); }
   }
   function tag() {
@@ -103,12 +107,12 @@
   function panel() {
     var k = now(), w = WORLDS[k]; if (!w) return '';
     var n = count(), got = tier(n), on = shown(k), at = peek != null && peek > got ? peek : on, old = at < 0 && k === 'original';
-    var name = at < 0 ? 'First photo' : w.names[at], src = at < 0 ? (k === 'original' ? 'img/workout-banner.bae51ff36e.webp' : themes738.photo(k)) : pic(k, at, 1);
+    var name = at < 0 ? 'First photo' : w.names[at], src = at < 0 ? first(k) : pic(k, at, 1);
     var say = at > got ? 'Still to come: ' + more(AT[at]) + '.' : got < 0 ? 'Finish your first workout to reveal ' + w.names[0] + '.' : on === got ? (got < AT.length - 1 ? 'Your newest. ' + w.names[got + 1] + ' comes in ' + more(AT[got + 1]) + '.' : 'You\u2019ve reached them all.') : 'You\u2019re keeping this one. Tap ' + w.names[got] + ' to follow your progress again.';
     var b = function (i, label, sub, img, lock) { return '<button type="button" class="sc-b' + (at === i ? ' on' : '') + (lock ? ' lock' : '') + '" aria-pressed="' + (on === i && !lock) + '" aria-label="' + E(label + ', ' + sub) + '" onclick="scenes764.choose(' + i + ')"><img src="' + img + '" alt="" width="150" height="75" loading="lazy" decoding="async"><b>' + E(label) + '</b><small>' + E(sub) + '</small></button>'; };
     return '<section class="sc-pan"><h3>Your world grows as you train</h3><p class="sc-n">' + n + ' finished workout' + (n === 1 ? '' : 's') + ' so far</p><img class="sc-big' + (at > got ? ' lock' : '') + (old ? ' old' : '') + '" src="' + src + '" alt="' + E(name) + '" width="600" height="300"><p class="sc-say" role="status"><b>' + E(name) + '.</b> ' + E(say) + '</p><div class="sc-row">' +
       w.names.map(function (x, i) { var lock = i > got; return b(i, x, on === i && !lock ? 'On show' : lock ? 'At ' + AT[i] : 'Earned', pic(k, i, 1), lock); }).join('') +
-      b(-1, 'First photo', on === -1 ? 'On show' : 'Keep it', k === 'original' ? 'img/workout-banner.bae51ff36e.webp' : themes738.photo(k), false) + '</div>' + mode() + '</section>';
+      b(-1, 'First photo', on === -1 ? 'On show' : 'Keep it', first(k), false) + '</div>' + mode() + '</section>';
   }
   function mode() {
     var still = !!store().still, b = function (v, t, x) { return '<button type="button" aria-pressed="' + (still === v) + '" class="' + (still === v ? 'on' : '') + '" onclick="scenes764.still(' + v + ')"><b>' + t + '</b><small>' + x + '</small></button>'; };
