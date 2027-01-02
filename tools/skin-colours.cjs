@@ -12,7 +12,8 @@ const KEEP = [ // [file or *, text just before the colour, or a pattern the surr
   ['report.js', /var PAPER = [^\n]*$/], ['report.js', /\(bad \? '[^']*$/], ['report.js', /\(bad \? '#b3261e' : '$/], ['report.js', /g\.change < -2 \? '[^']*$/], ['report.js', /g\.change < -2 \? '#b3261e' : '$/],
   ['*', /(fillStyle|strokeStyle)\s*=\s*["'][^"']*$/],
   ['*', /(#lgGate1|#mu591|#sheet517)\{position:fixed;inset:0;[^}]*background:$/], // the dark behind an open window
-  ['*', /(\.fig523 small,\.th523 small|\.lb523)\{[^}]*$/] // labels on photos
+  ['*', /(\.fig523 small,\.th523 small|\.lb523)\{[^}]*$/], // labels on photos
+  ['scenes764.js', /\b(base: |tone: \[)[^\]\n]*$/], ['scenes764.css', /(^|\n)(\.scene764-on|#app \.sc-tag span)[^}]*$/] // the scene on Today is a photo with white words, in a light look too
 ];
 const RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(?:,\s*[\d.]+\s*)?\)|(?<=(?:color|background|border(?:-[a-z]+)?|fill|stroke)\s*:\s*)(?:white|black)(?![a-zA-Z -]*[a-z(])/g;
 

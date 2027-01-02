@@ -21,7 +21,13 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.64.0**.
+Current version: **7.65.0**.
+
+7.65.0 (**the whole scene**, after the owner called the pilot underwhelming; test `scenes`): on phones (up to 600 px wide) the Original and Trailhead scene fills the top of Today, behind the
+logo, for meals and workouts alike. It is drawn by `.wn-big::before`, which reaches up to the page top (`--sc-up`, measured after each draw); wider screens keep the look's photo. Pictures are
+1236 x 1000 with the reward **between the logo and the title** (upper middle or right), plus one for 0 workouts. The label (`.sc-tag`) names the scene and the next one and opens the scenes.
+White words sit on the photo in a light look too, so those colours are exempt in `tools/skin-colours.cjs`; the test measures their contrast on all twelve. The phone's own bar takes the sky's
+colour (`tone`). Also: the day-type line on Today no longer touches the button above it, and before 4 AM the coach says "Hi", not "Evening".
 
 7.64.0 (**a place that grows**, the pilot of the owner's Smart Skins; test `scenes`): in Original and Trailhead, today's photo changes at 1, 10, 25, 50 and 100 workouts (`scenes764.js/.css`). A
 workout is a day with logged sets; the one in progress counts once finished; earlier ones count. `S.scene764`: `pin` (by look: a scene kept, or `'photo'`), `seen` (the last one told), `on`

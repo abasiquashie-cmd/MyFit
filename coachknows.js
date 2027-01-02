@@ -186,7 +186,7 @@
   ];
   var HELLO = [['Morning', 'Afternoon', 'Evening'], ['Morning', 'Good afternoon', 'Good evening'], ['Morning', 'Hey', 'Evening'], ['Good morning', 'Good afternoon', 'Good evening'], ['Good morning', 'Hi', 'Good evening'], ['Good morning', 'Hi', 'Hey'], ['Good morning', 'Good afternoon', 'Good evening']];
   function part() { var h = new Date().getHours(); return h >= 4 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : 2; }
-  function hello() { var n = facts().name; return HELLO[style()][part()] + (n ? ', ' + n : '') + (style() === 5 ? '!' : '.'); }
+  function hello() { var n = facts().name; return (new Date().getHours() < 4 ? 'Hi' : HELLO[style()][part()]) + (n ? ', ' + n : '') + (style() === 5 ? '!' : '.'); }
   function low(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
   function cap(s) { return s.replace(/(^|[.!?] )([a-z])/g, function (a, x, y) { return x + y.toUpperCase(); }); }
   var WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
