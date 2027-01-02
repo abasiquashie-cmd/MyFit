@@ -23,7 +23,8 @@
     { id: 'mma', name: 'MMA', say: 'Black and neon green', group: 'Sports', pic: 1, bg: '#0c1614', card: '#15241f', acc: '#8dffc0', hyd: '#a5d8ea', text: '#eefcf4' },
     { id: 'baseball', name: 'Baseball', say: 'Navy and stitch red', group: 'Sports', pic: 1, light: 1, chrome: 1, split: 1, bg: '#f7ecd9', card: '#fffaec', acc: '#96302f', hyd: '#2c5d7c', text: '#24304a', night: ['#22304a', '#2d3d5a', '#f3d9a4', '#b5dbe6'] },
     { id: 'cricket', name: 'Cricket', say: 'Pavilion green and cream', group: 'Sports', pic: 1, light: 1, chrome: 1, bg: '#f5ecd9', card: '#fff9ea', acc: '#285240', hyd: '#2c6577', text: '#23382e', night: ['#223f33', '#2d4e40', '#ecd9a4', '#b5dbe6'] },
-    { id: 'boombap', name: 'Boom Bap', say: 'Sand, navy and orange', group: 'Music', pic: 1, light: 1, nav: 1, split: 1, paper: 1, bg: '#f0dfc2', card: '#fbedd2', acc: '#8a3d22', hyd: '#2c5f73', text: '#232b45', night: ['#232d47', '#303b58', '#ffb45e', '#b5dbe6'] },
+    { id: 'boombap', name: 'Boom Bap', say: 'Sand, navy and orange', group: 'Music', pic: 1, scene: 1, light: 1, nav: 1, split: 1, paper: 1, bg: '#f0dfc2', card: '#fbedd2', acc: '#8a3d22', hyd: '#2c5f73', text: '#232b45', night: ['#232d47', '#303b58', '#ffb45e', '#b5dbe6'] },
+    { id: 'metal', name: 'Death Metal', say: 'Charcoal and crimson', group: 'Music', pic: 1, bg: '#171415', card: '#272022', acc: '#ff7468', hyd: '#b5cbe0', text: '#f5eeec' },
     { id: 'trap', name: 'Trap', say: 'Black and purple', group: 'Music', pic: 1, bg: '#150f22', card: '#21182f', acc: '#cfa9ff', hyd: '#a9c8ff', text: '#f6f0ff' },
     { id: 'garage', name: 'Garage Rock', say: 'Black, cream and red', group: 'Music', pic: 1, light: 1, chrome: 1, bg: '#f1e7da', card: '#faf0e4', acc: '#942b2c', hyd: '#2b6074', text: '#26221f', night: ['#262220', '#34302c', '#f0d9ae', '#b5dbe6'] },
     { id: 'arena', name: 'Arena Rock', say: 'Stage blue and gold', group: 'Music', pic: 1, bg: '#112040', card: '#1a2d51', acc: '#ffd07c', hyd: '#a5ccf5', text: '#fdf1da' },
@@ -48,7 +49,8 @@
     { id: 'steel', name: 'Brushed Steel', say: 'Silver grey and teal', group: 'Places and styles', pic: 1, light: 1, chrome: 1, paper: 1, bg: '#e5e8e9', card: '#f7f8f8', acc: '#2a5a66', hyd: '#22647f', text: '#26353d', night: ['#3a474e', '#4a5a62', '#cde4ea', '#b5dbe6'] },
     { id: 'terrazzo', name: 'Terrazzo', say: 'Clay, mint and stone', group: 'Places and styles', pic: 1, light: 1, split: 1, paper: 1, bg: '#f6ebe0', card: '#fff6e8', acc: '#9d4633', hyd: '#2f6a66', text: '#24443f', night: ['#24443f', '#325751', '#f7d2bd', '#b5dbe6'] }
   ];
-  function nights(p) { return '.rd-hero,.lu-wo,.th-dark' + (p.paper ? '' : ',.rd-today-wo,.wn-band') + (p.chrome ? ',main>header' : '') + (p.chrome || p.nav ? ',#nav' : ''); }
+  /* scene (7.69.0): a look that keeps its cards light, but whose words sit on a whole scene at the top of Today (scenes764.js) */
+  function nights(p) { return (p.scene ? '.scene764-on .rd-today-wo,.scene764-on .wn-band,.scene764-on main>header,' : '') + '.rd-hero,.lu-wo,.th-dark' + (p.paper ? '' : ',.rd-today-wo,.wn-band') + (p.chrome ? ',main>header' : '') + (p.chrome || p.nav ? ',#nav' : ''); }
   var ART = '.arrival';
   // colour variables the stylesheets set higher up the page: said again on photos, or they would bring the light look's words with them
   var OWN = { 'rd-card': '1b2721', 'rd-line': '2d3d33', 'rd-tile': '22302a', 'rd-text': 'eef5ef', 'rd-muted': 'a9bcb0', 'rd-accent': 'a5ef91', 'rd-ink': '101714',

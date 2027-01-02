@@ -23,6 +23,7 @@
 [data-look="baseball"] { --th-pic:url("img/look-baseball.fd90ec71a5.webp"); --th-f:#22304a; --title738:"RYW Play"; --th-r:10px; --th-rb:7px; --th-two:#96302f; --th-tab:#96302f; --th-tabi:#fff; --th-tint:#4f6385; --th-it:italic; }
 [data-look="cricket"] { --th-pic:url("img/look-cricket.9e505cfe01.webp"); --th-f:#223f33; --title738:"RYW Lora"; --th-r:12px; --th-rb:8px; --th-two:#7a5c1a; --th-tab:#ecd9a4; --th-tabi:#223f33; --th-tint:#567a66; }
 [data-look="boombap"] { --th-pic:url("img/look-boombap.9b0a03c0f1.webp"); --th-f:#fbedd2; --th-r:10px; --th-rb:6px; --th-two:#8a3d22; --th-tab:#ffb45e; --th-tabi:#232d47; --th-tint:#59688f; --th-it:italic; --th-meter:#232d47; }
+[data-look="metal"] { --th-pic:url("img/look-metal.ac2a0affab.webp"); --th-f:#171415; --title738:"RYW Oswald"; --th-r:8px; --th-rb:5px; --th-two:#ff7468; --th-tab:#ff7468; --th-tabi:#ff7468; --th-tint:#6e4a4c; --th-meter:#272022; }
 [data-look="trap"] { --th-pic:url("img/look-trap.4fa814181a.webp"); --th-f:#0d0817; --title738:"RYW Plex"; --th-r:16px; --th-rb:12px; --th-tab:#cfa9ff; --th-tabi:#1a1029; --th-tint:#64478f; }
 [data-look="garage"] { --th-pic:url("img/look-garage.924f09f9b6.webp"); --th-f:#1d1a18; --title738:"RYW Poster"; --th-r:3px; --th-rb:3px; --th-two:#942b2c; --th-tab:#942b2c; --th-tabi:#fff; --th-tint:#7a706a; --th-meter:#262220; }
 [data-look="arena"] { --th-pic:url("img/look-arena.9b2a058133.webp"); --th-f:#0b1730; --th-r:12px; --th-rb:10px; --th-tab:#ffd07c; --th-tabi:#112040; --th-tint:#4a66a3; --th-up:uppercase; }
@@ -191,6 +192,8 @@
 /* Arena Rock: stage lights */
 #app .th-draw .rail { stroke: #8496ba; stroke-width: 3; } #app .th-draw .beam { fill: color-mix(in srgb, var(--m) 62%, transparent); }
 /* Roots Reggae: the speaker stack */
+/* Death Metal: guitar picks */
+#app .th-dots.th-pick { grid-template-columns: repeat(var(--per), minmax(0, 36px)); justify-content: end; gap: 9px 14px; } #app .th-pick i { aspect-ratio: 1 / 1.08; border: 0; border-radius: 0; background: #57494c; clip-path: polygon(2% 16%, 7% 11%, 13% 9%, 18% 7%, 23% 6%, 29% 5%, 34% 4%, 39% 3%, 45% 3%, 50% 3%, 55% 3%, 61% 3%, 66% 4%, 71% 5%, 77% 6%, 82% 7%, 87% 9%, 93% 11%, 98% 16%, 99% 26%, 96% 40%, 89% 56%, 79% 72%, 68% 87%, 60% 96%, 50% 99%, 40% 96%, 32% 87%, 21% 72%, 11% 56%, 4% 40%, 1% 26%); } #app .th-pick i.on { background: linear-gradient(180deg, #ff8478, #e0382f); }
 #app .th-cone i { border-radius: 7px; background: #5f3f31; border: 1.5px solid #8b6450; } #app .th-cone i::before { content: ""; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #3a2620 22%, #56433b 24% 58%, #3a2620 60%); } #app .th-cone i.on { background: #6b4636; border-color: #b98a62; } #app .th-cone i.on::before { background: radial-gradient(circle, #ffe3a3 24%, #a9783c 26% 60%, #efcd83 62%); }
 /* Dub: the tape machine */
 #app .th-reels .rim { fill: #21454a; stroke: #6f9a99; stroke-width: 1.5; } #app .th-reels .tape { fill: #5e8a7e; } #app .th-reels .hub { fill: #d5ebe0; } #app .th-reels .pin { fill: #12272b; } #app .th-reels text { font: 700 40px "MyFit Title", "Arial Narrow", system-ui; fill: var(--rd-accent); } #app .th-reels text.sub { font: 600 15px system-ui; }
