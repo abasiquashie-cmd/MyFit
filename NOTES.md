@@ -21,7 +21,11 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.66.0**.
+Current version: **7.66.1**.
+
+7.66.1 (from the owner's phone): no blurred band with an edge above a scene; Pine trail and Lakeside camp are
+framed closer, so they fill the top without mirroring (mirrored twigs showed as a row of specks); the Add bar and the Planner's grocery bar reach 8 px behind the tabs, as the page showed through between them on a phone; more room
+under the hours line.
 
 7.66.0 (tests `scenes`, `traindays`): the ten scenes come from the owner's own large pictures (2300 x 1533, one per file), not enlarged sheets; `First plaque` is now `First trophy` and `Achievement wall`
 is `Trophy wall`. Framing: the reward sits about 70% across and 40% down, between the logo and the title; what is missing above it is mirrored and blurred. Their other sheets are only enlarged, so each new

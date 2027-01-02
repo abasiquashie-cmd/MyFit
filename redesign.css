@@ -216,6 +216,7 @@ body.rd-on-home #app > :not(.rd) { display: none !important; }
 /* adding things: always at hand, above the tabs */
 body.rd-on-home main { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
 #app .wn-add { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--wn-nav, 66px); display: flex; justify-content: center; align-items: center; min-height: 54px; padding: 0 max(8px, calc(50vw - 372px)); background: var(--k-1b2721,#1b2721); border-top: 1px solid var(--rd-line); }
+#app .wn-add::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: inherit; } /* down behind the tabs: on some phones a hair of the page showed between them */
 #app .wn-add > span { flex: none; padding: 0 6px 0 8px; font-weight: 800; font-size: 15px; color: var(--rd-text); }
 #app .wn-add button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 54px; padding: 0 2px; background: none; border: 0; color: var(--rd-text); font: 600 15px system-ui; cursor: pointer; }
 #app .wn-add svg { flex: none; width: 21px; height: 21px; color: var(--rd-accent); }
@@ -473,7 +474,7 @@ header h1.brand b, .entry-bar strong.ryw731 b { font: inherit; color: var(--k-b9
 .seg735{display:flex;gap:4px;border:1px solid var(--k-2d3d33,#2d3d33);border-radius:16px;padding:4px;margin:10px 0}
 #app .seg735 button{flex:1;min-height:46px;margin:0;padding:6px 4px;border:0;border-radius:12px;background:none;color:var(--k-eef5ef,#eef5ef);font-size:15.5px;font-weight:700}
 #app .seg735 button.on{background:var(--k-a5ef91,#a5ef91);color:var(--k-0d1a11,#0d1a11)}
-#app .shift5925.plain735.plain735{padding:0 2px;margin:4px 0 4px;min-height:0;border:0;background:none;box-shadow:none;color:var(--k-b3c2b8,#b3c2b8);font-size:15px}
+#app .shift5925.plain735.plain735{padding:0 2px;margin:4px 0 14px;min-height:0;border:0;background:none;box-shadow:none;color:var(--k-b3c2b8,#b3c2b8);font-size:15px}
 #app .shift5925.plain735.plain735 button{flex:none;width:auto;min-height:44px;padding:0 12px;border:0;background:none;color:var(--k-a5ef91,#a5ef91);font-size:15px;box-shadow:none}
 #sheet517 .edit5925{margin:22px 0 8px}
 /* 7.36.0 Meet your coach */

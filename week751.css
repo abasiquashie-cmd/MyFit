@@ -58,6 +58,7 @@ body.rd-on-planner main { padding-bottom: calc(148px + env(safe-area-inset-botto
 #app .wk-bud small { font-size: 15px; }
 /* the week's groceries, above the tabs */
 #app .wk-gro { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--wn-nav, 66px); display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 8px max(16px, calc(50vw - 372px)); background: var(--k-1b2721,#1b2721); border-top: 1px solid var(--rd-line); }
+#app .wk-gro::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: inherit; }
 #app .wk-gro > svg { flex: none; width: 26px; height: 26px; color: var(--rd-accent); }
 #app .wk-gro > span { flex: 1; min-width: 0; }
 #app .wk-gro b { display: block; font: 700 16px/1.25 system-ui; color: var(--rd-text); }
