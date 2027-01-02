@@ -94,8 +94,13 @@
     var big = drawn && tab === 'Home' ? document.querySelector('#app .wn-big') : null, home = !!big; if (root.classList.contains('scene764-on') !== home) root.classList.toggle('scene764-on', home);
     // the phone's own bar above takes the colour of the sky, so the picture doesn't start with a stripe
     var m = document.querySelector('meta[name="theme-color"]'), p = skins738.find(safe(function () { return S.look738; }, '')), l = lit(), c = home ? (l ? world().lit[l] : world()).tone[shown() + 1] : p.chrome ? p.night[0] : p.bg; if (m && m.content !== c) m.content = c;
-    if (big) { var h = big.querySelector('h1'); big.classList.toggle('sc-long', !!h && h.textContent.length > 22); } // a long title is set smaller, so the rest of Today stays on the first screen
+    if (big) fit(big);
     if (big) { var up = Math.round(big.getBoundingClientRect().top + scrollY) + 'px'; if (root.style.getPropertyValue('--sc-up') !== up) root.style.setProperty('--sc-up', up); }
+  }
+  /* Boxing's big letters: a title that doesn't fit on one line is set smaller, so the rest of Today stays on the first screen */
+  function fit(big) {
+    var h = big.querySelector('h1'); if (!h) return; big.classList.remove('sc-long'); if (now() !== 'boxing') return;
+    if (h.getBoundingClientRect().height > 1.5 * parseFloat(getComputedStyle(h).lineHeight)) big.classList.add('sc-long');
   }
   function tag() {
     var big = document.querySelector('#app .wn-big'); if (!drawn || tab !== 'Home' || !big || big.querySelector('.sc-tag')) return;
@@ -158,7 +163,7 @@
   // a banner above the title, or a card put in a moment later, moves the title down
   var look = document.getElementById('app'), q = 0, soon = function () { cancelAnimationFrame(q); q = requestAnimationFrame(function () { safe(tag); safe(reach); }); };
   if (look && window.MutationObserver) new MutationObserver(soon).observe(look, { childList: true });
-  addEventListener('resize', function () { safe(apply); soon(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  addEventListener('resize', function () { safe(apply); soon(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', soon); // a look's lettering can come later
   window.scenes764 = { count: count, tier: tier, shown: shown, panel: panel, choose: choose, card: card, open: open, apply: apply, light: light, still: still, tick: tick, worlds: WORLDS, at: AT };
   safe(apply);
 })();

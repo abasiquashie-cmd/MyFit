@@ -21,7 +21,11 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.69.0**.
+Current version: **7.69.1**.
+
+7.69.1 (from the owner's phone; test `scenetidy`): Boxing's title gets smaller only when it doesn't fit on one line (measured, not counted in letters); no scroll bar under the scenes in App look; Boxing and Boom
+Bap's small pictures in the list match their scenes. **Tried and left out:** undoing a tiny accidental pinch zoom (1.6% cut off the owner's tab names). Changing the viewport's `maximum-scale` does nothing after a real
+pinch in Chromium (it only looked right with the test tool's own zoom), and blocking all zoom would stop people who need it to read. Pinching out fixes it.
 
 7.69.0 (**Boom Bap grows, and a new look: Death Metal**; tests `scenes`, `daylight`, `themes`): from the owner's pictures (2300 x 1294; several file names didn't match their picture, so look before using). Boom Bap:
 Sampler, Record crate, Gold record, Second pressing, Platinum wall. Death Metal (`metal`): Rehearsal room, Second guitar, Crimson guitar, Tour posters, Full stage; charcoal and crimson, and guitar picks as its
