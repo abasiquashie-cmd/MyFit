@@ -21,7 +21,14 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.66.1**.
+Current version: **7.67.0**.
+
+7.67.0 (**the light follows the day**; test `daylight`): each Original and Trailhead scene has four lights: morning (the picture it had), afternoon, evening, night. `scenes764.light()` uses the
+person's own day, getting up to going to bed (`myday5925.now()`), so night shifts work: morning is the first third, afternoon to two thirds, evening to nine tenths, then night. Made from the same
+pictures (windows darkened, sun patches evened out, a lamp's glow added; Trailhead by moonlight), so what was earned stays in view. One is downloaded, the one on show; without a connection the morning
+one stands in. **The page stays light or dark as the look is** (owner's rule). In App look: **Smart** (follows the day, the default) or **Classic** (`S.scene764.still`). Also: **only finished workouts
+count towards scenes**: one started in the app and left doesn't, unless every planned set is in; everything logged before still counts. The coach's own total (`coachknows.js`) still counts any day with
+sets. The owner's rules for the skins also ask for Live and Immersive (movement, sound), favourites, undo, and two workouts on one day counting as two: not built.
 
 7.66.1 (from the owner's phone): no blurred band with an edge above a scene; Pine trail and Lakeside camp are
 framed closer, so they fill the top without mirroring (mirrored twigs showed as a row of specks); the Add bar and the Planner's grocery bar reach 8 px behind the tabs, as the page showed through between them on a phone; more room
