@@ -4,7 +4,7 @@ run('scenes', async (t) => {
   const { page, assert } = t, ev = (f, a) => page.evaluate(f, a), wait = (n) => page.waitForTimeout(n);
   await page.setViewportSize({ width: 412, height: 830 }); await t.at('2027-01-05T17:20:00'); await t.user({ coach: 16 }); await t.tab('Home'); await t.pastWarm();
   const done = (n) => ev((n) => { S.work = {}; S.setDetails = {}; S.scene764 = undefined; for (let i = 1; i <= n; i++) { const d = addDays518(today(), -2 * i); S.work[d + '|Leg press'] = { sets: 3 }; S.work[d + '|Calf raise'] = { sets: 2 }; } save(); tab = 'Home'; render(); }, n);
-  const pic = () => ev(() => { if (tab !== 'Home') { tab = 'Home'; render(); } const e = document.querySelector('#app .wn-big'); let u = getComputedStyle(e, '::before').backgroundImage; if (!/img\//.test(u)) u = getComputedStyle(e).backgroundImage; return (u.match(/img\/([\w-]+)/) || [])[1]; });
+  const pic = () => ev(() => { if (tab !== 'Home') { tab = 'Home'; render(); } const e = document.querySelector('#app .wn-big'); let u = getComputedStyle(e, '::before').backgroundImage; if (!/img\//.test(u)) u = getComputedStyle(e).backgroundImage; return ((u.match(/img\/([\w-]+)/) || [])[1] || '').replace(/-(day|eve|night)$/, ''); }); // the light: daylight.test.cjs
   const look = (l) => ev((l) => { looks738.pick(l); tab = 'Home'; render(); }, l);
 
   /* the right scene for the count, in both looks; the other looks are as they were */
