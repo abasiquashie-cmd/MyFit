@@ -51,6 +51,7 @@ run('traindays', async (t) => {
   assert(/Weekdays · up 5:00 AM/.test(await page.locator('#shift5925').innerText()));
   await t.at('2026-12-26T09:00:00'); await t.tab('Home');
   assert(/Weekends · up 8:00 AM/.test(await page.locator('#shift5925').innerText()), 'Saturday runs on weekend hours');
+  assert(await ev(() => { const y = (q) => document.querySelector('#app ' + q).getBoundingClientRect().top; return y('#rdNext') < y('#rdCoach') && y('#rdCoach') < y('.td-week') && y('.td-week') < y('#shift5925'); }), 'the coach and the week come before the hours'); // 7.66.0
   assert.strictEqual(await ev(() => restday620.missed().map((m) => m.date).join()), '2026-12-25', 'Monday and Tuesday were before they joined, so only Friday was missed');
 
   // 4. Changing days later: Planner, with a pull-down; the days before the change stay as they were

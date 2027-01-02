@@ -19,9 +19,9 @@ run('scenes', async (t) => {
   /* the picker: keep an earlier one, look at one still to come, follow again */
   await ev(() => looks738.open()); await page.waitForSelector('.sc-pan'); const btn = (x) => page.locator('.sc-b', { hasText: x }), say = () => page.innerText('.sc-say');
   await btn('Dumbbell pair').click(); await wait(80); assert.strictEqual(await pic(), 'scene-original-10'); assert(/keeping this one/.test(await say()));
-  await btn('Achievement wall').click(); await wait(80); assert(/Still to come: 75 more workouts/.test(await say()), await say()); assert.strictEqual(await pic(), 'scene-original-10', 'looking is not having');
+  await btn('Trophy wall').click(); await wait(80); assert(/Still to come: 75 more workouts/.test(await say()), await say()); assert.strictEqual(await pic(), 'scene-original-10', 'looking is not having');
   await ev(() => { for (let i = 1; i <= 30; i++) S.work[addDays518(today(), -2 * i - 1) + '|Leg press'] = { sets: 3 }; save(); render(); }); assert.strictEqual(await pic(), 'scene-original-10', 'kept when a new one comes');
-  await ev(() => looks738.open()); await wait(150); await btn('First plaque').click(); await wait(80); assert.strictEqual(await pic(), 'scene-original-50'); assert.strictEqual(await ev(() => Object.keys(S.scene764.pin).length), 0);
+  await ev(() => looks738.open()); await wait(150); await btn('First trophy').click(); await wait(80); assert.strictEqual(await pic(), 'scene-original-50'); assert.strictEqual(await ev(() => Object.keys(S.scene764.pin).length), 0);
   await page.locator('#sheet517 .lk-card[data-look="trailhead"]').evaluate((b) => b.click()); await wait(150); assert(/High ridge/.test(await page.innerText('.sc-pan'))); assert.strictEqual(await pic(), 'scene-trailhead-50'); await ev(() => { looks738.pick(''); closeSheet517(); });
   /* setup doesn't show it */
   assert(!/sc-pan/.test(await ev(() => { const s = setup596(), k = s.step; s.step = 8; const h = setupHTML596(); s.step = k; return h; })));

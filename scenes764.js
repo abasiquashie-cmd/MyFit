@@ -13,8 +13,8 @@
   if (window.scenes764 || !window.looks738) return;
   var AT = [1, 10, 25, 50, 100];
   var WORLDS = {
-    original: { base: '#101714', id: '', tone: ['#1b291f', '#2f3128', '#282a22', '#1d1e1a', '#141410', '#171510'], names: ['Bench', 'Dumbbell pair', 'Full rack', 'First plaque', 'Achievement wall'], big: ['fd0945964c', 'f1fc23ca14', '9cc9d2b2aa', '41db66e237', '82b67bc73f', '25a363005f'], small: ['5d55fa6957', '8f2a068d01', '8e0a563381', 'c7b3ea47bf', '1a643bb3b0'] },
-    trailhead: { base: '#22392e', id: 'trailhead', tone: ['#565655', '#2e2d26', '#45505c', '#505d6a', '#515b67', '#454e59'], names: ['Pine trail', 'Clearing', 'Lakeside camp', 'High ridge', 'Summit flag'], big: ['1522c8a54c', '8d515be469', '8abe15d7c2', '7a71052845', '370c950534', 'ea7f17af67'], small: ['50f2a09e4b', '3965e5c720', '80b9ae6855', '1e5da78926', '2b93397e17'] }
+    original: { base: '#101714', id: '', tone: ['#1b291f', '#353322', '#1f2013', '#363525', '#272519', '#242014'], names: ['Bench', 'Dumbbell pair', 'Full rack', 'First trophy', 'Trophy wall'], big: ['fd0945964c', 'b655472297', 'de1a1a00cb', 'e734aab92b', '0e9f79be1c', '9c7f29ee67'], small: ['a063659d1b', '57c0c4d1db', '24a725fd2d', '806d432268', '896f174bc2'] },
+    trailhead: { base: '#22392e', id: 'trailhead', tone: ['#565655', '#3d3527', '#41382b', '#292b2e', '#60534a', '#56463e'], names: ['Pine trail', 'Clearing', 'Lakeside camp', 'High ridge', 'Summit flag'], big: ['1522c8a54c', '5ae3dbbf60', 'e5987e0e36', 'df36da44f9', '332a71f1a6', 'd7de5b0120'], small: ['5079fb21ec', '93dfa35781', '5133eb2db7', '46a7e30188', '73cf744aa4'] }
   };
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   function safe(f, d) { try { var v = f(); return v === undefined ? d : v; } catch (e) { return d; } }
