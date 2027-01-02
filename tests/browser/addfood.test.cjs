@@ -34,7 +34,7 @@ run('addfood', async (t) => {
   // Eaten before and saved meals: tap + on several, take one back
   await add();
   assert(/Chicken breast, white rice/.test(await page.locator('.fl-row').first().innerText()), 'usual lunch comes first at lunch');
-  await click('.fl-row:has-text("Chicken breast") .fl-add');
+  await click('button', 'Pick more than one'); await click('.fl-row:has-text("Chicken breast") .fl-add');
   await click('.fl-row:has-text("Oatmeal") .fl-add');
   assert(/683 kcal\s*3 foods/.test(await page.locator('.fl-bar').innerText()), await page.locator('.fl-bar').innerText());
   await click('.fl-row:has-text("Oatmeal") .fl-add');
@@ -113,14 +113,14 @@ run('addfood', async (t) => {
   // The meal schedule still logs an earlier meal into its own slot
   await page.evaluate(() => retro58(0, 'text'));
   assert(/Breakfast/.test(await page.locator('#flWhenBtn').innerText()));
-  await click('.fl-row .fl-add'); await click('#flNext'); await click('#flNext', 'Log breakfast');
+  await click('.fl-row .fl-log'); // one saved meal: one tap, into the earlier slot
   m = (await meals()).at(-1); assert.deepStrictEqual([m.rhythmSlot, m.retro5924], [0, 1]);
 
   // Health Canada: serving sizes offered, row ticks, and unticks
   await t.tab('Home'); // leaving the "logged" screen and coming back opens the Food page
   await add();
   assert(/Lunch/.test(await page.locator('#flWhenBtn').innerText()), 'back to the current meal');
-  await page.fill('#mealtext', 'banana'); await click('.fl-add[aria-label$=" Banana, raw"]');
+  await page.fill('#mealtext', 'banana'); await click('.fl-find'); await click('.fl-add[aria-label$=" Banana, raw"]');
   await page.waitForSelector('[data-serving5937]'); await click('[data-serving5937]');
   assert.notStrictEqual(await page.evaluate(() => draft[0].g), 100, 'serving size used');
   assert.strictEqual(await page.locator('.fl-add[aria-label$=" Banana, raw"]').getAttribute('aria-pressed'), 'true');
@@ -167,6 +167,6 @@ run('addfood', async (t) => {
   await click('.fl-mic'); await page.waitForSelector('.fl716[data-step=review]'); assert.strictEqual((await draftNames()).length, 1);
 
   // Today's Log food opens the same page
-  await t.tab('Home'); await click('.rd-quick button', 'Food'); assert.strictEqual(await step(), 'add');
+  await t.tab('Home'); await page.waitForFunction(() => !document.querySelector('#trust740.slim749'), null, { timeout: 9000 }); await click('.rd-quick button', 'Food'); assert.strictEqual(await step(), 'add');
   t.noErrors();
 });

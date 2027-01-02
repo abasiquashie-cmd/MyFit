@@ -21,7 +21,16 @@ Do all three every time, or phones keep the old file:
 2. Change the cache name in `sw.js` (`myfit-fresh-v7-<word>-<version>`).
 3. Update the version on the splash screen in `index.html` (`YOUR PERSONAL FITNESS STUDIO · x.y.z`).
 
-Current version: **7.62.0**.
+Current version: **7.63.0**.
+
+7.63.0 (**food logging in one tap**; tests `effortless`, `addfood`, `foodmatch`): the owner approved pictures first. (1) **Typed meals** (`foodlog.js`): what was
+typed is shown with its amounts (`foodmatch755.peek`), **Smaller / Usual / Bigger** and **Log lunch** on the same page. `take()` still goes through `parse()`; if the
+result differs from what was shown (oil added), the person checks it first. "+ Oil or sauce" and the amounts open Check and log; the Health Canada list is behind
+"Not right? Search the food lists" (`st.find`: the typed words then don't count, or a food would be added twice). (2) **Eaten before / Saved**: **Log** is one tap, the name opens Check and
+log, "Pick more than one" brings the + buttons back. (3) **`foods-ours.1.json`**, loaded first: `recipes` = dishes no official list has, worked out from Health Canada codes and cooked
+grams for one usual portion (always called "our estimate", with "See what's in it" and "Change a part"); `links` = official entries under other names and the nearest entry for a chain's item;
+`chains` = a restaurant's own published values (so far only Mary Brown's; McDonald's, Tim Hortons and Subway could not be read, and Boston Pizza's table is from 2021). Add a dish there, never a made-up number. (4) `brands()`: "five guys" is not five, a footlong is two
+6-inch subs, "chikcen" is one slip. (5) **Left open overnight**, Food stayed on yesterday and saved breakfast there: `rollDay`.
 
 7.62.0 (**the workout screen: everything for a set without scrolling, and Swap at any point**; tests `workoutscreen`, `livequick`, `betweenlifts`): the
 owner approved pictures first. In `livequick.js`: (1) last time's weight and reps under every set (`tops`, `was`), kept after set 1; (2) the
